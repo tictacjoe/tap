@@ -5719,6 +5719,15 @@ function buildViolationConcernCardHtml(entry, hl) {
   const caveat = v.isConcern ? ' <em>(not alleged as a legal violation)</em>' : '';
   return '<div class="field-group entry-aside-card"><div class="field-label">Violation/Concern Type</div><div class="field-value">' + hl(v.text) + caveat + '</div></div>';
 }
+
+// Row list hover tooltip suffix (audit 5.1, 2026-11-30): Cabinet-Level only,
+// plain text (the caller escapes the whole tooltip). "" when there's no type.
+function violationConcernTipSuffix(entry, cfg) {
+  if (!cfg || cfg.kind !== "prosecution") return "";
+  const v = violationConcernValue(entry);
+  if (!v.text) return "";
+  return " · Violation/Concern Type: " + v.text + (v.isConcern ? " (not alleged as a legal violation)" : "");
+}
 /* violation-concern-value:end */
 
 /* Cabinet-Level has no `sources` array; its sources are the `url`s of entry.evidence
@@ -6928,7 +6937,7 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
     const harm = g ? g.harm.who : "";
     const updated = entry.last_substantive_update || entry.last_verified || "";
     const pill = entryStatusPillHtml(cardTrackerKey, entry.status_stage, useCompactPills());
-    const tip = (who ? who + " — " : "") + what + (harm ? " (Harm to: " + harm + ")" : "");
+    const tip = (who ? who + " — " : "") + what + (harm ? " (Harm to: " + harm + ")" : "") + violationConcernTipSuffix(entry, cfg);
     const rowHead =
       '<div class="entry-head entry-row" title="' + escapeHtml(tip) + '">' +
         '<span class="entry-row-date">' + escapeHtml(updated) + '</span>' +

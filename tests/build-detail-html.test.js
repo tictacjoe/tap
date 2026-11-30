@@ -1620,6 +1620,17 @@ test("non-prosecution row mode has no Violation/Concern Type card", () => {
   assert(!html.includes("Violation/Concern Type"));
 });
 
+// Row tooltip suffix (audit 5.1, 2026-11-30): CLA only.
+const violationConcernTipSuffix = (0, eval)(`${combined}\nviolationConcernTipSuffix;`);
+test("violationConcernTipSuffix", () => {
+  const cla = { kind: "prosecution" };
+  assert.equal(violationConcernTipSuffix({ offense_category: "Fraud" }, cla), " · Violation/Concern Type: Fraud");
+  const concern = { offense_category: "Other/Unclassified", concern_type: "Press Freedom / Newsgathering Interference" };
+  assert.equal(violationConcernTipSuffix(concern, cla), " · Violation/Concern Type: Press Freedom / Newsgathering Interference (not alleged as a legal violation)");
+  assert.equal(violationConcernTipSuffix({ offense_category: "Fraud" }, { kind: "deregulation" }), "");
+  assert.equal(violationConcernTipSuffix({}, cla), "");
+});
+
 // GSR/CDR Broader Pattern card (2026-09-23 spec, sec-5): same card and renderer
 // as CLA's, third in reading order, only when `cause` is present.
 for (const kind of ["govservices", "deregulation"]) {
