@@ -1557,11 +1557,14 @@ test("prosecution shows the Concern Type, with its caveat, when offense_category
 });
 
 test("prosecution draws no Violation/Concern Type card when neither classifier matched", () => {
-  for (const concern_type of ["Other/Unclassified", null, undefined]) {
-    const entry = { offense_category: "Other/Unclassified", concern_type, status_category: "x", incident_summary: "x", status: "x" };
+  // "Uncategorized" is what classifyOffenseCategory() returns for a missing
+  // offense_category; it is no more a finding than Other/Unclassified.
+  for (const [offense_category, concern_type] of [["Other/Unclassified", "Other/Unclassified"], ["Other/Unclassified", null],
+    ["Other/Unclassified", undefined], ["Uncategorized", "Other/Unclassified"], ["Uncategorized", undefined]]) {
+    const entry = { offense_category, concern_type, status_category: "x", incident_summary: "x", status: "x" };
     const html = buildDetailHtml(entry, { kind: "prosecution" });
-    assert(!html.includes("Violation/Concern Type"), String(concern_type));
-    assert(!html.includes("Other/Unclassified"), String(concern_type));
+    assert(!html.includes("Violation/Concern Type"), offense_category + " / " + String(concern_type));
+    assert(!html.includes(offense_category), offense_category + " / " + String(concern_type));
   }
 });
 

@@ -5709,7 +5709,10 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
 // violation) case. Its own marker region (rather than just living inside
 // build-detail-html) because buildGlanceHeadHtml, in a different region, needs it too.
 function violationConcernValue(entry) {
-  const isRealViolation = entry.offense_category && entry.offense_category !== "Other/Unclassified";
+  // "Uncategorized" is classifyOffenseCategory()'s answer for a missing
+  // offense_category: no more a violation than Other/Unclassified (2026-11-30).
+  const isRealViolation = entry.offense_category && entry.offense_category !== "Other/Unclassified" &&
+    entry.offense_category !== "Uncategorized";
   const isRealConcern = !isRealViolation && entry.concern_type && entry.concern_type !== "Other/Unclassified";
   // Neither matched: no type at all (""), so every caller drops it rather than
   // showing a bare "Other/Unclassified" that reads like a classified violation

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// cla_concern_ids.js <tap-data-root>
+// cla_concern_ids.js <tap-data-root> [--unclassified]
 //
 // Prints a JSON array of Cabinet-Level (CLA) entry ids that the site shows as a
 // "concern" (not alleged as a legal violation). The "Possible Illegality" gate in
@@ -9,10 +9,18 @@
 // Rule (mirrors violationConcernValue() in index.html): an entry is concern-only
 // when classifyOffenseCategory(raw) === "Other/Unclassified" AND
 // classifyConcernType(raw) !== "Other/Unclassified".
+//
+// --unclassified prints instead the ids neither classifier matched. The site
+// shows no Violation/Concern Type for those (2026-11-30), so tap-data's
+// tracker/tap_worklist.py lists them until a classifyConcernType() rule
+// covers them.
 const fs = require("node:fs");
 const path = require("node:path");
 
 const OTHER = "Other/Unclassified";
+// classifyOffenseCategory() returns this for a missing offense_category; the
+// site treats it like OTHER (no violation type), so this script does too.
+const NO_VIOLATION = new Set([OTHER, "Uncategorized"]);
 
 // Pull a function's source out of index.html by brace matching (same approach as
 // tests/cla-concern-classification.test.js). index.html is never modified.
@@ -36,17 +44,27 @@ function concernIds(entries) {
   return entries
     .filter((e) => {
       const raw = e.offense_category;
-      return classifyOffenseCategory(raw) === OTHER && classifyConcernType(raw) !== OTHER;
+      return NO_VIOLATION.has(classifyOffenseCategory(raw)) && classifyConcernType(raw) !== OTHER;
     })
     .map((e) => e.id);
 }
 
-module.exports = { concernIds };
+// entries: [{id, offense_category}] -> ids neither classifier matched, in input order.
+function unclassifiedIds(entries) {
+  return entries
+    .filter((e) => {
+      const raw = e.offense_category;
+      return NO_VIOLATION.has(classifyOffenseCategory(raw)) && classifyConcernType(raw) === OTHER;
+    })
+    .map((e) => e.id);
+}
+
+module.exports = { concernIds, unclassifiedIds };
 
 if (require.main === module) {
   const root = process.argv[2];
   if (!root) {
-    console.error("usage: node tools/cla_concern_ids.js <tap-data-root>");
+    console.error("usage: node tools/cla_concern_ids.js <tap-data-root> [--unclassified]");
     process.exit(2);
   }
   const dir = path.join(root, "prosecution", "cabinet-level");
@@ -54,5 +72,6 @@ if (require.main === module) {
     .filter((f) => f.endsWith(".json"))
     .sort()
     .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")));
-  console.log(JSON.stringify(concernIds(entries)));
+  const pick = process.argv.includes("--unclassified") ? unclassifiedIds : concernIds;
+  console.log(JSON.stringify(pick(entries)));
 }

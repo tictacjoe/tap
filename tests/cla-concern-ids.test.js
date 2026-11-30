@@ -2,7 +2,11 @@
 // site shows as "not alleged as a legal violation" (concern-only).
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { concernIds } = require("../tools/cla_concern_ids.js");
+const { concernIds, unclassifiedIds } = require("../tools/cla_concern_ids.js");
+const { execFileSync } = require("node:child_process");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
 
 test("concernIds keeps only concern-only entries", () => {
   const out = concernIds([
@@ -15,4 +19,27 @@ test("concernIds keeps only concern-only entries", () => {
     { id: "c", offense_category: "Authorizing Live Artillery Fire Directly Over a Major Public Interstate Highway" },
   ]);
   assert.deepEqual(out, ["b"]);
+});
+
+const MIXED = [
+  { id: "a", offense_category: "Hatch Act violation by a senior official" },
+  { id: "b", offense_category: "Part of a Documented Retribution Pattern Also Reaching Comey and James" },
+  { id: "c", offense_category: "Authorizing Live Artillery Fire Directly Over a Major Public Interstate Highway" },
+  { id: "d" },
+];
+
+// The site shows no Violation/Concern Type for these (2026-11-30), so the
+// tap-data worklist lists them until a classifier rule covers them.
+test("unclassifiedIds keeps entries neither classifier matched, including a missing offense_category", () => {
+  assert.deepEqual(unclassifiedIds(MIXED), ["c", "d"]);
+});
+
+test("CLI --unclassified prints the unclassified ids", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "cla-ids-"));
+  const dir = path.join(root, "prosecution", "cabinet-level");
+  fs.mkdirSync(dir, { recursive: true });
+  for (const e of MIXED) fs.writeFileSync(path.join(dir, e.id + ".json"), JSON.stringify(e));
+  const script = path.join(__dirname, "..", "tools", "cla_concern_ids.js");
+  assert.deepEqual(JSON.parse(execFileSync("node", [script, root, "--unclassified"], { encoding: "utf8" })), ["c", "d"]);
+  assert.deepEqual(JSON.parse(execFileSync("node", [script, root], { encoding: "utf8" })), ["b"]);
 });
