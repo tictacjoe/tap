@@ -1539,7 +1539,8 @@ test("prosecution with no evidence renders no Sources card", () => {
 });
 
 // Violation/Concern Type card (2026-09-21): one card, not two. Real violation label wins;
-// else the concern label with its caveat; else plain "Other/Unclassified" with no caveat.
+// else the concern label with its caveat; else (neither matched) no card at all
+// (2026-11-30, Joe: plain "Other/Unclassified" read like a classified violation).
 test("prosecution shows the real Violation Type alone when offense_category is classified", () => {
   const entry = { offense_category: "War Powers Resolution Violation", concern_type: null, status_category: "x", incident_summary: "x", status: "x" };
   const html = buildDetailHtml(entry, { kind: "prosecution" });
@@ -1555,11 +1556,13 @@ test("prosecution shows the Concern Type, with its caveat, when offense_category
   assert.equal((html.match(/field-label">Violation\/Concern Type</g) || []).length, 1);
 });
 
-test("prosecution shows plain Other/Unclassified, no caveat, when neither classifier matched", () => {
-  const entry = { offense_category: "Other/Unclassified", concern_type: "Other/Unclassified", status_category: "x", incident_summary: "x", status: "x" };
-  const html = buildDetailHtml(entry, { kind: "prosecution" });
-  assert(html.includes('<div class="field-label">Violation/Concern Type</div><div class="field-value">Other/Unclassified</div>'));
-  assert(!html.includes("not alleged as a legal violation"));
+test("prosecution draws no Violation/Concern Type card when neither classifier matched", () => {
+  for (const concern_type of ["Other/Unclassified", null, undefined]) {
+    const entry = { offense_category: "Other/Unclassified", concern_type, status_category: "x", incident_summary: "x", status: "x" };
+    const html = buildDetailHtml(entry, { kind: "prosecution" });
+    assert(!html.includes("Violation/Concern Type"), String(concern_type));
+    assert(!html.includes("Other/Unclassified"), String(concern_type));
+  }
 });
 
 function validGlanceForDetail() {
@@ -1637,6 +1640,7 @@ test("violationConcernTipSuffix", () => {
   assert.equal(violationConcernTipSuffix(concern, cla), " · Violation/Concern Type: Press Freedom / Newsgathering Interference (not alleged as a legal violation)");
   assert.equal(violationConcernTipSuffix({ offense_category: "Fraud" }, { kind: "deregulation" }), "");
   assert.equal(violationConcernTipSuffix({}, cla), "");
+  assert.equal(violationConcernTipSuffix({ offense_category: "Other/Unclassified", concern_type: "Other/Unclassified" }, cla), "");
 });
 
 // GSR/CDR Broader Pattern card (2026-09-23 spec, sec-5): same card and renderer

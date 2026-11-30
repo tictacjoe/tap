@@ -5395,8 +5395,8 @@ function buildEvidenceDrawerHtml(entry, cfg, hl, opts) {
 
 /* One card, not two: shows the real Violation Type when classifyOffenseCategory matched
    a statute/doctrine, else the Concern Type when classifyConcernType matched a pattern
-   (with the same "not alleged as a legal violation" caveat as before), else plain
-   "Other/Unclassified" with no caveat. Replaces the old always-shown "Violation Type" card
+   (with the same "not alleged as a legal violation" caveat as before), else no card
+   at all (2026-11-30; was a plain "Other/Unclassified" until then). Replaces the old always-shown "Violation Type" card
    plus a second "Accountability Concern Type" card that only appeared for concern matches --
    that pairing showed "Violation Type: Other/Unclassified" right next to the concern label,
    which read as two answers to the same question (2026-09-21, Joe's call to unify the label). */
@@ -5711,7 +5711,10 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
 function violationConcernValue(entry) {
   const isRealViolation = entry.offense_category && entry.offense_category !== "Other/Unclassified";
   const isRealConcern = !isRealViolation && entry.concern_type && entry.concern_type !== "Other/Unclassified";
-  return { text: isRealViolation ? entry.offense_category : isRealConcern ? entry.concern_type : entry.offense_category, isConcern: isRealConcern };
+  // Neither matched: no type at all (""), so every caller drops it rather than
+  // showing a bare "Other/Unclassified" that reads like a classified violation
+  // (2026-11-30, Joe's call; was shown plainly since 2026-09-21).
+  return { text: isRealViolation ? entry.offense_category : isRealConcern ? entry.concern_type : "", isConcern: isRealConcern };
 }
 
 function buildViolationConcernCardHtml(entry, hl) {
@@ -5924,7 +5927,7 @@ function buildGlanceHeadHtml(entry, cfg, opts) {
   const claExtraHtml = cfg.kind !== "prosecution" ? "" : (() => {
     const v = violationConcernValue(entry);
     const caveat = v.isConcern ? ' <em>(not alleged as a legal violation)</em>' : '';
-    return '<span class="glance-harm-item"><span class="glance-harm-label">Violation/Concern Type:</span> ' + hl(v.text) + caveat + '</span>' +
+    return (v.text ? '<span class="glance-harm-item"><span class="glance-harm-label">Violation/Concern Type:</span> ' + hl(v.text) + caveat + '</span>' : '') +
       // Computed "Status Stage" text until the pill replaces it (spec 5.6).
       (cfg.statusStageLive ? '' : '<span class="glance-harm-item"><span class="glance-harm-label">Status Stage:</span> ' + hl(entry.status_category) + '</span>');
   })();
@@ -6896,7 +6899,8 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
                (entry.submitted_claim ? '<span>“' + hl(truncate(entry.submitted_claim, 100)) + '”</span>' : '') +
                '<span>' + hl(truncate(entry.summary || "", 100)) + '</span>';
   } else {
-    metaHtml += '<span class="meta-field"><span class="meta-field-label">Violation/Concern Type</span><span class="meta-field-value">' + hl(violationConcernValue(entry).text) + '</span></span>' +
+    const vcText = violationConcernValue(entry).text;
+    metaHtml += (vcText ? '<span class="meta-field"><span class="meta-field-label">Violation/Concern Type</span><span class="meta-field-value">' + hl(vcText) + '</span></span>' : '') +
                // Computed "Status Stage" text until the pill replaces it (spec 5.6).
                (cfg.statusStageLive ? '' : '<span class="meta-field"><span class="meta-field-label">Status Stage</span><span class="meta-field-value">' + hl(entry.status_category) + '</span></span>') +
                (entry.date_of_action ? '<span>' + hl(entry.date_of_action) + '</span>' : '') +

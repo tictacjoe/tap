@@ -115,6 +115,13 @@ test("Principal renders for non-Cabinet-Level trackers too (no cfg.kind guard, u
   assert.ok(html.includes(">Principal:</span> Example Agency Administrator"));
 });
 
+test("Cabinet-Level: no Violation/Concern Type item when neither classifier matched (2026-11-30)", () => {
+  const entry = { glance: validGlance(), offense_category: "Other/Unclassified", concern_type: "Other/Unclassified", status_category: "Investigation" };
+  const html = api.buildGlanceHeadHtml(entry, cfgOn, { hl: hlPlain, hideWho: true });
+  assert.ok(!html.includes("Violation/Concern Type"));
+  assert.ok(!html.includes("Other/Unclassified"));
+});
+
 test("Cabinet-Level: Violation/Concern Type and Status Stage render after Principal", () => {
   const entry = {
     glance: validGlance(),
