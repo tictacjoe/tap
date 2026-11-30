@@ -1593,6 +1593,44 @@ test("prosecution keeps the Violation/Concern Type and Status Stage aside cards 
   assert(htmlBadGlance.includes('<div class="field-label">Status Stage</div>'));
 });
 
+// Row list (2026-11-22) draws no glance head, so the opened entry keeps the
+// Violation/Concern Type aside card when the caller passes { row: true }
+// (audit 5.1, 2026-11-30). Status Stage is unchanged: the row shows the pill.
+test("prosecution row mode keeps the Violation/Concern Type aside card with glance showing", () => {
+  const entry = {
+    offense_category: "Fraud", status_category: "Investigation", incident_summary: "x", status: "x",
+    glance: validGlanceForDetail(),
+  };
+  const html = buildDetailHtml(entry, { kind: "prosecution", glanceEnabled: true }, undefined, undefined, { row: true });
+  assert(html.includes('<div class="field-label">Violation/Concern Type</div><div class="field-value">Fraud</div>'));
+  assert(!html.includes('<div class="field-label">Status Stage</div>'));
+});
+
+test("prosecution row mode shows the concern caveat", () => {
+  const entry = {
+    offense_category: "Other/Unclassified", concern_type: "Press Freedom / Newsgathering Interference",
+    status_category: "x", incident_summary: "x", status: "x", glance: validGlanceForDetail(),
+  };
+  const html = buildDetailHtml(entry, { kind: "prosecution", glanceEnabled: true }, undefined, undefined, { row: true });
+  assert(html.includes('Press Freedom / Newsgathering Interference <em>(not alleged as a legal violation)</em>'));
+});
+
+test("non-prosecution row mode has no Violation/Concern Type card", () => {
+  const html = buildDetailHtml({ what_changed: "x", status: "y" }, { kind: "deregulation" }, undefined, undefined, { row: true });
+  assert(!html.includes("Violation/Concern Type"));
+});
+
+// Row tooltip suffix (audit 5.1, 2026-11-30): CLA only.
+const violationConcernTipSuffix = (0, eval)(`${combined}\nviolationConcernTipSuffix;`);
+test("violationConcernTipSuffix", () => {
+  const cla = { kind: "prosecution" };
+  assert.equal(violationConcernTipSuffix({ offense_category: "Fraud" }, cla), " · Violation/Concern Type: Fraud");
+  const concern = { offense_category: "Other/Unclassified", concern_type: "Press Freedom / Newsgathering Interference" };
+  assert.equal(violationConcernTipSuffix(concern, cla), " · Violation/Concern Type: Press Freedom / Newsgathering Interference (not alleged as a legal violation)");
+  assert.equal(violationConcernTipSuffix({ offense_category: "Fraud" }, { kind: "deregulation" }), "");
+  assert.equal(violationConcernTipSuffix({}, cla), "");
+});
+
 // GSR/CDR Broader Pattern card (2026-09-23 spec, sec-5): same card and renderer
 // as CLA's, third in reading order, only when `cause` is present.
 for (const kind of ["govservices", "deregulation"]) {

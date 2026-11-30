@@ -5405,7 +5405,9 @@ function buildEvidenceDrawerHtml(entry, cfg, hl, opts) {
    so there's exactly one place that knows how to render each
    tracker kind's fields, not two drifting copies. */
 /* build-detail-html:start */
-function buildDetailHtml(entry, cfg, term, useRegex) {
+// opts (optional): { row: true } when the caller is a row-list card, which
+// draws no glance head (audit 5.1, 2026-11-30). Other callers pass nothing.
+function buildDetailHtml(entry, cfg, term, useRegex, opts) {
   // Same highlighting the card's title/meta line already gets --
   // every free-text field rendered here that visibleSearchText() also
   // searches needs to go through this, or a match found only inside
@@ -5673,9 +5675,14 @@ function buildDetailHtml(entry, cfg, term, useRegex) {
   // when glance is actually showing for this entry, so the information is never
   // dropped outright if an entry's glance block is ever invalid (glanceActive()
   // false), in which case these cards keep carrying it as before.
+  // Exception: the row list (2026-11-22) draws no glance head, so a row-mode
+  // caller (opts.row) keeps the Violation/Concern Type card, first in the
+  // aside as before 2026-09-22 (audit 5.1, 2026-11-30). Status Stage still
+  // drops: the row itself shows the status pill.
   const glanceShowing = glanceActive(entry, cfg);
+  const rowCaller = !!(opts && opts.row);
   const asideHtml =
-    (glanceShowing ? '' : buildViolationConcernCardHtml(entry, hl)) +
+    (glanceShowing && !rowCaller ? '' : buildViolationConcernCardHtml(entry, hl)) +
     // Computed "Status Stage" card until the pill replaces it (spec 5.6).
     (glanceShowing || cfg.statusStageLive ? '' : '<div class="field-group entry-aside-card"><div class="field-label">Status Stage</div><div class="field-value">' + hl(entry.status_category) + '</div></div>');
   // collapsible=true here only (Joe's call, 2026-09-22): Deregulation and
@@ -5711,6 +5718,15 @@ function buildViolationConcernCardHtml(entry, hl) {
   const v = violationConcernValue(entry);
   const caveat = v.isConcern ? ' <em>(not alleged as a legal violation)</em>' : '';
   return '<div class="field-group entry-aside-card"><div class="field-label">Violation/Concern Type</div><div class="field-value">' + hl(v.text) + caveat + '</div></div>';
+}
+
+// Row list hover tooltip suffix (audit 5.1, 2026-11-30): Cabinet-Level only,
+// plain text (the caller escapes the whole tooltip). "" when there's no type.
+function violationConcernTipSuffix(entry, cfg) {
+  if (!cfg || cfg.kind !== "prosecution") return "";
+  const v = violationConcernValue(entry);
+  if (!v.text) return "";
+  return " · Violation/Concern Type: " + v.text + (v.isConcern ? " (not alleged as a legal violation)" : "");
 }
 /* violation-concern-value:end */
 
@@ -6921,7 +6937,7 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
     const harm = g ? g.harm.who : "";
     const updated = entry.last_substantive_update || entry.last_verified || "";
     const pill = entryStatusPillHtml(cardTrackerKey, entry.status_stage, useCompactPills());
-    const tip = (who ? who + " — " : "") + what + (harm ? " (Harm to: " + harm + ")" : "");
+    const tip = (who ? who + " — " : "") + what + (harm ? " (Harm to: " + harm + ")" : "") + violationConcernTipSuffix(entry, cfg);
     const rowHead =
       '<div class="entry-head entry-row" title="' + escapeHtml(tip) + '">' +
         '<span class="entry-row-date">' + escapeHtml(updated) + '</span>' +
@@ -6953,7 +6969,7 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
       html: () =>
         '<div class="entry-row-tools">' + shareBtnHtml + listenBtnHtml + '</div>' +
         (g ? glanceDetailTitleHtml(entry, cfg, hl) : "") +
-        buildDetailHtml(entry, cfg, term, useRegex),
+        buildDetailHtml(entry, cfg, term, useRegex, { row: true }),
     });
     const head = div.querySelector(".entry-head");
     head.addEventListener("click", () => {
