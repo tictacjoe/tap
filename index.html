@@ -5716,6 +5716,8 @@ function violationConcernValue(entry) {
 
 function buildViolationConcernCardHtml(entry, hl) {
   const v = violationConcernValue(entry);
+  // No type at all: no card, rather than an empty one (audit 5.1 follow-up, 2026-11-30).
+  if (!v.text) return '';
   const caveat = v.isConcern ? ' <em>(not alleged as a legal violation)</em>' : '';
   return '<div class="field-group entry-aside-card"><div class="field-label">Violation/Concern Type</div><div class="field-value">' + hl(v.text) + caveat + '</div></div>';
 }

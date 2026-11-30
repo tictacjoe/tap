@@ -1622,6 +1622,14 @@ test("non-prosecution row mode has no Violation/Concern Type card", () => {
 
 // Row tooltip suffix (audit 5.1, 2026-11-30): CLA only.
 const violationConcernTipSuffix = (0, eval)(`${combined}\nviolationConcernTipSuffix;`);
+test("prosecution draws no Violation/Concern Type card when the entry has no type (row mode or glance off)", () => {
+  const entry = { status_category: "x", incident_summary: "x", status: "x", glance: validGlanceForDetail() };
+  const rowHtml = buildDetailHtml(entry, { kind: "prosecution", glanceEnabled: true }, undefined, undefined, { row: true });
+  assert(!rowHtml.includes("Violation/Concern Type"));
+  const offHtml = buildDetailHtml(entry, { kind: "prosecution", glanceEnabled: false });
+  assert(!offHtml.includes("Violation/Concern Type"));
+});
+
 test("violationConcernTipSuffix", () => {
   const cla = { kind: "prosecution" };
   assert.equal(violationConcernTipSuffix({ offense_category: "Fraud" }, cla), " · Violation/Concern Type: Fraud");
