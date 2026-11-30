@@ -1,6 +1,6 @@
 {
  "version": 1,
- "as_of": "2026-11-29",
+ "as_of": "2026-11-30",
  "checks": {
   "abrego-garcia-vindictive-prosecution-2025-2026": {
    "0": {
@@ -318,6 +318,112 @@
     "why": "The Bloomberg News article (published Wednesday September 30, describing 'the order on Tuesday') names the panel of Jordan, Rosenbaum and Newsom, quotes the 'strong showing'/'committed clear error' finding and the no-evidence holding verbatim, and states Blanche's immunity protection order 'is also still in effect.'",
     "host": "accountingtoday.com",
     "date": "2026-10-18",
+    "kind": "fact",
+    "archive": false
+   }
+  },
+  "bisignano-ssa-irs-partisan-emails-2025-2026": {
+   "0": {
+    "state": "supports",
+    "why": "The release dated July 15, 2025 states SSA sent a mass email and press release on July 3 falsely announcing tax cuts on benefits, that the bill does not amend, reduce or eliminate those taxes and about half of beneficiaries will still owe tax, and quotes the 'partisan megaphone' language and the request to retract and email a correction to 'my Social Security' users.",
+    "host": "finance.senate.gov",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "1": {
+    "state": "supports",
+    "why": "The July 15, 2025 letter signed by Neal and Larson says the email went to tens of millions, carried incorrect statements about H.R. 1 in support of a partisan agenda, that SSA quietly updated the most blatantly erroneous claim but sent no correction, and asks him to refrain from future campaign-like mass emails.",
+    "host": "larson.house.gov",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "2": {
+    "state": "supports",
+    "why": "Warren's July 23, 2025 release states Bisignano admitted responsibility, said his team discussed it with the White House, was unsure whether OGC reviewed it, and believed the email had 'aged' and needed no follow-up.",
+    "host": "warren.senate.gov",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "3": {
+    "state": "partly",
+    "why": "The complaint supports the description of the September 30, 2025 SSA messages, the OMB guidance and Bisignano's 'ultimate responsibility', but the provided text does not show the October 3, 2025 OSC receipt date the claim states.",
+    "host": "commoncause.org",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "4": {
+    "state": "supports",
+    "why": "Treasury's October 6, 2025 release says Bessent, Secretary and Acting IRS Commissioner, named Bisignano to the newly created IRS CEO post overseeing all day-to-day operations while remaining SSA Commissioner.",
+    "host": "home.treasury.gov",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "5": {
+    "state": "partly",
+    "why": "The letter supports every content element (July 2 email, six Trump references, 'gross overestimate', 'abusing the millions of email addresses', August 11 questions on recipients, drafters and cost), but the visible signature block shows only Baldwin, Whitehouse and Luján; Warren and Wyden as signers are not shown in the provided text.",
+    "host": "lujan.senate.gov",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "6": {
+    "state": "supports",
+    "why": "Newsweek reports SSA pointed to the June 2 Treasury analysis of over 35 million seniors averaging over $7,500 and did not answer questions about political bias.",
+    "host": "newsweek.com",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "7": {
+    "state": "supports",
+    "why": "The Wayback copy (captured 20260723) contains the 'America's seniors are winning!' closing, the $6,000 deduction explanation, Benton's quote, and Altman's 'highly inappropriate use' quote.",
+    "host": "cbsnews.com",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": true
+   },
+   "8": {
+    "state": "supports",
+    "why": "The advisory states over 1,000 complaints about the White House and 37 agencies including SSA, declines discipline due to reasonable reliance on the ambiguous 2024 Advisory, makes no final determination, and lists the quoted factors including proximity to an election and scale of distribution.",
+    "host": "osc.gov",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "9": {
+    "state": "supports",
+    "why": "The article (dated Oct 23, 2026) says SSA on Thursday sent an email praising the \"historic tax cut,\" quotes the email's \"also created Trump Accounts\" and \"one of the most significant investments...\" lines, and quotes Benen on a \"broader pattern\" and the early-July email following July 2025 and August 2025 emails; the July 2, 2026 date of the early-July email is also given in the text.",
+    "host": "commondreams.org",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "10": {
+    "state": "supports",
+    "why": "The Post story (Inquirer copy, Oct. 27, 2026) reports the Monday IRS email with that subject line, the 'landmark Working Families Tax Cuts law' credit, 11 uses of Trump's name, SSA declining to say how many received emails or whether timed for elections, Mackey's quote, and Bisignano running both agencies and being tapped in July for Trump Accounts.",
+    "host": "inquirer.com",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "11": {
+    "state": "supports",
+    "why": "The DNYUZ copy of the Nov. 1 Times story reports the Friday/Saturday email with the quoted Bisignano line, Clark's 'propaganda' characterization, Painter's quote, and SSA not immediately responding.",
+    "host": "dnyuz.com",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "12": {
+    "state": "supports",
+    "why": "Newsweek quotes the separate IRS email line, its disclaimer that the IRS 'does not generally send e-mails to taxpayers,' and states there has been no official ruling of a Hatch Act violation.",
+    "host": "newsweek.com",
+    "date": "2026-11-30",
     "kind": "fact",
     "archive": false
    }
@@ -812,6 +918,14 @@
     "why": "RCFP's case page says The Times reported Cole was fighting the subpoena and lists the RCFP/Times application to unseal filed 2026-08-14 in E.D. Va. case 2:26-mc-00005.",
     "host": "rcfp.org",
     "date": "2026-10-03",
+    "kind": "fact",
+    "archive": false
+   },
+   "5": {
+    "state": "unopened",
+    "why": "",
+    "host": "nytimes.com",
+    "date": "2026-11-30",
     "kind": "fact",
     "archive": false
    },
@@ -5964,6 +6078,144 @@
     "why": "The fetched docket page lists entries only through early October; it shows a last known filing of Nov. 20, 2026, but not the text of any November 20 minute order, so the vacatur and January 11, 2027 deadline cannot be checked.",
     "host": "courtlistener.com",
     "date": "2026-11-24",
+    "kind": "fact",
+    "archive": false
+   }
+  },
+  "dhillon-doj-olmstead-integration-mandate-reversal-2026": {
+   "0": {
+    "state": "supports",
+    "why": "The opinion recounts the 2013 suit for hundreds of medically complex children, the post-trial Olmstead violation finding, the 90%-of-nursing injunction, affirmance of liability and most of the injunction, and includes Judge Brasher's dissent.",
+    "host": "media.ca11.uscourts.gov",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "1": {
+    "state": "supports",
+    "why": "The June 18, 2026 opinion is addressed to the Counsel to the President following a White House Counsel's Office request, signed by Lanora C. Pettit, concludes no integration mandate for mentally disabled individuals, leaves physical disability for another day, and calls its view out of step with the federal courts.",
+    "host": "justice.gov",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "2": {
+    "state": "supports",
+    "why": "STAT says the memo was written in response to White House officials, authored by Pettit after years in Paxton's office, experts expect DOJ to pull back from Olmstead enforcement, and DOJ did not respond to a comment request.",
+    "host": "statnews.com",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "3": {
+    "state": "supports",
+    "why": "The notice (2026-14566, published 07/20/2026, dated July 13, 2026, signed by Dhillon) declares the Olmstead Guidance and similar guidance not enforceable, plans to revisit it under Loper Bright, and says DOJ will not rely on it in Title II enforcement.",
+    "host": "federalregister.gov",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "4": {
+    "state": "supports",
+    "why": "Disability Scoop's July 20, 2026 article quotes Barkoff, Rush (noting the first Trump administration's 2020 update and that states abandoning integration risk violating rights), Mathis (likely to create confusion), and says DOJ did not respond.",
+    "host": "disabilityscoop.com",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "5": {
+    "state": "supports",
+    "why": "The July 23, 2026 letter signed by Scott, Raskin and Pallone as ranking members is addressed to Blanche, Dhillon and Gaiser and urges rescission of the June 18, 2026 OLC Opinion (the text identifies Gaiser as an Assistant Attorney General but does not itself label him OLC head).",
+    "host": "democrats-edworkforce.house.gov",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "6": {
+    "state": "supports",
+    "why": "The August 13, 2026 unopposed motion under Dhillon's name asks the court to vacate its opinion in light of the July 20 Clarification and says on remand DOJ would seek termination or modification of the injunction, having abandoned the at-risk theory.",
+    "host": "storage.courtlistener.com",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "7": {
+    "state": "supports",
+    "why": "AJMC's August 28, 2026 article describes DOJ aligning with the states in Texas v Kennedy, the July 20 notice, and the August 13 request to vacate the March 2026 Florida decision citing its changed legal position.",
+    "host": "ajmc.com",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "8": {
+    "state": "supports",
+    "why": "The corrected joint motion filed 09/01/26 by Texas, Alaska, Louisiana, Montana, Florida and HHS (counsel from DOJ's Civil Division) cites the June 18 OLC opinion and proposes vacatur of the rule's integration provisions; the certificate of conference gives August 31 and September 1.",
+    "host": "dredf.org",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "9": {
+    "state": "supports",
+    "why": "The WLRN/19th piece by Luterman (Sept. 1, 2026) covers DOJ asking the appeals court to vacate its March decision, families like Webb's and Halim's, and Rush saying about two dozen cases were open when she left.",
+    "host": "wlrn.org",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "10": {
+    "state": "supports",
+    "why": "The September 15, 2026 order refers the appeal to mediation, says counsel for at-risk children should be invited, stays Florida's rehearing petition, and denies the vacatur motion without prejudice pending mediation.",
+    "host": "storage.courtlistener.com",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "11": {
+    "state": "supports",
+    "why": "DRF's statement covers the September 15 mediation order and invitation of at-risk children's counsel, DOJ's August 13 filings that 'declines to defend' its win, and DRF's June 23 brief suggesting the case should end.",
+    "host": "disabilityrightsflorida.org",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "12": {
+    "state": "supports",
+    "why": "LeadingAge's September 24, 2026 post reports the September 23 order vacating the integration provisions including 45 C.F.R. 84.76 in its entirety and notes Section 504, the ADA and Olmstead are unchanged.",
+    "host": "leadingage.org",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "13": {
+    "state": "supports",
+    "why": "The September 24, 2026 joint statement by The Arc, Bazelon, DREDF, ACLU and others condemns the abandonment of the duty to enforce integration and notes integration provisions since 1977.",
+    "host": "aclu.org",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "14": {
+    "state": "supports",
+    "why": "The OPB/NPR piece by Jonaki Mehta covers the Texas v. Kennedy vacatur after DOJ switched sides, the Florida reversal, Mathis and Darling quotes, Delaware's law, a bipartisan resolution and DOJ's non-response (the article does not specify the resolution is a House one).",
+    "host": "opb.org",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "15": {
+    "state": "partly",
+    "why": "The article covers the judgment, its practical effect, Florida and Alaska statements and DOJ dropping out of the Texas nursing-home case, but the provided text shows no statements from HHS, DOJ or Texas.",
+    "host": "stateline.org",
+    "date": "2026-11-30",
+    "kind": "fact",
+    "archive": false
+   },
+   "16": {
+    "state": "supports",
+    "why": "The November 16, 2026 joint status report says the parties and Disability Rights Florida mediated on November 2, 2026 and reached an impasse.",
+    "host": "storage.courtlistener.com",
+    "date": "2026-11-30",
     "kind": "fact",
     "archive": false
    }
