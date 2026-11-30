@@ -1,6 +1,6 @@
 {
  "version": 1,
- "as_of": "2026-11-24",
+ "as_of": "2026-11-29",
  "checks": {
   "abrego-garcia-vindictive-prosecution-2025-2026": {
    "0": {
@@ -6736,6 +6736,38 @@
     "date": "2026-11-16",
     "kind": "fact",
     "archive": false
+   },
+   "34": {
+    "state": "partly",
+    "why": "The extracted text (cover, contents and authorities only) confirms the brief's title, the 26-7304 docket, the 11/19/2026 date, DktEntry 39, Woodward as Associate Attorney General and an AUSA signatory, and the Munsingwear-vacatur and no-sanctions arguments in the contents; the specific quoted passages (e.g. 'overheated', the 'reluctantly acknowledges' sentence) are not in the provided text.",
+    "host": "storage.courtlistener.com",
+    "date": "2026-11-29",
+    "kind": "fact",
+    "archive": false
+   },
+   "35": {
+    "state": "supports",
+    "why": "The Division's response states verbatim that the United States proposed dismissal as moot and vacatur, has not filed a motion for voluntary dismissal or approached the Division under FRAP 42(b)(2), and that the Division would like to brief vacatur; the filing date and DktEntry 40 match.",
+    "host": "storage.courtlistener.com",
+    "date": "2026-11-29",
+    "kind": "fact",
+    "archive": false
+   },
+   "36": {
+    "state": "supports",
+    "why": "ADN reports certification Monday, the vote figures and percentages, the Petersburg Sullivan's 1.7%, that certification came after the administration dropped its appeal, that DPS and DOJ said the investigations are still underway, and that Sen. Sullivan conceded Tuesday morning, all as quoted.",
+    "host": "adn.com",
+    "date": "2026-11-29",
+    "kind": "fact",
+    "archive": false
+   },
+   "37": {
+    "state": "partly",
+    "why": "The provided text confirms the filing's parties, title, 11/24/2026 date, DktEntry 43, and the 'THE UNITED STATES SHOULD HAVE VOLUNTARILY DISMISSED' and 'SANCTIONS ARE APPROPRIATE' headings, but it is truncated in the introduction and does not contain the other quoted passages (certification 'only yesterday', the requested relief, or the conclusion).",
+    "host": "storage.courtlistener.com",
+    "date": "2026-11-29",
+    "kind": "fact",
+    "archive": false
    }
   },
   "doj-bannon-contempt-dismissal-2026": {
@@ -11264,6 +11296,22 @@
     "date": "2026-11-16",
     "kind": "fact",
     "archive": false
+   },
+   "29": {
+    "state": "supports",
+    "why": "Politico's 11/24/2026 article states the administration would propose new tariff hikes Tuesday night on the EU, China, Mexico, Japan and 12 others as a major step toward recreating the struck-down duties, and that per one person Greer would announce them in a report from the Section 301 investigation launched in March.",
+    "host": "politico.com",
+    "date": "2026-11-29",
+    "kind": "fact",
+    "archive": true
+   },
+   "30": {
+    "state": "partly",
+    "why": "The USTR release confirms the November 25 determination, the 14 named economies, the 'unreasonable and burden or restrict U.S. commerce' finding, and no determination on Mexico or Norway; the provided text is truncated before any proposed tariff rates, the March 11 start date, or the comment and hearing dates.",
+    "host": "ustr.gov",
+    "date": "2026-11-29",
+    "kind": "fact",
+    "archive": false
    }
   },
   "grenell-kennedy-center-donation-allegation-2026": {
@@ -14926,6 +14974,22 @@
     "why": "The docket shows a November 13 motion hearing re the 139 TRO motion, and a November 16 minute order requiring a joint status report by noon November 17 proposing a briefing schedule 'for any preliminary injunction motion' and addressing whether the Court may require the Government to operate the course.",
     "host": "courtlistener.com",
     "date": "2026-11-16",
+    "kind": "fact",
+    "archive": false
+   },
+   "56": {
+    "state": "supports",
+    "why": "The notice of appeal, Document 168 filed 11/18/26, says defendants appeal to the D.C. Circuit from the order granting plaintiffs' TRO motion, Dkt. No. 159, exactly as quoted.",
+    "host": "storage.courtlistener.com",
+    "date": "2026-11-29",
+    "kind": "fact",
+    "archive": false
+   },
+   "57": {
+    "state": "partly",
+    "why": "The docket confirms the November 19 USCA No. 26-5390 entry for the ECF 168 appeal, the November 20 ethics/Special Master brief order (December 10, response December 23), and the November 23 minute order (NLT discovery denied, Bowron to testify, TRO extended through December 12 citing Thanksgiving, PI motion December 1, hearing December 8); the November 18 'wishes to brief whether a special master is necessary' entry is not in the truncated text, and the TRO is identified only as Dkt. 159, not by a November 14 date.",
+    "host": "courtlistener.com",
+    "date": "2026-11-29",
     "kind": "fact",
     "archive": false
    }
@@ -27680,6 +27744,14 @@
     "date": "2026-11-21",
     "kind": "fact",
     "archive": false
+   },
+   "30": {
+    "state": "supports",
+    "why": "The Reuters report on Baird Maritime, published 27 Nov 2026, contains the Novak statement, the line that no Russian diesel cargoes have discharged in the US since the deal, and the Agioi Fanendes drifting near New York per LSEG data, all as quoted.",
+    "host": "bairdmaritime.com",
+    "date": "2026-11-29",
+    "kind": "fact",
+    "archive": false
    }
   },
   "trump-santos-commutation-2025": {
@@ -28308,6 +28380,30 @@
     "why": "The Nov. 19, 2026 minute entry before Judge AliKhan on Motion 31 for a PI and § 705 stay contains both quoted passages verbatim.",
     "host": "courtlistener.com",
     "date": "2026-11-20",
+    "kind": "fact",
+    "archive": false
+   },
+   "60": {
+    "state": "partly",
+    "why": "The provided pages confirm the 11/20/26 opinion and order, Dkt. 118, Judge Rochon, that the elections had passed, that Hunter was 'then-running', and that the court found the harm too speculative and non-imminent for a preliminary injunction; the standing/mootness holding, the 'DENIES' language and the 'need not consider' merits passage are beyond the truncated text.",
+    "host": "storage.courtlistener.com",
+    "date": "2026-11-29",
+    "kind": "fact",
+    "archive": false
+   },
+   "61": {
+    "state": "supports",
+    "why": "The joint status report, Document 36 filed 11/20/26, addresses extending the TRO beyond November 25, says 'The DNC consents to an extension of the TRO' and 'Defendants do not consent to extending the TRO', and jointly notes the Common Cause court's denial of a preliminary injunction.",
+    "host": "storage.courtlistener.com",
+    "date": "2026-11-29",
+    "kind": "fact",
+    "archive": false
+   },
+   "62": {
+    "state": "partly",
+    "why": "The opinion (Document 37, filed 11/25/26) states the court construes the amended complaint as a supplemental complaint and denies the preliminary injunction and stay; the quoted irreparable-harm rationale, the merits caveat, the broadcast/MAGA Inc. facts and the December 9 status report are not in the truncated text, nor is the judge's full name.",
+    "host": "storage.courtlistener.com",
+    "date": "2026-11-29",
     "kind": "fact",
     "archive": false
    }
