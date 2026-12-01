@@ -2626,10 +2626,26 @@
     "archive": false
    },
    "14": {
-    "state": "supports",
-    "why": "The CourtListener feed lists Entry #203 (Nov. 16 motion in limine to exclude nullification arguments or evidence), Entry #204 (Nov. 17 government response re Doc. 184 as to SPLC and Heidi Beirich), and Entry #205 (Nov. 18 notice of attorney appearance) as the latest entry.",
+    "state": "partly",
+    "why": "The feed text (truncated at Entry #217) confirms Doc. 203 is the government's motion in limine to exclude nullification arguments or evidence, but the entries for Docs. 203 and 204 themselves are not shown, so the November 16 and November 17 filing dates and the Doc. 204 response to SPLC's preservation/subpoena motion cannot be confirmed from this text.",
     "host": "courtlistener.com",
-    "date": "2026-11-20",
+    "date": "2026-12-01",
+    "kind": "fact",
+    "archive": false
+   },
+   "15": {
+    "state": "partly",
+    "why": "The feed shows Doc. 219 (subpoena granted), Doc. 221 (preservation order denied), Doc. 220 (government response) and Doc. 238 (deadline extended to February 15, 2027), and Doc. 222 references a hearing held November 18, 2026; but the Doc. 206 minute entry itself is not in the truncated feed text.",
+    "host": "courtlistener.com",
+    "date": "2026-12-01",
+    "kind": "fact",
+    "archive": false
+   },
+   "16": {
+    "state": "supports",
+    "why": "The motion states the government opposes a reply, identifies Dkt. No. 220 as the Opposition to her Dkt. No. 186 motion, and says the government made two additional productions of over 700 documents and recordings bearing on issues including a high-level official's involvement.",
+    "host": "storage.courtlistener.com",
+    "date": "2026-12-01",
     "kind": "fact",
     "archive": false
    }
@@ -3584,6 +3600,14 @@
     "archive": false
    },
    "20": {
+    "state": "supports",
+    "why": "The docket lists the petition filed Sep 15 2026, respondent's brief in opposition Nov 02 2026, petitioner's reply Nov 16 2026, and distribution on Nov 17 for the 12/4/2026 conference, from Second Circuit No. 26-156.",
+    "host": "supremecourt.gov",
+    "date": "2026-12-01",
+    "kind": "fact",
+    "archive": false
+   },
+   "21": {
     "state": "supports",
     "why": "The NYT excerpt (Oct. 28, 2026) states a judge blocked Sarcone in January, that his office 'has continued in its quest,' that Louisiana prosecutors prompted by Albany filed identity-theft and bank-fraud charges against James's hairdresser per anonymous sources, and that the hairdresser pleaded not guilty and has not cooperated.",
     "host": "nytimes.com",
@@ -7234,10 +7258,18 @@
     "archive": false
    },
    "13": {
-    "state": "supports",
-    "why": "The Clearinghouse page shows the case filed September 28, 2026 challenging EO 14,418 with a class action complaint, the October 9 PI and class-certification motions, and a November 12 hearing before Judge Cooper at which both motions were taken under advisement with a forthcoming order, and labels the case 'Case Ongoing'.",
+    "state": "partly",
+    "why": "The Clearinghouse page confirms the filing date, the October 9 motions, the November 25 classwide preliminary injunction and class certification, the quoted finding, Judge Cooper's assignment and ongoing status, but it does not mention a November 12, 2026 argument on the motions.",
     "host": "clearinghouse.net",
-    "date": "2026-11-16",
+    "date": "2026-12-01",
+    "kind": "fact",
+    "archive": false
+   },
+   "14": {
+    "state": "not_found",
+    "why": "The fetched docket page text ends at entry 14 (October 13, 2026) and contains no November 12 minute entry or ECF 50-52 entries; it only shows the case assigned to Judge Cooper and a last known filing date of Nov. 25, 2026, which cannot settle the claim's specifics.",
+    "host": "courtlistener.com",
+    "date": "2026-12-01",
     "kind": "fact",
     "archive": false
    }
@@ -8160,6 +8192,14 @@
     "archive": false
    },
    "7": {
+    "state": "supports",
+    "why": "The Post Millennial article dated Oct 9, 2026 reports Dhillon's October 8 letter alleging FERPA and PPRA violations, names both policy bulletins and the discussion guide, the rescind-or-revise demand, the 14-day window, and the quoted 'final opportunity to cure' line.",
+    "host": "thepostmillennial.com",
+    "date": "2026-12-01",
+    "kind": "fact",
+    "archive": false
+   },
+   "8": {
     "state": "supports",
     "why": "The AP story reports Dhillon said she resigned as Civil Rights Division head and, per the excerpt, told Fox News Digital she decided weeks earlier, wanted to return to the private sector, and was not asked to resign; the text gives the day only as 'Thursday.'",
     "host": "kctv5.com",
@@ -9758,6 +9798,14 @@
     "archive": false
    },
    "82": {
+    "state": "unopened",
+    "why": "",
+    "host": "justice.gov",
+    "date": "2026-12-01",
+    "kind": "fact",
+    "archive": false
+   },
+   "83": {
     "state": "supports",
     "why": "The docket shows ECF 171 (Logan), 170 (SIREN and Mi Familia en Accion), 169 (State) and 168 (NAACP/LULAC joinder) filed November 2, with motions set for hearing November 13, and no entry after ECF 153 disposing of DOJ's injunction-pending-appeal application.",
     "host": "courtlistener.com",
@@ -9765,7 +9813,7 @@
     "kind": "fact",
     "archive": false
    },
-   "83": {
+   "84": {
     "state": "partly",
     "why": "The tracker supports the Trujillo/CHIRLA preliminary injunction with the quoted language and the Ninth Circuit's divided stay of Thompson's TRO followed by en banc grant and vacatur, but the provided text is truncated before any DSCC v. Trump entry, so that part cannot be checked.",
     "host": "justsecurity.org",
@@ -9773,7 +9821,7 @@
     "kind": "fact",
     "archive": false
    },
-   "84": {
+   "85": {
     "state": "supports",
     "why": "Democracy Docket reports the 2-1 panel of Bea and Callahan pausing Thompson's order with Murguia dissenting, and that hours later a majority of all Ninth Circuit judges voted to vacate the panel ruling and consider DOJ's stay bid.",
     "host": "democracydocket.com",
@@ -9781,7 +9829,7 @@
     "kind": "fact",
     "archive": false
    },
-   "85": {
+   "86": {
     "state": "supports",
     "why": "The docket lists ECF 13 as an amended complaint naming DOJ and Todd W. Blanche, and ECF 30 granting the TRO/stay/PI motion on Nov 2 with ECF 31 as the memorandum opinion.",
     "host": "courtlistener.com",
@@ -9789,7 +9837,7 @@
     "kind": "fact",
     "archive": false
    },
-   "86": {
+   "87": {
     "state": "partly",
     "why": "The en banc reinstatement order, the panel's 'core Executive functions' language, the concurrence quote attributed to Judge Miller, and the Murguia dissent (joined by Gould, Owens, H.A. Thomas and Desai) with 'These two decisions cannot be reconciled' all appear; however, the provided text never shows Judge Bennett joining Miller's concurrence, so that attribution is unverified.",
     "host": "democracydocket.com",
@@ -9797,7 +9845,7 @@
     "kind": "fact",
     "archive": false
    },
-   "87": {
+   "88": {
     "state": "supports",
     "why": "The article reports the 6-5 vote by an 11-judge en banc panel pausing Judge Thompson's order on criminal-penalty threats, issued in the middle of Election Day, followed by a super en banc request that could entail all 29 active judges.",
     "host": "democracydocket.com",
@@ -9805,7 +9853,7 @@
     "kind": "fact",
     "archive": false
    },
-   "88": {
+   "89": {
     "state": "supports",
     "why": "The Leagle excerpt of the November 3, 2026 Ninth Circuit order in No. 26-7303 contains the quoted sentence verbatim.",
     "host": "leagle.com",
@@ -9813,7 +9861,7 @@
     "kind": "fact",
     "archive": false
    },
-   "89": {
+   "90": {
     "state": "supports",
     "why": "The tracker's SEIU v. DOJ entry (No. 3:26-cv-12800-TLT, Judge Trina L. Thompson) contains this Nov. 4, 2026 status line verbatim.",
     "host": "justsecurity.org",
@@ -9821,7 +9869,7 @@
     "kind": "fact",
     "archive": false
    },
-   "90": {
+   "91": {
     "state": "supports",
     "why": "The CNN article published Nov 5, 2026 states Dhillon resigned as head of the Civil Rights Division and that Attorney General Todd Blanche announced the resignation in a social media post.",
     "host": "cnn.com",
@@ -9829,7 +9877,7 @@
     "kind": "fact",
     "archive": false
    },
-   "91": {
+   "92": {
     "state": "supports",
     "why": "The ECF 180 notice, filed November 6, 2026 before Judge Carter with Blanche and McCotter in the signature block, contains all four quoted passages (the e-signature itself is AUSA Hamill's).",
     "host": "storage.courtlistener.com",
@@ -9837,7 +9885,7 @@
     "kind": "fact",
     "archive": false
    },
-   "92": {
+   "93": {
     "state": "supports",
     "why": "Document 79, filed 11/06/26 in No. 3:26-cv-12800-TLT, is the plaintiffs' notice of voluntary dismissal without prejudice under Rule 41(a)(1)(A)(i), and it contains the quoted language.",
     "host": "courthousenews.com",
@@ -9845,7 +9893,7 @@
     "kind": "fact",
     "archive": false
    },
-   "93": {
+   "94": {
     "state": "supports",
     "why": "The docket shows the November 3 minute order denying the motion to strike and show cause with the quoted sentence, the $1.00 bond deposit on November 3, and no government notice of appeal through the November 3 entries.",
     "host": "courtlistener.com",
@@ -9853,11 +9901,27 @@
     "kind": "fact",
     "archive": false
    },
-   "94": {
+   "95": {
     "state": "supports",
     "why": "The Democracy Docket text reports Judge Andrews agreeing with the Sixth Circuit on the third-party-documents reading of the demand provision, and states this was the last DOJ suit ruled on, with DOJ winning none and Hawaii and Idaho stayed pending the 9th Circuit; the byline and date are not shown in the extracted text but nothing contradicts them.",
     "host": "democracydocket.com",
     "date": "2026-11-15",
+    "kind": "fact",
+    "archive": false
+   },
+   "96": {
+    "state": "supports",
+    "why": "Judge Carter's November 10, 2026 civil minutes (Doc. 181) contain the quoted sentence, declare the November 13 hearing moot and vacated after DOJ's withdrawal, and close the case.",
+    "host": "storage.courtlistener.com",
+    "date": "2026-12-01",
+    "kind": "fact",
+    "archive": false
+   },
+   "97": {
+    "state": "supports",
+    "why": "The Ninth Circuit order (Bennett, Bumatay, Sanchez), filed as Doc. 183 on 11/18/26, grants the Rule 42(b) dismissal, notes appellees' consent while reserving costs and fees, and states it serves as the mandate.",
+    "host": "storage.courtlistener.com",
+    "date": "2026-12-01",
     "kind": "fact",
     "archive": false
    }
@@ -12360,6 +12424,30 @@
     "why": "The Reuters report via The Star covers the Pittsburgh filing, relief sought, the two-drone allegation with burns to two of 16 crew, the U.S. claim of no information on this and two other vessels, and the Post's August CIA-program report.",
     "host": "thestar.com.my",
     "date": "2026-11-20",
+    "kind": "fact",
+    "archive": false
+   },
+   "29": {
+    "state": "supports",
+    "why": "ndaa.ai states as of November 28, 2026 the bill is not law, gives the House 216-212 passage on July 22, the failed 50-46 Senate cloture on July 14 with no action since, and ongoing leader negotiations with no compromise text released.",
+    "host": "ndaa.ai",
+    "date": "2026-12-01",
+    "kind": "fact",
+    "archive": false
+   },
+   "30": {
+    "state": "supports",
+    "why": "BNO reports the SOUTHCOM-attributed Monday (November 30) strike killing six 'narco-terrorists', a tally of 73 deadly strikes on 74 boats (23 Caribbean, 50 eastern Pacific), 234 killed and 15 missing or presumed dead, and the prior October 27 strike killing five.",
+    "host": "bnonews.com",
+    "date": "2026-12-01",
+    "kind": "fact",
+    "archive": false
+   },
+   "31": {
+    "state": "supports",
+    "why": "The Newsmax article on Yahoo says it was SOUTHCOM's first publicly announced strike since Oct. 27, killed all six aboard, that no public evidence of drugs was provided, and gives the Just Security-based totals of 73 strikes and 249 killed or presumed dead including 23 missing.",
+    "host": "yahoo.com",
+    "date": "2026-12-01",
     "kind": "fact",
     "archive": false
    }
@@ -15526,6 +15614,22 @@
     "date": "2026-11-17",
     "kind": "fact",
     "archive": false
+   },
+   "5": {
+    "state": "unopened",
+    "why": "",
+    "host": "govinfo.gov",
+    "date": "2026-12-01",
+    "kind": "fact",
+    "archive": false
+   },
+   "6": {
+    "state": "supports",
+    "why": "The October 15, 2026 Wayback capture of the JCS biography lists Spedero as Director, Joint Staff and states he assumed those duties in July 2026.",
+    "host": "web.archive.org",
+    "date": "2026-12-01",
+    "kind": "fact",
+    "archive": false
    }
   },
   "kennedy-niaid-whistleblower-retaliation-2025": {
@@ -16163,13 +16267,21 @@
    },
    "14": {
     "state": "supports",
+    "why": "The ANI piece on NewKerala, dated Nov 14, 2026 and citing CNN, reports Scott's request for Lutnick to testify December 10, 2026, Eichamer's quoted statement, and Scott's quoted letter language.",
+    "host": "newkerala.com",
+    "date": "2026-12-01",
+    "kind": "fact",
+    "archive": false
+   },
+   "15": {
+    "state": "supports",
     "why": "CNBC's text describes the BIS interim final rule closing the third-country data-center leasing loophole, the license requirement for Indonesia, Malaysia, Singapore, Thailand and Brazil, the \"written by and at the direction of\" attribution, and McGuire's quoted remark exactly as claimed.",
     "host": "cnbc.com",
     "date": "2026-11-17",
     "kind": "fact",
     "archive": false
    },
-   "15": {
+   "16": {
     "state": "supports",
     "why": "The CNN text attributes Commerce's resistance to sources and names Bessent, Rubio and Greer as pushing for the rule; it also reports Trump said he has no plans to fire Lutnick and quotes his \"he might have delayed it\" remark verbatim.",
     "host": "cnn.com",
@@ -16177,7 +16289,7 @@
     "kind": "fact",
     "archive": false
    },
-   "16": {
+   "17": {
     "state": "supports",
     "why": "The NZ Herald text (citing the Post) contains the former-official account of three directives and Lutnick's resistance, the line that Commerce did not respond to the Post's requests for comment, and Nvidia's statement that the Megaspeed diversion allegations were investigated and debunked.",
     "host": "nzherald.co.nz",
@@ -16185,7 +16297,7 @@
     "kind": "fact",
     "archive": false
    },
-   "17": {
+   "18": {
     "state": "supports",
     "why": "The November 16, 2026 joint Commerce/Justice statement contains each quoted passage: the 2024 Commerce investigation, the May 2025 records request to Nvidia, Nvidia's June 2025 'no sell' listing, the June 2025 BIS/Singapore end-use check and interview of Alice Huang, DOJ taking the lead role, and credit to 'the excellent work of the Department of Commerce under Secretary Howard Lutnick.'",
     "host": "justice.gov",
@@ -16193,7 +16305,7 @@
     "kind": "fact",
     "archive": false
    },
-   "18": {
+   "19": {
     "state": "partly",
     "why": "The November 17, 2026 letter to Brandon Lutnick, signed by Raskin and Meeks as ranking members and by Kamlager-Dove, contains all three quoted passages verbatim and asks for documents 'no later than 5:00 p.m. on December 1, 2026'; however, the provided text elides part of the numbered request list, and no visible passage asks for every Cantor Nvidia trade since January 1, 2024, so that detail cannot be confirmed.",
     "host": "democrats-judiciary.house.gov",
@@ -16201,7 +16313,7 @@
     "kind": "fact",
     "archive": false
    },
-   "19": {
+   "20": {
     "state": "supports",
     "why": "The CNBC article reports the Raskin/Meeks/Kamlager-Dove letter, Mast's letter to Under Secretary Kessler about possible chip smuggling by Megaspeed and Speedmatrix, the line that there is no known evidence of the sons' insider knowledge, and Cantor's statement calling the letter 'inaccurate' with the quoted swaps language, all as claimed; the extracted text does not itself show a publication date.",
     "host": "cnbc.com",
@@ -16209,7 +16321,7 @@
     "kind": "fact",
     "archive": false
    },
-   "20": {
+   "21": {
     "state": "supports",
     "why": "The MS NOW article dated Nov. 18, 2026 describes Raskin and Meeks as 'the incoming chairmen of the House Judiciary and Foreign Affairs Committee' who led the letter, quotes the 'significant conflicts of interests' allegation and the Cantor spokesperson's 'claims in the letter are inaccurate', and reports Tim Scott's request that Lutnick and Huang testify.",
     "host": "ms.now",
@@ -16217,7 +16329,15 @@
     "kind": "fact",
     "archive": false
    },
-   "21": {
+   "22": {
+    "state": "supports",
+    "why": "The November 19, 2026 letter signed by Kamlager-Dove and Meeks cites the NYT report on Nvidia's general counsel and Kessler, contains the quoted 'full accounting' language, asks the listed questions (halt, DOJ transfer, Lutnick communications), and sets a December 1st 2026 deadline.",
+    "host": "democrats-foreignaffairs.house.gov",
+    "date": "2026-12-01",
+    "kind": "fact",
+    "archive": false
+   },
+   "23": {
     "state": "supports",
     "why": "The CNBC article states Huang resigned Nov. 12 after reports of an affair with Alice Huang, described in the quoted words; quotes Trump that the board asked for guarantees and 'we gave them assurances, at least with everything we know'; and states Commerce added Megaspeed to a trade blacklist later Monday. Reinstatement by the board is stated in the Key Points.",
     "host": "cnbc.com",
@@ -16225,7 +16345,7 @@
     "kind": "fact",
     "archive": false
    },
-   "22": {
+   "24": {
     "state": "partly",
     "why": "The rule text confirms the BIS final rule adding 7 entities (including the named Megaspeed entities), the quoted rationale, the all-items license requirement with presumption of denial, ERC decision with Commerce as chair, and scheduled publication on 2026-11-25; however, the effective date is a placeholder '[INSERT DATE OF PUBLIC INSPECTION IN THE FEDERAL REGISTER]', so the text does not itself confirm a November 23, 2026 filing/effective date.",
     "host": "public-inspection.federalregister.gov",
@@ -24570,6 +24690,14 @@
     "why": "The November 18, 2026 opposition's introduction opens with 'Access to the White House is a privilege, not a right,' says the request 'is foreclosed as a matter of law' under the AP v. Budowich stay decision, contains the quoted viewpoint-discrimination sentence, and argues equity and law of the case bar relief because plaintiffs 'withdrew their request for this relief.'",
     "host": "storage.courtlistener.com",
     "date": "2026-11-20",
+    "kind": "fact",
+    "archive": false
+   },
+   "40": {
+    "state": "partly",
+    "why": "The truncated order text confirms the venue/transfer finding, the 'predominantly developed, adopted and implemented in Washington, D.C.' reasoning, the witness-convenience finding, and the PI motion against only Cheung, Curran and Miller; the 'no meaningful relation to S.D.N.Y.' quote and the decretal transfer language are not in the extracted text.",
+    "host": "cdn.knightcolumbia.org",
+    "date": "2026-12-01",
     "kind": "fact",
     "archive": false
    }
