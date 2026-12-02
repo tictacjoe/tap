@@ -93,7 +93,7 @@ const figuresOnly = (block) => (block && Array.isArray(block.figures))
 const blanks = (list) => (Array.isArray(list) ? list.map(() => ({})) : undefined);
 const headlineOf = (e) => e.narrative_override && e.narrative_override.headline;
 
-const COMMON = ["id", "glance", "status_stage", "date_of_action", "date_added", "last_verified", "last_substantive_update"];
+const COMMON = ["id", "glance", "status_stage", "date_of_action", "date_added", "last_verified", "last_substantive_update", "started", "responsible"];
 const TITLE = { prosecution: "official", deregulation: "rule_name", govservices: "title", trumpfamily: "title", dai: "title" };
 
 function projectEntry(trackerKey, e) {
