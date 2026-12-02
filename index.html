@@ -4005,6 +4005,7 @@ function reportingFeedCount() {
 }
 
 function renderHeadlinesView(appendOnly) {
+  if (!appendOnly) dropCardFullscreen();
   const container = document.getElementById("headlines-view");
   const countEl = document.getElementById("headlines-count");
   let items = buildHeadlineItems();
@@ -7617,10 +7618,13 @@ function openCardFullscreen(card) {
   back.textContent = "← Back to list";
   back.addEventListener("click", leaveCardFullscreen);
   card.prepend(back);
-  const state = { type: "cardfull", tracker: card.dataset.tracker, id: card.dataset.entryId };
-  // Forward onto a cardfull step reopens the card here: replace, don't stack.
   const cur = history.state;
-  if (cur && cur.type === "cardfull" && cur.id === state.id) history.replaceState(state, "", location.href);
+  const onStep = !!(cur && cur.type === "cardfull");
+  // `base` is the view state under the step(s), put back by dropCardFullscreen().
+  const state = { type: "cardfull", tracker: card.dataset.tracker, id: card.dataset.entryId,
+    base: onStep ? cur.base : cur };
+  // Forward onto a cardfull step reopens the card here: replace, don't stack.
+  if (onStep && cur.id === state.id) history.replaceState(state, "", location.href);
   else history.pushState(state, "", location.href);
   card.scrollTop = 0;
   back.focus({ preventScroll: true });
@@ -7639,6 +7643,25 @@ function closeCardFullscreen() {
   window.scrollTo(0, Number(card.dataset.listScroll) || 0);
   if (head && card.isConnected) head.focus({ preventScroll: true });
   return true;
+}
+
+// A list re-render (renderDispatch, renderEntries, renderHeadlinesView;
+// e.g. the guided tour's group-mode step) is about to detach the
+// full-screen card: close it first so the page is never left with
+// body overflow hidden and no overlay (review fix, 2026-12-02). History
+// can't drop the pushed cardfull step, so after the caller's synchronous
+// code (the full-entries merge reopens the same card right away, reusing
+// the step), a step still on top with no card open is
+// replaced by the state it was pushed over: Back and Forward then
+// re-apply that view instead of reopening a card the list dropped.
+function dropCardFullscreen() {
+  if (!closeCardFullscreen()) return;
+  queueMicrotask(() => {
+    const st = history.state;
+    if (st && st.type === "cardfull" && !document.querySelector(".entry.card-fullscreen")) {
+      history.replaceState(st.base === undefined ? null : st.base, "", location.href);
+    }
+  });
 }
 
 // Every user close (button, Escape, head toggle): step Back over our own
@@ -8334,6 +8357,7 @@ function renderGroupedEntries(entries, cfg, container, keyFn, sortGroups, cardOp
 }
 
 function renderEntries() {
+  dropCardFullscreen();
   const cfg = TRACKERS[activeTracker];
   const container = document.getElementById("entries");
   const countEl = document.getElementById("count");
@@ -8686,9 +8710,6 @@ function goToTrackerHome(key) {
   searchTerm = "";
   document.getElementById("search").value = "";
   document.getElementById("filter").value = "";
-  // A related-entry jump from a phone full-screen card redraws the list
-  // under it: drop the overlay first (no history step; Back still works).
-  closeCardFullscreen();
   renderDispatch();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -9393,6 +9414,7 @@ function bindIllegalityRows(root) {
    showing both search modes active at once would be confusing about
    which one is actually filtering what's on screen. */
 function renderDispatch() {
+  dropCardFullscreen();
   const term = document.getElementById("global-search").value.trim();
   const useRegex = document.getElementById("global-regex").checked;
   const useOneLiners = document.getElementById("global-oneliner").checked;

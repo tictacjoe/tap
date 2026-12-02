@@ -740,3 +740,49 @@ def test_old_layout_phone_stays_in_place(browser, site_url):
     assert page.locator("#entries .entry.open").count() == 1
     assert page.locator(".card-fullscreen, .card-back").count() == 0
     page.context.close()
+
+
+# --- Phase 3 task 3 review fix: a list re-render drops full screen -------------------
+
+def _scrolls(page):
+    page.evaluate("window.scrollTo(0, 0)")
+    page.evaluate("window.scrollBy(0, 300)")
+    page.wait_for_timeout(100)
+    return page.evaluate("scrollY") > 0
+
+
+def _assert_dropped(page):
+    assert page.locator(".card-fullscreen, .card-back").count() == 0
+    assert not page.evaluate("document.body.classList.contains('card-fullscreen-open')")
+    # The pushed step is put back to the state under it, so Back isn't dead.
+    assert page.evaluate("history.state && history.state.type") != "cardfull"
+    assert _scrolls(page)
+
+
+def test_group_mode_rerender_drops_full_screen(browser, site_url):
+    # The guided tour's Cabinet-Level steps: open the first entry, then
+    # "List by Individual" changes #group-mode, which calls renderEntries().
+    page = _phone_tab(browser, site_url, key="prosecution")
+    page.evaluate("openEntryCard(document.querySelector('#entries .entry'))")
+    page.wait_for_timeout(600)
+    assert _full_screen_state(page)["open"]
+    page.evaluate("""() => { const g = document.getElementById('group-mode');
+      g.value = 'individual'; g.dispatchEvent(new Event('change', {bubbles: true})); }""")
+    page.wait_for_timeout(500)
+    _assert_dropped(page)
+    page.context.close()
+
+
+def test_render_entries_drops_full_screen(browser, site_url):
+    page = _phone_tab(browser, site_url)
+    _tap_card(page)
+    assert _full_screen_state(page)["open"]
+    page.evaluate("renderEntries()")
+    page.wait_for_timeout(300)
+    _assert_dropped(page)
+    # Back now leaves the dropped step for the page underneath, still on the site.
+    page.go_back()
+    page.wait_for_timeout(400)
+    assert page.url.startswith(site_url) and "cards=1" in page.url
+    assert page.locator(".card-fullscreen").count() == 0
+    page.context.close()
