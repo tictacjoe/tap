@@ -149,7 +149,7 @@ function siteIndexedWholeFields() {
 
 // Keys every tracker's signature already covers (indexedFieldsSignature's fixed part).
 const SIGNATURE_KEYS = ["id", "glance", "status_stage", "date_of_action", "date_added", "last_verified",
-  "last_substantive_update", "narrative_override", "section_summaries"];
+  "last_substantive_update", "started", "responsible", "narrative_override", "section_summaries"];
 const TITLE_KEYS = { prosecution: "official", deregulation: "rule_name", govservices: "title", trumpfamily: "title", dai: "title" };
 // Keys projected partially (blanked, trimmed, or only some entries): deliberately
 // not in the signature.

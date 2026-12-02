@@ -9509,7 +9509,7 @@ function indexedFieldsSignature(trackerKey, e) {
   const ss = e.section_summaries || {};
   return JSON.stringify([
     e.id, e[TRACKERS[trackerKey].titleField], e.glance, e.status_stage, e.date_of_action, e.date_added,
-    e.last_verified, e.last_substantive_update,
+    e.last_verified, e.last_substantive_update, e.started, e.responsible,
     e.narrative_override && e.narrative_override.headline, ss.what_changed, ss.incident_summary,
   ].concat((INDEXED_WHOLE_FIELDS[trackerKey] || []).map(k => e[k])));
 }
