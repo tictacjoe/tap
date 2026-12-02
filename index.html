@@ -3875,6 +3875,10 @@ function renderHeadlinesView(appendOnly) {
     if (headlinesStatusFilter && headlinesStatusFilterOn()) {
       items = items.filter(i => i.statusStage === headlinesStatusFilter);
     }
+    if (CARDS_ON) {
+      renderHeadlinesCards(items, appendOnly, container, countEl);
+      return;
+    }
   }
 
   const todayNum = todayDateNum();
@@ -3901,9 +3905,7 @@ function renderHeadlinesView(appendOnly) {
   const toRender = items.slice(0, headlinesRenderLimit);
   const remaining = items.length - toRender.length;
 
-  countEl.textContent = remaining > 0
-    ? toRender.length + " shown of " + items.length + " records — sort or filter to narrow further, or load more below"
-    : items.length + " record(s)";
+  showHeadlinesCount(countEl, toRender.length, items.length);
 
   const alreadyRendered = appendOnly ? container.children.length : 0;
   const newlyRendered = toRender.slice(alreadyRendered);
@@ -3935,6 +3937,16 @@ function renderHeadlinesView(appendOnly) {
   container.appendChild(frag);
   newTextSpans.forEach(fitHeadlineRowText);
 
+  showHeadlinesLoadMore(remaining);
+}
+
+function showHeadlinesCount(countEl, shown, total) {
+  countEl.textContent = shown < total
+    ? shown + " shown of " + total + " records — sort or filter to narrow further, or load more below"
+    : total + " record(s)";
+}
+
+function showHeadlinesLoadMore(remaining) {
   const loadMoreRow = document.getElementById("headlines-load-more-row");
   const loadMoreBtn = document.getElementById("headlines-load-more-btn");
   if (remaining > 0) {
@@ -3943,7 +3955,35 @@ function renderHeadlinesView(appendOnly) {
   } else {
     loadMoreRow.style.display = "none";
   }
+}
 
+/* Records "TAP entries" feed as cards (?cards=1, cards redesign phase 2).
+   items have already been through the feed's filters (since-2025, tracker,
+   status). Each item is mapped back to its entry (by id) so the card shows
+   and sorts on the entry itself, under the shared card sort. appendOnly
+   (load more) adds the next cards after the ones already drawn. */
+function renderHeadlinesCards(items, appendOnly, container, countEl) {
+  const byId = {};
+  const pairs = [];
+  items.forEach(i => {
+    if (!byId[i.tracker]) byId[i.tracker] = new Map(TRACKERS[i.tracker].data.map(e => [e.id, e]));
+    const entry = byId[i.tracker].get(i.id);
+    if (entry) pairs.push({ entry, cfg: TRACKERS[i.tracker] });
+  });
+  pairs.sort(compareCards);
+  const toRender = pairs.slice(0, headlinesRenderLimit);
+  showHeadlinesCount(countEl, toRender.length, pairs.length);
+  const already = appendOnly ? container.querySelectorAll(".entry-cardmode").length : 0;
+  if (!appendOnly) {
+    container.innerHTML = "";
+    container.appendChild(buildCardSortBar(() => renderHeadlinesView()));
+  }
+  const frag = document.createDocumentFragment();
+  toRender.slice(already).forEach(p => {
+    frag.appendChild(buildEntryCard(p.entry, p.cfg, "", null, "", false, { card: true }));
+  });
+  container.appendChild(frag);
+  showHeadlinesLoadMore(pairs.length - toRender.length);
 }
 
 /* Records/Headlines has no URL or history footprint of its own -- every
@@ -3965,6 +4005,7 @@ function captureHeadlinesSnapshot() {
     subFilter: headlinesSubFilter,
     statusFilter: headlinesStatusFilter,
     renderLimit: headlinesRenderLimit,
+    cardSort: { ...cardSort },
     scrollY: window.scrollY,
   };
 }
@@ -3976,6 +4017,7 @@ function restoreHeadlinesSnapshot(snap) {
   headlinesSubFilter = snap.subFilter;
   headlinesStatusFilter = snap.statusFilter || "";
   headlinesRenderLimit = snap.renderLimit;
+  if (snap.cardSort && CARD_SORTS[snap.cardSort.key]) cardSort = { ...snap.cardSort };
   activeTracker = "headlines";
   document.getElementById("global-search").value = "";
   renderDispatch();
@@ -3993,6 +4035,8 @@ function renderHeadlinesControls() {
     '<option value="updated-desc">Recently updated first</option>' +
     '<option value="alpha">Alphabetical</option>';
   sortSel.value = headlinesSortValue;
+  // Card layout: the card sort bar replaces this dropdown on the curated feed.
+  sortSel.style.display = CARDS_ON && headlinesFeed === "curated" ? "none" : "";
 
   // Tab state: the selected tab, and the tracker filter (curated tab only,
   // listing visible curated trackers).

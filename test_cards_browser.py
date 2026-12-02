@@ -203,3 +203,103 @@ def test_reporting_tab_keeps_its_rows_under_the_flag(browser, site_url):
     assert page.locator("#entries .entry-cardmode").count() == 0
     assert page.locator("#entries .card-sort-bar").count() == 0
     page.context.close()
+
+
+# --- Task 5: Records "TAP entries" feed ---------------------------------------
+
+def _open_records(browser, site_url, query="?cards=1"):
+    context = browser.new_context(viewport={"width": 1440, "height": 900})
+    page = context.new_page()
+    _load(page, site_url, query)
+    page.wait_for_selector("#headlines-view .entry-cardmode, #headlines-view .headline-entry", timeout=15000)
+    return page
+
+
+def test_records_feed_is_cards_with_the_sort_row(browser, site_url):
+    page = _open_records(browser, site_url)
+    first = page.evaluate("() => [...document.getElementById('headlines-view').children].slice(0, 2).map(c => c.className)")
+    assert "card-sort-bar" in first[0]
+    assert "entry-cardmode" in first[1]
+    assert page.locator("#headlines-view .headline-entry").count() == 0
+    assert not page.locator("#headlines-sort").is_visible()
+    assert _ordered(_keys(page, "updated", "#headlines-view"), "desc")
+    page.context.close()
+
+
+def _load_all(page):
+    while page.locator("#headlines-load-more-btn").is_visible():
+        page.click("#headlines-load-more-btn")
+        page.wait_for_timeout(200)
+
+
+def test_records_tracker_sort_groups_trackers_a_to_z(browser, site_url):
+    page = _open_records(browser, site_url)
+    _sort(page, "tracker", "#headlines-view")
+    _load_all(page)
+    keys = _keys(page, "tracker", "#headlines-view")
+    assert len(set(keys)) > 1
+    assert _ordered(keys, "asc"), keys[:5]
+    page.context.close()
+
+
+def test_records_status_filter_still_filters_cards(browser, site_url):
+    page = _open_records(browser, site_url)
+    if not page.locator("#headlines-status-filter").is_visible():
+        pytest.skip("status filter not live")
+    page.select_option("#headlines-status-filter", "In court")
+    page.wait_for_timeout(500)
+    lines = page.locator("#headlines-view .entry-cardmode .card-status").all_inner_texts()
+    assert lines and all(t.replace("Status:", "").strip() == "In court" for t in lines)
+    page.context.close()
+
+
+def test_records_keeps_pre_2025_exclusion(browser, site_url):
+    # Records' own rule (renderHeadlinesView): the first ISO date anywhere in
+    # the adapted item's date, so "2023 ... 2025-03" stays in the feed.
+    page = _open_records(browser, site_url)
+    _load_all(page)
+    firsts = page.evaluate("""() => [...document.querySelectorAll('#headlines-view .entry-cardmode')].map(c => {
+      const e = TRACKERS[c.dataset.tracker].data.find(x => x.id === c.dataset.entryId);
+      return extractFirstDate(ROW_ADAPTERS[c.dataset.tracker](e).date);
+    })""")
+    assert firsts and min(firsts) >= 20250101, min(firsts)
+    page.context.close()
+
+
+def test_records_load_more_appends_cards(browser, site_url):
+    page = _open_records(browser, site_url)
+    if not page.locator("#headlines-load-more-btn").is_visible():
+        pytest.skip("everything fits on one page")
+    before = page.locator("#headlines-view .entry-cardmode").count()
+    page.click("#headlines-load-more-btn")
+    page.wait_for_timeout(400)
+    assert page.locator("#headlines-view .entry-cardmode").count() > before
+    assert page.locator("#headlines-view .card-sort-bar").count() == 1
+    assert _ordered(_keys(page, "updated", "#headlines-view"), "desc")
+    page.context.close()
+
+
+def test_records_uncurated_feed_keeps_rows(browser, site_url):
+    page = _open_records(browser, site_url)
+    page.click("#feed-tab-reporting")
+    page.wait_for_timeout(2500)
+    assert page.locator("#headlines-view .entry-cardmode").count() == 0
+    assert page.locator("#headlines-view .card-sort-bar").count() == 0
+    page.context.close()
+
+
+def test_card_sort_survives_tab_switch_and_query(browser, site_url):
+    page = _open_records(browser, site_url)
+    _sort(page, "responsible", "#headlines-view")
+    page.evaluate("goToTrackerHome('govservices')")
+    page.wait_for_timeout(800)
+    assert page.locator('#entries .card-sort[data-sort="responsible"]').get_attribute("aria-pressed") == "true"
+    assert "cards=1" in page.evaluate("location.search")
+    page.context.close()
+
+
+def test_old_records_without_the_flag(browser, site_url):
+    page = _open_records(browser, site_url, query="")
+    assert page.locator("#headlines-view .entry-cardmode").count() == 0
+    assert page.locator("#headlines-view .headline-entry").count() > 0
+    page.context.close()
