@@ -3826,14 +3826,7 @@ function buildHeadlineRow(item, displayDate) {
     // entry and the popstate handler below restores Records from its
     // stamped snapshot, rather than leaving the site.
     // On global search results the visitor's place is the search, not Records.
-    const gTerm = document.getElementById("global-search").value;
-    history.replaceState(gTerm.trim() ? {
-      type: "search",
-      term: gTerm,
-      regex: document.getElementById("global-regex").checked,
-      oneliner: document.getElementById("global-oneliner").checked,
-      scrollY: window.scrollY,
-    } : captureHeadlinesSnapshot(), "", location.href);
+    history.replaceState(captureSearchOrRecordsPlace(true), "", location.href);
     history.pushState({ type: "entry", tracker: item.tracker, id: item.id || null }, "", location.href);
     if (item.id) {
       goToTrackerHome(item.tracker);
@@ -4184,6 +4177,24 @@ function renderHeadlinesCards(items, appendOnly, container, countEl) {
    handler uses (via history.replaceState/pushState) to make Back
    actually return to Records in that state -- see that handler for how
    the two history entries are set up. */
+/* The visitor's place as a history state, for a jump that Back should undo:
+   the global search (term, modes, scroll) when one is active, else the
+   Records snapshot when onRecords, else null. Shared by the Records row
+   jump and card-mode related-entry links. */
+function captureSearchOrRecordsPlace(onRecords) {
+  const gTerm = document.getElementById("global-search").value;
+  if (gTerm.trim()) {
+    return {
+      type: "search",
+      term: gTerm,
+      regex: document.getElementById("global-regex").checked,
+      oneliner: document.getElementById("global-oneliner").checked,
+      scrollY: window.scrollY,
+    };
+  }
+  return onRecords ? captureHeadlinesSnapshot() : null;
+}
+
 function captureHeadlinesSnapshot() {
   return {
     type: "headlines",
@@ -8913,16 +8924,15 @@ function wireRelatedEntryLinks(container) {
         const key = RELATED_TRACKER_FIELD_TO_KEY[a.dataset.tracker];
         const target = key ? resolveEntryTarget(key, a.dataset.id, TRACKERS, MOVED_IDS) : null;
         if (!target) return;
-        const gTerm = document.getElementById("global-search").value;
+        // Otherwise the entry holding the link, but only if it is open: a
+        // coverage tag sits on a closed User Topics card's head, and Back
+        // must not open a card the visitor never opened (the list instead).
         const card = a.closest(".entry");
-        const place = gTerm.trim() ? {
-          type: "search",
-          term: gTerm,
-          regex: document.getElementById("global-regex").checked,
-          oneliner: document.getElementById("global-oneliner").checked,
-          scrollY: window.scrollY,
-        } : activeTracker === "headlines" ? captureHeadlinesSnapshot()
-          : { type: "entry", tracker: activeTracker, id: (card && card.dataset.entryId) || null };
+        const place = captureSearchOrRecordsPlace(activeTracker === "headlines") || {
+          type: "entry",
+          tracker: (card && card.dataset.tracker) || activeTracker,
+          id: (card && card.classList.contains("open") && card.dataset.entryId) || null,
+        };
         // A full-screen card closes here with no history.back(): the replace
         // below overwrites its cardfull step with `place`.
         closeCardFullscreen();

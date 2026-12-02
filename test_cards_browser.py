@@ -891,3 +891,35 @@ def test_phone_back_to_list_after_a_related_link_shows_its_list(browser, site_ur
     full = page.locator(".card-fullscreen")
     assert full.count() == 1 and full.get_attribute("data-entry-id") == RELATED_FROM
     page.context.close()
+
+
+# --- Phase 3 task 4 review fixes: search place, coverage tags --------------------
+
+def test_back_from_a_related_link_restores_the_search(browser, site_url):
+    page = _open_records(browser, site_url)
+    _search(page, "Mail-Entry Rule")
+    card = page.locator(_CURATED + ' .entry-cardmode[data-entry-id="%s"]' % RELATED_FROM)
+    card.locator(".card-head").click()
+    page.wait_for_timeout(1000)
+    _click_related(page, card)
+    assert page.evaluate("activeTracker") == "prosecution"
+    assert page.input_value("#global-search") == ""
+    page.go_back()
+    page.wait_for_timeout(1200)
+    assert page.input_value("#global-search") == "Mail-Entry Rule"
+    assert page.locator(_CURATED + ' .entry-cardmode[data-entry-id="%s"]' % RELATED_FROM).count() == 1
+    page.context.close()
+
+
+def test_coverage_tag_on_a_closed_card_backs_to_the_list(browser, site_url):
+    page = _open_tab(browser, site_url, key="communitytopics")
+    tag = page.locator("#entries .entry:not(.open) .coverage-tag").first
+    assert tag.count() == 1
+    tag.click()
+    page.wait_for_timeout(1000)
+    assert page.evaluate("activeTracker") != "communitytopics"
+    page.go_back()
+    page.wait_for_timeout(1000)
+    assert page.evaluate("activeTracker") == "communitytopics"
+    assert page.locator("#entries .entry.open").count() == 0
+    page.context.close()
