@@ -17,10 +17,10 @@ function region(name) {
 const api = (0, eval)(
   ["escape-html", "tracker-colors", "status-stage", "glance-head", "format-key-event-date", "key-events-rail",
    "illegality-label-text", "opened-entry"].map(region).join("\n") +
-  "\n({ openedSummaryText, buildOpenedTopHtml, buildOpenedTimelineHtml, buildOpenedHarmCardHtml, buildOpenedIllegalityCardHtml, buildKeyEventsRailHtml, escapeHtml, ILLEGALITY_LABEL_TEXT });"
+  "\n({ openedSummaryText, buildOpenedTopHtml, buildOpenedTimelineHtml, buildOpenedHarmCardHtml, buildOpenedIllegalityCardHtml, buildKeyEventsRailHtml, escapeHtml, ILLEGALITY_LABEL_TEXT, relatedLinkHistory });"
 );
 const { openedSummaryText, buildOpenedTopHtml, buildOpenedTimelineHtml, buildOpenedHarmCardHtml,
-  buildOpenedIllegalityCardHtml, buildKeyEventsRailHtml, escapeHtml } = api;
+  buildOpenedIllegalityCardHtml, buildKeyEventsRailHtml, escapeHtml, relatedLinkHistory } = api;
 
 const CFG = { kind: "govservices", glanceEnabled: true, titleField: "title" };
 const hl = t => escapeHtml(t || "");
@@ -98,4 +98,11 @@ test("illegality card lists each law with cite, label, who and why", () => {
 test("text is escaped through hl", () => {
   const e = { ...FULL, glance: { ...FULL.glance, what: "<b>x</b>" } };
   assert.match(buildOpenedTopHtml(e, CFG, hl, ""), /&lt;b&gt;x&lt;\/b&gt;/);
+});
+
+test("relatedLinkHistory returns a replace then a push", () => {
+  assert.deepEqual(relatedLinkHistory({ type: "headlines" }, "#x", "dai", "e1"), [
+    { op: "replace", state: { type: "headlines" }, url: "#x" },
+    { op: "push", state: { type: "entry", tracker: "dai", id: "e1" }, url: "#x" },
+  ]);
 });

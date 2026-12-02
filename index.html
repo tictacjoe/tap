@@ -3672,6 +3672,17 @@ function foldOpenedSections(detailEl) {
     fold.open = !!fold.querySelector("mark");
   });
 }
+
+/* History steps for a related-entry link in card mode (same shape as
+   harmsLinkHistory): stamp the current entry with the visitor's place
+   (Records snapshot, search, or the opened entry), then push the target
+   entry. Back lands on the stamp and the popstate handler restores it. */
+function relatedLinkHistory(place, url, targetKey, targetId) {
+  return [
+    { op: "replace", state: place, url },
+    { op: "push", state: { type: "entry", tracker: targetKey, id: targetId }, url },
+  ];
+}
 /* opened-entry:end */
 
 /* trackerHasStatusStage() is evaluated once per tracker after the data
@@ -7620,11 +7631,18 @@ function openCardFullscreen(card) {
   card.prepend(back);
   const cur = history.state;
   const onStep = !!(cur && cur.type === "cardfull");
+  // A step that just opened this entry (related link, Records row, Harms link,
+  // or Back onto one) becomes the cardfull step itself: one Back then leaves
+  // the entry, with no dead step left between. `over` marks such a step so
+  // popstate restores the state under it instead of only closing the card.
+  const onEntry = !!(cur && cur.type === "entry" && cur.tracker === card.dataset.tracker &&
+    cur.id === card.dataset.entryId);
   // `base` is the view state under the step(s), put back by dropCardFullscreen().
   const state = { type: "cardfull", tracker: card.dataset.tracker, id: card.dataset.entryId,
-    base: onStep ? cur.base : cur };
+    base: onStep ? cur.base : cur, over: onEntry || !!(onStep && cur.id === card.dataset.entryId && cur.over) };
+  card.dataset.overEntry = state.over ? "1" : "";
   // Forward onto a cardfull step reopens the card here: replace, don't stack.
-  if (onStep && cur.id === state.id) history.replaceState(state, "", location.href);
+  if (onEntry || (onStep && cur.id === state.id)) history.replaceState(state, "", location.href);
   else history.pushState(state, "", location.href);
   card.scrollTop = 0;
   back.focus({ preventScroll: true });
@@ -7666,9 +7684,16 @@ function dropCardFullscreen() {
 
 // Every user close (button, Escape, head toggle): step Back over our own
 // cardfull entry so the popstate handler closes the card; close directly
-// only if that step is somehow not the current one.
+// only if that step is somehow not the current one. A step that replaced the
+// entry step opening the card (`over`) has nothing of its own to step back
+// over (Back would leave the list for the previous place): put the entry
+// state back and close here, so the button still shows the list.
 function leaveCardFullscreen() {
-  if (history.state && history.state.type === "cardfull") history.back();
+  const st = history.state;
+  if (st && st.type === "cardfull" && st.over) {
+    closeCardFullscreen();
+    history.replaceState(st.base === undefined ? null : st.base, "", location.href);
+  } else if (st && st.type === "cardfull") history.back();
   else closeCardFullscreen();
 }
 document.addEventListener("keydown", (e) => {
@@ -8881,6 +8906,29 @@ function wireRelatedEntryLinks(container) {
       // without this, clicking the tag would also flip the card open
       // right before navigating away to a different tab.
       e.stopPropagation();
+      if (CARDS_ON) {
+        // Card mode: Back returns to the visitor's place (Records, a search,
+        // or the entry holding this link). Search is checked first, as the
+        // Records row jump does: its results sit over Records.
+        const key = RELATED_TRACKER_FIELD_TO_KEY[a.dataset.tracker];
+        const target = key ? resolveEntryTarget(key, a.dataset.id, TRACKERS, MOVED_IDS) : null;
+        if (!target) return;
+        const gTerm = document.getElementById("global-search").value;
+        const card = a.closest(".entry");
+        const place = gTerm.trim() ? {
+          type: "search",
+          term: gTerm,
+          regex: document.getElementById("global-regex").checked,
+          oneliner: document.getElementById("global-oneliner").checked,
+          scrollY: window.scrollY,
+        } : activeTracker === "headlines" ? captureHeadlinesSnapshot()
+          : { type: "entry", tracker: activeTracker, id: (card && card.dataset.entryId) || null };
+        // A full-screen card closes here with no history.back(): the replace
+        // below overwrites its cardfull step with `place`.
+        closeCardFullscreen();
+        relatedLinkHistory(place, location.href, target.key, a.dataset.id).forEach(step =>
+          step.op === "push" ? history.pushState(step.state, "", step.url) : history.replaceState(step.state, "", step.url));
+      }
       jumpToRelatedEntry(a.dataset.tracker, a.dataset.id);
     });
   });
@@ -9787,8 +9835,12 @@ function renderBrowseChips() {
 // browser's own default navigation take over.
 window.addEventListener("popstate", (e) => {
   // Back from a phone full-screen card (its button or the phone's Back):
-  // close it over the untouched list and stop.
-  if (closeCardFullscreen()) return;
+  // close it over the untouched list and stop. A card whose step replaced
+  // the entry step that opened it (openCardFullscreen's `over`) instead
+  // goes on to restore the state under it, as Back from that entry would.
+  const fullCard = document.querySelector(".entry.card-fullscreen");
+  const over = !!fullCard && fullCard.dataset.overEntry === "1";
+  if (closeCardFullscreen() && !over) return;
   if (!e.state) return;
   if (e.state.type === "cardfull") {
     // Forward onto a full-screen step: reopen that entry.

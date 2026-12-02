@@ -786,3 +786,108 @@ def test_render_entries_drops_full_screen(browser, site_url):
     assert page.url.startswith(site_url) and "cards=1" in page.url
     assert page.locator(".card-fullscreen").count() == 0
     page.context.close()
+
+
+# --- Phase 3 task 4: related-entry links add a history step -------------------------
+
+# A Government Service Redirection entry whose story links (cause_references)
+# to a Cabinet-Level Accountability entry.
+RELATED_FROM = "cbp-mail-rule-personal-prescription-imports-2026"
+RELATED_TO = "trump-mfn-drug-pricing-claims-2026"
+
+
+def _open_related_source(page):
+    """Open RELATED_FROM by tapping/clicking its head; return the card."""
+    page.evaluate("ensureFullEntries('govservices')")
+    page.wait_for_timeout(800)
+    card = page.locator('#entries .entry-cardmode[data-entry-id="%s"]' % RELATED_FROM)
+    card.scroll_into_view_if_needed()
+    card.locator(".card-head").click()
+    page.wait_for_timeout(800)
+    return card
+
+
+def _click_related(page, card):
+    link = card.locator('.related-entry-link[data-id="%s"]' % RELATED_TO).first
+    # The link may sit in a folded section: open its folds first.
+    link.evaluate("a => { for (let d = a.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; }")
+    link.click()
+    page.wait_for_timeout(1000)
+
+
+def _opened_ids(page):
+    return page.evaluate("[...document.querySelectorAll('#entries .entry.open')].map(c => c.dataset.entryId)")
+
+
+def test_back_from_a_related_link_returns_to_the_entry(browser, site_url):
+    page = _open_tab(browser, site_url)
+    card = _open_related_source(page)
+    assert RELATED_FROM in _opened_ids(page)
+    _click_related(page, card)
+    assert page.evaluate("activeTracker") == "prosecution"
+    assert RELATED_TO in _opened_ids(page)
+    page.go_back()
+    page.wait_for_timeout(1000)
+    assert page.evaluate("activeTracker") == "govservices"
+    assert RELATED_FROM in _opened_ids(page)
+    assert "cards=1" in page.url and page.url.startswith(site_url)
+    page.context.close()
+
+
+def test_phone_back_from_a_related_link_reopens_the_entry_full_screen(browser, site_url):
+    page = _phone_tab(browser, site_url)
+    card = _open_related_source(page)
+    assert _full_screen_state(page)["open"]
+    _click_related(page, card)
+    full = page.locator(".card-fullscreen")
+    assert full.count() == 1 and full.get_attribute("data-entry-id") == RELATED_TO
+    # One Back: the first entry, full screen again.
+    page.go_back()
+    page.wait_for_timeout(1000)
+    assert page.evaluate("activeTracker") == "govservices"
+    full = page.locator(".card-fullscreen")
+    assert full.count() == 1 and full.get_attribute("data-entry-id") == RELATED_FROM
+    assert _full_screen_state(page)["covers"]
+    # Back again: the list, nothing full screen, still on the site.
+    page.go_back()
+    page.wait_for_timeout(800)
+    assert page.locator(".card-fullscreen").count() == 0
+    assert not page.evaluate("document.body.classList.contains('card-fullscreen-open')")
+    assert page.url.startswith(site_url) and "cards=1" in page.url
+    assert page.evaluate("activeTracker") == "govservices"
+    assert page.locator("#entries .entry-cardmode").first.is_visible()
+    page.context.close()
+
+
+def test_related_link_without_the_flag_adds_no_step(browser, site_url):
+    page = _open_tab(browser, site_url, query="")
+    page.evaluate("ensureFullEntries('govservices')")
+    page.wait_for_timeout(800)
+    n = page.evaluate("history.length")
+    page.evaluate("openCardById('%s')" % RELATED_FROM)
+    page.wait_for_timeout(800)
+    link = page.locator('#entries .entry.open .related-entry-link[data-id="%s"]' % RELATED_TO).first
+    link.evaluate("a => { for (let d = a.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; }")
+    link.click()
+    page.wait_for_timeout(800)
+    assert page.evaluate("activeTracker") == "prosecution"
+    assert page.evaluate("history.length") == n
+    page.context.close()
+
+
+def test_phone_back_to_list_after_a_related_link_shows_its_list(browser, site_url):
+    page = _phone_tab(browser, site_url)
+    card = _open_related_source(page)
+    _click_related(page, card)
+    page.locator(".card-fullscreen .card-back").click()
+    page.wait_for_timeout(600)
+    # The button closes to the target's list, leaving no cardfull step.
+    assert page.locator(".card-fullscreen").count() == 0
+    assert page.evaluate("activeTracker") == "prosecution"
+    assert page.evaluate("history.state && history.state.type") == "entry"
+    # Back then reopens the first entry full screen.
+    page.go_back()
+    page.wait_for_timeout(1000)
+    full = page.locator(".card-fullscreen")
+    assert full.count() == 1 and full.get_attribute("data-entry-id") == RELATED_FROM
+    page.context.close()
