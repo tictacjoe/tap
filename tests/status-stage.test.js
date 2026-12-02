@@ -22,8 +22,8 @@ const region = extractRegion(source, "status-stage");
 // The group-by sort lives in its own marker region; it needs STATUS_STAGES.
 const groupRegion = extractRegion(source, "status-stage-group");
 const { STATUS_STAGES, statusPillHtml, trackerHasStatusStage, stageOrCategory,
-        statusStageGroupKey, sortGroupsByStatusStage } = (0, eval)(
-  `${region}\n${groupRegion}\n({ STATUS_STAGES, statusPillHtml, trackerHasStatusStage, stageOrCategory, statusStageGroupKey, sortGroupsByStatusStage });`
+        statusStageGroupKey, sortGroupsByStatusStage, statusKeyHtml } = (0, eval)(
+  `${region}\n${groupRegion}\n({ STATUS_STAGES, statusPillHtml, trackerHasStatusStage, stageOrCategory, statusStageGroupKey, sortGroupsByStatusStage, statusKeyHtml });`
 );
 
 // Text a reader sees: tags (and their attributes) removed.
@@ -136,4 +136,29 @@ test("compact pills at 600px", () => {
   assert.ok(m, "useCompactPills not found");
   assert.ok(m[0].includes("(max-width: 600px)"));
   assert.ok(!m[0].includes("480px"));
+});
+
+// Status key (2026-12-02): both terms per stage; CSS shows the short word at
+// phone width (the key's HTML is cached, so the switch must be CSS) and
+// spreads the key over three columns on wider screens.
+test("status key carries full and short term per stage", () => {
+  const html = statusKeyHtml();
+  STATUS_STAGES.forEach(s => {
+    assert.ok(html.includes('<span class="status-key-full">' + s.name + '</span>'), s.name);
+    assert.ok(html.includes('<span class="status-key-short">' + s.short + '</span>'), s.short);
+  });
+  assert.ok(html.endsWith('Each entry shows the first that applies, in this order.</span>'));
+});
+
+test("status key CSS: short term on phone, three columns above", () => {
+  const css = source.slice(0, source.indexOf("</style>"));
+  assert.ok(/\.status-key-short\s*\{\s*display:\s*none;?\s*\}/.test(css), "short hidden by default");
+  assert.ok(/\.status-key\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)/.test(css), "three columns");
+  assert.ok(/\.status-key-label,\s*\.status-key-note\s*\{[^}]*grid-column:\s*1 \/ -1/.test(css), "label and note span the row");
+  const m = css.match(/\/\* status-key-phone \*\/\s*@media \(max-width: 600px\)\s*\{([\s\S]*?)\n  \}/);
+  assert.ok(m, "phone media block not found");
+  assert.ok(/\.status-key-full\s*\{\s*display:\s*none/.test(m[1]));
+  assert.ok(/\.status-key-short\s*\{\s*display:\s*inline/.test(m[1]));
+  assert.ok(/\.status-key\s*\{\s*grid-template-columns:\s*minmax\(0, 1fr\)/.test(m[1]));
+  assert.ok(!css.includes("minmax(0, max-content)"), "old one-column rule removed");
 });

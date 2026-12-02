@@ -1531,12 +1531,25 @@
   /* Status key above the result count (2026-11-20): plain text, tight. */
   .status-key { margin: 0 0 0.5rem; font-size: 0.72rem; line-height: 1.45; color: var(--ink-soft); }
   .status-key[hidden] { display: none; }
-  /* One column, plain text (Joe, 2026-11-20 rev 2): no symbols, no
-     stage colors, "Name - meaning" one per line in priority order. */
-  .status-key { display: grid; grid-template-columns: minmax(0, max-content); gap: 0.05rem 0; }
+  /* Plain text (Joe, 2026-11-20 rev 2): no symbols, no stage colors,
+     "Name - meaning" in priority order. Spread over three columns, read
+     across (Joe, 2026-12-02: "isn't so crowded on the left"); the label
+     and closing note span the row. */
+  .status-key { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 1.25rem; row-gap: 0.05rem; }
+  .status-key-label, .status-key-note { grid-column: 1 / -1; }
   .status-key-label { font-family: ui-monospace, monospace; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-faint); }
   .status-key-name { font-weight: bold; }
   .status-key-note { color: var(--ink-faint); }
+  .status-key-short { display: none; }
+  /* status-key-phone */
+  @media (max-width: 600px) {
+    /* One column at phone width, naming each stage by the same short word
+       the phone row pills show (2026-12-02). CSS, not JS, because the
+       key's HTML is built once and cached (updateStatusKey). */
+    .status-key { grid-template-columns: minmax(0, 1fr); }
+    .status-key-full { display: none; }
+    .status-key-short { display: inline; }
+  }
   .entry-title > .status-pill { margin-right: 0.5rem; }
   .oneliner-text > .status-pill { margin-right: 0.4rem; }
   .headline-row-text {
@@ -3264,12 +3277,14 @@ function stageOrCategory(entry, cfg) {
   return cfg && cfg.statusStageLive ? entry.status_stage : entry.status_category;
 }
 /* Status key (Joe, 2026-11-20: "just text and tighter"; rev 2: no icons
-   or colors, a hyphen between term and meaning, one column): plain text
-   above the result count wherever pills appear, one stage per line. */
+   or colors, a hyphen between term and meaning): plain text above the
+   result count wherever pills appear. Each term carries the full name and
+   the phone short word; CSS shows one (2026-12-02). */
 function statusKeyHtml() {
   return '<span class="status-key-label">Status key:</span> ' +
     STATUS_STAGES.map(s =>
-      '<span class="status-key-item"><span class="status-key-name">' + s.name +
+      '<span class="status-key-item"><span class="status-key-name">' +
+      '<span class="status-key-full">' + s.name + '</span><span class="status-key-short">' + s.short + '</span>' +
       '</span> - ' + s.def.charAt(0).toLowerCase() + s.def.slice(1, -1) + '</span>').join('') +
     '<span class="status-key-note">Each entry shows the first that applies, in this order.</span>';
 }
