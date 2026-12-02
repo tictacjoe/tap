@@ -1526,8 +1526,9 @@
   .status-pill.s-find { color: #7a4a10; }
   .status-pill.s-inv { color: #5a5a5a; }
   .status-pill.s-none { color: #6b6558; border-style: dashed; }
-  /* Symbol-only pill on phone-width Records rows. */
-  .status-pill.compact { padding: 0.05rem 0.35rem; }
+  /* Short-word pill on phone-width rows (2026-12-02): no outline or side
+     padding, as in tracker-tab rows, to leave the headline more room. */
+  .status-pill.compact { border: none; padding: 0.05rem 0; }
   /* Status key above the result count (2026-11-20): plain text, tight. */
   .status-key { margin: 0 0 0.5rem; font-size: 0.72rem; line-height: 1.45; color: var(--ink-soft); }
   .status-key[hidden] { display: none; }
@@ -3234,7 +3235,7 @@ const STATUS_STAGES = [
     def: "An inspector general, the GAO or another watchdog has published a finding." },
   { name: "Under investigation", symbol: "◔", cls: "s-inv", short: "Probe",
     def: "An inspector general, Congress, a prosecutor or a complaint is open, with no finding yet." },
-  { name: "Unchallenged", symbol: "○", cls: "s-none", short: "Unchallenged",
+  { name: "Unchallenged", symbol: "○", cls: "s-none", short: "Stands",
     def: "The action stands and no formal challenge has been found." },
 ];
 

@@ -76,7 +76,7 @@ test("compact pill: short word shown, full name for screen readers and title", (
 
 test("every stage has a short word of 12 chars or fewer", () => {
   assert.deepEqual(STATUS_STAGES.map(s => s.short),
-    ["Reversed", "Ruled", "In court", "Finding", "Probe", "Unchallenged"]);
+    ["Reversed", "Ruled", "In court", "Finding", "Probe", "Stands"]);
   STATUS_STAGES.forEach(s => {
     assert.equal(typeof s.short, "string");
     assert.ok(s.short.length > 0 && s.short.length <= 12, s.short);
@@ -161,4 +161,14 @@ test("status key CSS: short term on phone, three columns above", () => {
   assert.ok(/\.status-key-short\s*\{\s*display:\s*inline/.test(m[1]));
   assert.ok(/\.status-key\s*\{\s*grid-template-columns:\s*minmax\(0, 1fr\)/.test(m[1]));
   assert.ok(!css.includes("minmax(0, max-content)"), "old one-column rule removed");
+});
+
+// Phone-width pills (Joe, 2026-12-02): no outline or side padding, as in
+// tracker-tab rows, so the short word costs the headline as little as possible.
+test("compact pill CSS: no border or side padding", () => {
+  const css = source.slice(0, source.indexOf("</style>"));
+  const m = css.match(/\.status-pill\.compact\s*\{([^}]*)\}/);
+  assert.ok(m, ".status-pill.compact rule not found");
+  assert.ok(/border:\s*none/.test(m[1]), m[1]);
+  assert.ok(/padding:\s*0\.05rem 0/.test(m[1]), m[1]);
 });
