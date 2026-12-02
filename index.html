@@ -1992,6 +1992,45 @@
      visible column and keeps every card in order. */
   .opened-sections .entry-cols { grid-template-columns: minmax(0, 34em); }
   .opened-sections .entry-col:nth-child(n+2) { display: none; }
+  /* Phone full screen (phase 3): below 901px an opened card covers the
+     screen (above the sticky top bar, below the Listen bar and modals)
+     and scrolls on its own; the page under it stays put. Its head is
+     hidden: .opened-title is the title here. Only inside this media
+     query, so widening the window falls back to the in-place card. */
+  .card-back { display: none; }
+  @media (max-width: 900px) {
+    .entry.entry-cardmode.card-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 160;
+      margin: 0;
+      border-radius: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--paper);
+    }
+    .entry-cardmode.card-fullscreen > .card-head { display: none; }
+    body.card-fullscreen-open { overflow: hidden; }
+    .card-fullscreen > .card-back {
+      display: block;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.75rem 0.9rem;
+      min-height: 44px;
+      text-align: left;
+      font: inherit;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--paper);
+      border: none;
+      border-bottom: 1px solid var(--rule-strong);
+      cursor: pointer;
+    }
+  }
 
   .card-sort-bar {
     display: flex;
@@ -7368,7 +7407,8 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
     // The head is the card's open/close button: click, Enter or Space
     // (final review I1, 2026-12-02; Records rows worked the same way).
     const toggle = () => {
-      if (div.classList.contains("open")) {
+      if (div.classList.contains("card-fullscreen")) leaveCardFullscreen();
+      else if (div.classList.contains("open")) {
         div.classList.remove("open");
         head.setAttribute("aria-expanded", "false");
       } else openEntryCard(div);
@@ -7546,7 +7586,73 @@ function openEntryCard(card) {
   if (cardHead) cardHead.setAttribute("aria-expanded", "true");
   ensureEntryDetail(card);
   distributeEntryCards(card);
+  if (cardFullscreenOn() && card.classList.contains("entry-cardmode")) openCardFullscreen(card);
 }
+
+// Phone full screen (cards redesign phase 3): below 901px an opened card
+// fills the screen (CSS .card-fullscreen) with "Back to list" on top. The
+// open pushes a same-URL {type: "cardfull"} step, so the phone's own Back
+// lands on the popstate handler, whose first line closes the card; the
+// button, Escape and the hidden head's toggle all go through
+// leaveCardFullscreen(), so every close takes that one path and leaves no
+// stale step. The list underneath is never re-rendered, and its scroll
+// position comes back from card.dataset.listScroll.
+const CARD_FULLSCREEN_MQ = "(max-width: 900px)";
+function cardFullscreenOn() {
+  return CARDS_ON && window.matchMedia(CARD_FULLSCREEN_MQ).matches;
+}
+
+function openCardFullscreen(card) {
+  if (card.classList.contains("card-fullscreen")) return;
+  // Another card still full screen (a related-entry jump re-rendered the
+  // list under it): drop it without touching history.
+  const y = window.scrollY;
+  if (closeCardFullscreen()) window.scrollTo(0, y);
+  card.dataset.listScroll = String(y);
+  card.classList.add("card-fullscreen");
+  document.body.classList.add("card-fullscreen-open");
+  const back = document.createElement("button");
+  back.type = "button";
+  back.className = "card-back";
+  back.textContent = "← Back to list";
+  back.addEventListener("click", leaveCardFullscreen);
+  card.prepend(back);
+  const state = { type: "cardfull", tracker: card.dataset.tracker, id: card.dataset.entryId };
+  // Forward onto a cardfull step reopens the card here: replace, don't stack.
+  const cur = history.state;
+  if (cur && cur.type === "cardfull" && cur.id === state.id) history.replaceState(state, "", location.href);
+  else history.pushState(state, "", location.href);
+  card.scrollTop = 0;
+  back.focus({ preventScroll: true });
+}
+
+// Closes the full-screen card, if any. Returns false when none was open.
+function closeCardFullscreen() {
+  document.body.classList.remove("card-fullscreen-open");
+  const card = document.querySelector(".entry.card-fullscreen");
+  if (!card) return false;
+  card.classList.remove("open", "card-fullscreen");
+  const back = card.querySelector(":scope > .card-back");
+  if (back) back.remove();
+  const head = card.querySelector(":scope > .card-head");
+  if (head) head.setAttribute("aria-expanded", "false");
+  window.scrollTo(0, Number(card.dataset.listScroll) || 0);
+  if (head && card.isConnected) head.focus({ preventScroll: true });
+  return true;
+}
+
+// Every user close (button, Escape, head toggle): step Back over our own
+// cardfull entry so the popstate handler closes the card; close directly
+// only if that step is somehow not the current one.
+function leaveCardFullscreen() {
+  if (history.state && history.state.type === "cardfull") history.back();
+  else closeCardFullscreen();
+}
+document.addEventListener("keydown", (e) => {
+  // A modal open above the card (Suggest a topic) takes Escape first.
+  if (e.key !== "Escape" || !document.getElementById("suggest-backdrop").hidden) return;
+  if (document.querySelector(".entry.card-fullscreen")) leaveCardFullscreen();
+});
 
 // Fills a card's .entry-detail the first time it is needed (open by click,
 // deep link, history, tour) and wires it. Later calls return the same node
@@ -8580,6 +8686,9 @@ function goToTrackerHome(key) {
   searchTerm = "";
   document.getElementById("search").value = "";
   document.getElementById("filter").value = "";
+  // A related-entry jump from a phone full-screen card redraws the list
+  // under it: drop the overlay first (no history step; Back still works).
+  closeCardFullscreen();
   renderDispatch();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -8662,9 +8771,13 @@ function openCardById(id) {
   // start loading) the detail and deal the cards into columns (2026-11-15:
   // this path once skipped the dealing, so a deep-linked or Records-row-opened
   // entry showed every card stacked in the first column until a resize).
+  // Phone full screen: put the list at this card first (instantly), so
+  // Back to list lands on it; the overlay itself needs no scrolling.
+  const full = cardFullscreenOn() && card.classList.contains("entry-cardmode");
+  if (full) card.scrollIntoView({ behavior: "instant", block: "start" });
   openEntryCard(card);
   setTimeout(() => card.classList.remove("deep-linked"), DEEP_LINK_HIGHLIGHT_MS);
-  card.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (!full) card.scrollIntoView({ behavior: "smooth", block: "start" });
   return true;
 }
 
@@ -9651,7 +9764,16 @@ function renderBrowseChips() {
 // nothing to restore, so this deliberately does nothing and lets the
 // browser's own default navigation take over.
 window.addEventListener("popstate", (e) => {
+  // Back from a phone full-screen card (its button or the phone's Back):
+  // close it over the untouched list and stop.
+  if (closeCardFullscreen()) return;
   if (!e.state) return;
+  if (e.state.type === "cardfull") {
+    // Forward onto a full-screen step: reopen that entry.
+    goToTrackerHome(e.state.tracker);
+    openCardById(e.state.id);
+    return;
+  }
   if (e.state.type === "headlines") {
     restoreHeadlinesSnapshot(e.state);
   } else if (e.state.type === "search") {

@@ -553,3 +553,190 @@ def test_opened_sections_are_one_column_in_order_on_desktop(browser, site_url):
     order = [n for n in names if n in ("story", "Harm to", "Possible illegality", "Sources")]
     assert order == ["story", "Harm to", "Possible illegality", "Sources"], names
     page.context.close()
+
+
+# --- Phase 3 task 3: phone full screen and Back -------------------------------------
+
+PHONE = {"viewport": {"width": 390, "height": 844}, "device_scale_factor": 3,
+         "is_mobile": True, "has_touch": True}
+
+
+def _phone_tab(browser, site_url, **kw):
+    return _open_tab(browser, site_url, **kw, **PHONE)
+
+
+def _tap_card(page, nth=5):
+    """Scroll the list down to card nth (0-based), tap its head, return it."""
+    card = page.locator("#entries .entry-cardmode").nth(nth)
+    card.scroll_into_view_if_needed()
+    page.mouse.wheel(0, 120)
+    page.wait_for_timeout(300)
+    card.locator(".card-head").click()
+    page.wait_for_timeout(700)
+    return card
+
+
+def _full_screen_state(page):
+    return page.evaluate("""() => {
+      const c = document.querySelector('.entry-cardmode.card-fullscreen');
+      const r = c && c.getBoundingClientRect();
+      const back = c && c.querySelector(':scope > button.card-back');
+      return {
+        open: !!c,
+        covers: !!r && r.top <= 0 && r.left <= 0 && r.right >= innerWidth && r.bottom >= innerHeight,
+        back: !!back && back.offsetParent !== null && back.textContent.trim(),
+        body: document.body.classList.contains('card-fullscreen-open'),
+        inner: innerWidth,
+        scroll: document.documentElement.scrollWidth,
+        cardScroll: c ? c.scrollWidth - c.clientWidth : 0,
+      };
+    }""")
+
+
+def test_phone_opens_full_screen(browser, site_url):
+    page = _phone_tab(browser, site_url)
+    _tap_card(page)
+    st = _full_screen_state(page)
+    assert st["open"] and st["covers"] and st["body"], st
+    assert st["back"] == "← Back to list", st
+    assert st["inner"] == 390 and st["scroll"] <= 390 and st["cardScroll"] <= 0, st
+    # The back button has focus; the hidden card head does not show.
+    assert page.evaluate("document.activeElement.classList.contains('card-back')")
+    assert not page.locator(".card-fullscreen > .card-head").is_visible()
+    assert page.evaluate("history.state && history.state.type") == "cardfull"
+    page.context.close()
+
+
+def test_back_button_returns_to_the_same_scroll(browser, site_url):
+    page = _phone_tab(browser, site_url)
+    card = page.locator("#entries .entry-cardmode").nth(5)
+    card.scroll_into_view_if_needed()
+    page.mouse.wheel(0, 120)
+    page.wait_for_timeout(300)
+    page.evaluate("document.getElementById('entries').dataset.marker = 'kept'")
+    before = page.evaluate("scrollY")
+    assert before > 0
+    card.locator(".card-head").click()
+    page.wait_for_timeout(700)
+    assert _full_screen_state(page)["open"]
+    page.locator(".card-fullscreen .card-back").click()
+    page.wait_for_timeout(500)
+    assert page.locator(".card-fullscreen").count() == 0
+    assert not page.evaluate("document.body.classList.contains('card-fullscreen-open')")
+    assert abs(page.evaluate("scrollY") - before) <= 2
+    assert page.evaluate("document.getElementById('entries').dataset.marker") == "kept"
+    assert "open" not in (card.get_attribute("class") or "")
+    assert card.locator(".card-head").get_attribute("aria-expanded") == "false"
+    assert page.evaluate("history.state && history.state.type") != "cardfull"
+    page.context.close()
+
+
+def test_browser_back_closes_full_screen(browser, site_url):
+    page = _phone_tab(browser, site_url)
+    page.evaluate("document.getElementById('entries').dataset.marker = 'kept'")
+    before_url = page.url
+    _tap_card(page)
+    before = page.evaluate("JSON.parse(document.querySelector('.card-fullscreen').dataset.listScroll)")
+    assert _full_screen_state(page)["open"]
+    page.go_back()
+    page.wait_for_timeout(500)
+    assert page.locator(".card-fullscreen").count() == 0
+    assert "cards=1" in page.url and page.url == before_url
+    assert page.evaluate("typeof TRACKERS") == "object"
+    assert page.evaluate("document.getElementById('entries').dataset.marker") == "kept"
+    assert abs(page.evaluate("scrollY") - before) <= 2
+    # Forward reopens the same entry full screen.
+    page.go_forward()
+    page.wait_for_timeout(900)
+    assert _full_screen_state(page)["open"]
+    page.context.close()
+
+
+def _deep_link_page(browser, site_url):
+    page = _phone_tab(browser, site_url)
+    eid = page.evaluate("TRACKERS.govservices.data[8].id")
+    page.context.close()
+    context = browser.new_context(**PHONE)
+    page = context.new_page()
+    page.goto(site_url + "/index.html?cards=1#govservices/" + eid, wait_until="networkidle")
+    page.wait_for_timeout(1500)
+    return page, eid
+
+
+def test_deep_link_opens_full_screen_and_back_closes(browser, site_url):
+    page, eid = _deep_link_page(browser, site_url)
+    st = _full_screen_state(page)
+    assert st["open"] and st["covers"], st
+    assert page.locator(".card-fullscreen").get_attribute("data-entry-id") == eid
+    page.locator(".card-fullscreen .card-back").click()
+    page.wait_for_timeout(500)
+    assert page.locator(".card-fullscreen").count() == 0
+    assert page.locator("#entries .entry-cardmode").first.is_visible()
+    # The list waits at the linked card.
+    assert page.locator('#entries .entry-cardmode[data-entry-id="%s"]' % eid).is_visible()
+    page.context.close()
+
+
+def test_deep_link_phone_back_stays_on_site(browser, site_url):
+    page, eid = _deep_link_page(browser, site_url)
+    assert _full_screen_state(page)["open"]
+    page.go_back()
+    page.wait_for_timeout(500)
+    assert page.url.startswith(site_url) and "cards=1" in page.url
+    assert page.locator(".card-fullscreen").count() == 0
+    assert page.locator("#entries .entry-cardmode").first.is_visible()
+    page.context.close()
+
+
+def test_timeline_tap_scrolls_inside_full_screen(browser, site_url):
+    page = _phone_tab(browser, site_url)
+    page.evaluate("ensureFullEntries('govservices')")
+    nth = page.evaluate("""() => [...document.querySelectorAll('#entries .entry-cardmode')].findIndex(c => {
+      const e = TRACKERS.govservices.data.find(x => x.id === c.dataset.entryId);
+      return e && (e.key_events || []).some(k => (k.sources || []).length);
+    })""")
+    if nth < 0:
+        nth = 0
+    _tap_card(page, nth)
+    card = page.locator(".card-fullscreen")
+    assert card.count() == 1
+    link = card.locator(".key-event-link").first
+    y = page.evaluate("scrollY")
+    link.click()
+    page.wait_for_timeout(1000)
+    src = card.locator(".opened-sections details.field-toggle:has(.exhibit-list)").first
+    assert src.evaluate("d => d.open") is True
+    inside = page.evaluate("""() => [...document.querySelectorAll('.card-fullscreen li.source-flash')]
+      .some(li => { const r = li.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })""")
+    assert inside
+    assert abs(page.evaluate("scrollY") - y) <= 1
+    page.context.close()
+
+
+def test_escape_closes_full_screen_without_a_stale_step(browser, site_url):
+    page = _phone_tab(browser, site_url)
+    _tap_card(page)
+    assert _full_screen_state(page)["open"]
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(500)
+    assert page.locator(".card-fullscreen").count() == 0
+    assert page.evaluate("history.state && history.state.type") != "cardfull"
+    page.context.close()
+
+
+def test_desktop_stays_in_place(browser, site_url):
+    page = _open_tab(browser, site_url)
+    card = _open_first_card(page)
+    assert "open" in (card.get_attribute("class") or "")
+    assert page.locator(".card-fullscreen, .card-back").count() == 0
+    assert not page.evaluate("document.body.classList.contains('card-fullscreen-open')")
+    page.context.close()
+
+
+def test_old_layout_phone_stays_in_place(browser, site_url):
+    page = _phone_tab(browser, site_url, query="")
+    page.locator("#entries .entry .entry-head").first.click()
+    page.wait_for_timeout(500)
+    assert page.locator("#entries .entry.open").count() == 1
+    assert page.locator(".card-fullscreen, .card-back").count() == 0
+    page.context.close()
