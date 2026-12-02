@@ -274,8 +274,11 @@ test("homepage has a Possible Illegality chip and All-trackers option", () => {
   assert.match(src, /ill\.dataset\.view = ILLEGALITY_VIEW;[\s\S]{0,400}ill\.addEventListener\("click", \(\) => switchToTracker\(ILLEGALITY_VIEW\)\)/);
   assert.match(src, /'<option value="' \+ ILLEGALITY_VIEW \+ '">Possible illegality \(all trackers\) \\u2192<\/option>'/);
   assert.match(src, /if \(e\.target\.value === HARMS_VIEW \|\| e\.target\.value === ILLEGALITY_VIEW\) \{\s*const view = e\.target\.value;\s*e\.target\.value = headlinesTrackerFilter;\s*switchToTracker\(view\);/);
-  // Harms gets the same two entry points, labeled "Harms (all trackers)" (Joe).
-  assert.match(src, /harms\.textContent = "Harms \(all trackers\)";[\s\S]{0,300}harms\.addEventListener\("click", \(\) => switchToTracker\(HARMS_VIEW\)\)/);
+  // Harms gets the same two entry points. The dropdown options keep the
+  // "Harms (all trackers)" label (Joe); the homepage row reads just "Harms"
+  // since the contents table (2026-12-02), whose "Across all trackers" box
+  // header carries the scope.
+  assert.match(src, /const harms = makeRow\("var\(--ink\)", "Harms", null\);[\s\S]{0,300}harms\.addEventListener\("click", \(\) => switchToTracker\(HARMS_VIEW\)\)/);
   assert.match(src, /'<option value="' \+ HARMS_VIEW \+ '">Harms \(all trackers\) \\u2192<\/option>'/);
   assert.match(src, /harmsOpt\.textContent = "Harms \(all trackers\)";/);
 });
