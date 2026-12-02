@@ -3483,7 +3483,7 @@ function buildCardHeadHtml(entry, cfg, sortKey, hl, todayNum) {
     ? entry.responsible.map(r => r && r.display).filter(Boolean).join(", ") : "";
   const harm = g ? g.harm.who : "";
   const status = statusStageInfo(entry.status_stage) ? entry.status_stage : "";
-  return '<div class="entry-head card-head">' +
+  return '<div class="entry-head card-head" role="button" tabindex="0" aria-expanded="false">' +
       '<div class="card-top">' +
         '<span class="card-date">' + (dateText ? mark(sortKey === "started" || sortKey === "updated", escapeHtml(dateText)) : '') + '</span>' +
         (chip ? '<span class="card-chip">' + mark(sortKey === "tracker", chip) + '</span>' : '') +
@@ -7213,9 +7213,19 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
         buildDetailHtml(entry, cfg, term, useRegex, { row: true }),
     });
     const head = div.querySelector(".entry-head");
-    head.addEventListener("click", () => {
-      if (div.classList.contains("open")) div.classList.remove("open");
-      else openEntryCard(div);
+    // The head is the card's open/close button: click, Enter or Space
+    // (final review I1, 2026-12-02; Records rows worked the same way).
+    const toggle = () => {
+      if (div.classList.contains("open")) {
+        div.classList.remove("open");
+        head.setAttribute("aria-expanded", "false");
+      } else openEntryCard(div);
+    };
+    head.addEventListener("click", toggle);
+    head.addEventListener("keydown", (e) => {
+      if (e.target !== head || (e.key !== "Enter" && e.key !== " ")) return;
+      e.preventDefault();
+      toggle();
     });
     wireEntryContent(head, entry, cfg, term, useRegex);
     return div;
@@ -7379,6 +7389,9 @@ function fillSourcesPanel(panel, trackerKey, trailFn) {
 // cards into columns. Used by both head clicks, openCardById and the tour.
 function openEntryCard(card) {
   card.classList.add("open");
+  // Card-list heads are buttons that report their state (cards redesign).
+  const cardHead = card.querySelector(":scope > .card-head");
+  if (cardHead) cardHead.setAttribute("aria-expanded", "true");
   ensureEntryDetail(card);
   distributeEntryCards(card);
 }
@@ -8256,8 +8269,10 @@ function compareCards(a, b) {
    click on the active one flips its direction, any other starts at its
    first direction. On desktop the bar shares the cards' grid, so the
    buttons are the column headers, with a non-sorting "Entry" label. */
+let lastCardSortBar = null;
 function buildCardSortBar(onChange) {
   const bar = document.createElement("div");
+  lastCardSortBar = bar;
   bar.className = "card-sort-bar";
   bar.setAttribute("role", "group");
   bar.setAttribute("aria-label", "Sort entries");
@@ -8278,8 +8293,10 @@ function buildCardSortBar(onChange) {
       dir: key === cardSort.key ? (cardSort.dir === "desc" ? "asc" : "desc") : CARD_SORTS[key].first,
     };
     onChange();
-    // Keyboard users keep their place (the bar was redrawn).
-    const again = document.querySelector('.card-sort-bar .card-sort[data-sort="' + key + '"]');
+    // Keyboard users keep their place (the bar was redrawn). The newest bar
+    // is the one onChange() just drew; a stale bar may still sit in a hidden
+    // view earlier in the page (final review I2, 2026-12-02).
+    const again = lastCardSortBar && lastCardSortBar.querySelector('.card-sort[data-sort="' + key + '"]');
     if (again) again.focus();
   });
   return bar;

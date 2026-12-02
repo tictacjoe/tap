@@ -362,3 +362,41 @@ def test_search_without_the_flag_keeps_old_results(browser, site_url):
     assert page.locator("#entries .entry-cardmode").count() == 0
     assert page.locator("#entries .card-sort-bar").count() == 0
     page.context.close()
+
+
+# --- Final review fixes: keyboard ---------------------------------------------------
+
+@pytest.mark.parametrize("key", ["Enter", " "])
+def test_card_opens_from_the_keyboard(browser, site_url, key):
+    page = _open_tab(browser, site_url)
+    head = page.locator("#entries .entry-cardmode .card-head").first
+    assert head.get_attribute("role") == "button"
+    assert head.get_attribute("aria-expanded") == "false"
+    head.focus()
+    page.keyboard.press(key)
+    page.wait_for_timeout(600)
+    card = page.locator("#entries .entry-cardmode").first
+    assert "open" in (card.get_attribute("class") or "")
+    assert head.get_attribute("aria-expanded") == "true"
+    page.keyboard.press(key)
+    page.wait_for_timeout(300)
+    assert "open" not in (card.get_attribute("class") or "")
+    assert head.get_attribute("aria-expanded") == "false"
+    page.context.close()
+
+
+def test_records_sort_keeps_focus_after_visiting_a_tab(browser, site_url):
+    page = _open_records(browser, site_url)
+    page.evaluate("goToTrackerHome('govservices')")
+    page.wait_for_timeout(800)
+    page.evaluate("activeTracker = 'headlines'; renderDispatch()")
+    page.wait_for_timeout(800)
+    page.locator('#headlines-view .card-sort[data-sort="status"]').focus()
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(400)
+    focused = page.evaluate("""() => {
+      const a = document.activeElement;
+      return [a.dataset.sort || a.tagName, !!a.closest('#headlines-view')];
+    }""")
+    assert focused == ["status", True]
+    page.context.close()
