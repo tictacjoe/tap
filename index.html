@@ -3115,6 +3115,15 @@ let rowSortDir = "desc";
 function rowSortKey(entry, cfg, key) {
   const g = glanceActive(entry, cfg) ? entry.glance : null;
   if (key === "updated") return entry.last_substantive_update || entry.last_verified || null;
+  // Card sorts (cards redesign phase 2, 2026-12-02; see the card-sorts block).
+  if (key === "started") return startedSortKey(entry.started);
+  if (key === "tracker") {
+    const name = HEADLINE_TRACKER_MEDIUM[cfg.trackerKey || cfg.kind];
+    return name ? name.toLowerCase() : null;
+  }
+  if (key === "responsible") {
+    return Array.isArray(entry.responsible) && entry.responsible[0] ? entry.responsible[0].sort || null : null;
+  }
   if (key === "status") {
     const i = STATUS_STAGES.findIndex(st => st.name === entry.status_stage);
     return i === -1 ? null : i;
@@ -3134,6 +3143,48 @@ function compareRowSort(a, b, cfg, key, dir) {
   // Ties (same status, same harm): most recently updated first.
   return (rowSortKey(b, cfg, "updated") || "").localeCompare(rowSortKey(a, cfg, "updated") || "");
 }
+
+/* card-sorts:start */
+/* Card list sorts (cards redesign phase 2, 2026-12-02; spec "Sorts").
+   Key order is the button order. first: direction of a sort's first
+   click. Keys are read by rowSortKey(), so compareRowSort()'s rules
+   (missing values last, ties most recently updated first) apply. */
+const CARD_SORTS = {
+  started: { label: "Started", first: "desc" },
+  updated: { label: "Updated", first: "desc" },
+  status: { label: "Status", first: "asc" },
+  tracker: { label: "Tracker", first: "asc" },
+  responsible: { label: "Responsible", first: "asc" },
+};
+
+/* `started` is published as the leading YYYY, YYYY-MM or YYYY-MM-DD of
+   date_of_action (publish.py started_date). A bare year sorts as
+   mid-year, a bare month as mid-month (spec "Data work"). */
+function startedSortKey(started) {
+  const s = typeof started === "string" ? started : "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  if (/^\d{4}-\d{2}$/.test(s)) return s + "-15";
+  if (/^\d{4}$/.test(s)) return s + "-07-01";
+  return null;
+}
+
+const CARD_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/* The card's date line: "Started Mar 2025" while sorted by Started,
+   otherwise the updated date ("Nov 8" this year, "Nov 8, 2025" before).
+   todayNum is YYYYMMDD (todayDateNum()). "" when there is no date. */
+function cardDateLabel(entry, sortKey, todayNum) {
+  if (sortKey === "started") {
+    const m = /^(\d{4})(?:-(\d{2}))?/.exec(typeof entry.started === "string" ? entry.started : "");
+    if (!m) return "";
+    return "Started " + (m[2] ? CARD_MONTHS[parseInt(m[2], 10) - 1] + " " : "") + m[1];
+  }
+  const d = /^(\d{4})-(\d{2})-(\d{2})/.exec(entry.last_substantive_update || entry.last_verified || "");
+  if (!d) return "";
+  const md = CARD_MONTHS[parseInt(d[2], 10) - 1] + " " + parseInt(d[3], 10);
+  return String(Math.floor(todayNum / 10000)) === d[1] ? md : md + ", " + d[1];
+}
+/* card-sorts:end */
 
 /* Curated row list (2026-11-22): each curated tracker's adapter, used for
    the row's "sources" box (the same trail Records rows show). */

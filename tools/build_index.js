@@ -58,7 +58,7 @@ const regions = [
   "adapt-deregulation-entry", "adapt-govservices-entry", "adapt-trumpfamily-entry",
   "adapt-dai-entry", "adapt-prosecution-entry",
   "map-trumpfamily-entry", "map-dai-entry", "family-group-keys", "dai-group-keys",
-  "status-stage", "classify-status", "glance-head",
+  "status-stage", "classify-status", "glance-head", "tracker-colors", "card-sorts",
 ].map(region);
 const blocks = [
   extractBlock("function extractLargestNumber"),
@@ -71,7 +71,7 @@ const blocks = [
   "const TRACKERS = " + extractBlock("const TRACKERS =").replace(/^const TRACKERS =\s*/, ""),
 ];
 const site = (0, eval)(`${regions.join("\n")}\n${blocks.join(";\n")};
-({ impactScore, coverageCount, isValidGlance, rowSortKey, ROW_SORTS, TRACKERS, isRecheckNote,
+({ impactScore, coverageCount, isValidGlance, rowSortKey, ROW_SORTS, CARD_SORTS, TRACKERS, isRecheckNote,
    mapTrumpFamilyEntry, mapDaiEntry, familyGroupKeys, daiAgencyGroupKeys, daiOfficialGroupKeys,
    classifyOffenseCategory, classifyStatus, classifyConcernType,
    adaptDeregulationEntry, adaptGovServicesEntry, adaptTrumpFamilyEntry, adaptDaiEntry, adaptProsecutionEntry });`);
@@ -178,7 +178,9 @@ function checks(trackerKey) {
     ["coverageCount", (e, c) => site.coverageCount(e, c)],
     ["isValidGlance", (e) => site.isValidGlance(e.glance)],
   ];
-  for (const k of Object.keys(site.ROW_SORTS)) list.push([`rowSortKey ${k}`, (e, c) => site.rowSortKey(e, c, k)]);
+  // Column-label sorts and the card sorts (cards redesign phase 2), each key once.
+  const sortKeys = new Set([...Object.keys(site.ROW_SORTS), ...Object.keys(site.CARD_SORTS)]);
+  for (const k of sortKeys) list.push([`rowSortKey ${k}`, (e, c) => site.rowSortKey(e, c, k)]);
   list.push(["filter", (e) => (trackerKey === "prosecution" ? e.status_stage : e.domain)]);
   if (trackerKey === "trumpfamily") {
     list.push(["familyGroupKeys", (e) => site.familyGroupKeys(e)]);
