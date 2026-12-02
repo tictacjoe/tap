@@ -8768,6 +8768,16 @@ function renderSearchMatches(section, matches, term, useRegex, useOneLiners) {
   section.appendChild(list);
 }
 
+/* Curated search matches as cards (?cards=1, cards redesign phase 2): the
+   sort bar, then one card per match with the term highlighted, whether or
+   not 1-liners is on. A sort click redraws the whole search. */
+function renderSearchCards(section, matches, term, useRegex) {
+  section.appendChild(buildCardSortBar(renderDispatch));
+  matches.forEach(m => {
+    section.appendChild(buildEntryCard(m.entry, m.cfg, "", m.sourceLabel, term, useRegex, { card: true }));
+  });
+}
+
 function renderGlobalResults(term, useRegex, useOneLiners, useImpactSort) {
   const container = document.getElementById("entries");
   updateStatusKey("status-key-tab", false);
@@ -8830,6 +8840,8 @@ function renderGlobalResults(term, useRegex, useOneLiners, useImpactSort) {
     curatedMatches.sort(byImpact);
     claimMatches.sort(byImpact);
   }
+  // Card layout: curated matches follow the shared card sort instead.
+  if (CARDS_ON) curatedMatches.sort(compareCards);
 
   const tapTotal = curatedMatches.length + claimMatches.length;
   countEl.textContent = globalCountText(term, useRegex, useOneLiners, curatedMatches.length, claimMatches.length, reportingMatches.length);
@@ -8853,7 +8865,8 @@ function renderGlobalResults(term, useRegex, useOneLiners, useImpactSort) {
   // (The per-group cap, SEARCH_GROUP_CAP, is applied below and reflected in globalCountText.)
   if (curatedMatches.length) {
     const section = buildSearchGroup("curated", "TAP entries (" + curatedMatches.length + ")");
-    renderSearchMatches(section, curatedMatches.slice(0, SEARCH_GROUP_CAP), term, useRegex, useOneLiners);
+    if (CARDS_ON) renderSearchCards(section, curatedMatches.slice(0, SEARCH_GROUP_CAP), term, useRegex);
+    else renderSearchMatches(section, curatedMatches.slice(0, SEARCH_GROUP_CAP), term, useRegex, useOneLiners);
     container.appendChild(section);
   }
   if (claimMatches.length) {

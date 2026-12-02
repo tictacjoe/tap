@@ -303,3 +303,62 @@ def test_old_records_without_the_flag(browser, site_url):
     assert page.locator("#headlines-view .entry-cardmode").count() == 0
     assert page.locator("#headlines-view .headline-entry").count() > 0
     page.context.close()
+
+
+# --- Task 6: search results -------------------------------------------------------
+
+_CURATED = '#entries section.search-group[data-group="curated"]'
+
+
+def _search(page, term):
+    page.fill("#global-search", term)
+    page.wait_for_selector(_CURATED + " .entry-cardmode, " + _CURATED + " .entry, " + _CURATED + " .oneliner-row",
+                           timeout=20000)
+    page.wait_for_timeout(300)
+
+
+def test_search_results_are_cards_with_highlight(browser, site_url):
+    page = _open_records(browser, site_url)
+    _search(page, "Noem")
+    assert page.locator(_CURATED + " .card-sort-bar").count() == 1
+    assert page.locator(_CURATED + " .entry-cardmode").count() > 0
+    assert page.locator(_CURATED + " .entry-cardmode mark.hl").count() > 0
+    page.context.close()
+
+
+def test_search_sort_by_responsible(browser, site_url):
+    page = _open_records(browser, site_url)
+    _search(page, "Noem")
+    _sort(page, "responsible", _CURATED)
+    keys = _keys(page, "responsible", _CURATED)
+    assert len(keys) > 1 and _ordered(keys, "asc"), keys[:8]
+    assert page.locator("#global-search").input_value() == "Noem"
+    page.context.close()
+
+
+def test_search_default_sort_is_updated_not_impact(browser, site_url):
+    page = _open_records(browser, site_url)
+    _search(page, "Noem")
+    keys = _keys(page, "updated", _CURATED)
+    assert len(keys) > 1 and _ordered(keys, "desc")
+    page.context.close()
+
+
+def test_search_claimchecks_and_reporting_groups_unchanged(browser, site_url):
+    page = _open_records(browser, site_url)
+    _search(page, "tariff")
+    page.wait_for_timeout(1500)
+    others = '#entries section.search-group:not([data-group="curated"])'
+    assert page.locator(others).count() > 0
+    assert page.locator(others + " .entry-cardmode").count() == 0
+    assert page.locator(others + " .card-sort-bar").count() == 0
+    page.context.close()
+
+
+def test_search_without_the_flag_keeps_old_results(browser, site_url):
+    page = _open_records(browser, site_url, query="")
+    page.fill("#global-search", "Noem")
+    page.wait_for_timeout(2500)
+    assert page.locator("#entries .entry-cardmode").count() == 0
+    assert page.locator("#entries .card-sort-bar").count() == 0
+    page.context.close()
