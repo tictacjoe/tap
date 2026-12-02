@@ -95,7 +95,7 @@ def started_date(date_of_action):
 def publish_json_entries(source_dir: Path, dest_file: Path, excluded_ids: set,
                           dry_run: bool = False, check_glance=None,
                           update_markers=None, timeline_fields=(),
-                          published_stems=None) -> tuple:
+                          published_stems=None, check_responsible=None) -> tuple:
     """Read all *.json files in source_dir, exclude by FILENAME (stem,
     no .json extension) -- not a schema field, since prosecution and
     deregulation don't share a consistent id-field name (prosecution
@@ -107,7 +107,8 @@ def publish_json_entries(source_dir: Path, dest_file: Path, excluded_ids: set,
     check_glance, when given, is called with each entry's glance block;
     a block with problems is stripped (the entry itself is still
     published) and a WARNING is printed, so a malformed block can never
-    reach the site.
+    reach the site. check_responsible (from load_responsible_checker)
+    guards the `responsible` field the same way.
 
     update_markers, when given (the module from load_update_markers),
     builds each entry's `timeline` object from the text fields named in
@@ -129,6 +130,11 @@ def publish_json_entries(source_dir: Path, dest_file: Path, excluded_ids: set,
         with open(f) as fh:
             data = json.load(fh)
         published = strip_internal_fields(data)
+        if check_responsible is not None and "responsible" in published:
+            problems = check_responsible(published["responsible"])
+            if problems:
+                print(f"    WARNING: malformed responsible stripped from {f.stem}: {'; '.join(problems)}")
+                del published["responsible"]
         if check_glance is not None and "glance" in published:
             problems = check_glance(published["glance"])
             if problems:
@@ -196,6 +202,24 @@ def load_glance_checker(working: Path):
         sys.path.insert(0, tracker_dir)
     from validate_glance import check_glance
     return check_glance
+
+
+def load_responsible_checker(working: Path, names_root: Path = None):
+    """A one-argument checker for `responsible` values, built from the
+    working repo's tracker/validate_responsible.py and its name list
+    (names_root/tracker/responsible_names.json; names_root defaults to
+    working). None when the name list doesn't exist yet: no entry can
+    carry `responsible` before it does (responsible_batch.py apply needs
+    it)."""
+    tracker_dir = str(working / "tracker")
+    if tracker_dir not in sys.path:
+        sys.path.insert(0, tracker_dir)
+    from validate_responsible import NAMES_FILE, check_responsible, load_names
+    root = Path(names_root) if names_root is not None else working
+    if not (root / NAMES_FILE).exists():
+        return None
+    names = load_names(root)
+    return lambda value: check_responsible(value, names)
 
 
 def load_update_markers(working: Path):
@@ -451,6 +475,12 @@ def main():
         sys.exit(1)
 
     try:
+        check_responsible = load_responsible_checker(working)
+    except (ImportError, ValueError) as exc:
+        print(f"ERROR: cannot load validate_responsible from {working / 'tracker'}: {exc}")
+        sys.exit(1)
+
+    try:
         update_markers = load_update_markers(working)
     except ImportError as exc:
         print(f"ERROR: cannot load update_markers from {working / 'tracker'}: {exc}")
@@ -505,7 +535,7 @@ def main():
     if prosecution_src.exists():
         included, excl_count = publish_json_entries(
             prosecution_src, site / "data" / "prosecution.json",
-            excluded_ids, dry_run=args.dry_run, check_glance=check_glance,
+            excluded_ids, dry_run=args.dry_run, check_glance=check_glance, check_responsible=check_responsible,
             update_markers=update_markers,
             timeline_fields=update_markers.TIMELINE_FIELDS["prosecution"],
             published_stems=published_ids
@@ -523,7 +553,7 @@ def main():
     if deregulation_src.exists():
         included, excl_count = publish_json_entries(
             deregulation_src, site / "data" / "deregulation.json",
-            excluded_ids, dry_run=args.dry_run, check_glance=check_glance,
+            excluded_ids, dry_run=args.dry_run, check_glance=check_glance, check_responsible=check_responsible,
             update_markers=update_markers,
             timeline_fields=update_markers.TIMELINE_FIELDS["deregulation"],
             published_stems=published_ids
@@ -539,7 +569,7 @@ def main():
     if govservices_src.exists():
         included, excl_count = publish_json_entries(
             govservices_src, site / "data" / "government-services.json",
-            excluded_ids, dry_run=args.dry_run, check_glance=check_glance,
+            excluded_ids, dry_run=args.dry_run, check_glance=check_glance, check_responsible=check_responsible,
             update_markers=update_markers,
             timeline_fields=update_markers.TIMELINE_FIELDS["government-services"],
             published_stems=published_ids
@@ -562,7 +592,7 @@ def main():
     if tfs_src.exists():
         included, excl_count = publish_json_entries(
             tfs_src, site / "data" / "trumpfamily.json",
-            excluded_ids, dry_run=args.dry_run, check_glance=check_glance,
+            excluded_ids, dry_run=args.dry_run, check_glance=check_glance, check_responsible=check_responsible,
             update_markers=update_markers,
             timeline_fields=update_markers.TIMELINE_FIELDS["trumpfamily"],
             published_stems=published_ids
@@ -581,7 +611,7 @@ def main():
     if dai_src.exists():
         included, excl_count = publish_json_entries(
             dai_src, site / "data" / "dai.json",
-            excluded_ids, dry_run=args.dry_run, check_glance=check_glance,
+            excluded_ids, dry_run=args.dry_run, check_glance=check_glance, check_responsible=check_responsible,
             update_markers=update_markers,
             timeline_fields=update_markers.TIMELINE_FIELDS["dai"],
             published_stems=published_ids

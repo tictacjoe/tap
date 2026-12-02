@@ -792,3 +792,50 @@ def test_publish_adds_started_and_overwrites_a_source_started(tmp_path, capsys):
     assert "started" not in by_id["b"]
     assert by_id["c"]["started"] == "2024-12-01"
     assert "WARNING: c already has a 'started' key; overwriting" in capsys.readouterr().out
+
+
+# --- responsible publish guard (cards redesign phase 1, 2026-12-02) ---
+from publish import load_responsible_checker
+
+RESP = [{"display": "Kristi Noem", "sort": "noem", "kind": "person"}]
+
+
+def test_publish_strips_a_malformed_responsible_but_keeps_the_entry(tmp_path, capsys):
+    source_dir = _one_entry_dir(tmp_path, {"id": "e", "responsible": RESP})
+    included, _ = publish_json_entries(
+        source_dir, tmp_path / "out.json", excluded_ids=set(),
+        check_responsible=lambda r: ["responsible[0]: 'Kristi Noem' not in responsible_names"])
+    assert included[0]["id"] == "e"
+    assert "responsible" not in included[0]
+    assert "malformed responsible stripped from e" in capsys.readouterr().out
+    assert "responsible" not in json.loads((tmp_path / "out.json").read_text())[0]
+
+
+def test_publish_keeps_a_valid_responsible(tmp_path):
+    source_dir = _one_entry_dir(tmp_path, {"id": "e", "responsible": RESP})
+    included, _ = publish_json_entries(
+        source_dir, tmp_path / "out.json", excluded_ids=set(), check_responsible=lambda r: [])
+    assert included[0]["responsible"] == RESP
+
+
+def test_publish_without_a_responsible_checker_leaves_it_untouched(tmp_path):
+    source_dir = _one_entry_dir(tmp_path, {"id": "e", "responsible": RESP})
+    included, _ = publish_json_entries(source_dir, tmp_path / "out.json", excluded_ids=set())
+    assert included[0]["responsible"] == RESP
+
+
+@pytest.mark.skipif(not (TAP_DATA / "tracker/validate_responsible.py").exists(),
+                    reason="tap-data working repo not present")
+def test_load_responsible_checker_imports_the_working_repos_validator(tmp_path):
+    (tmp_path / "tracker").mkdir()
+    (tmp_path / "tracker" / "responsible_names.json").write_text(json.dumps(
+        {"Kristi Noem": {"sort": "noem", "kind": "person", "aliases": []}}))
+    check = load_responsible_checker(TAP_DATA, names_root=tmp_path)
+    assert check(RESP) == []
+    assert check([]) != []
+
+
+@pytest.mark.skipif(not (TAP_DATA / "tracker/validate_responsible.py").exists(),
+                    reason="tap-data working repo not present")
+def test_load_responsible_checker_without_a_names_file_gives_none(tmp_path):
+    assert load_responsible_checker(TAP_DATA, names_root=tmp_path) is None
