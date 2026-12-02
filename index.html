@@ -40,7 +40,7 @@
     --trk-deregulation: #b0561a;
     --trk-dai: #3462b0;
     --trk-trumpfamily: #a3303f;
-    /* Claim-checks: browse-chip row only (2026-11-19). White text ~6.6:1. */
+    /* Claim-checks: browse-row swatch only (2026-11-19; swatch since 2026-12-02). */
     --trk-communitytopics: #4f5b66;
     --paper-card: #F7F8F2;
     --ink: #1D2220;
@@ -219,14 +219,31 @@
   .browse-count {
     flex: none;
     font-family: ui-monospace, monospace;
-    font-size: 0.85rem;
-    color: var(--ink-faint);
+    font-size: 0.9rem; /* ~11.5px rendered */
+    color: var(--ink-soft); /* --ink-faint was ~3.2:1 at this size (review, 2026-12-02) */
+  }
+  /* Text for screen readers only: the count's " entries" unit, so a row is
+     read as "Corporate Deregulation 95 entries", not a bare number. */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
   }
   .browse-arrow { flex: none; color: var(--ink-faint); font-size: 1.2rem; line-height: 1; }
-  .browse-chip:hover,
   .browse-chip:focus-visible { background: var(--brass-light); }
-  .browse-chip:hover .browse-arrow,
   .browse-chip:focus-visible .browse-arrow { color: var(--brass); }
+  /* Hover tint only where hover is real, so a tapped row on a phone doesn't
+     stay tinted after the tap (review, 2026-12-02). */
+  @media (hover: hover) {
+    .browse-chip:hover { background: var(--brass-light); }
+    .browse-chip:hover .browse-arrow { color: var(--brass); }
+  }
   .browse-chip:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; }
 
   /* ================= TOP BAR ================= */
@@ -9011,6 +9028,10 @@ function renderBrowseChips() {
       const ct = document.createElement("span");
       ct.className = "browse-count";
       ct.textContent = count;
+      const unit = document.createElement("span");
+      unit.className = "sr-only";
+      unit.textContent = " entries";
+      ct.appendChild(unit);
       btn.appendChild(ct);
     }
     const ar = document.createElement("span");
@@ -9031,11 +9052,15 @@ function renderBrowseChips() {
     .concat(chipKeys.filter(k => k === "communitytopics"));
   ordered.forEach(key => {
     // Count only once curated data is in; renderBrowseChips() runs again then.
+    // A tracker whose file failed gets no count (not "0") and an
+    // "(unavailable)" title (review, 2026-12-02).
+    const failed = !!TRACKERS[key].loadFailed;
+    const showCount = curatedLoaded && !failed;
     const btn = makeRow("var(--trk-" + key + ")", HEADLINE_TRACKER_MEDIUM[key],
-      curatedLoaded ? String(TRACKERS[key].data.length) : null);
+      showCount ? String(TRACKERS[key].data.length) : null);
     btn.dataset.tracker = key;
     btn.title = TRACKERS[key].label +
-      (curatedLoaded ? " (" + TRACKERS[key].data.length + " entries)" : "");
+      (failed ? " (unavailable)" : curatedLoaded ? " (" + TRACKERS[key].data.length + " entries)" : "");
     btn.addEventListener("click", () => selectDatabaseTab(key));
     trackersBox.appendChild(btn);
   });
@@ -9506,6 +9531,8 @@ async function loadAllData() {
     } else {
       // Nothing loaded: no entries to wait on (see fullEntriesLoaded).
       fullEntriesLoaded[key] = true;
+      // Browse rows show no count for it rather than a misleading "0".
+      TRACKERS[key].loadFailed = true;
       if (!TRACKERS[key].hidden) loadErrors.push(FULL_ENTRY_FILES[key] + " (" + result.reason.message + ")");
     }
   });
@@ -9513,6 +9540,7 @@ async function loadAllData() {
   if (communitytopicsResult.status === "fulfilled") {
     TRACKERS.communitytopics.data = communitytopicsResult.value;
   } else {
+    TRACKERS.communitytopics.loadFailed = true;
     loadErrors.push("community-topics.json (" + communitytopicsResult.reason.message + ")");
   }
 

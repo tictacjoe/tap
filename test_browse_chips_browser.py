@@ -110,7 +110,7 @@ def test_row_parts_and_counts(site_url, browser):
         "els => els.map(e => [e.querySelector('.browse-name').textContent.trim(),"
         " HEADLINE_TRACKER_MEDIUM[e.dataset.tracker],"
         " e.querySelector('.browse-count').textContent.trim(),"
-        " String(TRACKERS[e.dataset.tracker].data.length),"
+        " TRACKERS[e.dataset.tracker].data.length + ' entries',"
         " !!e.querySelector('.browse-swatch'), !!e.querySelector('.browse-arrow')])")
     assert len(rows) == 6
     for name, want_name, count, want_count, swatch, arrow in rows:
@@ -122,7 +122,7 @@ def test_row_parts_and_counts(site_url, browser):
     page.wait_for_function("reportingLoaded === true", timeout=60000)
     rep = page.evaluate(
         "[document.querySelector('.browse-chip[data-tracker=\"tracker\"] .browse-count').textContent.trim(),"
-        " String(TRACKERS.tracker.data.length)]")
+        " TRACKERS.tracker.data.length + ' entries']")
     assert rep[0] == rep[1], rep
     page.close()
 
@@ -140,7 +140,7 @@ def test_phone_width_no_scroll(site_url, browser):
     page = _open(browser, site_url, width=375)
     assert page.evaluate("document.documentElement.scrollWidth") <= 375
     over = page.locator(".browse-chip").evaluate_all(
-        "els => els.filter(e => { const c = e.querySelector('.browse-count') || e.querySelector('.browse-arrow');"
+        "els => els.filter(e => { const c = e.querySelector('.browse-arrow');"
         " return c.getBoundingClientRect().right > e.getBoundingClientRect().right + 0.5; })"
         ".map(e => e.dataset.view || e.dataset.tracker)")
     assert over == [], over
@@ -203,23 +203,67 @@ def test_hidden_during_search(site_url, browser):
     page.close()
 
 
-
-
-
-
 def test_chips_are_readable_and_tappable(site_url, browser):
-    # Spec: about 12px text, easy to tap. html is font-size 80%, so rem
-    # values render smaller than they read; check computed size and height.
+    # Rows are easy to tap (>= 24px) and their visible text is readable.
+    # html is font-size 80%, so rem values render smaller than they read;
+    # measure the rendered text spans, not the button (2026-12-02 review).
     page = _open(browser, site_url, width=375)
-    sizes = page.locator(".browse-chip").evaluate_all(
-        "els => els.map(e => [parseFloat(getComputedStyle(e).fontSize), e.getBoundingClientRect().height])"
+    rows = page.locator(".browse-chip").evaluate_all(
+        "els => els.map(e => [e.getBoundingClientRect().height,"
+        " parseFloat(getComputedStyle(e.querySelector('.browse-name')).fontSize),"
+        " e.querySelector('.browse-count') ? parseFloat(getComputedStyle(e.querySelector('.browse-count')).fontSize) : null])"
     )
-    for font_px, height_px in sizes:
-        assert 11.5 <= font_px <= 12.5, font_px
+    for height_px, name_px, count_px in rows:
         assert height_px >= 24, height_px
+        assert 13 <= name_px <= 16, name_px
+        assert count_px is None or count_px >= 11.4, count_px
     page.close()
 
 
+def test_count_contrast_and_spoken_unit(site_url, browser):
+    # Count uses --ink-soft (#52564F), not the too-faint --ink-faint, and
+    # screen readers hear "95 entries", not a bare number (2026-12-02 review).
+    page = _open(browser, site_url)
+    row = page.locator('.browse-chip[data-tracker="deregulation"]')
+    assert row.locator(".browse-count").evaluate("e => getComputedStyle(e).color") == "rgb(82, 86, 79)"
+    n = page.evaluate("TRACKERS.deregulation.data.length")
+    assert row.locator(".browse-count").text_content().strip() == f"{n} entries"
+    # The unit is not shown on screen: rendered at 1px or less.
+    assert row.locator(".browse-count .sr-only").evaluate("e => e.getBoundingClientRect().width") <= 1
+    page.close()
+
+
+def test_reporting_hidden_leaves_two_views(site_url, browser):
+    page = _open(browser, site_url)
+    page.evaluate("TRACKERS.tracker.hidden = true; renderBrowseChips()")
+    assert _box_keys(page)[1] == ["harms", "illegality"]
+    page.close()
+
+
+def test_failed_tracker_shows_no_zero(site_url, browser):
+    # A tracker whose file fails to load shows no count (not a misleading
+    # "0") and its title says unavailable (2026-12-02 review).
+    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    page.route("**/data/index/deregulation.json", lambda r: r.abort())
+    page.route("**/data/deregulation.json", lambda r: r.abort())
+    page.goto(site_url + "/index.html", wait_until="domcontentloaded")
+    page.wait_for_function("curatedLoaded === true", timeout=60000)
+    row = page.locator('.browse-chip[data-tracker="deregulation"]')
+    assert row.locator(".browse-count").count() == 0
+    assert row.get_attribute("title").endswith("(unavailable)")
+    page.close()
+
+
+def test_hover_tint_only_on_hover_devices(site_url, browser):
+    # The brass hover tint must sit inside @media (hover: hover) so a tapped
+    # row on a phone doesn't stay tinted (2026-12-02 review).
+    page = _open(browser, site_url)
+    bare = page.evaluate("""() => [...document.styleSheets].flatMap(sh => {
+        try { return [...sh.cssRules]; } catch (e) { return []; } })
+      .filter(r => r.selectorText && /\.browse-chip:hover/.test(r.selectorText))
+      .map(r => r.selectorText)""")
+    assert bare == [], bare
+    page.close()
 
 
 def test_uncurated_reporting_chip(site_url, browser):
