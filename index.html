@@ -4337,6 +4337,9 @@ function classifyConcernType(raw) {
     [/reversed its support for a no-threshold schedule i ban/, "Public Integrity Concern"],
     [/presidential direction of federal prosecutors/, "Institutional Independence / Prosecutorial Integrity Concern"],
     [/foreign-policy and sanctions accountability concern/, "Executive Action With No Established Legal Violation (Policy Dispute)"],
+    // Added 2026-12-02 (side-batch-HQ, cla-unclassified): the Venezuela oil-fund
+    // entry disclaims any broken law; the concern is custody and disclosure of the money.
+    [/oversight of foreign sovereign funds/, "Executive Action With No Established Legal Violation (Policy Dispute)"],
   ];
 
   for (const [pattern, label] of rules) {

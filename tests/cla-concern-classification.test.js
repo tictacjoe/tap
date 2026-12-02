@@ -350,3 +350,10 @@ test("First Amendment freedom-of-association concerns are a civil-liberties conc
   assert.equal(classifyOffenseCategory(t), "Other/Unclassified");
   assert.equal(classifyConcernType(t), "Civil Liberties / Discriminatory Targeting Concern");
 });
+
+// 2026-12-02 (side-batch-HQ, cla-unclassified): Bessent/Rubio Venezuela oil-fund entry.
+test("foreign sovereign funds stewardship is a policy-dispute concern", () => {
+  const t = "Stewardship and oversight of foreign sovereign funds in U.S. custody -- billions in Venezuelan oil revenue held and disbursed by Treasury and State under an emergency executive order. No law is alleged to have been broken";
+  assert.equal(classifyOffenseCategory(t), "Other/Unclassified");
+  assert.equal(classifyConcernType(t), "Executive Action With No Established Legal Violation (Policy Dispute)");
+});
