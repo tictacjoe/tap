@@ -7156,6 +7156,8 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
   // line, so cardOpts.hideWho has nothing to hide here.
   if (cardOpts && cardOpts.card && cardChipHtml && ROW_ADAPTERS[cardTrackerKey]) {
     div.classList.add("entry-cardmode");
+    // Tracker key on the card (as Records rows carry), for mixed lists and tests.
+    div.dataset.tracker = cardTrackerKey;
     const g = glanceActive(entry, cfg) ? entry.glance : null;
     div.innerHTML = buildCardHeadHtml(entry, cfg, cardSort.key, hl, todayDateNum()) +
       '<div class="entry-detail"></div>';
@@ -7813,6 +7815,8 @@ function renderSortToggle(cfg) {
   }
   sel.innerHTML = options.map(([v, label]) => '<option value="' + v + '">' + label + '</option>').join("");
   sel.value = sortValue;
+  // Card layout: the card sort bar replaces this dropdown on curated tabs.
+  sel.style.display = cardsOnFor(cfg) ? "none" : "";
 }
 
 /* "List by individual" only makes sense for Cabinet-Level Accountability
@@ -8005,7 +8009,8 @@ function renderGroupedEntries(entries, cfg, container, keyFn, sortGroups, cardOp
     const body = div.querySelector(".official-group-body");
     groupEntries.forEach(entry => {
       // Curated trackers list rows inside groups too (2026-11-22).
-      const opts = ROW_ADAPTERS[cfg.trackerKey || cfg.kind] ? { ...(cardOpts || {}), row: true } : cardOpts;
+      const opts = !ROW_ADAPTERS[cfg.trackerKey || cfg.kind] ? cardOpts
+        : { ...(cardOpts || {}), ...(CARDS_ON ? { card: true } : { row: true }) };
       body.appendChild(buildEntryCard(entry, cfg, null, null, searchTerm, false, opts));
     });
     container.appendChild(div);
@@ -8077,7 +8082,9 @@ function renderEntries() {
     }
     return activityKeys.get(e);
   };
-  if (sortValue.startsWith("col-") && ROW_SORTS[sortValue.slice(4)]) {
+  if (cardsOnFor(cfg)) {
+    filtered.sort((a, b) => compareRowSort(a, b, cfg, cardSort.key, cardSort.dir));
+  } else if (sortValue.startsWith("col-") && ROW_SORTS[sortValue.slice(4)]) {
     const key = sortValue.slice(4);
     filtered.sort((a, b) => compareRowSort(a, b, cfg, key, rowSortDir));
   } else if (sortValue === "added" && cfg.dateAddedField) {
@@ -8141,31 +8148,97 @@ function renderEntries() {
   if (cfg.kind === "prosecution" && statusGroupOn) {
     if (cfg.statusStageLive) renderGroupedEntries(toRender, cfg, container, statusStageGroupKey, sortGroupsByStatusStage);
     else renderGroupedEntries(toRender, cfg, container, statusGroupKey, sortGroupsByStatusRank);
+    prependCardSortBar(cfg, container);
     return;
   }
 
   if (groupMode === "individual" && cfg.kind === "prosecution") {
     renderGroupedEntries(toRender, cfg, container, officialGroupKey, sortGroupsByCount, { hideWho: true });
+    prependCardSortBar(cfg, container);
     return;
   }
 
   if (groupMode === "family" && cfg.trackerKey === "trumpfamily") {
     renderGroupedEntries(toRender, cfg, container, familyGroupKeys, sortGroupsByCount);
+    prependCardSortBar(cfg, container);
     return;
   }
 
   if ((groupMode === "agency" || groupMode === "official") && cfg.trackerKey === "dai") {
     renderGroupedEntries(toRender, cfg, container,
       groupMode === "agency" ? daiAgencyGroupKeys : daiOfficialGroupKeys, sortGroupsByCount);
+    prependCardSortBar(cfg, container);
     return;
   }
 
   container.innerHTML = "";
+  if (cardsOnFor(cfg)) {
+    container.appendChild(buildCardSortBar(renderEntries));
+    toRender.forEach(entry => {
+      container.appendChild(buildEntryCard(entry, cfg, "", null, searchTerm, false, { card: true }));
+    });
+    return;
+  }
   const rows = !!ROW_ADAPTERS[cfg.trackerKey || cfg.kind];
   if (rows) container.appendChild(buildEntryRowHeader());
   toRender.forEach((entry, i) => {
     container.appendChild(buildEntryCard(entry, cfg, "NO. " + String(i + 1).padStart(2, "0"), null, searchTerm, false, rows ? { row: true } : undefined));
   });
+}
+
+/* Grouped views keep their groups under the card layout; the sort bar
+   sits above them and orders the cards inside each group. */
+function prependCardSortBar(cfg, container) {
+  if (cardsOnFor(cfg)) container.prepend(buildCardSortBar(renderEntries));
+}
+
+/* Card layout (?cards=1) applies to this tracker's list: curated trackers
+   only; Reporting and Claim-checks keep their own lists. */
+function cardsOnFor(cfg) {
+  return CARDS_ON && !!ROW_ADAPTERS[cfg.trackerKey || cfg.kind];
+}
+
+/* cardSort over {entry, cfg} pairs, for lists that mix trackers (Records,
+   search): each entry is keyed with its own tracker's cfg. */
+function compareCards(a, b) {
+  const ka = rowSortKey(a.entry, a.cfg, cardSort.key), kb = rowSortKey(b.entry, b.cfg, cardSort.key);
+  if (ka === null || kb === null) return (ka === null) - (kb === null);
+  const c = typeof ka === "number" ? ka - kb : ka.localeCompare(kb);
+  if (c) return cardSort.dir === "desc" ? -c : c;
+  return (rowSortKey(b.entry, b.cfg, "updated") || "").localeCompare(rowSortKey(a.entry, a.cfg, "updated") || "");
+}
+
+/* The card sort row (spec "Sorts"): five buttons in CARD_SORTS order; a
+   click on the active one flips its direction, any other starts at its
+   first direction. On desktop the bar shares the cards' grid, so the
+   buttons are the column headers, with a non-sorting "Entry" label. */
+function buildCardSortBar(onChange) {
+  const bar = document.createElement("div");
+  bar.className = "card-sort-bar";
+  bar.setAttribute("role", "group");
+  bar.setAttribute("aria-label", "Sort entries");
+  bar.innerHTML = Object.keys(CARD_SORTS).map(key => {
+    const on = key === cardSort.key;
+    const text = CARD_SORTS[key].label;
+    const arrow = on ? (cardSort.dir === "desc" ? " ▼" : " ▲") : "";
+    return '<button type="button" class="card-sort" data-sort="' + key + '" aria-pressed="' + on + '"' +
+      ' aria-label="Sort by ' + text + (on ? ", sorted " + (cardSort.dir === "desc" ? "descending" : "ascending") : "") + '">' +
+      text + arrow + '</button>';
+  }).join("") + '<span class="card-sort-entry">Entry</span>';
+  bar.addEventListener("click", (e) => {
+    const btn = e.target.closest(".card-sort");
+    if (!btn) return;
+    const key = btn.dataset.sort;
+    cardSort = {
+      key,
+      dir: key === cardSort.key ? (cardSort.dir === "desc" ? "asc" : "desc") : CARD_SORTS[key].first,
+    };
+    onChange();
+    // Keyboard users keep their place (the bar was redrawn).
+    const again = document.querySelector('.card-sort-bar .card-sort[data-sort="' + key + '"]');
+    if (again) again.focus();
+  });
+  return bar;
 }
 
 /* Column labels over a curated row list. Invisible copies of the row's
