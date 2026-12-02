@@ -159,95 +159,75 @@
     outline: none;
   }
   .global-search-box input[type="text"]::placeholder { color: var(--ink-faint); }
-  /* Browse chips (2026-11-19): one chip per tracker, under the search box,
-     replacing the "— browse by tracker —" button and its dialog. Same
-     colors and type as the entry tracker chips (.tracker-chip), sized up
-     for tapping; each chip is as wide as its own label and the row wraps. */
+  /* Browse rows (Joe, 2026-12-02, mockup D "contents table"): two bordered
+     boxes under the search box, "Trackers" and "Across all trackers", one
+     row per destination -- tracker-colored swatch, serif name, entry count,
+     arrow. Replaced the solid-color uppercase chips (2026-11-19..21), which
+     read as loud stickers against the site's quiet paper/serif look. Rows
+     keep the .browse-chip class and data-tracker / data-view, so tests and
+     any other hooks that look for chips still find them. */
   .browse-chips {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    /* Gaps here are between the two groups (trackers / Claim-checks +
-       cross-tracker views), a bit wider than the 0.4rem inside each group,
-       so the second group sits a little apart. */
-    gap: 0.9rem 1.2rem;
-    max-width: 880px;
+    flex-direction: column;
+    gap: 0.7rem;
+    max-width: 44rem; /* ~560px at the 80% root size */
     margin: 1.75rem auto 0;
     padding: 0 1rem;
   }
-  /* "Trackers" label (Joe, 2026-11-19): its own centered line above the chips. */
-  .browse-label {
-    flex-basis: 100%;
-    text-align: center;
+  .browse-box {
+    background: var(--paper-card);
+    border: 1px solid var(--rule-strong);
+    border-radius: 3px;
+    overflow: hidden; /* keeps row hover tint inside the rounded corners */
+  }
+  .browse-box-head {
     font-family: ui-monospace, monospace;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--ink-soft);
-    margin-bottom: -0.4rem; /* label sits closer to the chips than the group gap */
-  }
-  /* "Uncurated reporting" chip (Joe, 2026-11-21): its own centered line at the
-     top of the chips, under the label and above both groups. Same
-     label-to-chip spacing as the label above the tracker chips. */
-  .browse-reporting-row {
-    flex-basis: 100%;
-    display: flex;
-    justify-content: center;
-    /* No negative margin (2026-11-21): a hairline now sits below this row,
-       spaced like the one above the second group (row gap, rule, 0.9rem). */
-  }
-  /* Each group wraps as a unit, so the second group never splits from itself
-     onto two lines unless it can't fit on one. */
-  .browse-group {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.4rem;
-  }
-  /* Hairline above the second group (Joe, 2026-11-19, mockup option 2).
-     The tracker group (.browse-group-stacked) takes a full line, so this group
-     always starts its own line and the rule never sits beside a chip. */
-  /* Tracker chips in two centered lines (Joe, 2026-11-21): CDR, CLA, GSR on
-     the first; DHS and ICE then Trump Family on the second, centered under
-     it. Each line still wraps on its own at narrow widths. */
-  .browse-group-stacked {
-    flex-basis: 100%; /* own line, so the second group never sits beside it */
-    flex-direction: column;
-    align-items: center;
-  }
-  .browse-group-line {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.4rem;
-  }
-  .browse-group-extra {
-    border-top: 1px solid var(--rule-strong);
-    padding-top: 0.9rem;
-  }
-  /* Hairline under the "Uncurated reporting" chip (Joe, 2026-11-21): the
-     same rule as above the second group, drawn on the first tracker line so
-     it spans that line's chips. Only set when the Reporting row is shown. */
-  .browse-group-line-ruled {
-    border-top: 1px solid var(--rule-strong);
-    padding-top: 0.9rem;
+    background: var(--paper);
+    padding: 0.5rem 1.1rem;
+    border-bottom: 1px solid var(--rule-strong);
   }
   .browse-chip {
-    background: var(--chip);
-    color: #fff;
-    font-family: ui-monospace, monospace;
-    /* html is 80%, so 0.95rem renders ~12px; padding keeps chips >= 24px tall. */
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    width: 100%;
+    background: transparent;
+    color: var(--ink);
+    font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+    /* html is 80%, so 0.95rem renders ~12px; padding keeps rows >= 24px tall. */
     font-size: 0.95rem;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
     line-height: 1.3;
-    padding: 0.5rem 0.75rem;
+    text-align: left;
+    padding: 0.7rem 1.1rem;
     border: none;
-    border-radius: 3px;
+    border-bottom: 1px solid var(--rule);
     cursor: pointer;
   }
+  .browse-chip:last-child { border-bottom: none; }
+  .browse-swatch {
+    flex: none;
+    width: 0.95rem;
+    height: 0.95rem;
+    border-radius: 2px;
+    background: var(--chip);
+  }
+  .browse-name { flex: 1; min-width: 0; font-size: 1.15rem; } /* long names wrap, never push the count out */
+  .browse-count {
+    flex: none;
+    font-family: ui-monospace, monospace;
+    font-size: 0.85rem;
+    color: var(--ink-faint);
+  }
+  .browse-arrow { flex: none; color: var(--ink-faint); font-size: 1.2rem; line-height: 1; }
   .browse-chip:hover,
-  .browse-chip:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  .browse-chip:focus-visible { background: var(--brass-light); }
+  .browse-chip:hover .browse-arrow,
+  .browse-chip:focus-visible .browse-arrow { color: var(--brass); }
+  .browse-chip:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; }
 
   /* ================= TOP BAR ================= */
   /* Slim bar above the masthead: updated date on the left, text links on
@@ -8999,93 +8979,98 @@ function renderBrowseChips() {
   const row = document.getElementById("browse-chips");
   if (!row) return;
   row.innerHTML = "";
-  // "Trackers" label, then two groups (Joe, 2026-11-19): the curated
-  // trackers, and a slightly separated group of Claim-checks plus the two
-  // cross-tracker views (see .browse-group).
-  const label = document.createElement("span");
-  label.className = "browse-label";
-  label.textContent = "Trackers";
-  row.appendChild(label);
-  // "Uncurated reporting" (Joe, 2026-11-21): Reporting's one chip, on its own
-  // centered line at the top. Opens Records' one-line Reporting feed (see
-  // showReportingFeed), the same as the database dropdown's matching
-  // "Uncurated reporting (N)" option. Soft grey,
-  // since Reporting has no tracker color and isn't curated.
-  let reportingShown = false;
+  // Contents table (Joe, 2026-12-02, mockup D): a "Trackers" box with one row
+  // per curated tracker plus Claim-checks, then an "Across all trackers" box
+  // with Harms, Possible illegality and Uncurated reporting. Rows stay
+  // <button class="browse-chip"> with data-tracker / data-view so every
+  // existing hook keeps working; only the look changed.
+  const makeBox = (heading) => {
+    const box = document.createElement("div");
+    box.className = "browse-box";
+    const head = document.createElement("div");
+    head.className = "browse-box-head";
+    head.textContent = heading;
+    box.appendChild(head);
+    row.appendChild(box);
+    return box;
+  };
+  // One row: swatch (color via --chip), name, optional count, arrow.
+  const makeRow = (color, name, count) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "browse-chip";
+    btn.style.setProperty("--chip", color);
+    const sw = document.createElement("span");
+    sw.className = "browse-swatch";
+    sw.setAttribute("aria-hidden", "true");
+    const nm = document.createElement("span");
+    nm.className = "browse-name";
+    nm.textContent = name;
+    btn.append(sw, nm);
+    if (count != null) {
+      const ct = document.createElement("span");
+      ct.className = "browse-count";
+      ct.textContent = count;
+      btn.appendChild(ct);
+    }
+    const ar = document.createElement("span");
+    ar.className = "browse-arrow";
+    ar.setAttribute("aria-hidden", "true");
+    ar.textContent = "›";
+    btn.appendChild(ar);
+    return btn;
+  };
+
+  const trackersBox = makeBox("Trackers");
+  // Order kept from the chip rows (Joe, 2026-11-21): DHS and ICE, then Trump
+  // Family, after the other curated trackers; Claim-checks last.
+  const SECOND_LINE = ["dai", "trumpfamily"];
+  const chipKeys = visibleTrackerKeys(TRACKERS).filter(key => key !== "tracker");
+  const ordered = chipKeys.filter(k => !SECOND_LINE.includes(k) && k !== "communitytopics")
+    .concat(SECOND_LINE.filter(k => chipKeys.includes(k)))
+    .concat(chipKeys.filter(k => k === "communitytopics"));
+  ordered.forEach(key => {
+    // Count only once curated data is in; renderBrowseChips() runs again then.
+    const btn = makeRow("var(--trk-" + key + ")", HEADLINE_TRACKER_MEDIUM[key],
+      curatedLoaded ? String(TRACKERS[key].data.length) : null);
+    btn.dataset.tracker = key;
+    btn.title = TRACKERS[key].label +
+      (curatedLoaded ? " (" + TRACKERS[key].data.length + " entries)" : "");
+    btn.addEventListener("click", () => selectDatabaseTab(key));
+    trackersBox.appendChild(btn);
+  });
+
+  const viewsBox = makeBox("Across all trackers");
+  // Harms and Possible Illegality (Joe, 2026-11-19): cross-tracker views,
+  // dark ink swatch, each opening the same view as the database dropdown.
+  const harms = makeRow("var(--ink)", "Harms", null);
+  harms.dataset.view = HARMS_VIEW;
+  harms.title = "Harms by first principle: every documented harm across the trackers";
+  harms.addEventListener("click", () => switchToTracker(HARMS_VIEW));
+  viewsBox.appendChild(harms);
+  const ill = makeRow("var(--ink)", "Possible illegality", null);
+  ill.dataset.view = ILLEGALITY_VIEW;
+  ill.title = "Possible Illegality across all trackers: entries where a specific law may have been broken";
+  ill.addEventListener("click", () => switchToTracker(ILLEGALITY_VIEW));
+  viewsBox.appendChild(ill);
+  // "Uncurated reporting" (Joe, 2026-11-21; last row here since 2026-12-02):
+  // opens Records' one-line Reporting feed (see showReportingFeed), the same
+  // as the database dropdown's "Uncurated reporting (N)" option. Soft grey
+  // swatch: Reporting has no tracker color and isn't curated. Its count
+  // appears once the large Reporting file has loaded.
   if (TRACKERS.tracker && !TRACKERS.tracker.hidden) {
-    const reportingRow = document.createElement("div");
-    reportingRow.className = "browse-reporting-row";
-    const rep = document.createElement("button");
-    rep.type = "button";
-    rep.className = "browse-chip";
+    const rep = makeRow("var(--ink-faint)", "Uncurated reporting",
+      reportingLoaded ? String(TRACKERS.tracker.data.length) : null);
     rep.dataset.tracker = "tracker";
-    rep.style.setProperty("--chip", "var(--ink-soft)");
-    rep.textContent = "Uncurated reporting";
-    // Same "(N entries)" format as the curated chips once loaded; "(loading…)" or
-    // "(unavailable)" before that. Before curated data is in, no suffix (as for the other chips).
+    // Same "(N entries)" format as the curated rows once loaded; "(loading…)" or
+    // "(unavailable)" before that. Before curated data is in, no suffix.
     const repBase = "Reporting: third-party daily news, not curated by TAP";
     rep.title = reportingLoaded ? repBase + " (" + TRACKERS.tracker.data.length + " entries)"
       : curatedLoaded ? withLoadCount(repBase, null, reportingFailed)
       : repBase;
     rep.addEventListener("click", showReportingFeed);
-    reportingRow.appendChild(rep);
-    row.appendChild(reportingRow);
-    reportingShown = true;
+    viewsBox.appendChild(rep);
   }
-  const mainGroup = document.createElement("div");
-  mainGroup.className = "browse-group browse-group-stacked";
-  // Two lines (Joe, 2026-11-21): DHS and ICE, then Trump Family, sit on a
-  // second line centered under the other curated trackers.
-  const SECOND_LINE = ["dai", "trumpfamily"];
-  const line1 = document.createElement("div");
-  line1.className = "browse-group-line" +
-    (reportingShown ? " browse-group-line-ruled" : "");
-  const line2 = document.createElement("div");
-  line2.className = "browse-group-line";
-  mainGroup.appendChild(line1);
-  mainGroup.appendChild(line2);
-  const extraGroup = document.createElement("div");
-  extraGroup.className = "browse-group browse-group-extra";
-  row.appendChild(mainGroup);
-  row.appendChild(extraGroup);
-  const chipKeys = visibleTrackerKeys(TRACKERS).filter(key => key !== "tracker");
-  const ordered = chipKeys.filter(k => !SECOND_LINE.includes(k))
-    .concat(SECOND_LINE.filter(k => chipKeys.includes(k)));
-  ordered.forEach(key => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "browse-chip";
-    btn.dataset.tracker = key;
-    btn.style.setProperty("--chip", "var(--trk-" + key + ")");
-    btn.textContent = HEADLINE_TRACKER_MEDIUM[key];
-    btn.title = TRACKERS[key].label +
-      (curatedLoaded ? " (" + TRACKERS[key].data.length + " entries)" : "");
-    btn.addEventListener("click", () => selectDatabaseTab(key));
-    (key === "communitytopics" ? extraGroup
-      : SECOND_LINE.includes(key) ? line2 : line1).appendChild(btn);
-  });
-  // Harms and Possible Illegality (Joe, 2026-11-19): cross-tracker views,
-  // not trackers, so they get the dark ink color instead of a tracker color
-  // and sit last in the row, in database-dropdown order. Each opens the same
-  // view as the database dropdown. The Harms chip reads just "Harms" (Joe).
-  const harms = document.createElement("button");
-  harms.type = "button";
-  harms.className = "browse-chip";
-  harms.dataset.view = HARMS_VIEW;
-  harms.style.setProperty("--chip", "var(--ink)");
-  harms.textContent = "Harms (all trackers)";
-  harms.title = "Harms by first principle: every documented harm across the trackers";
-  harms.addEventListener("click", () => switchToTracker(HARMS_VIEW));
-  extraGroup.appendChild(harms);
-  const ill = document.createElement("button");
-  ill.type = "button";
-  ill.className = "browse-chip";
-  ill.dataset.view = ILLEGALITY_VIEW;
-  ill.style.setProperty("--chip", "var(--ink)");
-  ill.textContent = "Possible illegality (all trackers)";
-  ill.title = "Possible Illegality across all trackers: entries where a specific law may have been broken";
-  ill.addEventListener("click", () => switchToTracker(ILLEGALITY_VIEW));
-  extraGroup.appendChild(ill);
 }
 
 // Counterpart to the dbBtn click handler in buildHeadlineRow() -- restores

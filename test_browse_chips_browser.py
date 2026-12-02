@@ -1,11 +1,13 @@
-"""Browser tests for the browse chips (2026-11-19): a row of tracker chips
-under the search box replaced the "— browse by tracker —" button and its
-dialog. An "Uncurated reporting" chip (2026-11-21) on its own centered line
-at the top, then six tracker chips -- the five curated trackers plus
-Claim-checks (OEA retired 2026-11-19) -- each opening its tracker in one
-click, then two view chips (data-view, not data-tracker): Harms and Possible
-Illegality. Tracker chips' hover titles carry the tracker's full name and
-entry count once data has loaded.
+"""Browser tests for the browse rows under the search box.
+
+History: a row of solid-color tracker chips (2026-11-19) replaced the old
+"browse by tracker" button and dialog; since 2026-12-02 (Joe, mockup D) the
+chips are a contents table -- a "Trackers" box (the five curated trackers
+plus Claim-checks, OEA retired 2026-11-19) and an "Across all trackers" box
+(Harms, Possible illegality, Uncurated reporting). Each row is still a
+button.browse-chip with data-tracker or data-view, opening its tracker or
+view in one click; rows show an entry count once data has loaded, and hover
+titles carry the tracker's full name and count.
 
 The server holds back tracker.json (the ~14MB Reporting file) so the page
 can be checked mid-load, the way a slow connection sees it. Skips if
@@ -66,33 +68,82 @@ def _open(browser, site_url, width=1280, wait_loaded=True):
     return page
 
 
-def test_six_chips_in_order(site_url, browser):
-    page = _open(browser, site_url)
-    # 2026-11-21 (Joe): DHS and ICE, then Trump Family, move to a second
-    # line after the other curated trackers; Claim-checks stays last.
-    expected = page.evaluate(
+def _expected_tracker_order(page):
+    # Same order as the old chips (2026-11-21): DHS and ICE, then Trump Family,
+    # after the other curated trackers; Claim-checks last.
+    return page.evaluate(
         "(() => { const ks = visibleTrackerKeys(TRACKERS).filter(k => k !== 'tracker');"
         " const second = ['dai', 'trumpfamily'];"
         " return ks.filter(k => !second.includes(k) && k !== 'communitytopics')"
-        ".concat(second.filter(k => ks.includes(k)), ks.filter(k => k === 'communitytopics'))"
-        ".map(k => HEADLINE_TRACKER_MEDIUM[k].toUpperCase()); })()"
+        ".concat(second.filter(k => ks.includes(k)), ks.filter(k => k === 'communitytopics')); })()"
     )
-    chips = [t.strip() for t in page.locator("#browse-chips .browse-group .browse-chip[data-tracker]").all_inner_texts()]
-    assert len(chips) == 6  # OEA retired 2026-11-19
-    assert chips == expected
-    assert chips[-1] == "CLAIM-CHECKS"
-    assert "REPORTING" not in chips
-    # 2026-11-21 (Joe): Reporting gets one chip of its own, first, above the groups.
-    first = page.locator("#browse-chips .browse-chip").first
-    assert first.get_attribute("data-tracker") == "tracker"
-    assert first.inner_text().strip().upper() == "UNCURATED REPORTING"
-    # The two cross-tracker view chips sit last, after every tracker chip.
-    every = page.locator("#browse-chips .browse-chip").evaluate_all(
-        "els => els.map(e => e.dataset.view || e.dataset.tracker)")
-    assert every[-2:] == ["harms", "illegality"]
-    assert len(every) == 9
+
+
+def _box_keys(page):
+    return page.locator("#browse-chips .browse-box").evaluate_all(
+        "bs => bs.map(b => [...b.querySelectorAll('.browse-chip')].map(e => e.dataset.view || e.dataset.tracker))")
+
+
+def test_two_boxes_in_order(site_url, browser):
+    # 2026-12-02 (Joe, mockup D): two contents-table boxes replace the chip
+    # groups -- "Trackers", then "Across all trackers" (Harms, Possible
+    # illegality, Uncurated reporting).
+    page = _open(browser, site_url)
+    heads = [t.strip().upper() for t in page.locator("#browse-chips .browse-box-head").all_inner_texts()]
+    assert heads == ["TRACKERS", "ACROSS ALL TRACKERS"]
+    boxes = _box_keys(page)
+    assert len(boxes) == 2
+    assert boxes[0] == _expected_tracker_order(page)
+    assert len(boxes[0]) == 6  # OEA retired 2026-11-19
+    assert boxes[0][-1] == "communitytopics"
+    assert boxes[1] == ["harms", "illegality", "tracker"]
+    assert page.locator("#browse-chips .browse-chip").count() == 9
     assert page.locator("#browse-instead").count() == 0
     assert page.locator("#browse-backdrop").count() == 0
+    page.close()
+
+
+def test_row_parts_and_counts(site_url, browser):
+    # Each row: swatch, name, count (trackers + Reporting), arrow.
+    page = _open(browser, site_url)
+    rows = page.locator("#browse-chips .browse-box").first.locator(".browse-chip").evaluate_all(
+        "els => els.map(e => [e.querySelector('.browse-name').textContent.trim(),"
+        " HEADLINE_TRACKER_MEDIUM[e.dataset.tracker],"
+        " e.querySelector('.browse-count').textContent.trim(),"
+        " String(TRACKERS[e.dataset.tracker].data.length),"
+        " !!e.querySelector('.browse-swatch'), !!e.querySelector('.browse-arrow')])")
+    assert len(rows) == 6
+    for name, want_name, count, want_count, swatch, arrow in rows:
+        assert name == want_name
+        assert count == want_count
+        assert swatch and arrow
+    names = [t.strip() for t in page.locator("#browse-chips .browse-box").nth(1).locator(".browse-name").all_inner_texts()]
+    assert names == ["Harms", "Possible illegality", "Uncurated reporting"]
+    page.wait_for_function("reportingLoaded === true", timeout=60000)
+    rep = page.evaluate(
+        "[document.querySelector('.browse-chip[data-tracker=\"tracker\"] .browse-count').textContent.trim(),"
+        " String(TRACKERS.tracker.data.length)]")
+    assert rep[0] == rep[1], rep
+    page.close()
+
+
+def test_claimchecks_swatch_color(site_url, browser):
+    # Color lives in the swatch now; rows are not color-filled.
+    page = _open(browser, site_url)
+    row = page.locator('.browse-chip[data-tracker="communitytopics"]')
+    assert row.locator(".browse-swatch").evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(79, 91, 102)"
+    assert row.evaluate("e => getComputedStyle(e).backgroundColor") in ("rgba(0, 0, 0, 0)", "rgb(247, 248, 242)")
+    page.close()
+
+
+def test_phone_width_no_scroll(site_url, browser):
+    page = _open(browser, site_url, width=375)
+    assert page.evaluate("document.documentElement.scrollWidth") <= 375
+    over = page.locator(".browse-chip").evaluate_all(
+        "els => els.filter(e => { const c = e.querySelector('.browse-count') || e.querySelector('.browse-arrow');"
+        " return c.getBoundingClientRect().right > e.getBoundingClientRect().right + 0.5; })"
+        ".map(e => e.dataset.view || e.dataset.tracker)")
+    assert over == [], over
     page.close()
 
 
@@ -152,21 +203,8 @@ def test_hidden_during_search(site_url, browser):
     page.close()
 
 
-def test_phone_width_wraps_without_scroll(site_url, browser):
-    page = _open(browser, site_url, width=375)
-    assert page.evaluate("document.documentElement.scrollWidth") <= 375
-    tops = page.locator(".browse-chip").evaluate_all("els => els.map(e => e.offsetTop)")
-    assert len(set(tops)) > 1
-    page.close()
 
 
-def test_claimchecks_chip_color(site_url, browser):
-    page = _open(browser, site_url)
-    bg = page.locator('.browse-chip[data-tracker="communitytopics"]').evaluate(
-        "e => getComputedStyle(e).backgroundColor"
-    )
-    assert bg == "rgb(79, 91, 102)"
-    page.close()
 
 
 def test_chips_are_readable_and_tappable(site_url, browser):
@@ -182,51 +220,23 @@ def test_chips_are_readable_and_tappable(site_url, browser):
     page.close()
 
 
-def test_trackers_label_and_groups(site_url, browser):
-    # 2026-11-19 (Joe): a "Trackers" label above the chips, and Claim-checks
-    # plus the two cross-tracker views in their own, slightly separated group.
-    page = _open(browser, site_url)
-    assert page.locator("#browse-chips .browse-label").inner_text().strip().upper() == "TRACKERS"
-    groups = page.locator("#browse-chips .browse-group").evaluate_all(
-        "gs => gs.map(g => [...g.querySelectorAll('.browse-chip')].map(e => e.dataset.view || e.dataset.tracker))")
-    assert len(groups) == 2
-    assert "communitytopics" not in groups[0] and len(groups[0]) == 5
-    assert groups[1] == ["communitytopics", "harms", "illegality"]
-    # The gap between groups is wider than the gap between chips in a group.
-    outer = page.locator("#browse-chips").evaluate("e => parseFloat(getComputedStyle(e).rowGap)")
-    inner = page.locator("#browse-chips .browse-group").first.evaluate("e => parseFloat(getComputedStyle(e).rowGap)")
-    assert outer > inner
-    # Hairline rule above the second group (mockup option 2).
-    border = page.locator("#browse-chips .browse-group-extra").evaluate(
-        "e => [getComputedStyle(e).borderTopStyle, parseFloat(getComputedStyle(e).borderTopWidth)]")
-    assert border[0] == "solid" and border[1] >= 1
-    page.close()
 
 
 def test_uncurated_reporting_chip(site_url, browser):
-    # 2026-11-21 (Joe): an "Uncurated reporting" chip at the top center of the
-    # chips, on its own line under the TRACKERS label. It opens Records'
+    # 2026-11-21 (Joe): an "Uncurated reporting" chip; since 2026-12-02 the
+    # last row of the "Across all trackers" box. It opens Records'
     # one-line Reporting feed (Joe, 2026-11-21, not the card view), and the
     # database dropdown's matching option reads the same and does the same.
     page = _open(browser, site_url)
-    chip = page.locator('#browse-chips .browse-reporting-row .browse-chip[data-tracker="tracker"]')
+    chip = page.locator('#browse-chips .browse-chip[data-tracker="tracker"]')
     assert chip.count() == 1
-    assert chip.inner_text().strip().upper() == "UNCURATED REPORTING"
+    assert chip.locator(".browse-name").inner_text().strip() == "Uncurated reporting"
     # Reporting arrives after first paint; its title only gains the count once loaded.
     page.wait_for_function("reportingLoaded === true", timeout=60000)
     assert re.search(r"\((\d+) entries\)$", chip.get_attribute("title"))
-    geo = page.evaluate("""() => {
-      const row = document.getElementById('browse-chips').getBoundingClientRect();
-      const label = document.querySelector('#browse-chips .browse-label').getBoundingClientRect();
-      const chip = document.querySelector('.browse-reporting-row .browse-chip').getBoundingClientRect();
-      const groupTop = Math.min(...[...document.querySelectorAll('#browse-chips .browse-group .browse-chip')]
-        .map(e => e.getBoundingClientRect().top));
-      return {rowMid: row.left + row.width / 2, chipMid: chip.left + chip.width / 2,
-              labelBottom: label.bottom, chipTop: chip.top, chipBottom: chip.bottom, groupTop};
-    }""")
-    assert abs(geo["rowMid"] - geo["chipMid"]) <= 2, geo
-    assert geo["chipTop"] >= geo["labelBottom"] - 1, geo
-    assert geo["chipBottom"] <= geo["groupTop"], geo
+    # 2026-12-02 (mockup D): last row of the "Across all trackers" box.
+    last = page.locator("#browse-chips .browse-box").nth(1).locator(".browse-chip").last
+    assert last.get_attribute("data-tracker") == "tracker"
     chip.click()
     assert page.evaluate("activeTracker") == "headlines"
     assert page.evaluate("headlinesFeed") == "reporting"
