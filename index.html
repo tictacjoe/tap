@@ -1963,6 +1963,31 @@
   .card-line b { color: var(--ink); }
   mark.card-hl { background: var(--brass-light); color: inherit; padding: 0 0.15em; border-radius: 2px; }
 
+  /* Opened entry in card mode (cards redesign phase 3): folded sections. */
+  .opened-fold > summary {
+    list-style: none;
+    cursor: pointer;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+  }
+  .opened-fold > summary::-webkit-details-marker { display: none; }
+  .opened-fold > summary::before {
+    content: "\25B8";
+    display: inline-block;
+    margin-right: 0.35em;
+    font-size: 0.7em;
+    color: var(--brass);
+    transition: transform 0.15s ease;
+  }
+  .opened-fold[open] > summary::before { transform: rotate(90deg); }
+  .opened-fold[open] > summary { margin-bottom: 0.4rem; }
+  @media (min-width: 901px) {
+    .entry-cardmode .opened-title { display: none; }
+  }
+
   .card-sort-bar {
     display: flex;
     gap: 0.3rem;
@@ -3557,6 +3582,51 @@ function buildOpenedIllegalityCardHtml(id, data, hl) {
   });
   return '<div class="field-group entry-aside-card"><div class="field-label">Possible illegality</div>' +
     '<ul>' + items.join("") + '</ul></div>';
+}
+
+/* The whole opened entry in card mode: top block, timeline, then the sections
+   (story, Harm, Illegality, Sources, the rest) which foldOpenedSections()
+   folds once the markup is in the page. */
+function buildOpenedEntryHtml(entry, cfg, term, useRegex) {
+  const hl = (text) => highlightMatches(stripProcessLabels(text), term, useRegex);
+  const id = entry[cfg.idField];
+  const afterStory = buildOpenedHarmCardHtml(entry, cfg, hl) + buildOpenedIllegalityCardHtml(id, ILLEGALITY_DATA, hl);
+  return buildOpenedTopHtml(entry, cfg, hl, summaryLineHtml(openedSummaryText(entry, cfg), term, useRegex)) +
+    buildOpenedTimelineHtml(entry, hl) +
+    '<div class="opened-sections">' +
+    buildDetailHtml(entry, cfg, term, useRegex, { row: true, cards: true, afterStory }) +
+    '</div>';
+}
+
+/* Folds an opened card-mode entry's sections (browser only). The story and the
+   Sources / Confidence note cards already hold a details: they stay as built
+   and close. Any other card has its content moved into a details.opened-fold
+   whose summary is the card's first label. A fold holding a search <mark>
+   stays open so the hit is visible. */
+function foldOpenedSections(detailEl) {
+  detailEl.querySelectorAll(".opened-sections .field-group").forEach(group => {
+    if (!group.isConnected || group.closest(".opened-fold")) return;
+    const first = group.firstElementChild;
+    const own = first && first.tagName === "DETAILS" ? [first]
+      : Array.from(group.querySelectorAll("details.field-toggle"));
+    if (own.length) {
+      own.forEach(d => { d.open = !!d.querySelector("mark"); });
+      return;
+    }
+    if (!group.firstChild) return;
+    const label = group.querySelector(".field-label");
+    const fold = document.createElement("details");
+    fold.className = "opened-fold";
+    const sum = document.createElement("summary");
+    sum.textContent = (label ? label.textContent.replace(/\s*\(.*$/, "") : "").trim() || "What happened";
+    fold.appendChild(sum);
+    // The summary now carries the card's label, so drop the duplicate one.
+    const lead = group.firstElementChild;
+    if (lead && lead.classList.contains("field-label")) lead.remove();
+    while (group.firstChild) fold.appendChild(group.firstChild);
+    group.appendChild(fold);
+    fold.open = !!fold.querySelector("mark");
+  });
 }
 /* opened-entry:end */
 
@@ -5258,6 +5328,20 @@ function wrapFullStoryHtml(entry, field, storyHtml) {
   var open = storyHtml.indexOf("<mark") !== -1 ? " open" : "";
   return '<details class="full-story"' + open + '><summary>Read the full story' + count + '</summary>' + storyHtml + '</details>';
 }
+/* The "What happened" card of buildDetailHtml (one copy for all four call
+   sites). Without opts.cards: label, summary line, key-events rail, story,
+   exactly as before. With opts.cards (cards redesign phase 3, ?cards=1): the
+   opened entry's top block already shows the summary and the timeline, so
+   the card holds only the story, followed by opts.afterStory (Harm and
+   Illegality cards) so they come right after it. */
+function storyCardHtml(entry, field, storyHtml, summaryText, hl, term, useRegex, opts) {
+  var story = wrapFullStoryHtml(entry, field, storyHtml);
+  if (opts && opts.cards) {
+    return '<div class="field-group entry-main-card opened-story">' + story + '</div>' + (opts.afterStory || "");
+  }
+  return '<div class="field-group entry-main-card">' + whatHappenedLabelHtml(entry) + '<div class="field-value">' +
+    summaryLineHtml(summaryText, term, useRegex) + buildKeyEventsRailHtml(entry, hl) + story + '</div></div>';
+}
 /* full-story-disclosure:end */
 
 /* update-timeline:start */
@@ -5782,7 +5866,7 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
     // in distributeEntryCards(), and as the second card it always seeds the middle
     // column -- same technique as CLA's shared Anticipated Defense / TAP's Rebuttal card.
     const mainHtml =
-      '<div class="field-group entry-main-card">' + whatHappenedLabelHtml(entry) + '<div class="field-value">' + summary(entry.section_summaries?.what_changed) + buildKeyEventsRailHtml(entry, hl) + wrapFullStoryHtml(entry, "what_changed", buildFieldTimelineHtml(entry, "what_changed", hl)) + '</div></div>' +
+      storyCardHtml(entry, "what_changed", buildFieldTimelineHtml(entry, "what_changed", hl), entry.section_summaries?.what_changed, hl, term, useRegex, opts) +
       buildSourcesCardHtml(entry, hl) +
       buildGsrCdrPatternCardHtml(entry, term, useRegex) +
       '<div class="field-group entry-main-card"><div class="field-label">Status</div><div class="field-value">' + statusHtml() + '</div>' +
@@ -5834,7 +5918,7 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
     // in distributeEntryCards(), and as the second card it always seeds the middle
     // column -- same technique as CLA's shared Anticipated Defense / TAP's Rebuttal card.
     const mainHtml =
-      '<div class="field-group entry-main-card">' + whatHappenedLabelHtml(entry) + '<div class="field-value">' + summary(entry.section_summaries?.what_changed) + buildKeyEventsRailHtml(entry, hl) + wrapFullStoryHtml(entry, "what_changed", buildFieldTimelineHtml(entry, "what_changed", hl)) + '</div></div>' +
+      storyCardHtml(entry, "what_changed", buildFieldTimelineHtml(entry, "what_changed", hl), entry.section_summaries?.what_changed, hl, term, useRegex, opts) +
       buildSourcesCardHtml(entry, hl) +
       buildGsrCdrPatternCardHtml(entry, term, useRegex) +
       '<div class="field-group entry-main-card"><div class="field-label">Status</div><div class="field-value">' + statusHtml() + '</div>' +
@@ -5990,9 +6074,9 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
   // the sources box"), so it is card 3 and tops the third column.
   const sourcesCardHtml = buildProsecutionSourcesCardHtml(entry);
   const mainHtml = entry.narrative_combined
-    ? '<div class="field-group entry-main-card">' + whatHappenedLabelHtml(entry) + '<div class="field-value">' + summary(entry.section_summaries?.incident_summary) + buildKeyEventsRailHtml(entry, hl) + wrapFullStoryHtml(entry, "incident_summary", buildFieldTimelineHtml(entry, "incident_summary", hl) + buildFieldTimelineHtml(entry, "status", hl)) + '</div></div>' + sourcesCardHtml +
+    ? storyCardHtml(entry, "incident_summary", buildFieldTimelineHtml(entry, "incident_summary", hl) + buildFieldTimelineHtml(entry, "status", hl), entry.section_summaries?.incident_summary, hl, term, useRegex, opts) + sourcesCardHtml +
       broaderPatternCardHtml
-    : '<div class="field-group entry-main-card">' + whatHappenedLabelHtml(entry) + '<div class="field-value">' + summary(entry.section_summaries?.incident_summary) + buildKeyEventsRailHtml(entry, hl) + wrapFullStoryHtml(entry, "incident_summary", buildFieldTimelineHtml(entry, "incident_summary", hl)) + '</div></div>' + sourcesCardHtml + broaderPatternCardHtml +
+    : storyCardHtml(entry, "incident_summary", buildFieldTimelineHtml(entry, "incident_summary", hl), entry.section_summaries?.incident_summary, hl, term, useRegex, opts) + sourcesCardHtml + broaderPatternCardHtml +
       '<div class="field-group entry-main-card"><div class="field-label">Status</div><div class="field-value">' + statusHtml() + '</div></div>';
   // Violation/Concern Type and Status Stage move into the glance card's harm line
   // instead (2026-09-22, Joe's call; see buildGlanceHeadHtml) -- omitted here only
@@ -7273,8 +7357,7 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
       entry, cfg, term, useRegex, trackerKey: cardTrackerKey,
       html: () =>
         '<div class="entry-row-tools">' + shareBtnHtml + listenBtnHtml + '</div>' +
-        (g ? glanceDetailTitleHtml(entry, cfg, hl) : "") +
-        buildDetailHtml(entry, cfg, term, useRegex, { row: true }),
+        buildOpenedEntryHtml(entry, cfg, term, useRegex),
     });
     const head = div.querySelector(".entry-head");
     // The head is the card's open/close button: click, Enter or Space
@@ -7509,6 +7592,7 @@ function buildEntryDetail(el, detail, args, isOneLiner) {
     wireTriageButtons(detail);
   } else {
     wireEntryContent(detail, args.entry, args.cfg, args.term, args.useRegex);
+    if (el.classList.contains("entry-cardmode")) foldOpenedSections(detail);
   }
   el.dataset.detailBuilt = "1";
 }
@@ -8690,7 +8774,7 @@ function wireKeyEventLinks(container) {
       } catch (err) { urls = []; }
       const scope = a.closest(".entry-detail, .oneliner-detail") || container;
       const card = Array.from(scope.querySelectorAll(".entry-aside-card"))
-        .find(c => c.querySelector("details .exhibit-list"));
+        .find(c => c.querySelector("details.field-toggle .exhibit-list"));
       if (!card) return;
       const toggle = card.querySelector("details");
       toggle.open = true;

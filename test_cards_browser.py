@@ -400,3 +400,131 @@ def test_records_sort_keeps_focus_after_visiting_a_tab(browser, site_url):
     }""")
     assert focused == ["status", True]
     page.context.close()
+
+
+# --- Phase 3 task 2: the opened entry -----------------------------------------------
+
+def _open_first_card(page, sel="#entries .entry-cardmode"):
+    card = page.locator(sel).first
+    card.locator(".card-head").click()
+    page.wait_for_timeout(600)
+    return card
+
+
+def test_opened_entry_order_on_desktop(browser, site_url):
+    page = _open_tab(browser, site_url)
+    card = _open_first_card(page)
+    ys = card.evaluate("""c => {
+      const d = c.querySelector('.entry-detail');
+      const y = s => { const e = d.querySelector(s); return e ? e.getBoundingClientRect().top : null; };
+      return [y('.opened-who'), y('.opened-top .field-summary'), y('.opened-status'),
+              y('.opened-timeline'), y('.opened-sections')];
+    }""")
+    assert all(v is not None for v in ys), ys
+    assert ys == sorted(ys) and len(set(ys)) == len(ys), ys
+    # The card head above already shows chip and headline on desktop.
+    assert not card.locator(".opened-title").is_visible()
+    page.context.close()
+
+
+def test_sections_are_folded_and_open_on_click(browser, site_url):
+    page = _open_tab(browser, site_url)
+    card = _open_first_card(page)
+    states = card.evaluate("c => [...c.querySelectorAll('.opened-sections details')].map(d => d.open)")
+    assert states and not any(states), states
+    src = card.locator(".opened-sections details.field-toggle:has(.exhibit-list)").first
+    src.locator("summary").first.click()
+    page.wait_for_timeout(200)
+    assert src.evaluate("d => d.open") is True
+    page.context.close()
+
+
+def test_search_hit_inside_a_fold_opens_it(browser, site_url):
+    page = _open_tab(browser, site_url)
+    # A word that sits only in one GSR entry's full story.
+    pick = page.evaluate("""() => {
+      const cfg = TRACKERS.govservices;
+      for (const e of cfg.data) {
+        if (!e.what_changed || !(e.key_events || []).length) continue;
+        const rest = JSON.stringify(Object.assign({}, e, {what_changed: ''})).toLowerCase();
+        const w = (e.what_changed.match(/[A-Za-z]{9,}/g) || []).find(w => !rest.includes(w.toLowerCase())
+          && cfg.data.filter(x => JSON.stringify(x).toLowerCase().includes(w.toLowerCase())).length === 1);
+        if (w) return {id: e.id, word: w};
+      }
+      return null;
+    }""")
+    assert pick, "no unique story word found"
+    page.fill("#global-search", pick["word"])
+    sel = '#entries .entry-cardmode[data-entry-id="%s"]' % pick["id"]
+    page.wait_for_selector(sel, timeout=20000)
+    page.wait_for_timeout(300)
+    page.locator(sel + " .card-head").click()
+    page.wait_for_timeout(600)
+    ok = page.evaluate("""s => [...document.querySelectorAll(s + ' .opened-sections mark')]
+      .every(m => { let d = m.closest('details'); while (d) { if (!d.open) return false; d = d.parentElement.closest('details'); } return true; })
+      && document.querySelectorAll(s + ' .opened-sections mark').length > 0""", sel)
+    assert ok
+    page.context.close()
+
+
+def test_timeline_tap_opens_folded_sources(browser, site_url):
+    page = _open_tab(browser, site_url)
+    card = page.locator("#entries .entry-cardmode:has(.card-head)").first
+    # First card that has a timeline.
+    cards = page.locator("#entries .entry-cardmode")
+    for i in range(cards.count()):
+        c = cards.nth(i)
+        c.locator(".card-head").click()
+        page.wait_for_timeout(400)
+        if c.locator(".key-event-link").count():
+            card = c
+            break
+    link = card.locator(".key-event-link").first
+    link.click()
+    page.wait_for_timeout(300)
+    src = card.locator(".opened-sections details.field-toggle:has(.exhibit-list)").first
+    assert src.evaluate("d => d.open") is True
+    assert card.locator("li.source-flash").count() >= 1
+    page.context.close()
+
+
+def test_lazy_detail_is_folded_too(browser, site_url):
+    context = browser.new_context(viewport={"width": 1440, "height": 900})
+    page = context.new_page()
+    held = []
+    files = ["prosecution.json", "deregulation.json", "government-services.json", "trumpfamily.json", "dai.json"]
+
+    def is_full(url):
+        path = url.split("?", 1)[0]
+        return any(path.endswith("/data/" + f) for f in files)
+    page.route(is_full, lambda route: held.append(route))
+    page.goto(site_url + "/index.html?cards=1")
+    page.wait_for_function("curatedLoaded === true", timeout=60000)
+    page.evaluate("goToTrackerHome('govservices')")
+    page.wait_for_selector("#entries .entry-cardmode")
+    page.locator("#entries .entry-cardmode .card-head").first.click()
+    page.wait_for_timeout(300)
+    assert page.locator("#entries .entry-cardmode .opened-sections").count() == 0
+    while held:
+        held.pop(0).continue_()
+    page.wait_for_function("fullEntriesLoaded.govservices === true", timeout=60000)
+    page.wait_for_selector("#entries .entry-cardmode .opened-sections", timeout=10000)
+    assert page.locator("#entries .opened-sections details[open]").count() == 0
+    context.close()
+
+
+def test_old_layout_detail_unchanged(browser, site_url):
+    page = _open_tab(browser, site_url, query="")
+    heads = page.locator("#entries .entry .entry-head")
+    inside = None
+    for i in range(min(heads.count(), 30)):
+        heads.nth(i).click()
+        page.wait_for_timeout(300)
+        if page.locator("#entries .entry.open .key-events").count():
+            inside = page.evaluate("""() => [...document.querySelectorAll('#entries .entry.open .key-events')]
+              .every(r => !!r.closest('.entry-main-card'))""")
+            break
+    assert inside is True
+    assert page.locator("#entries .opened-top").count() == 0
+    assert page.locator("#entries .opened-sections").count() == 0
+    page.context.close()
