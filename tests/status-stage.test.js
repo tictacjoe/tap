@@ -62,13 +62,26 @@ test("full pill: symbol plus words", () => {
   assert.equal(html, '<span class="status-pill s-court">⧗ In court</span>');
 });
 
-test("compact pill: symbol only, name as aria-label and title", () => {
-  const html = statusPillHtml("In court", true);
-  assert.ok(html.includes('aria-label="In court"'));
-  assert.ok(html.includes('title="In court"'));
-  assert.ok(html.includes("⧗"));
-  assert.ok(!visibleText(html).includes("In court"));
-  assert.equal(visibleText(html), "⧗");
+// Phone-width rows (2026-12-02): a short word replaces the symbol, since the
+// plain-text status key has no symbols to match against. The full name is
+// screen-reader text (.sr-only) and the hover title.
+test("compact pill: short word shown, full name for screen readers and title", () => {
+  const html = statusPillHtml("Under investigation", true);
+  assert.ok(html.includes('<span aria-hidden="true">Probe</span>'), html);
+  assert.ok(html.includes('<span class="sr-only">Under investigation</span>'), html);
+  assert.ok(html.includes('title="Under investigation"'));
+  assert.ok(html.includes("s-inv compact"));
+  assert.ok(!html.includes("◔"));
+});
+
+test("every stage has a short word of 12 chars or fewer", () => {
+  assert.deepEqual(STATUS_STAGES.map(s => s.short),
+    ["Reversed", "Ruled", "In court", "Finding", "Probe", "Unchallenged"]);
+  STATUS_STAGES.forEach(s => {
+    assert.equal(typeof s.short, "string");
+    assert.ok(s.short.length > 0 && s.short.length <= 12, s.short);
+    assert.ok(statusPillHtml(s.name, true).includes('<span aria-hidden="true">' + s.short + "</span>"));
+  });
 });
 
 test("every stage renders its own class and symbol", () => {

@@ -3211,17 +3211,17 @@ function trackerChipHtml(key) {
    symbol plus words, so color is never the only cue; the colors live in
    CSS (.status-pill.s-*). */
 const STATUS_STAGES = [
-  { name: "Reversed or withdrawn", symbol: "↺", cls: "s-rev",
+  { name: "Reversed or withdrawn", symbol: "↺", cls: "s-rev", short: "Reversed",
     def: "The action was undone, vacated by a court, or withdrawn." },
-  { name: "Court ruled", symbol: "⚖", cls: "s-ruled",
+  { name: "Court ruled", symbol: "⚖", cls: "s-ruled", short: "Ruled",
     def: "A court has ruled on the merits, found contempt, or dismissed a prosecution." },
-  { name: "In court", symbol: "⧗", cls: "s-court",
+  { name: "In court", symbol: "⧗", cls: "s-court", short: "In court",
     def: "A lawsuit or appeal is pending." },
-  { name: "Finding issued", symbol: "✎", cls: "s-find",
+  { name: "Finding issued", symbol: "✎", cls: "s-find", short: "Finding",
     def: "An inspector general, the GAO or another watchdog has published a finding." },
-  { name: "Under investigation", symbol: "◔", cls: "s-inv",
+  { name: "Under investigation", symbol: "◔", cls: "s-inv", short: "Probe",
     def: "An inspector general, Congress, a prosecutor or a complaint is open, with no finding yet." },
-  { name: "Unchallenged", symbol: "○", cls: "s-none",
+  { name: "Unchallenged", symbol: "○", cls: "s-none", short: "Unchallenged",
     def: "The action stands and no formal challenge has been found." },
 ];
 
@@ -3231,15 +3231,16 @@ function statusStageInfo(stage) {
 
 /* Pill markup for one stage; "" for a missing or unknown stage, so an
    entry without the field never shows a pill and nothing ever falls back
-   to "Other/Unclassified". compact (phone-width rows) shows the symbol
-   only and keeps the stage name as aria-label and title. Stage names are
+   to "Other/Unclassified". compact (phone-width rows, 2026-12-02) shows
+   the stage's short word instead of the symbol, since the plain-text key
+   has no symbols; the full name is .sr-only text and the title. Stage names are
    static strings from STATUS_STAGES, so no escaping is needed. */
 function statusPillHtml(stage, compact) {
   const s = statusStageInfo(stage);
   if (!s) return "";
   if (compact) {
-    return '<span class="status-pill ' + s.cls + ' compact" role="img" aria-label="' + s.name +
-      '" title="' + s.name + '">' + s.symbol + '</span>';
+    return '<span class="status-pill ' + s.cls + ' compact" title="' + s.name + '">' +
+      '<span aria-hidden="true">' + s.short + '</span><span class="sr-only">' + s.name + '</span></span>';
   }
   return '<span class="status-pill ' + s.cls + '">' + s.symbol + ' ' + s.name + '</span>';
 }
