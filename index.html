@@ -1526,9 +1526,20 @@
   .status-pill.s-find { color: #7a4a10; }
   .status-pill.s-inv { color: #5a5a5a; }
   .status-pill.s-none { color: #6b6558; border-style: dashed; }
-  /* Short-word pill on phone-width rows (2026-12-02): no outline or side
-     padding, as in tracker-tab rows, to leave the headline more room. */
-  .status-pill.compact { border: none; padding: 0.05rem 0; }
+  /* Row pills (2026-12-02) carry the full form and the short word; the
+     full form shows above 600px. At phone width: the short word, with no
+     outline or side padding (as in tracker-tab rows) to leave the headline
+     more room. CSS, not JS, so rotating a phone switches the form without
+     rebuilding the list. The hidden full name is unselectable, so copying
+     a row doesn't paste it next to the visible word. */
+  .status-pill-short { display: none; }
+  .status-pill .sr-only { user-select: none; -webkit-user-select: none; }
+  /* status-pill-phone */
+  @media (max-width: 600px) {
+    .status-pill.compact { border: none; padding: 0.05rem 0; }
+    .status-pill-full { display: none; }
+    .status-pill-short { display: inline; }
+  }
   /* Status key above the result count (2026-11-20): plain text, tight. */
   .status-key { margin: 0 0 0.5rem; font-size: 0.72rem; line-height: 1.45; color: var(--ink-soft); }
   .status-key[hidden] { display: none; }
@@ -1577,7 +1588,7 @@
      ("Reversed or withdrawn", 142px = 11.1rem at this site's 12.8px root),
      pill left-aligned inside, so every
      row's "confidence/sources" tag and headline start at the same x (2026-11-15). At
-     phone width pills are symbol-only and already one size. */
+     phone width pills show a short word and the slot shrinks to fit it. */
   .headline-row-status { flex-shrink: 0; min-width: 11.2rem; }
   @media (max-width: 600px) { .headline-row-status { min-width: 0; } }
   .headline-tier-text { display: none; margin: 0 0.8rem 0.6rem; }
@@ -3245,16 +3256,21 @@ function statusStageInfo(stage) {
 
 /* Pill markup for one stage; "" for a missing or unknown stage, so an
    entry without the field never shows a pill and nothing ever falls back
-   to "Other/Unclassified". compact (phone-width rows, 2026-12-02) shows
-   the stage's short word instead of the symbol, since the plain-text key
-   has no symbols; the full name is .sr-only text and the title. Stage names are
+   to "Other/Unclassified". compact (row pills, 2026-12-02) carries both
+   the full form and the stage's short word, and CSS shows the short word
+   at phone width (the plain-text key has no symbols to match), so a phone
+   rotated after the list is built still shows the right form. The full
+   name is .sr-only text and the title; a stage with no short word falls
+   back to its name. Stage names are
    static strings from STATUS_STAGES, so no escaping is needed. */
 function statusPillHtml(stage, compact) {
   const s = statusStageInfo(stage);
   if (!s) return "";
   if (compact) {
     return '<span class="status-pill ' + s.cls + ' compact" title="' + s.name + '">' +
-      '<span aria-hidden="true">' + s.short + '</span><span class="sr-only">' + s.name + '</span></span>';
+      '<span class="status-pill-full" aria-hidden="true">' + s.symbol + ' ' + s.name + '</span>' +
+      '<span class="status-pill-short" aria-hidden="true">' + (s.short || s.name) + '</span>' +
+      '<span class="sr-only">' + s.name + '</span></span>';
   }
   return '<span class="status-pill ' + s.cls + '">' + s.symbol + ' ' + s.name + '</span>';
 }
@@ -3315,12 +3331,6 @@ function entryStatusPillHtml(trackerKey, stage, compact) {
 function effectiveFilterField(cfg) {
   if (cfg.kind === "prosecution" && cfg.statusStageLive) return "status_stage";
   return cfg.filterField;
-}
-
-/* Records rows at phone width use the symbol-only pill. Read when a row
-   is built, the same moment fitHeadlineRowText() measures it. */
-function useCompactPills() {
-  return !!(window.matchMedia && window.matchMedia("(max-width: 600px)").matches);
 }
 
 /* Show or hide one status-key container. */
@@ -3461,9 +3471,9 @@ function buildHeadlineRow(item, displayDate) {
   line.insertBefore(dbTag, textSpan);
 
   // Status pill right after the chip, once this tracker's entries all
-  // carry status_stage; symbol-only at phone width. fitHeadlineRowText()
-  // leaves room for it.
-  const pillHtml = entryStatusPillHtml(item.tracker, item.statusStage, useCompactPills());
+  // carry status_stage; the short word at phone width (CSS, so rotation
+  // switches it). fitHeadlineRowText() leaves room for it.
+  const pillHtml = entryStatusPillHtml(item.tracker, item.statusStage, true);
   // Fixed-width slot (2026-11-15, Joe: "make the main records list sections
   // line up cleanly"): pills run 70-142px wide, so without it the "confidence/sources" tag
   // and headline started at a different x on every row.
@@ -6962,7 +6972,7 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
     const what = g ? g.what : (entry[cfg.titleField] || "Untitled");
     const harm = g ? g.harm.who : "";
     const updated = entry.last_substantive_update || entry.last_verified || "";
-    const pill = entryStatusPillHtml(cardTrackerKey, entry.status_stage, useCompactPills());
+    const pill = entryStatusPillHtml(cardTrackerKey, entry.status_stage, true);
     const tip = (who ? who + " — " : "") + what + (harm ? " (Harm to: " + harm + ")" : "") + violationConcernTipSuffix(entry, cfg);
     const rowHead =
       '<div class="entry-head entry-row" title="' + escapeHtml(tip) + '">' +

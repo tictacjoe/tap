@@ -62,16 +62,30 @@ test("full pill: symbol plus words", () => {
   assert.equal(html, '<span class="status-pill s-court">⧗ In court</span>');
 });
 
-// Phone-width rows (2026-12-02): a short word replaces the symbol, since the
-// plain-text status key has no symbols to match against. The full name is
-// screen-reader text (.sr-only) and the hover title.
-test("compact pill: short word shown, full name for screen readers and title", () => {
+// Row pills (2026-12-02): carry both the full form and the phone short
+// word; CSS picks one at 600px, so a phone rotated after the list is built
+// still shows the right form. The full name is screen-reader text (.sr-only)
+// and the hover title.
+test("row pill: full form and short word, full name for screen readers and title", () => {
   const html = statusPillHtml("Under investigation", true);
-  assert.ok(html.includes('<span aria-hidden="true">Probe</span>'), html);
+  assert.ok(html.includes('<span class="status-pill-full" aria-hidden="true">◔ Under investigation</span>'), html);
+  assert.ok(html.includes('<span class="status-pill-short" aria-hidden="true">Probe</span>'), html);
   assert.ok(html.includes('<span class="sr-only">Under investigation</span>'), html);
   assert.ok(html.includes('title="Under investigation"'));
   assert.ok(html.includes("s-inv compact"));
-  assert.ok(!html.includes("◔"));
+});
+
+test("row pill falls back to the full name when a stage has no short word", () => {
+  const s = STATUS_STAGES.find(x => x.name === "In court");
+  const saved = s.short;
+  delete s.short;
+  try {
+    const html = statusPillHtml("In court", true);
+    assert.ok(html.includes('<span class="status-pill-short" aria-hidden="true">In court</span>'), html);
+    assert.ok(!html.includes("undefined"), html);
+  } finally {
+    s.short = saved;
+  }
 });
 
 test("every stage has a short word of 12 chars or fewer", () => {
@@ -80,7 +94,7 @@ test("every stage has a short word of 12 chars or fewer", () => {
   STATUS_STAGES.forEach(s => {
     assert.equal(typeof s.short, "string");
     assert.ok(s.short.length > 0 && s.short.length <= 12, s.short);
-    assert.ok(statusPillHtml(s.name, true).includes('<span aria-hidden="true">' + s.short + "</span>"));
+    assert.ok(statusPillHtml(s.name, true).includes('<span class="status-pill-short" aria-hidden="true">' + s.short + "</span>"));
   });
 });
 
@@ -131,11 +145,13 @@ test("group-by uses STATUS_STAGES order across all six stages", () => {
   assert.deepEqual(sorted.map(g => g[0]), STATUS_STAGES.map(s => s.name));
 });
 
-test("compact pills at 600px", () => {
-  const m = source.match(/function useCompactPills\(\) \{[\s\S]*?\n\}/);
-  assert.ok(m, "useCompactPills not found");
-  assert.ok(m[0].includes("(max-width: 600px)"));
-  assert.ok(!m[0].includes("480px"));
+test("rows always build the responsive pill (no width check at build time)", () => {
+  assert.ok(!source.includes("useCompactPills"), "useCompactPills should be gone");
+  // Callers pass a literal: true for row pills (Records rows, tracker-tab
+  // rows), false for full pills (opened cards, search results).
+  const calls = source.match(/entryStatusPillHtml\([^)]*\)/g).filter(c => !c.includes("trackerKey, stage, compact"));
+  calls.forEach(c => assert.ok(/, (true|false)\)$/.test(c), c));
+  assert.equal(calls.filter(c => c.endsWith(", true)")).length, 2, calls.join(" | "));
 });
 
 // Status key (2026-12-02): both terms per stage; CSS shows the short word at
@@ -163,12 +179,23 @@ test("status key CSS: short term on phone, three columns above", () => {
   assert.ok(!css.includes("minmax(0, max-content)"), "old one-column rule removed");
 });
 
-// Phone-width pills (Joe, 2026-12-02): no outline or side padding, as in
-// tracker-tab rows, so the short word costs the headline as little as possible.
-test("compact pill CSS: no border or side padding", () => {
+// Phone-width pills (Joe, 2026-12-02): short word, no outline or side
+// padding (as in tracker-tab rows); above 600px the row pill shows its
+// full form. The hidden full name is not selectable, so copying a row
+// doesn't paste "ProbeUnder investigation".
+test("row pill CSS: short word and no outline at phone width, full form above", () => {
   const css = source.slice(0, source.indexOf("</style>"));
-  const m = css.match(/\.status-pill\.compact\s*\{([^}]*)\}/);
-  assert.ok(m, ".status-pill.compact rule not found");
-  assert.ok(/border:\s*none/.test(m[1]), m[1]);
-  assert.ok(/padding:\s*0\.05rem 0/.test(m[1]), m[1]);
+  assert.ok(/\.status-pill-short\s*\{\s*display:\s*none;?\s*\}/.test(css), "short hidden by default");
+  const m = css.match(/\/\* status-pill-phone \*\/\s*@media \(max-width: 600px\)\s*\{([\s\S]*?)\n  \}/);
+  assert.ok(m, "phone pill media block not found");
+  assert.ok(/\.status-pill\.compact\s*\{[^}]*border:\s*none/.test(m[1]), m[1]);
+  assert.ok(/\.status-pill\.compact\s*\{[^}]*padding:\s*0\.05rem 0/.test(m[1]), m[1]);
+  assert.ok(/\.status-pill-full\s*\{\s*display:\s*none/.test(m[1]), m[1]);
+  assert.ok(/\.status-pill-short\s*\{\s*display:\s*inline/.test(m[1]), m[1]);
+  assert.ok(!/\.status-pill\.compact\s*\{\s*border:\s*none/.test(css.replace(m[0], "")), "outline removal must be phone-only");
+});
+
+test("hidden full name in a pill is not selectable", () => {
+  const css = source.slice(0, source.indexOf("</style>"));
+  assert.ok(/\.status-pill \.sr-only\s*\{[^}]*user-select:\s*none/.test(css));
 });
