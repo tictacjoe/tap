@@ -528,3 +528,28 @@ def test_old_layout_detail_unchanged(browser, site_url):
     assert page.locator("#entries .opened-top").count() == 0
     assert page.locator("#entries .opened-sections").count() == 0
     page.context.close()
+
+
+def test_opened_sections_are_one_column_in_order_on_desktop(browser, site_url):
+    page = _open_tab(browser, site_url, key="dai")
+    # An entry with Harm and Illegality cards.
+    eid = page.evaluate("""() => {
+      const cfg = TRACKERS.dai;
+      const e = cfg.data.find(x => glanceActive(x, cfg) && (ILLEGALITY_DATA.entries[x.id] || []).length);
+      return e ? e.id : null;
+    }""")
+    assert eid, "no dai entry with harm and illegality"
+    card = page.locator('#entries .entry-cardmode[data-entry-id="%s"]' % eid)
+    card.locator(".card-head").click()
+    page.wait_for_timeout(800)
+    info = card.evaluate("""c => [...c.querySelectorAll('.opened-sections .field-group')]
+      .filter(g => g.offsetParent !== null && !g.parentElement.closest('.field-group'))
+      .map(g => { const r = g.getBoundingClientRect();
+        const l = (g.querySelector('.field-label, summary') || {}).textContent || '';
+        return [g.classList.contains('opened-story') ? 'story' : l.trim().split('\\n')[0], Math.round(r.left), r.top]; })""")
+    names = [i[0] for i in info]
+    assert len({i[1] for i in info}) == 1, info
+    assert [i[2] for i in info] == sorted(i[2] for i in info), info
+    order = [n for n in names if n in ("story", "Harm to", "Possible illegality", "Sources")]
+    assert order == ["story", "Harm to", "Possible illegality", "Sources"], names
+    page.context.close()

@@ -1987,6 +1987,11 @@
   @media (min-width: 901px) {
     .entry-cardmode .opened-title { display: none; }
   }
+  /* The opened sections read top to bottom in one column (spec order), so
+     only the first .entry-col shows; distributeEntryCards() then sees one
+     visible column and keeps every card in order. */
+  .opened-sections .entry-cols { grid-template-columns: minmax(0, 34em); }
+  .opened-sections .entry-col:nth-child(n+2) { display: none; }
 
   .card-sort-bar {
     display: flex;
