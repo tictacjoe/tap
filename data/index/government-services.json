@@ -3598,13 +3598,13 @@
         "certainty": "projected",
         "who": "Service members' hospital access"
       },
-      "reviewed": "2026-11-07"
+      "reviewed": "2026-12-01"
     },
     "status_stage": "Unchallenged",
     "date_of_action": "2025-04 (DHA facility-by-facility review of military treatment facilities first reported) through 2026-07 (House passes an FY2027 defense bill barring and reversing planned changes at 41 facilities)",
     "date_added": "2026-09-10",
-    "last_verified": "2026-11-07",
-    "last_substantive_update": "2026-11-07",
+    "last_verified": "2026-12-01",
+    "last_substantive_update": "2026-12-01",
     "section_summaries": {
       "what_changed": "DHA reviewed military hospitals for closure or downgrade from April 2025; in July 2026 the House passed a bill to block and reverse planned cuts at 41 sites."
     },
@@ -8860,15 +8860,15 @@
         "certainty": "documented",
         "who": "Federal agencies' experienced workforce"
       },
-      "reviewed": "2026-09-28"
+      "reviewed": "2026-12-01"
     },
     "status_stage": "Finding issued",
-    "date_of_action": "2025-01-28 (OPM's 'Fork in the Road' deferred-resignation memo) through 2026-09-15 (GAO's paid-administrative-leave cost report)",
+    "date_of_action": "2025-01-28 (OPM's 'Fork in the Road' deferred-resignation memo) through 2026-11-30 (GAO's Energy Department deferred-resignation report)",
     "date_added": "2026-09-09",
-    "last_verified": "2026-09-28",
-    "last_substantive_update": "2026-09-28",
+    "last_verified": "2026-12-01",
+    "last_substantive_update": "2026-12-01",
     "section_summaries": {
-      "what_changed": "OPM's Jan. 2025 'Fork in the Road' offer set off a mostly voluntary exodus: about 348,000 federal workers left in 2025 and the workforce shrank 10.3%; GAO put 2025 paid-leave costs at $9.5B."
+      "what_changed": "OPM's Jan. 2025 'Fork in the Road' offer set off a mostly voluntary exodus: about 348,000 left in 2025; GAO put paid-leave costs at $9.5B and found Energy lost ~25% of its staff."
     },
     "domain": "staff_office_cuts",
     "estimated_impact": {
@@ -8901,11 +8901,16 @@
           "value": "$9.5 billion (sixfold vs. 2023), of which >$6.7 billion tied to the deferred resignation program (~144,312 employees)"
         },
         {
+          "value": ">$235 million paid to 3,000+ of 15,791 employees on leave; workforce down ~25%; six units cut >40% (incl. grid operations, loan program, clean energy funding)"
+        },
+        {
           "value": "$20+ billion (Aug. 2025 memo); $40 billion (Sept. 2026 statement) -- administration claims, unverified"
         }
       ]
     },
     "sources": [
+      {},
+      {},
       {},
       {},
       {},
@@ -10138,6 +10143,51 @@
     ]
   },
   {
+    "id": "gao-tricare-provider-directory-inaccuracy-2026",
+    "title": "GAO Found Most Tricare Provider Directory Listings Inaccurate, With Defense Health Agency Oversight Relying on Contractors' Self-Reports",
+    "glance": {
+      "who": "Defense Health Agency, under Pete Hegseth",
+      "what": "GAO found most Tricare directory listings wrong and DHA's contractor oversight unable to catch it",
+      "harm": {
+        "kind": "livelihood",
+        "certainty": "documented",
+        "who": "Military families seeking care"
+      },
+      "reviewed": "2026-12-01"
+    },
+    "status_stage": "Finding issued",
+    "date_of_action": "2025-01 (current Tricare contracts with directory accuracy standards begin) through 2026-11-30 (GAO reports most directory listings inaccurate and DHA oversight insufficient)",
+    "date_added": "2026-12-01",
+    "last_verified": "2026-12-01",
+    "last_substantive_update": "2026-12-01",
+    "section_summaries": {
+      "what_changed": "GAO's covert calls found most Tricare directory listings wrong and appointments bookable with under 35% of listed providers; DHA oversight missed it."
+    },
+    "domain": "staff_office_cuts",
+    "estimated_impact": {
+      "figures": [
+        {
+          "value": "57% (East); 75% (West)"
+        },
+        {
+          "value": "Fewer than 35% in each region (32% East; 15% West)"
+        },
+        {
+          "value": "More than 9 million"
+        },
+        {
+          "value": "$250,000"
+        }
+      ]
+    },
+    "sources": [
+      {},
+      {},
+      {},
+      {}
+    ]
+  },
+  {
     "id": "government-shutdown-federal-worker-hardship-rif-2025",
     "title": "The 43-Day Government Shutdown Left ~1.4 Million Federal Workers Unpaid, While OMB Used It to Attempt Mass Layoffs Later Ruled Illegal",
     "glance": {
@@ -10374,13 +10424,13 @@
         "certainty": "documented",
         "who": "Security of a CIA-linked facility"
       },
-      "reviewed": "2026-10-10"
+      "reviewed": "2026-12-01"
     },
     "status_stage": "Reversed or withdrawn",
     "date_of_action": "2025-03-04 (list published) through 2025-03-05 (list removed)",
     "date_added": "2026-08-10",
-    "last_verified": "2026-10-10",
-    "last_substantive_update": "2026-10-10",
+    "last_verified": "2026-12-01",
+    "last_substantive_update": "2026-12-01",
     "section_summaries": {
       "what_changed": "GSA posted, then pulled within a day, a 443-property sale list that included a Springfield, VA complex housing a reported CIA facility; by June 2026 a review board was weighing selling part of it."
     },
