@@ -1,0 +1,101 @@
+// Opened-entry builders (cards redesign phase 3, 2026-12-02): the top block,
+// timeline, harm card and illegality card of the opened-entry view.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const source = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+
+function region(name) {
+  const a = `/* ${name}:start */`, b = `/* ${name}:end */`;
+  const s = source.indexOf(a), e = source.indexOf(b);
+  if (s === -1 || e === -1) throw new Error(`Markers for ${name} not found in index.html`);
+  return source.slice(s + a.length, e);
+}
+
+const api = (0, eval)(
+  ["escape-html", "tracker-colors", "status-stage", "glance-head", "format-key-event-date", "key-events-rail",
+   "illegality-label-text", "opened-entry"].map(region).join("\n") +
+  "\n({ openedSummaryText, buildOpenedTopHtml, buildOpenedTimelineHtml, buildOpenedHarmCardHtml, buildOpenedIllegalityCardHtml, buildKeyEventsRailHtml, escapeHtml, ILLEGALITY_LABEL_TEXT });"
+);
+const { openedSummaryText, buildOpenedTopHtml, buildOpenedTimelineHtml, buildOpenedHarmCardHtml,
+  buildOpenedIllegalityCardHtml, buildKeyEventsRailHtml, escapeHtml } = api;
+
+const CFG = { kind: "govservices", glanceEnabled: true, titleField: "title" };
+const hl = t => escapeHtml(t || "");
+
+const FULL = {
+  id: "g1",
+  title: "Barracks title",
+  status_stage: "Finding issued",
+  glance: {
+    who: "Joint Task Force-Southern Border",
+    what: "Housed ~2,400 soldiers in barracks with sewage leaks",
+    harm: { who: "About 2,400 border-mission soldiers", kind: "physical", certainty: "projected" },
+  },
+  responsible: [{ display: "Joint Task Force-Southern Border" }],
+  key_events: [{ date: "2026-03-01", text: "Leak reported", sources: [] }],
+};
+
+test("top block runs chip, headline, who, summary, status in order", () => {
+  const html = buildOpenedTopHtml(FULL, CFG, hl, "<p>SUMMARY_MARKER</p>");
+  const order = ["tracker-chip", "opened-what", "opened-who", "SUMMARY_MARKER", "Status:"].map(s => html.indexOf(s));
+  order.forEach((at, i) => assert.notEqual(at, -1, "missing piece " + i));
+  assert.deepEqual(order, order.slice().sort((a, b) => a - b));
+  assert.match(html, /^<div class="opened-top">/);
+  assert.match(html, /<div class="opened-title"><span class="card-chip">/);
+  assert.match(html, /<b>Status:<\/b>\s*Finding issued/);
+  assert.match(html, /card-line opened-status/);
+});
+
+test("prosecution summary comes from incident_summary, others from what_changed", () => {
+  assert.equal(openedSummaryText({ section_summaries: { incident_summary: "A", what_changed: "B" } }, { kind: "prosecution" }), "A");
+  assert.equal(openedSummaryText({ section_summaries: { what_changed: "B" } }, { kind: "govservices" }), "B");
+  assert.equal(openedSummaryText({}, { kind: "govservices" }), "");
+});
+
+test("no glance: headline falls back to the title field, who to responsible", () => {
+  const e = { id: "n", title: "Plain title", responsible: [{ display: "Kristi Noem" }, { display: "Tom Homan" }] };
+  const html = buildOpenedTopHtml(e, CFG, hl, "");
+  assert.match(html, /opened-what">Plain title</);
+  assert.match(html, /opened-who">Kristi Noem, Tom Homan</);
+  assert.doesNotMatch(html, /opened-status/);
+});
+
+test("no key_events: no Timeline heading at all", () => {
+  assert.equal(buildOpenedTimelineHtml({ key_events: [] }, hl), "");
+  assert.equal(buildOpenedTimelineHtml({}, hl), "");
+});
+
+test("timeline wraps the unchanged rail", () => {
+  const html = buildOpenedTimelineHtml(FULL, hl);
+  assert.match(html, /^<div class="opened-timeline"><div class="field-label">Timeline/);
+  assert.match(html, /field-label-hint/);
+  assert.ok(html.includes(buildKeyEventsRailHtml(FULL, hl)));
+});
+
+test("harm card shows who was harmed and the harm status", () => {
+  const html = buildOpenedHarmCardHtml(FULL, CFG, hl);
+  assert.match(html, /entry-aside-card/);
+  assert.match(html, /Harm to/);
+  assert.match(html, /About 2,400 border-mission soldiers/);
+  assert.match(html, /Harm status: projected/);
+  assert.equal(buildOpenedHarmCardHtml({ id: "x" }, CFG, hl), "");
+});
+
+test("illegality card lists each law with cite, label, who and why", () => {
+  const data = { laws: { "due-process-clause": { name: "Due Process Clause", cite: "U.S. Const. amend. V", label: "civil" } },
+    entries: { x: [{ law: "due-process-clause", who: "ICE", why: "A judge ruled..." }] } };
+  const html = buildOpenedIllegalityCardHtml("x", data, hl);
+  assert.match(html, /Possible illegality/);
+  for (const s of ["Due Process Clause", "(U.S. Const. amend. V)", "Civil/constitutional", "ICE", "A judge ruled..."])
+    assert.ok(html.includes(s), s);
+  assert.equal(buildOpenedIllegalityCardHtml("y", data, hl), "");
+  assert.equal(buildOpenedIllegalityCardHtml("x", { laws: {}, entries: { x: [] } }, hl), "");
+});
+
+test("text is escaped through hl", () => {
+  const e = { ...FULL, glance: { ...FULL.glance, what: "<b>x</b>" } };
+  assert.match(buildOpenedTopHtml(e, CFG, hl, ""), /&lt;b&gt;x&lt;\/b&gt;/);
+});

@@ -3498,6 +3498,68 @@ function buildCardHeadHtml(entry, cfg, sortKey, hl, todayNum) {
 }
 /* card-head:end */
 
+/* opened-entry:start */
+/* Opened-entry pieces (cards redesign phase 3, 2026-12-02; behind ?cards=1).
+   Pure HTML builders; hl escapes (and search-highlights) text. The top
+   block: tracker chip + headline (glance `what`, else the title field),
+   who (glance `who`, else the responsible names), the caller's summary
+   HTML, and the full status stage. Each part is left out when empty. */
+function openedSummaryText(entry, cfg) {
+  const s = (entry && entry.section_summaries) || {};
+  return (cfg && cfg.kind === "prosecution" ? s.incident_summary : s.what_changed) || "";
+}
+
+function buildOpenedTopHtml(entry, cfg, hl, summaryHtml) {
+  const g = glanceActive(entry, cfg) ? entry.glance : null;
+  const chip = trackerChipHtml(cfg.trackerKey || cfg.kind);
+  const what = g ? g.what : (entry[cfg.titleField] || "");
+  const resp = Array.isArray(entry.responsible)
+    ? entry.responsible.map(r => r && r.display).filter(Boolean).join(", ") : "";
+  const who = g ? g.who : resp;
+  const status = statusStageInfo(entry.status_stage) ? entry.status_stage : "";
+  const title = (chip || what)
+    ? '<div class="opened-title">' + (chip ? '<span class="card-chip">' + chip + '</span>' : '') +
+      (what ? '<p class="opened-what">' + hl(what) + '</p>' : '') + '</div>' : '';
+  return '<div class="opened-top">' + title +
+    (who ? '<p class="opened-who">' + hl(who) + '</p>' : '') +
+    (summaryHtml || '') +
+    (status ? '<div class="card-line opened-status"><b>Status:</b> ' + escapeHtml(status) + '</div>' : '') +
+  '</div>';
+}
+
+function buildOpenedTimelineHtml(entry, hl) {
+  if (!entry || !entry.key_events || !entry.key_events.length) return "";
+  return '<div class="opened-timeline"><div class="field-label">Timeline' +
+    ' <span class="field-label-hint">(<span class="hint-click">click</span><span class="hint-tap">tap</span> an event to see its source)</span></div>' +
+    buildKeyEventsRailHtml(entry, hl) + '</div>';
+}
+
+function buildOpenedHarmCardHtml(entry, cfg, hl) {
+  if (!glanceActive(entry, cfg)) return "";
+  const h = entry.glance.harm;
+  return '<div class="field-group entry-aside-card"><div class="field-label">Harm to</div>' +
+    '<p>' + hl(h.who) + '</p>' +
+    '<p>Harm status: ' + escapeHtml(h.certainty) + '</p></div>';
+}
+
+function buildOpenedIllegalityCardHtml(id, data, hl) {
+  const list = data && data.entries && data.entries[id];
+  if (!list || !list.length) return "";
+  const laws = data.laws || {};
+  const items = list.map(v => {
+    const law = laws[v.law] || {};
+    const label = ILLEGALITY_LABEL_TEXT[law.label] || "";
+    return '<li><b>' + hl(law.name || v.law) + '</b>' +
+      (law.cite ? ' (' + hl(law.cite) + ')' : '') +
+      (label ? ' <span class="ill-label">' + escapeHtml(label) + '</span>' : '') +
+      (v.who ? '<p>' + hl(v.who) + '</p>' : '') +
+      (v.why ? '<p>' + hl(v.why) + '</p>' : '') + '</li>';
+  });
+  return '<div class="field-group entry-aside-card"><div class="field-label">Possible illegality</div>' +
+    '<ul>' + items.join("") + '</ul></div>';
+}
+/* opened-entry:end */
+
 /* trackerHasStatusStage() is evaluated once per tracker after the data
    loads (loadAllData() calls this) and kept as TRACKERS[key].statusStageLive,
    so the card, row and filter code reads one flag instead of rescanning a
@@ -6407,7 +6469,9 @@ function harmsLinkHistory(trackerKey, id, scrollY) {
 const ILLEGALITY_VIEW = "illegality";
 // Default sort order of the status stages (the site's existing status words).
 const ILLEGALITY_STATUS_ORDER = ["Unchallenged", "Under investigation", "In court", "Finding issued", "Court ruled", "Reversed or withdrawn"];
+/* illegality-label-text:start */
 const ILLEGALITY_LABEL_TEXT = { criminal: "Criminal", civil: "Civil/constitutional" };
+/* illegality-label-text:end */
 // Column sorts are the one-line rows' header buttons, in column order; the
 // rest sit in the "More sorts" dropdown. The phone dropdown lists both.
 const ILLEGALITY_COLUMN_SORTS = [["label", "Label"], ["status", "Status"], ["what", "Entry"], ["law", "Law"], ["who", "Who"]];
