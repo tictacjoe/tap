@@ -41,6 +41,7 @@ Usage:
 """
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -71,6 +72,24 @@ def strip_internal_fields(entry: dict) -> dict:
     never meant for the public site. Strip any such key before
     publishing."""
     return {k: v for k, v in entry.items() if not k.startswith("_")}
+
+
+# A leading YYYY, YYYY-MM or YYYY-MM-DD, not followed by more digits or a
+# dash (so "20250101" and "2025-1-5" don't half-match).
+_STARTED_RE = re.compile(r"^\s*(\d{4}(?:-\d{2}(?:-\d{2})?)?)(?![\d-])")
+
+
+def started_date(date_of_action):
+    """The leading date of an entry's free-text `date_of_action`, as
+    written ("2025-03 (ICE arrests ...) through ..." -> "2025-03"), or
+    None when it doesn't start with one ("Early 2025", missing, not a
+    string). Published as `started` for the cards redesign's Started sort
+    (spec: docs/superpowers/specs/2026-12-02-cards-redesign-design.md in
+    tap-data)."""
+    if not isinstance(date_of_action, str):
+        return None
+    m = _STARTED_RE.match(date_of_action)
+    return m.group(1) if m else None
 
 
 def publish_json_entries(source_dir: Path, dest_file: Path, excluded_ids: set,
@@ -124,6 +143,13 @@ def publish_json_entries(source_dir: Path, dest_file: Path, excluded_ids: set,
                 warn=lambda message, stem=f.stem: print(f"    WARNING: {stem}: {message}"))
             if timeline:
                 published["timeline"] = timeline
+        # `started` is reserved: always derived from date_of_action here.
+        if "started" in published:
+            print(f"    WARNING: {f.stem} already has a 'started' key; overwriting")
+            del published["started"]
+        started = started_date(published.get("date_of_action"))
+        if started is not None:
+            published["started"] = started
         included.append(published)
         if published_stems is not None:
             published_stems.add(f.stem)

@@ -757,3 +757,38 @@ def test_exception_after_curated_files_leaves_no_index(tmp_path, monkeypatch, ca
     assert (s / "data" / "prosecution.json").exists()  # curated files were written
     assert list((s / "data" / "index").glob("*.json")) == []
     assert "removed data/index/" in capsys.readouterr().out
+
+
+# --- started (cards redesign phase 1, 2026-12-02) ---
+from publish import started_date
+
+
+@pytest.mark.parametrize("raw,want", [
+    ("2025-04-09", "2025-04-09"),
+    ("2025-03 (ICE arrests Abrego Garcia) through 2026-05", "2025-03"),
+    ("2019", "2019"),
+    ("2026-01-01 (enhanced ACA subsidies lapse)", "2026-01-01"),
+    ("  2024-12 (leading space)", "2024-12"),
+    ("Early 2025", None), ("c. 2024", None), ("Ongoing", None),
+    ("20250101", None), ("2025-1-5", None),
+    ("", None), (None, None), (20250101, None),
+])
+def test_started_date_reads_only_a_leading_date(raw, want):
+    assert started_date(raw) == want
+
+
+def test_publish_adds_started_and_overwrites_a_source_started(tmp_path, capsys):
+    source_dir = tmp_path / "entries"
+    source_dir.mkdir()
+    for stem, entry in {
+        "a": {"id": "a", "date_of_action": "2025-03 (x)"},
+        "b": {"id": "b", "date_of_action": "Ongoing"},
+        "c": {"id": "c", "date_of_action": "2024-12-01", "started": "1999"},
+    }.items():
+        (source_dir / f"{stem}.json").write_text(json.dumps(entry))
+    included, _ = publish_json_entries(source_dir, tmp_path / "out.json", excluded_ids=set())
+    by_id = {e["id"]: e for e in included}
+    assert by_id["a"]["started"] == "2025-03"
+    assert "started" not in by_id["b"]
+    assert by_id["c"]["started"] == "2024-12-01"
+    assert "WARNING: c already has a 'started' key; overwriting" in capsys.readouterr().out
