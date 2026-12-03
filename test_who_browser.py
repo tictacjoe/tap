@@ -533,3 +533,52 @@ def test_no_front_blocks_without_flag(browser, site_url):
     assert page.evaluate("document.getElementById('front-who').innerHTML.trim()") == ""
     assert page.get_attribute("#global-search", "placeholder").startswith("Search everything")
     page.context.close()
+
+
+def test_search_exact_name_offers_page_link(browser, site_url):
+    page = _page(browser)
+    _load(page, site_url)
+    page.fill("#global-search", "Pete Hegseth")
+    page.wait_for_selector("#entries p.who-go a.who-link", timeout=60000)
+    link = page.locator("#entries p.who-go a.who-link")
+    assert link.inner_text() == "Go to Pete Hegseth’s page"
+    link.click()
+    page.wait_for_selector("#entries .who-page h2.who-name", timeout=15000)
+    assert page.locator("#entries .who-page h2.who-name").inner_text() == "Pete Hegseth"
+    page.go_back()
+    page.wait_for_selector("#entries p.who-go", timeout=15000)
+    assert page.input_value("#global-search") == "Pete Hegseth"
+    assert page.locator("#entries .who-page").count() == 0
+    page.context.close()
+
+
+def test_search_finds_entry_by_responsible_only(browser, site_url):
+    page = _page(browser)
+    _load(page, site_url)
+    # An entry whose responsible display is not in its other visible text.
+    pick = page.evaluate("""() => {
+      for (const key of headlinesCuratedKeys()) {
+        const cfg = TRACKERS[key];
+        for (const e of cfg.data) {
+          const base = visibleSearchText(e, cfg).toLowerCase();
+          for (const r of (e.responsible || [])) {
+            if (r && r.kind === "person" && r.display && r.display.length > 8 &&
+                !base.includes(r.display.toLowerCase())) return { id: e.id, term: r.display };
+          }
+        }
+      }
+      return null;
+    }""")
+    assert pick
+    page.fill("#global-search", pick["term"])
+    page.wait_for_function(
+        "id => !!document.querySelector('#entries .entry-cardmode[data-entry-id=\"' + id + '\"]')",
+        arg=pick["id"], timeout=60000)
+    page.context.close()
+    # Without the flag the same search does not return that entry.
+    page = _page(browser)
+    _load(page, site_url, query="")
+    page.fill("#global-search", pick["term"])
+    page.wait_for_function("document.querySelector('#count') && document.querySelector('#count').textContent !== ''", timeout=60000)
+    assert page.locator('#entries [data-entry-id="%s"]' % pick["id"]).count() == 0
+    page.context.close()

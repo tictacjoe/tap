@@ -2148,6 +2148,7 @@
   .who-missing { font-size: 1.05rem; }
   a.who-link { color: inherit; text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 2px; }
   a.who-link:hover { text-decoration-color: currentColor; }
+  p.who-go { margin: 0 0 0.9rem; font-weight: 600; }
 
   /* Front page lookup blocks on Records (?cards=1): "Who's responsible"
      and "Browse by status" above the feed tabs. On a phone they stack in
@@ -3928,6 +3929,15 @@ function whoStatusButtonsHtml(counts, total, active) {
     btn("", "All (" + total + ")") +
     counts.map(c => btn(c.stage, c.stage + " (" + c.count + ")")).join("") + '</div>';
 }
+
+/* The one index item whose display equals `term` (trimmed, case-insensitive),
+   people or agencies, else null. Exact only: "noem" matches no one. */
+function whoExactMatch(term, index) {
+  const t = String(term || "").trim().toLowerCase();
+  if (!t || !index) return null;
+  const all = (index.people || []).concat(index.agencies || []);
+  return all.find(i => String(i.display || "").trim().toLowerCase() === t) || null;
+}
 /* who-index:end */
 
 /* trackerHasStatusStage() is evaluated once per tracker after the data
@@ -5519,8 +5529,12 @@ function oneLinerFor(entry, cfg) {
    buildEntryCard()/buildDetailHtml() actually render for each kind --
    keep the two in sync when either changes. */
 /* visible-search-text:start */
-function visibleSearchText(entry, cfg) {
+function visibleSearchText(entry, cfg, opts) {
   const parts = [entry[cfg.titleField]];
+  // Global search under the cards flag: the Responsible names a card shows.
+  if (opts && opts.responsible && Array.isArray(entry.responsible)) {
+    entry.responsible.forEach(r => parts.push(r && r.display));
+  }
   // Glance text is visible on the card, so it must be searchable (this
   // function's own rule: the haystack mirrors what a reader can see).
   if (glanceActive(entry, cfg)) {
@@ -9534,7 +9548,7 @@ function renderGlobalResults(term, useRegex, useOneLiners, useImpactSort) {
     if (key === "tracker") return;
     const cfg = TRACKERS[key];
     cfg.data.forEach(entry => {
-      const haystack = visibleSearchText(entry, cfg);
+      const haystack = visibleSearchText(entry, cfg, { responsible: CARDS_ON });
       const result = matchesTerm(haystack, term, useRegex);
       if (result === null) { hadRegexError = true; return; }
       if (result) (key === "communitytopics" ? claimMatches : curatedMatches).push({ entry, cfg, sourceLabel: cfg.label });
@@ -9567,6 +9581,19 @@ function renderGlobalResults(term, useRegex, useOneLiners, useImpactSort) {
   countEl.textContent = globalCountText(term, useRegex, useOneLiners, curatedMatches.length, claimMatches.length, reportingMatches.length);
 
   container.innerHTML = "";
+
+  // Cards: a name typed exactly offers its Who page above the results.
+  if (CARDS_ON) {
+    const who = whoExactMatch(term, buildWhoIndex(TRACKERS, headlinesCuratedKeys()));
+    if (who) {
+      const go = document.createElement("p");
+      go.className = "who-go";
+      go.innerHTML = '<a class="who-link" href="#' + WHO_VIEW + '/' + encodeURIComponent(who.slug) +
+        '" data-slug="' + escapeHtml(who.slug) + '">Go to ' + escapeHtml(who.display) + '\u2019s page</a>';
+      wireWhoLinks(go);
+      container.appendChild(go);
+    }
+  }
 
   if (tapTotal === 0 && reportingMatches.length === 0) {
     if (reportingLoaded) {
@@ -9603,7 +9630,7 @@ function renderGlobalResults(term, useRegex, useOneLiners, useImpactSort) {
 // toggle (Reporting's own tab search has no regex). Empty until Reporting has loaded.
 function searchReportingMatches(term) {
   return !reportingLoaded ? [] : TRACKERS.tracker.data.filter(entry =>
-    matchesTerm(visibleSearchText(entry, TRACKERS.tracker), term, false)
+    matchesTerm(visibleSearchText(entry, TRACKERS.tracker, { responsible: CARDS_ON }), term, false)
   );
 }
 
