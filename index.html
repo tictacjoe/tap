@@ -1178,6 +1178,21 @@
     font-weight: 700;
     margin: 0 0 0.35rem;
   }
+  /* "By the numbers" (cards mode, F17): two columns, what the number is
+     about (bold) on the left, the number and its source on the right. */
+  .numbers { margin: 0; }
+  .numbers-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 0.9rem;
+    padding: 0.45rem 0;
+    border-top: 1px solid var(--rule);
+  }
+  .numbers-row:first-child { border-top: none; padding-top: 0.1rem; }
+  .numbers dt { font-weight: 700; margin: 0; }
+  .numbers dd { margin: 0; }
+  .numbers-value { display: block; }
+  .numbers-source { display: block; font-size: 0.78em; color: var(--ink-faint); margin-top: 0.15rem; }
   /* Impact caveat inside the cards-mode Estimated impact card (F12). */
   .impact-caveat { margin: 0.6rem 0 0; }
 
@@ -4780,11 +4795,16 @@ function figureKindOf(fig) {
    different kind of number and mixing them in unlabeled would be more
    confusing, not less. figureCategory/figureKindOf/isFigureSavings stay in
    place for oneLinerBase()'s separate list-view coloring, untouched here. */
+/* build-figures-html:start */
 function buildFiguresHtml(figs, hl, flat) {
   if (!figs || !figs.length) return "";
-  // flat (cards mode, F10): one list in data order, no "Scale & scope" group.
-  if (flat) return '<ul class="exhibit-list">' + figs.map(f =>
-    '<li>' + hl(f.metric) + ': <strong>' + hl(f.value) + '</strong> (' + hl(f.source) + ')</li>').join("") + '</ul>';
+  // flat (cards mode, F10 and F17, Joe 2026-12-03): one list in data order,
+  // no "Scale & scope" group, laid out in two columns so a glance down the
+  // left shows what each number is about: the metric in bold on the left,
+  // the number on the right with its source in small type under it.
+  if (flat) return '<dl class="numbers">' + figs.map(f =>
+    '<div class="numbers-row"><dt>' + hl(f.metric) + '</dt><dd><span class="numbers-value">' + hl(f.value) + '</span>' +
+    (f.source ? '<span class="numbers-source">' + hl(f.source) + '</span>' : '') + '</dd></div>').join("") + '</dl>';
   const combined = figs.filter(f => figureCategory(f) !== "Scale & scope");
   const scaleScope = figs.filter(f => figureCategory(f) === "Scale & scope");
   const listHtml = list => '<ul class="exhibit-list">' + list.map(f =>
@@ -4793,6 +4813,7 @@ function buildFiguresHtml(figs, hl, flat) {
   return (combined.length ? listHtml(combined) : "") +
     (scaleScope.length ? '<div class="figure-group-label">Scale & scope</div>' + listHtml(scaleScope) : "");
 }
+/* build-figures-html:end */
 
 /* Impact scoring is inherently a heuristic, not an objective measure
    -- "impact" means genuinely different things across three different

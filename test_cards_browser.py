@@ -1081,3 +1081,26 @@ def test_phone_status_key_uses_full_names(browser, site_url):
       return [k.scrollWidth <= k.clientWidth, document.documentElement.scrollWidth <= window.innerWidth]; }""")
     assert fit == [True, True], fit
     page.context.close()
+
+
+def test_by_the_numbers_two_columns_metric_bold(browser, site_url):
+    # F17: metric (bold) on the left, value + source on the right, one row per figure.
+    page = _phone_tab(browser, site_url)
+    page.evaluate("ensureFullEntries('govservices')")
+    page.wait_for_timeout(1000)
+    eid = page.evaluate("""() => { const e = TRACKERS.govservices.data.find(x => x.estimated_impact
+        && (x.estimated_impact.figures || []).length > 2); return e && e.id; }""")
+    card = page.locator('#entries .entry-cardmode[data-entry-id="%s"]' % eid)
+    card.scroll_into_view_if_needed()
+    card.locator(".card-head").click()
+    page.wait_for_timeout(800)
+    fold = card.locator(".opened-fold", has=page.locator("summary", has_text="By the numbers")).first
+    fold.locator("summary").click()
+    page.wait_for_timeout(300)
+    rows = fold.evaluate("""f => [...f.querySelectorAll('.numbers-row')].map(r => {
+      const dt = r.querySelector('dt').getBoundingClientRect(), dd = r.querySelector('dd').getBoundingClientRect();
+      return [dt.right <= dd.left + 0.5, Math.abs(dt.top - dd.top) < 2,
+              Number(getComputedStyle(r.querySelector('dt')).fontWeight) >= 700]; })""")
+    assert len(rows) > 2 and all(all(r) for r in rows), rows
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    page.context.close()
