@@ -923,3 +923,81 @@ def test_coverage_tag_on_a_closed_card_backs_to_the_list(browser, site_url):
     assert page.evaluate("activeTracker") == "communitytopics"
     assert page.locator("#entries .entry.open").count() == 0
     page.context.close()
+
+
+# --- Phase 3 final review fixes: fold titles, Back to list ----------------------
+
+def _fold_summaries(page, n=12):
+    """Open the first n cards of the current tab; return every fold title."""
+    cards = page.locator("#entries .entry-cardmode")
+    out = []
+    for i in range(min(cards.count(), n)):
+        c = cards.nth(i)
+        c.locator(".card-head").click()
+        page.wait_for_timeout(250)
+        out += c.evaluate("c => [...c.querySelectorAll('.opened-fold > summary')].map(s => s.textContent)")
+    return out
+
+
+@pytest.mark.parametrize("key,needle", [
+    ("prosecution", "Rebuttal"),
+    ("govservices", "Estimated impact"),
+    ("deregulation", "Estimated impact"),
+    ("dai", "Human toll"),
+    ("trumpfamily", "Financial stake"),
+])
+def test_fold_titles_name_every_section(browser, site_url, key, needle):
+    page = _open_tab(browser, site_url, key=key)
+    page.evaluate(f"ensureFullEntries(TRACKERS['{key}'].trackerKey || TRACKERS['{key}'].kind)")
+    page.wait_for_timeout(1000)
+    sums = _fold_summaries(page)
+    assert sums and all(s.strip() for s in sums), sums
+    assert any(needle in s for s in sums), sums
+    page.context.close()
+
+
+def test_fold_title_keeps_real_parentheticals(browser, site_url):
+    page = _open_tab(browser, site_url, key="trumpfamily")
+    page.evaluate("ensureFullEntries('trumpfamily')")
+    page.wait_for_timeout(1000)
+    sums = _fold_summaries(page, 20)
+    assert any("Legal context (not a finding)" in s for s in sums), sums
+    # Inner labels still head their sections once the fold is open.
+    inner = page.evaluate("""() => [...document.querySelectorAll('.opened-fold > .field-label')]
+      .some(l => l.textContent.includes('Legal context'))""")
+    assert inner
+    page.context.close()
+
+
+def test_double_tap_back_to_list_stays_on_the_site(browser, site_url):
+    page = _phone_tab(browser, site_url)
+    _tap_card(page)
+    assert _full_screen_state(page)["open"]
+    page.evaluate("() => { const b = document.querySelector('.card-fullscreen .card-back'); b.click(); b.click(); }")
+    page.wait_for_timeout(1000)
+    assert page.url.startswith(site_url) and "cards=1" in page.url
+    assert page.locator(".card-fullscreen").count() == 0
+    assert page.locator("#entries .entry-cardmode").first.is_visible()
+    page.context.close()
+
+
+def test_phone_back_after_back_to_list_and_retap_shows_the_list(browser, site_url):
+    page = _phone_tab(browser, site_url)
+    card = _open_related_source(page)
+    _click_related(page, card)
+    page.locator(".card-fullscreen .card-back").click()
+    page.wait_for_timeout(600)
+    assert page.locator(".card-fullscreen").count() == 0
+    target = page.locator('#entries .entry-cardmode[data-entry-id="%s"]' % RELATED_TO)
+    target.scroll_into_view_if_needed()
+    target.locator(".card-head").click()
+    page.wait_for_timeout(700)
+    assert _full_screen_state(page)["open"]
+    page.go_back()
+    page.wait_for_timeout(1000)
+    assert page.locator(".card-fullscreen").count() == 0
+    assert not page.evaluate("document.body.classList.contains('card-fullscreen-open')")
+    assert page.evaluate("activeTracker") == "prosecution"
+    assert target.get_attribute("class").split().count("open") == 0
+    assert page.locator("#entries .entry-cardmode").first.is_visible()
+    page.context.close()

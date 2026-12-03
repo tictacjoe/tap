@@ -3645,8 +3645,15 @@ function buildOpenedEntryHtml(entry, cfg, term, useRegex) {
 /* Folds an opened card-mode entry's sections (browser only). The story and the
    Sources / Confidence note cards already hold a details: they stay as built
    and close. Any other card has its content moved into a details.opened-fold
-   whose summary is the card's first label. A fold holding a search <mark>
-   stays open so the hit is visible. */
+   whose summary names every section label in the card, in order, joined
+   with " · " (final review, 2026-12-02: a card such as Status + Estimated
+   impact, or Broader Pattern + Anticipated Defense + TAP's Rebuttal, must
+   not hide its later sections behind the first title). A label counts
+   unless it sits in a details of its own (a Sources or Confidence note
+   toggle); labels of nested .field-groups count. Only the card's leading
+   label is dropped from the body; the others still head their sections
+   once the fold is open. A fold holding a search <mark> stays open so the
+   hit is visible. */
 function foldOpenedSections(detailEl) {
   detailEl.querySelectorAll(".opened-sections .field-group").forEach(group => {
     if (!group.isConnected || group.closest(".opened-fold")) return;
@@ -3658,11 +3665,20 @@ function foldOpenedSections(detailEl) {
       return;
     }
     if (!group.firstChild) return;
-    const label = group.querySelector(".field-label");
+    const names = Array.from(group.querySelectorAll(".field-label"))
+      .filter(l => { const d = l.closest("details"); return !d || !group.contains(d); })
+      .map(l => {
+        // Label text without its "(click an event ...)" hint; a real
+        // parenthetical such as "(not a finding)" stays.
+        const c = l.cloneNode(true);
+        c.querySelectorAll(".field-label-hint").forEach(h => h.remove());
+        return c.textContent.replace(/\s+/g, " ").trim();
+      })
+      .filter(Boolean);
     const fold = document.createElement("details");
     fold.className = "opened-fold";
     const sum = document.createElement("summary");
-    sum.textContent = (label ? label.textContent.replace(/\s*\(.*$/, "") : "").trim() || "What happened";
+    sum.textContent = names.join(" · ") || "What happened";
     fold.appendChild(sum);
     // The summary now carries the card's label, so drop the duplicate one.
     const lead = group.firstElementChild;
@@ -7417,7 +7433,6 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
     div.classList.add("entry-cardmode");
     // Tracker key on the card (as Records rows carry), for mixed lists and tests.
     div.dataset.tracker = cardTrackerKey;
-    const g = glanceActive(entry, cfg) ? entry.glance : null;
     div.innerHTML = buildCardHeadHtml(entry, cfg, cardSort.key, hl, todayDateNum()) +
       '<div class="entry-detail"></div>';
     detailArgs.set(div, {
@@ -7697,15 +7712,27 @@ function dropCardFullscreen() {
 // cardfull entry so the popstate handler closes the card; close directly
 // only if that step is somehow not the current one. A step that replaced the
 // entry step opening the card (`over`) has nothing of its own to step back
-// over (Back would leave the list for the previous place): put the entry
-// state back and close here, so the button still shows the list.
+// over (Back would leave the list for the previous place): put the state
+// under it back and close here, so the button still shows the list. An entry
+// state goes back with no id (its tracker list): a re-tap of the same card
+// then pushes its own step, so Back closes it to the list instead of
+// re-marking it `over` and jumping past the list (final review, 2026-12-02).
+// history.back() is async and the button only goes in popstate, so a second
+// click (or Escape) before then is ignored: the disabled button marks a
+// Back already on its way, which a double tap would otherwise repeat off
+// the site.
 function leaveCardFullscreen() {
   const st = history.state;
   if (st && st.type === "cardfull" && st.over) {
     closeCardFullscreen();
-    history.replaceState(st.base === undefined ? null : st.base, "", location.href);
-  } else if (st && st.type === "cardfull") history.back();
-  else closeCardFullscreen();
+    const base = st.base === undefined ? null : st.base;
+    history.replaceState(base && base.type === "entry" ? { ...base, id: null } : base, "", location.href);
+  } else if (st && st.type === "cardfull") {
+    const back = document.querySelector(".entry.card-fullscreen > .card-back");
+    if (back && back.disabled) return;
+    if (back) back.disabled = true;
+    history.back();
+  } else closeCardFullscreen();
 }
 document.addEventListener("keydown", (e) => {
   // A modal open above the card (Suggest a topic) takes Escape first.
