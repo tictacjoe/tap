@@ -495,6 +495,33 @@ def test_who_top8_and_switch(browser, site_url):
     page.context.close()
 
 
+def test_front_who_sort_switch(browser, site_url):
+    # Joe 2026-12-03: the front block gets the same A to Z / Most entries
+    # switch. It starts on Most entries (the top 8 by count); A to Z shows
+    # the same 8 names alphabetically.
+    page = _front(browser, site_url)
+    orders = page.locator("#front-who button.who-order")
+    assert [orders.nth(i).inner_text() for i in range(orders.count())] == ["A to Z", "Most entries"]
+    assert orders.nth(1).get_attribute("aria-pressed") == "true"
+    top8 = page.evaluate("buildWhoIndex(TRACKERS, headlinesCuratedKeys()).people.slice(0, 8)"
+                         ".map(i => [String(i.sort), i.display, i.slug])")
+    shown = lambda: page.evaluate("[...document.querySelectorAll('#front-who .who-btn')].map(a => a.dataset.slug)")
+    assert shown() == [s for _, _, s in top8]
+    orders.nth(0).click()
+    page.wait_for_function("""document.querySelector('#front-who button.who-order[data-order="az"]')
+      .getAttribute('aria-pressed') === 'true'""")
+    assert shown() == [s for _, _, s in sorted(top8)]
+    # The order survives a side switch and a Records re-render (tracker filter).
+    page.click('#front-who button.who-side[data-side="agencies"]')
+    page.wait_for_function("""document.querySelector('#front-who button.who-side[data-side="agencies"]')
+      .getAttribute('aria-pressed') === 'true'""")
+    agencies = page.evaluate("buildWhoIndex(TRACKERS, headlinesCuratedKeys()).agencies.slice(0, 8)"
+                             ".map(i => [String(i.sort), i.display, i.slug])")
+    assert shown() == [s for _, _, s in sorted(agencies)]
+    assert page.locator('#front-who button.who-order[data-order="az"]').get_attribute("aria-pressed") == "true"
+    page.context.close()
+
+
 def test_status_button_sets_records_filter(browser, site_url):
     page = _front(browser, site_url)
     assert page.locator("#front-status h2").inner_text() == "Browse by status"
