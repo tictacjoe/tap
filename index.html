@@ -3679,7 +3679,7 @@ function statusKeyHtml() {
    .card-col-* spans are the desktop Started and Updated columns (CSS hides
    them on a phone, where .card-date carries the one date). hl escapes
    (and search-highlights) text. Pure: Node tests run it. */
-function buildCardHeadHtml(entry, cfg, sortKey, hl, todayNum) {
+function buildCardHeadHtml(entry, cfg, sortKey, hl, todayNum, ill) {
   const key = cfg.trackerKey || cfg.kind;
   const g = glanceActive(entry, cfg) ? entry.glance : null;
   const mark = (on, html) => on ? '<mark class="card-hl">' + html + '</mark>' : html;
@@ -3703,7 +3703,7 @@ function buildCardHeadHtml(entry, cfg, sortKey, hl, todayNum) {
       '<div class="card-what">' + hl(g ? g.what : (entry[cfg.titleField] || "Untitled")) + '</div>' +
       line("card-resp", "Who", resp && mark(sortKey === "responsible", hl(resp))) +
       line("card-harm", "Harms", harm && hl(harm)) +
-      line("card-issue", "At issue", atIssueHtml(entry, cfg, hl, true)) +
+      line("card-issue", "At issue", atIssueHtml(entry, cfg, hl, true, ill)) +
       line("card-status", "Status", status && mark(sortKey === "status", escapeHtml(status))) +
     '</div>';
 }
@@ -3739,7 +3739,7 @@ function openedDecisionMakersHtml(entry, hl) {
   return names && inst ? names + " \u2014 " + inst : (names || inst);
 }
 
-function buildOpenedTopHtml(entry, cfg, hl, summaryHtml) {
+function buildOpenedTopHtml(entry, cfg, hl, summaryHtml, ill) {
   const g = glanceActive(entry, cfg) ? entry.glance : null;
   const line = (cls, label, html) => html
     ? '<div class="card-line ' + cls + '"><b>' + label + ':</b> ' + html + '</div>' : '';
@@ -3749,7 +3749,7 @@ function buildOpenedTopHtml(entry, cfg, hl, summaryHtml) {
   return '<div class="opened-top">' +
     line("opened-who", "Who", openedDecisionMakersHtml(entry, hl)) +
     line("opened-harm", "Harms", harm) +
-    line("opened-issue", "At issue", atIssueHtml(entry, cfg, hl, false)) +
+    line("opened-issue", "At issue", atIssueHtml(entry, cfg, hl, false, ill)) +
     line("opened-status", "Status", status && escapeHtml(status)) +
     (summaryHtml || '') +
   '</div>';
@@ -3787,7 +3787,7 @@ function buildOpenedEntryHtml(entry, cfg, term, useRegex) {
   const id = entry[cfg.idField];
   // No Harm card (F7, Joe 2026-12-03): the top block's Harms line carries it.
   const afterStory = buildOpenedIllegalityCardHtml(id, ILLEGALITY_DATA, hl);
-  return buildOpenedTopHtml(entry, cfg, hl, summaryLineHtml(openedSummaryText(entry, cfg), term, useRegex)) +
+  return buildOpenedTopHtml(entry, cfg, hl, summaryLineHtml(openedSummaryText(entry, cfg), term, useRegex), ILLEGALITY_DATA) +
     buildOpenedTimelineHtml(entry, hl) +
     '<div class="opened-sections">' +
     buildDetailHtml(entry, cfg, term, useRegex, { row: true, cards: true, afterStory }) +
@@ -5068,7 +5068,7 @@ function classifyOffenseCategory(raw) {
     // tests/cla-concern-classification.test.js). Appended last, so they only see
     // text every rule above missed. Each entry's own text alleges a violation --
     // a court finding, formal bar charges, a named statute it "would conflict
-    // with" -- so a concern type (shown as "not alleged as a legal violation")
+    // with" -- so a concern type (shown as "no legal violation alleged")
     // would contradict it. "held to violate" restores the Kennedy Center
     // entry's old label after its text was reworded.
     [/held to violate a federal court injunction/, "Federal Court Order Defiance"],
@@ -6352,7 +6352,7 @@ function buildEvidenceDrawerHtml(entry, cfg, hl, opts) {
 
 /* One card, not two: shows the real Violation Type when classifyOffenseCategory matched
    a statute/doctrine, else the Concern Type when classifyConcernType matched a pattern
-   (with the same "not alleged as a legal violation" caveat as before), else no card
+   (with the same "no legal violation alleged" caveat as before), else no card
    at all (2026-11-30; was a plain "Other/Unclassified" until then). Replaces the old always-shown "Violation Type" card
    plus a second "Accountability Concern Type" card that only appeared for concern matches --
    that pairing showed "Violation Type: Other/Unclassified" right next to the concern label,
@@ -6715,17 +6715,42 @@ function violationConcernValue(entry) {
   return { text: isRealViolation ? entry.offense_category : isRealConcern ? entry.concern_type : "", isConcern: isRealConcern };
 }
 
-// Cards "At issue" line (F22, Joe 2026-12-03): Cabinet-Level only. short=true
-// (the unopened card head) keeps the part before the first " -- " / " \u2014 "
-// (most values run a short type, then a long explanation); short=false (the
-// opened top block) keeps the full text and adds the concern caveat. hl
-// escapes the text. "" when there's no type or the tracker isn't Cabinet-Level.
-function atIssueHtml(entry, cfg, hl, short) {
-  if (!cfg || cfg.kind !== "prosecution") return "";
-  const v = violationConcernValue(entry);
-  if (!v.text) return "";
-  if (short) return hl(v.text.split(/ -- | \u2014 /)[0]);
-  return hl(v.text) + (v.isConcern ? ' <em>(not alleged as a legal violation)</em>' : '');
+// The concern caveat, one wording everywhere the site marks a concern (Joe
+// 2026-12-03: "legal" keeps it from reading as "nothing wrong here").
+const NO_LEGAL_VIOLATION = "no legal violation alleged";
+const NO_LEGAL_VIOLATION_HTML = ' <em>(' + NO_LEGAL_VIOLATION + ')</em>';
+
+// Cards "At issue" line. short=true is the unopened card head, short=false
+// the opened top block; hl escapes text. ill is the Possible Illegality data
+// ({laws, entries}; callers pass ILLEGALITY_DATA, missing = none).
+// - Cabinet-Level (F22, Joe 2026-12-03): its Violation/Concern Type; short
+//   keeps the part before the first " -- " / " \u2014 "; a concern gets the
+//   caveat in both views.
+// - CDR/GSR/TFS/DAI (2026-12-03 spec): a flagged law wins ("Possible legal
+//   violation: <law>", short = first law + " +N more", opened = all joined
+//   " + "), else the drafted `at_issue` + caveat (same both views).
+// - Any other tracker, or nothing to show: "".
+function atIssueHtml(entry, cfg, hl, short, ill) {
+  if (!cfg) return "";
+  if (cfg.kind === "prosecution") {
+    const v = violationConcernValue(entry);
+    if (!v.text) return "";
+    const text = short ? v.text.split(/ -- | \u2014 /)[0] : v.text;
+    return hl(text) + (v.isConcern ? NO_LEGAL_VIOLATION_HTML : '');
+  }
+  if (cfg.kind !== "deregulation" && cfg.kind !== "govservices") return "";
+  const laws = (ill && ill.laws) || {};
+  const found = ill && ill.entries ? ill.entries[entry[cfg.idField || "id"]] : null;
+  if (Array.isArray(found) && found.length) {
+    const names = found.map(v => (laws[v.law] && laws[v.law].name) || v.law);
+    return 'Possible legal violation: ' + (short
+      ? hl(names[0]) + (names.length > 1 ? ' +' + (names.length - 1) + ' more' : '')
+      : names.map(n => hl(n)).join(' + '));
+  }
+  if (typeof entry.at_issue === "string" && entry.at_issue.trim()) {
+    return hl(entry.at_issue) + NO_LEGAL_VIOLATION_HTML;
+  }
+  return "";
 }
 
 // label: the card's title ("" for the default). Cards mode drew it as "At
@@ -6734,7 +6759,7 @@ function buildViolationConcernCardHtml(entry, hl, label) {
   const v = violationConcernValue(entry);
   // No type at all: no card, rather than an empty one (audit 5.1 follow-up, 2026-11-30).
   if (!v.text) return '';
-  const caveat = v.isConcern ? ' <em>(not alleged as a legal violation)</em>' : '';
+  const caveat = v.isConcern ? NO_LEGAL_VIOLATION_HTML : '';
   return '<div class="field-group entry-aside-card"><div class="field-label">' + (label || "Violation/Concern Type") + '</div><div class="field-value">' + hl(v.text) + caveat + '</div></div>';
 }
 
@@ -6744,7 +6769,7 @@ function violationConcernTipSuffix(entry, cfg) {
   if (!cfg || cfg.kind !== "prosecution") return "";
   const v = violationConcernValue(entry);
   if (!v.text) return "";
-  return " · Violation/Concern Type: " + v.text + (v.isConcern ? " (not alleged as a legal violation)" : "");
+  return " · Violation/Concern Type: " + v.text + (v.isConcern ? " (" + NO_LEGAL_VIOLATION + ")" : "");
 }
 /* violation-concern-value:end */
 
@@ -6939,7 +6964,7 @@ function buildGlanceHeadHtml(entry, cfg, opts) {
   // specifically so this region can pull it in independently.
   const claExtraHtml = cfg.kind !== "prosecution" ? "" : (() => {
     const v = violationConcernValue(entry);
-    const caveat = v.isConcern ? ' <em>(not alleged as a legal violation)</em>' : '';
+    const caveat = v.isConcern ? NO_LEGAL_VIOLATION_HTML : '';
     return (v.text ? '<span class="glance-harm-item"><span class="glance-harm-label">Violation/Concern Type:</span> ' + hl(v.text) + caveat + '</span>' : '') +
       // Computed "Status Stage" text until the pill replaces it (spec 5.6).
       (cfg.statusStageLive ? '' : '<span class="glance-harm-item"><span class="glance-harm-label">Status Stage:</span> ' + hl(entry.status_category) + '</span>');
@@ -7551,7 +7576,7 @@ function buildListenScript(entry, cfg) {
   const isCla = cfg.kind === "prosecution";
   const glance = glanceActive(entry, cfg);
   const v = isCla ? violationConcernValue(entry) : null;
-  const vText = v && v.text ? say(v.text) + (v.isConcern ? ", not alleged as a legal violation" : "") : "";
+  const vText = v && v.text ? say(v.text) + (v.isConcern ? ", " + NO_LEGAL_VIOLATION : "") : "";
 
   // Quick listen, part 1: tracker, when it happened, then who did what.
   let intro = listenSentence(cfg.label);
@@ -7952,7 +7977,7 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
     div.classList.add("entry-cardmode");
     // Tracker key on the card (as Records rows carry), for mixed lists and tests.
     div.dataset.tracker = cardTrackerKey;
-    div.innerHTML = buildCardHeadHtml(entry, cfg, cardSort.key, hl, todayDateNum()) +
+    div.innerHTML = buildCardHeadHtml(entry, cfg, cardSort.key, hl, todayDateNum(), ILLEGALITY_DATA) +
       '<div class="entry-detail"></div>';
     detailArgs.set(div, {
       entry, cfg, term, useRegex, trackerKey: cardTrackerKey,

@@ -99,8 +99,45 @@ test("At issue: Cabinet-Level only, short form, between Harms and Status", () =>
   const order = ["<b>Harms:</b>", "<b>At issue:</b>", "<b>Status:</b>"].map(s => html.indexOf(s));
   assert.deepEqual(order, order.slice().sort((a, b) => a - b));
   const dash = { ...FULL, offense_category: "Other/Unclassified", concern_type: "Nepotism \u2014 hired a relative" };
-  assert.match(buildCardHeadHtml(dash, cla, "updated", hl, TODAY), /<b>At issue:<\/b> Nepotism<\/div>/);
-  assert.doesNotMatch(buildCardHeadHtml(dash, cla, "updated", hl, TODAY), /not alleged/);
+  assert.match(buildCardHeadHtml(dash, cla, "updated", hl, TODAY), /<b>At issue:<\/b> Nepotism <em>\(no legal violation alleged\)<\/em><\/div>/);
   assert.doesNotMatch(buildCardHeadHtml(e, CFG, "updated", hl, TODAY), /At issue/);
   assert.doesNotMatch(buildCardHeadHtml(FULL, cla, "updated", hl, TODAY), /At issue/);
+});
+
+// At issue for all trackers (2026-12-03 spec): CDR/GSR/TFS/DAI cards show a
+// flagged law ("Possible legal violation: ...", first law + "+N more" when
+// closed), else the drafted `at_issue` with the caveat, else nothing.
+const ILL = {
+  laws: { apa: { name: "Administrative Procedure Act" }, fa: { name: "First Amendment retaliation" } },
+  entries: { g1: [{ law: "fa" }, { law: "apa" }, { law: "zz-unknown" }] },
+};
+const issue = html => (html.match(/<div class="card-line card-issue">(.*?)<\/div>/) || [])[1];
+
+test("At issue (all trackers): flagged laws, first plus +N more", () => {
+  assert.equal(issue(buildCardHeadHtml(FULL, CFG, "updated", hl, TODAY, ILL)),
+    "<b>At issue:</b> Possible legal violation: First Amendment retaliation +2 more");
+  const one = { laws: ILL.laws, entries: { g1: [{ law: "apa" }] } };
+  assert.equal(issue(buildCardHeadHtml(FULL, CFG, "updated", hl, TODAY, one)),
+    "<b>At issue:</b> Possible legal violation: Administrative Procedure Act");
+  const dereg = { kind: "deregulation", glanceEnabled: true, titleField: "title" };
+  assert.match(buildCardHeadHtml(FULL, dereg, "updated", hl, TODAY, ILL), /Possible legal violation: First Amendment/);
+});
+
+test("At issue (all trackers): drafted line with the caveat; law wins; empty list is unflagged", () => {
+  const e = { ...FULL, at_issue: "Family conflict of interest" };
+  assert.equal(issue(buildCardHeadHtml(e, CFG, "updated", hl, TODAY, { laws: {}, entries: {} })),
+    "<b>At issue:</b> Family conflict of interest <em>(no legal violation alleged)</em>");
+  assert.match(issue(buildCardHeadHtml(e, CFG, "updated", hl, TODAY, ILL)), /Possible legal violation/);
+  assert.doesNotMatch(buildCardHeadHtml(e, CFG, "updated", hl, TODAY, ILL), /Family conflict/);
+  assert.match(issue(buildCardHeadHtml(e, CFG, "updated", hl, TODAY, { laws: {}, entries: { g1: [] } })), /Family conflict/);
+});
+
+test("At issue (all trackers): escaped, none without data, none for User Topics", () => {
+  const e = { ...FULL, at_issue: "A <b>x</b>" };
+  assert.match(buildCardHeadHtml(e, CFG, "updated", hl, TODAY, undefined), /A &lt;b&gt;x&lt;\/b&gt; <em>/);
+  const evil = { laws: { k: { name: "<i>L</i>" } }, entries: { g1: [{ law: "k" }] } };
+  assert.match(buildCardHeadHtml(FULL, CFG, "updated", hl, TODAY, evil), /&lt;i&gt;L&lt;\/i&gt;/);
+  assert.doesNotMatch(buildCardHeadHtml(FULL, CFG, "updated", hl, TODAY, { laws: {}, entries: {} }), /At issue/);
+  const topics = { kind: "communitytopics", glanceEnabled: true, titleField: "title" };
+  assert.doesNotMatch(buildCardHeadHtml(e, topics, "updated", hl, TODAY, ILL), /At issue/);
 });

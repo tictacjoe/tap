@@ -115,7 +115,7 @@ test("quick listen then cue then full, CLA glance entry", () => {
 
 test("concern-type caveat is spoken", () => {
   const script = buildListenScript(claEntry({ offense_category: "Other/Unclassified", concern_type: "Ethics concern" }), claCfg);
-  assert.match(script[0].text, /Violation or concern type: Ethics concern, not alleged as a legal violation\. Status stage: Alleged\.$/);
+  assert.match(script[0].text, /Violation or concern type: Ethics concern, no legal violation alleged\. Status stage: Alleged\.$/);
 });
 
 test("no glance falls back to title and reads the aside cards", () => {

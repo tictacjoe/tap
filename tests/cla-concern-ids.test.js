@@ -1,5 +1,5 @@
 // Tests for tools/cla_concern_ids.js: the list of Cabinet-Level entry ids the
-// site shows as "not alleged as a legal violation" (concern-only).
+// site shows as "no legal violation alleged" (concern-only).
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { concernIds, unclassifiedIds } = require("../tools/cla_concern_ids.js");
