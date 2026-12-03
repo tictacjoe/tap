@@ -3810,7 +3810,7 @@ function foldOpenedSections(detailEl) {
       return;
     }
     if (!group.firstChild) return;
-    const names = Array.from(group.querySelectorAll(".field-label"))
+    const names = Array.from(group.querySelectorAll(".field-label:not(.field-sublabel)"))
       .filter(l => { const d = l.closest("details"); return !d || !group.contains(d); })
       .map(l => {
         // Label text without its "(click an event ...)" hint; a real
@@ -6048,7 +6048,7 @@ function boldLeadingSourcingQuality(text) {
 // in the closed <details> is visible. Deregulation and Government Service
 // Redirection don't pass this flag, so their rendering is byte-for-byte
 // unchanged.
-function buildConfidenceNoteHtml(entry, hl, summary, collapsible, caveat) {
+function buildConfidenceNoteHtml(entry, hl, summary, collapsible, caveat, summaryInside) {
   const part = entry.timeline && entry.timeline.confidence_note;
   const hasUpdates = !!(part && Array.isArray(part.updates) && part.updates.length);
   const base = hasUpdates ? part.base : (entry.confidence_note || "").trim();
@@ -6059,7 +6059,9 @@ function buildConfidenceNoteHtml(entry, hl, summary, collapsible, caveat) {
   // "Request an update" button (buildUpdateRequestHtml).
   const labelHtml = '<div class="field-label">Confidence note</div>';
   let bodyHtml = '<div class="confidence-box">' +
-    (collapsible ? "" : summaryLine) +
+    // summaryInside (cards mode, F19, Joe 2026-12-03): the bold summary line
+    // sits inside the box, so nothing of the note shows while it is closed.
+    (collapsible && !summaryInside ? "" : summaryLine) +
     (base ? "<p>" + hl(boldConfidenceRatings(boldLeadingSourcingQuality(base))) + "</p>" : "") +
     '</div>';
   if (updates.length) {
@@ -6079,7 +6081,7 @@ function buildConfidenceNoteHtml(entry, hl, summary, collapsible, caveat) {
   const summaryTag = '<summary class="field-label">Confidence note</summary>';
   // Opens on its own when a search match is inside, like "Read the full story".
   const open = bodyHtml.indexOf("<mark") !== -1 ? " open" : "";
-  return '<details class="field-toggle"' + open + '>' + summaryTag + bodyHtml + '</details>' + summaryLine;
+  return '<details class="field-toggle"' + open + '>' + summaryTag + bodyHtml + '</details>' + (summaryInside ? "" : summaryLine);
 }
 /* build-confidence-note-html:end */
 
@@ -6456,7 +6458,7 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
     // click-to-open treatment as CLA's Confidence note/Sources cards) --
     // matches buildSourcesCardHtml's own wrapper so both boxes read the
     // same way.
-    const noteHtml = '<div class="field-group entry-aside-card">' + buildConfidenceNoteHtml(entry, hl, summary, true, cardsMode ? "" : entry.estimated_health_impact?.caveat) + '</div>' + buildPullQuoteHtml(entry, hl);
+    const noteHtml = '<div class="field-group entry-aside-card">' + buildConfidenceNoteHtml(entry, hl, summary, true, cardsMode ? "" : entry.estimated_health_impact?.caveat, cardsMode) + '</div>' + buildPullQuoteHtml(entry, hl);
     return buildEntryColsHtml(mainHtml, asideHtml, noteHtml) +
       buildUpdateRequestHtml(entry, cfg);
   }
@@ -6507,7 +6509,7 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
       (!entry.primary_proponent?.name || repeatsPrincipal(entry.primary_proponent.name, glanceWho) ? '' :
         '<div class="field-group entry-aside-card"><div class="field-label">' + escapeHtml(L.proponent || "Primary proponent") + '</div><div class="field-value"><strong>' + hl(entry.primary_proponent?.name) + '</strong> — ' + hl(entry.primary_proponent?.role) + (entry.primary_proponent?.note ? '<br><em>' + hl(entry.primary_proponent.note) + '</em>' : '') + '</div></div>') +
       figuresCard(entry.estimated_impact?.figures);
-    const noteHtml = '<div class="field-group entry-aside-card">' + buildConfidenceNoteHtml(entry, hl, summary, true, cardsMode ? "" : entry.estimated_impact?.caveat) + '</div>' + buildPullQuoteHtml(entry, hl);
+    const noteHtml = '<div class="field-group entry-aside-card">' + buildConfidenceNoteHtml(entry, hl, summary, true, cardsMode ? "" : entry.estimated_impact?.caveat, cardsMode) + '</div>' + buildPullQuoteHtml(entry, hl);
     return buildEntryColsHtml(mainHtml, asideHtml, noteHtml) +
       buildUpdateRequestHtml(entry, cfg);
   }
@@ -6632,10 +6634,16 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
   // sources"): all three now share ONE field-group, so they travel together as
   // card 3 (top-right column, beside Sources) instead of the defense/rebuttal
   // pair landing wherever the shortest column fell at the end.
+  // Cards mode (F20, Joe 2026-12-03): Anticipated Defense and TAP's Rebuttal
+  // leave the Broader Pattern box for a box of their own, "Anticipated
+  // Defense"; TAP's Rebuttal heads its part as a .field-sublabel, which the
+  // fold title skips, so the fold reads just "Anticipated Defense". The box
+  // keeps .pattern-card, so its text stays unbolded as before (F15).
+  const defenseHtml = '<div class="field-label">Anticipated Defense</div><div class="field-value">' + hl(entry.rebuttal_anticipated) + '</div>' +
+    '<div class="field-label' + (cardsMode ? ' field-sublabel' : '') + '">TAP\'s Rebuttal</div><div class="field-value">' + hl(entry.comeback) + '</div>';
   const broaderPatternCardHtml =
     '<div class="field-group entry-main-card pattern-card"><div class="field-label">Broader Pattern</div><div class="field-value">' + buildCauseFieldHtml(entry, term, useRegex) + '</div>' +
-    '<div class="field-label">Anticipated Defense</div><div class="field-value">' + hl(entry.rebuttal_anticipated) + '</div>' +
-    '<div class="field-label">TAP\'s Rebuttal</div><div class="field-value">' + hl(entry.comeback) + '</div></div>';
+    (cardsMode ? '</div><div class="field-group entry-main-card pattern-card">' : '') + defenseHtml + '</div>';
   // Sources sits second in reading order, right after What happened, open by
   // default (2026-11-15, Joe: "expand sources by default and place it to the right
   // of the what happened timelines"). distributeEntryCards() seeds card 1 into
@@ -6675,7 +6683,7 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
   // boxed Sources card. Deregulation/Government Service Redirection's
   // wrappers above are untouched -- their Confidence note isn't collapsible
   // and was never asked to match a Sources box.
-  const noteHtml = '<div class="field-group entry-aside-card">' + buildConfidenceNoteHtml(entry, hl, summary, true) + '</div>' + buildPullQuoteHtml(entry, hl);
+  const noteHtml = '<div class="field-group entry-aside-card">' + buildConfidenceNoteHtml(entry, hl, summary, true, "", cardsMode) + '</div>' + buildPullQuoteHtml(entry, hl);
   return buildEntryColsHtml(mainHtml, asideHtml, noteHtml) +
     (cfg.evidenceDrawerEnabled ? buildEvidenceDrawerHtml(entry, cfg, hl) : "") +
     buildUpdateRequestHtml(entry, cfg);

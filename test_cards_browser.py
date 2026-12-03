@@ -942,7 +942,7 @@ def _fold_summaries(page, n=12):
 
 
 @pytest.mark.parametrize("key,needle", [
-    ("prosecution", "Rebuttal"),
+    ("prosecution", "Anticipated Defense"),  # F20: Rebuttal is a sublabel, not in the title
     ("govservices", "Estimated impact"),
     ("deregulation", "Estimated impact"),
     ("dai", "Human toll"),
@@ -1103,4 +1103,30 @@ def test_by_the_numbers_two_columns_metric_bold(browser, site_url):
               Number(getComputedStyle(r.querySelector('dt')).fontWeight) >= 700]; })""")
     assert len(rows) > 2 and all(all(r) for r in rows), rows
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    page.context.close()
+
+
+
+def test_anticipated_defense_own_fold(browser, site_url):
+    # F20: CLA's Anticipated Defense (with TAP's Rebuttal) is its own fold;
+    # Broader Pattern's fold names only itself.
+    page = _open_tab(browser, site_url, key="prosecution")
+    page.evaluate("ensureFullEntries('prosecution')")
+    page.wait_for_timeout(1000)
+    card = _open_first_card(page)
+    sums = card.evaluate("c => [...c.querySelectorAll('.opened-fold > summary')].map(s => s.textContent)")
+    assert "Broader Pattern" in sums and "Anticipated Defense" in sums, sums
+    assert not any("Rebuttal" in s for s in sums), sums
+    page.context.close()
+
+
+def test_confidence_note_shows_nothing_when_closed(browser, site_url):
+    # F19: a closed Confidence note shows only its title; the summary is inside.
+    page = _open_tab(browser, site_url, key="govservices")
+    card = _open_first_card(page)
+    info = card.evaluate("""c => { const d = [...c.querySelectorAll('details.field-toggle')]
+        .find(x => /Confidence note/.test(x.querySelector('summary').textContent));
+      const next = d.nextElementSibling;
+      return [d.open, !!(next && next.classList.contains('field-summary')), !!d.querySelector('.field-summary')]; }""")
+    assert info == [False, False, True], info
     page.context.close()

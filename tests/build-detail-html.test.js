@@ -2129,3 +2129,26 @@ test("cards mode: a long full story is split into several paragraphs; without ca
   assert.ok(count(buildDetailHtml(e, { kind: "govservices" }, "", false, { row: true, cards: true })) > 1);
   assert.equal(count(buildDetailHtml(e, { kind: "govservices" })), 1);
 });
+
+test("cards mode: Confidence note summary sits inside the closed box, not after it (F19)", () => {
+  const e = { ...F_ENTRY, confidence_note: "HIGH confidence.", section_summaries: { confidence_note: "Well sourced." } };
+  for (const kind of ["govservices", "deregulation"]) {
+    const cards = buildDetailHtml(e, { kind }, "", false, { row: true, cards: true });
+    const det = cards.slice(cards.indexOf('<details class="field-toggle"><summary class="field-label">Confidence note'));
+    const inside = det.slice(0, det.indexOf("</details>"));
+    assert.ok(inside.includes("Well sourced."), kind);
+    assert.equal(cards.split("Well sourced.").length - 1, 1, kind);
+    const old = buildDetailHtml(e, { kind });
+    assert.match(old, /<\/details><p class="field-summary">Well sourced\.<\/p>/, kind + " (no cards)");
+  }
+});
+
+test("cards mode: CLA Anticipated Defense gets its own box; Rebuttal is a sublabel (F20)", () => {
+  const e = { incident_summary: "Story.", status: "Pending.", cause: "Pattern.", rebuttal_anticipated: "Defense.", comeback: "Rebuttal.", sources: [] };
+  const cards = buildDetailHtml(e, { kind: "prosecution" }, "", false, { row: true, cards: true });
+  assert.ok(cards.includes('<div class="field-group entry-main-card pattern-card"><div class="field-label">Broader Pattern</div><div class="field-value">Pattern.</div></div>' +
+    '<div class="field-group entry-main-card pattern-card"><div class="field-label">Anticipated Defense</div><div class="field-value">Defense.</div>' +
+    '<div class="field-label field-sublabel">TAP\'s Rebuttal</div><div class="field-value">Rebuttal.</div></div>'));
+  const old = buildDetailHtml(e, { kind: "prosecution" });
+  assert.ok(old.includes('Pattern.</div><div class="field-label">Anticipated Defense</div>'));
+});
