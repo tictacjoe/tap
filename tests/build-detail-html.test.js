@@ -2152,3 +2152,11 @@ test("cards mode: CLA Anticipated Defense gets its own box; Rebuttal is a sublab
   const old = buildDetailHtml(e, { kind: "prosecution" });
   assert.ok(old.includes('Pattern.</div><div class="field-label">Anticipated Defense</div>'));
 });
+
+test('cards mode: the Violation/Concern Type card is titled "At issue" (F21)', () => {
+  const e = { incident_summary: "Story.", status: "Pending.", cause: "P.", rebuttal_anticipated: "D.", comeback: "R.", offense_category: "War Powers Resolution Violation", sources: [] };
+  const cards = buildDetailHtml(e, { kind: "prosecution" }, "", false, { row: true, cards: true });
+  assert.ok(cards.includes('<div class="field-label">At issue</div><div class="field-value">War Powers Resolution Violation</div>'));
+  assert.doesNotMatch(cards, /Violation\/Concern Type/);
+  assert.match(buildDetailHtml(e, { kind: "prosecution" }, "", false, { row: true }), /Violation\/Concern Type/);
+});
