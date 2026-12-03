@@ -2097,6 +2097,58 @@
     .card-col-started, .card-col-updated, .card-chip { font-size: 0.85rem; color: var(--ink-soft); }
   }
 
+  /* Who view (cards redesign phase 4): #who is the full Who's responsible
+     index (People / Agencies switch, name buttons A to Z), #who/<slug> a
+     person or agency page (header, status buttons, then the card list). A
+     card's Responsible names are a.who-link links to those pages. */
+  .who-view { margin: 0 0 1rem; }
+  .who-title, .who-page h2.who-name { font-size: 1.4rem; line-height: 1.25; margin: 0.2rem 0 0.4rem; color: var(--ink); }
+  .who-role { margin: 0 0 0.2rem; color: var(--ink-soft); }
+  .who-meta { margin: 0 0 0.4rem; color: var(--ink-soft); font-size: 0.9rem; }
+  .who-head .tracker-chip { margin: 0 0.35rem 0.3rem 0; display: inline-block; }
+  .who-sides, .who-status { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.7rem 0; }
+  .who-side, .who-status-btn {
+    font: inherit;
+    font-size: 0.85rem;
+    min-height: 36px;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .who-side[aria-pressed="true"], .who-status-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .who-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+  @media (min-width: 901px) { .who-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .who-btn {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 6px;
+    background: var(--paper-card);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .who-btn:hover { border-color: var(--ink); }
+  .who-btn .who-name { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+  .who-count { color: var(--ink-soft); font-size: 0.85rem; }
+  .who-missing { font-size: 1.05rem; }
+  a.who-link { color: inherit; text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 2px; }
+  a.who-link:hover { text-decoration-color: currentColor; }
+
   /* ================= DEMO MODE & GUIDED TOUR ================= */
   .demo-spotlight {
     position: absolute;
@@ -4360,7 +4412,9 @@ function restoreHeadlinesSnapshot(snap) {
   // Scroll restoration has to wait a frame -- renderDispatch() just
   // rebuilt the row list, and clientHeight/scrollHeight aren't final
   // until the browser has laid the new DOM out.
-  requestAnimationFrame(() => window.scrollTo(0, snap.scrollY));
+  // The sticky top bar is shorter once scrolled; set that first, or its later
+  // shrink shifts the restored position by a few pixels (scroll anchoring).
+  requestAnimationFrame(() => { setTopBarCompact(snap.scrollY); window.scrollTo(0, snap.scrollY); });
 }
 
 function renderHeadlinesControls() {
@@ -7578,6 +7632,20 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
       e.preventDefault();
       toggle();
     });
+    // Responsible names link to their Who pages (cards redesign phase 4).
+    // Built here, not in the pure head, so the head stays Node-testable.
+    if (CARDS_ON) {
+      const respEl = head.querySelector(".card-resp");
+      const people = Array.isArray(entry.responsible) ? entry.responsible.filter(r => r && r.display) : [];
+      if (respEl && people.some(r => r.slug)) {
+        const names = people.map(r => r.slug
+          ? '<a class="who-link" href="#' + WHO_VIEW + '/' + encodeURIComponent(r.slug) + '" data-slug="' + escapeHtml(r.slug) + '">' + hl(r.display) + '</a>'
+          : hl(r.display)).join(", ");
+        respEl.innerHTML = '<b>Responsible:</b> ' +
+          (cardSort.key === "responsible" ? '<mark class="card-hl">' + names + '</mark>' : names);
+        wireWhoLinks(respEl);
+      }
+    }
     wireEntryContent(head, entry, cfg, term, useRegex);
     return div;
   }
@@ -9076,7 +9144,9 @@ function wireRelatedEntryLinks(container) {
         // coverage tag sits on a closed User Topics card's head, and Back
         // must not open a card the visitor never opened (the list instead).
         const card = a.closest(".entry");
-        const place = captureSearchOrRecordsPlace(activeTracker === "headlines") || {
+        // On a Who page, Back returns to that page (status filter, scroll).
+        const place = captureSearchOrRecordsPlace(activeTracker === "headlines") ||
+          (activeTracker === WHO_VIEW ? whoCurrentState() : null) || {
           type: "entry",
           tracker: (card && card.dataset.tracker) || activeTracker,
           id: (card && card.classList.contains("open") && card.dataset.entryId) || null,
@@ -9615,6 +9685,158 @@ function bindIllegalityRows(root) {
   });
 }
 
+/* ---- Who view wiring (cards redesign phase 4, 2026-12-02; ?cards=1) ----
+   #who is the full Who's responsible index, #who/<slug> a person or agency
+   page. The pure builders live in the who-index block; these functions do
+   the DOM and history work. Counted over the curated published trackers
+   (headlinesCuratedKeys: no Reporting, no User Topics, no hidden trackers)
+   with no pre-2025 cut, so a page lists every entry naming that slug. */
+let whoState = { slug: "", status: "", side: "people" };
+// data/responsible-names.json ({slug: {display, kind, sort, role}}). Only the
+// role line reads it, so any failure leaves {} and pages show no role.
+let RESPONSIBLE_NAMES = {};
+
+function whoRole(slug) {
+  const n = RESPONSIBLE_NAMES[slug];
+  return (n && typeof n.role === "string") ? n.role : "";
+}
+
+// The Who page on screen as a history state (Back lands here).
+function whoCurrentState() {
+  return { type: "who", slug: whoState.slug, status: whoState.status, scrollY: window.scrollY };
+}
+
+/* Where Back from a Who page opened by a link should land: the global
+   search or Records (captureSearchOrRecordsPlace), else the Who page the
+   link sits on, else the tracker list (reopening the card holding the link
+   only if it was open, as related-entry links do). */
+function whoReturnPlace(card) {
+  const place = captureSearchOrRecordsPlace(activeTracker === "headlines");
+  if (place) return place;
+  if (activeTracker === WHO_VIEW) return whoCurrentState();
+  return {
+    type: "entry",
+    tracker: TRACKERS[activeTracker] ? activeTracker : ((card && card.dataset.tracker) || activeTracker),
+    id: (card && card.classList.contains("open") && card.dataset.entryId) || null,
+  };
+}
+
+/* Opens the index (slug "") or a page. `place`/`placeUrl` stamp where the
+   visitor was, so Back returns there (whoLinkHistory). A full-screen card
+   closes with no history.back(): the replace overwrites its cardfull step. */
+function openWho(slug, place, placeUrl) {
+  closeCardFullscreen();
+  whoLinkHistory(place, placeUrl, slug).forEach(step =>
+    step.op === "push" ? history.pushState(step.state, "", step.url) : history.replaceState(step.state, "", step.url));
+  document.getElementById("global-search").value = "";
+  whoState = { slug, status: "", side: whoState.side };
+  activeTracker = WHO_VIEW;
+  renderDispatch();
+  window.scrollTo(0, 0);
+}
+
+/* a.who-link / a.who-btn anchors under `root` open their page in place (the
+   href stays a real #who link for copy and middle-click). stopPropagation:
+   a card's Responsible line sits in its head, whose click opens the card. */
+function wireWhoLinks(root) {
+  root.querySelectorAll("a.who-link, a.who-btn").forEach(a => {
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const slug = a.dataset.slug || "";
+      if (activeTracker === WHO_VIEW && slug === whoState.slug &&
+          !document.getElementById("global-search").value.trim()) return; // already here
+      openWho(slug, whoReturnPlace(a.closest(".entry")), location.href);
+    });
+  });
+}
+
+/* #who address sync for the "switch" phase (every renderDispatch): clear a
+   who hash once the view is left. Never "set" (openWho and the load code
+   write it). Same guards as syncIllegalityHash, plus CARDS_ON: without the
+   flag a #who hash is left alone like any unknown hash. */
+function syncWhoHash() {
+  if (!CARDS_ON || !curatedLoaded) return;
+  if (whoHashAction(location.hash, activeTracker, "switch") === "clear") {
+    history.replaceState(history.state, "", location.pathname + location.search);
+  }
+}
+
+// Renders the index or the page for whoState into #entries.
+function renderWhoView() {
+  const el = document.getElementById("entries");
+  const keys = headlinesCuratedKeys();
+  const idx = buildWhoIndex(TRACKERS, keys);
+  if (!whoState.slug) {
+    // The full index is for lookup, not ranking: A to Z by sort key.
+    const side = whoState.side === "agencies" ? "agencies" : "people";
+    const items = idx[side].slice().sort((a, b) => String(a.sort).localeCompare(String(b.sort)));
+    const sideBtn = (key, label) => '<button type="button" class="who-side" data-side="' + key +
+      '" aria-pressed="' + (side === key) + '">' + label + '</button>';
+    el.innerHTML = '<div class="who-view who-index"><h2 class="who-title">Who\'s responsible</h2>' +
+      '<div class="who-sides" role="group" aria-label="People or agencies">' +
+      sideBtn("people", "People") + sideBtn("agencies", "Agencies") + '</div>' +
+      whoButtonsHtml(items, 0) + '</div>';
+    el.querySelectorAll("button.who-side").forEach(btn => btn.addEventListener("click", () => {
+      whoState.side = btn.dataset.side;
+      renderWhoView();
+      const again = el.querySelector('button.who-side[data-side="' + btn.dataset.side + '"]');
+      if (again) again.focus();
+    }));
+    wireWhoLinks(el);
+    return;
+  }
+  const item = idx.bySlug[whoState.slug];
+  if (!item) {
+    el.innerHTML = '<div class="who-view who-unknown"><p class="who-missing">No one by that name on TAP.</p>' +
+      '<p><a class="who-link" href="#' + WHO_VIEW + '" data-slug="">See everyone</a></p></div>';
+    wireWhoLinks(el);
+    return;
+  }
+  const pairs = whoEntries(TRACKERS, keys, whoState.slug);
+  // A status no entry has any more (new data since the step was saved) shows all.
+  if (whoState.status && !pairs.some(p => p.entry.status_stage === whoState.status)) whoState.status = "";
+  el.innerHTML = '<div class="who-view who-page" data-slug="' + escapeHtml(whoState.slug) + '">' +
+    '<div class="who-head">' + whoHeaderHtml(item, whoRole(whoState.slug)) + '</div>' +
+    '<div class="who-status-slot"></div></div>';
+  const page = el.querySelector(".who-page");
+  page.appendChild(buildCardSortBar(() => renderWhoView()));
+  const list = document.createElement("div");
+  list.className = "who-cards";
+  page.appendChild(list);
+  const slot = page.querySelector(".who-status-slot");
+  // Status buttons re-render only themselves and the cards; the choice is
+  // kept in the history step so Back restores it.
+  slot.addEventListener("click", (e) => {
+    const btn = e.target.closest(".who-status-btn");
+    if (!btn) return;
+    whoState.status = btn.dataset.stage;
+    history.replaceState(whoCurrentState(), "", location.href);
+    renderWhoCards(pairs, slot, list);
+    const again = slot.querySelector('.who-status-btn[data-stage="' + CSS.escape(whoState.status) + '"]');
+    if (again) again.focus();
+  });
+  renderWhoCards(pairs, slot, list);
+}
+
+function renderWhoCards(pairs, slot, list) {
+  slot.innerHTML = whoStatusButtonsHtml(whoStatusCounts(pairs), pairs.length, whoState.status);
+  const shown = pairs.filter(p => !whoState.status || p.entry.status_stage === whoState.status).sort(compareCards);
+  list.innerHTML = "";
+  const frag = document.createDocumentFragment();
+  shown.forEach(p => frag.appendChild(buildEntryCard(p.entry, p.cfg, "", null, "", false, { card: true })));
+  list.appendChild(frag);
+}
+
+// Names file arrived after a page was drawn: add its role line in place.
+function refreshWhoRole() {
+  if (activeTracker !== WHO_VIEW || !whoState.slug || !whoRole(whoState.slug)) return;
+  const head = document.querySelector("#entries .who-page .who-head");
+  if (!head || head.querySelector(".who-role")) return;
+  const item = buildWhoIndex(TRACKERS, headlinesCuratedKeys()).bySlug[whoState.slug];
+  if (item) head.innerHTML = whoHeaderHtml(item, whoRole(whoState.slug));
+}
+
 /* Top-level dispatcher: global search (if non-empty) takes over the
    whole results area and hides the per-tracker tabs/controls, since
    showing both search modes active at once would be confusing about
@@ -9640,6 +9862,8 @@ function renderDispatch() {
   // location.hash AFTER the Harms sync, so Harms -> Illegality sets
   // #illegality and Illegality -> Harms leaves Harms' #harms alone.
   syncIllegalityHash();
+  // And a #who hash is cleared once the Who view is left (cards only).
+  syncWhoHash();
 
   if (term) {
     tabsEl.style.display = "none";
@@ -9712,6 +9936,20 @@ function renderDispatch() {
     countEl.style.display = "none";
     entriesEl.style.display = "";
     renderIllegalityView();
+    return;
+  }
+
+  if (activeTracker === WHO_VIEW) {
+    // Like Harms: no tracker controls or count; the database dropdown is
+    // only visually hidden (the Who view is not one of its options).
+    tabsEl.classList.add("visually-hidden");
+    mainEl.style.display = "";
+    controlsEl.style.display = "none";
+    headlinesWrapEl.style.display = "none";
+    countEl.style.display = "none";
+    entriesEl.style.display = "";
+    updateStatusKey("status-key-tab", false);
+    renderWhoView();
     return;
   }
 
@@ -9845,20 +10083,40 @@ fetch("data/site_meta.json")
   })
   .catch(() => {});
 
+// Who pages' role lines (cards redesign phase 4; ?cards=1 only). Same
+// non-blocking handling: any failure leaves RESPONSIBLE_NAMES {} and pages
+// simply show no role line.
+if (CARDS_ON) {
+  fetch("data/responsible-names.json")
+    .then(r => (r.ok ? r.json() : null))
+    .then(d => {
+      RESPONSIBLE_NAMES = d && typeof d === "object" && !Array.isArray(d) ? d : {};
+      refreshWhoRole();
+    })
+    .catch(() => {});
+}
+
 document.getElementById("back-to-top-btn").addEventListener("click", () => {
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
+// The sticky top bar's compact state for scroll position y. Also called
+// right before a scripted scroll restore (restoreHeadlinesSnapshot, the Who
+// view's Back), so the bar's height is final before the scroll lands.
+function setTopBarCompact(y) {
+  const bar = document.getElementById("top-bar");
+  if (bar) bar.classList.toggle("scrolled", y > 40);
+}
+
 // Sticky-bar compact state and the floating ↑ button's visibility, both
 // from scroll position (rAF-throttled; passive listener).
 (function () {
-  const bar = document.getElementById("top-bar");
   const fab = document.getElementById("back-to-top-btn");
   let queued = false;
   function update() {
     queued = false;
     const y = window.scrollY || document.documentElement.scrollTop || 0;
-    if (bar) bar.classList.toggle("scrolled", y > 40);
+    setTopBarCompact(y);
     if (fab) fab.hidden = y < window.innerHeight * 0.9;
   }
   window.addEventListener("scroll", () => {
@@ -10018,6 +10276,12 @@ window.addEventListener("popstate", (e) => {
     if (harmsHashAction(location.hash, activeTracker, "load") === "open") activeTracker = HARMS_VIEW;
     // Same for a search started on the Possible Illegality view.
     if (illegalityHashAction(location.hash, activeTracker, "load") === "open") activeTracker = ILLEGALITY_VIEW;
+    // And one started on a Who page (its #who/<slug> is kept on the step).
+    const who = CARDS_ON ? whoHashParse(location.hash) : null;
+    if (who) {
+      whoState = { slug: who.slug, status: who.slug === whoState.slug ? whoState.status : "", side: whoState.side };
+      activeTracker = WHO_VIEW;
+    }
     renderDispatch();
     requestAnimationFrame(() => window.scrollTo(0, e.state.scrollY));
   } else if (e.state.type === "entry") {
@@ -10034,6 +10298,15 @@ window.addEventListener("popstate", (e) => {
     activeTracker = ILLEGALITY_VIEW;
     renderDispatch();
     requestAnimationFrame(() => window.scrollTo(0, e.state.scrollY || 0));
+  } else if (e.state.type === "who") {
+    // Back (or Forward) to a Who page or the index (whoLinkHistory, or the
+    // stamp a link on a Who page left): its status filter and scroll.
+    whoState = { slug: e.state.slug || "", status: e.state.status || "", side: whoState.side };
+    activeTracker = WHO_VIEW;
+    document.getElementById("global-search").value = "";
+    renderDispatch();
+    const y = e.state.scrollY || 0;
+    requestAnimationFrame(() => { setTopBarCompact(y); window.scrollTo(0, y); });
   }
 });
 
@@ -10363,7 +10636,7 @@ function mergeFullEntries(trackerKey, fullRaw) {
   const liveBefore = Object.keys(TRACKERS).map(k => !!TRACKERS[k].statusStageLive).join();
   refreshStatusStageFlags();
   const liveFlipped = Object.keys(TRACKERS).map(k => !!TRACKERS[k].statusStageLive).join() !== liveBefore;
-  const showsTracker = [trackerKey, "headlines", HARMS_VIEW, ILLEGALITY_VIEW].includes(activeTracker);
+  const showsTracker = [trackerKey, "headlines", HARMS_VIEW, ILLEGALITY_VIEW, WHO_VIEW].includes(activeTracker);
   if (liveFlipped || (added + removed + changed > 0 && showsTracker)) {
     const openIds = [...document.querySelectorAll("#entries .entry.open[data-entry-id]")].map(c => c.dataset.entryId);
     try {
@@ -10477,8 +10750,18 @@ async function loadAllData() {
   if (harmsHashAction(location.hash, activeTracker, "load") === "open") activeTracker = HARMS_VIEW;
   // #illegality likewise opens the Possible Illegality view.
   if (illegalityHashAction(location.hash, activeTracker, "load") === "open") activeTracker = ILLEGALITY_VIEW;
+  // #who / #who/<slug> (cards only) opens the Who view, drawn from the slim
+  // index; the step gets a who state so Back from anything opened on it
+  // (or a full-screen card's base) comes back here. Not an entry link, so
+  // openEntryFromHash() is skipped.
+  const whoOnLoad = CARDS_ON && whoHashAction(location.hash, activeTracker, "load") === "open";
+  if (whoOnLoad) {
+    activeTracker = WHO_VIEW;
+    whoState.slug = whoHashParse(location.hash).slug;
+    history.replaceState(whoCurrentState(), "", location.href);
+  }
   renderDispatch();
-  openEntryFromHash();
+  if (!whoOnLoad) openEntryFromHash();
 
   if (loadErrors.length) showLoadErrors(loadErrors);
 
