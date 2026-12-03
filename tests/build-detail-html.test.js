@@ -2095,6 +2095,8 @@ test("cards mode: the impact caveat moves into the Estimated impact card (F12)",
   }
 });
 
+// F14: no Status card in cards mode when the entry has key_events, so the F13
+// test below uses entries without key_events (the case that keeps the card).
 test("cards mode: Status shows skim and full status, no More on the status toggle (F13)", () => {
   for (const kind of ["govservices", "deregulation"]) {
     const e = { ...F_ENTRY, status: "Full status text.", section_summaries: { status: "Status skim." } };
@@ -2102,5 +2104,19 @@ test("cards mode: Status shows skim and full status, no More on the status toggl
     assert.ok(cards.includes('<div class="field-label">Status</div><div class="field-value"><p class="field-summary">Status skim.</p><p>Full status text.</p></div>'), kind);
     assert.doesNotMatch(cards, /More on the status/, kind);
     assert.match(buildDetailHtml(e, { kind }), /More on the status/, kind + " (no cards)");
+  }
+});
+
+test("cards mode: no Status card when the entry has a timeline; kept without one (F14)", () => {
+  const ke = [{ date: "2026-01-01", text: "Event", sources: [] }];
+  for (const [kind, e] of [["govservices", F_ENTRY],
+      ["deregulation", { ...F_ENTRY, estimated_impact: undefined, estimated_health_impact: F_ENTRY.estimated_impact }],
+      ["prosecution", { incident_summary: "Story.", status: "Pending.", sources: [] }]]) {
+    const withTl = buildDetailHtml({ ...e, key_events: ke }, { kind }, "", false, { row: true, cards: true });
+    assert.doesNotMatch(withTl, /field-label">Status</, kind);
+    if (kind !== "prosecution") assert.match(withTl, /<div class="field-group entry-main-card"><div class="field-label">Estimated impact/, kind);
+    const noTl = buildDetailHtml(e, { kind }, "", false, { row: true, cards: true });
+    assert.match(noTl, /field-label">Status</, kind + " (no timeline)");
+    assert.match(buildDetailHtml({ ...e, key_events: ke }, { kind }), /field-label">Status</, kind + " (no cards)");
   }
 });

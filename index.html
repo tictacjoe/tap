@@ -6320,6 +6320,14 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
     ? '<p class="impact-caveat"><b>Caveat:</b> <em>' + hl(c) + '</em></p>' : '';
   // Cards mode (F13, Joe 2026-12-03): same as the impact card, the Status
   // card shows the skim line and the full status together, no inner toggle.
+  // Cards mode (F14, Joe 2026-12-03): no Status card when the entry has a
+  // timeline; its last event serves as the current status. An entry with no
+  // key_events keeps the card so its status still shows somewhere.
+  // statusOpen starts the GSR/CDR card that holds Status and (in its own
+  // card in cards mode) Estimated impact.
+  const dropStatus = cardsMode && !!(entry.key_events && entry.key_events.length);
+  const statusOpen = () => dropStatus ? '<div class="field-group entry-main-card">'
+    : '<div class="field-group entry-main-card"><div class="field-label">Status</div><div class="field-value">' + statusHtml() + '</div>' + splitImpact;
   const statusHtml = () => cardsMode
     ? summary(entry.section_summaries?.status) + buildFieldTimelineHtml(entry, "status", hl)
     : skimThenMore(entry.section_summaries?.status, buildFieldTimelineHtml(entry, "status", hl), "More on the status");
@@ -6351,7 +6359,7 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
       storyCardHtml(entry, "what_changed", buildFieldTimelineHtml(entry, "what_changed", hl), entry.section_summaries?.what_changed, hl, term, useRegex, opts) +
       buildSourcesCardHtml(entry, hl) +
       buildGsrCdrPatternCardHtml(entry, term, useRegex) +
-      '<div class="field-group entry-main-card"><div class="field-label">Status</div><div class="field-value">' + statusHtml() + '</div>' + splitImpact +
+      statusOpen() +
       '<div class="field-label">Estimated impact</div><div class="field-value">' + impactHtml(entry.section_summaries?.estimated_impact, entry.estimated_health_impact?.summary) + cardsCaveat(entry.estimated_health_impact?.caveat) + '</div>' +
       '</div>';
     // Primary proponent is dropped when the glance card's Principal already
@@ -6403,7 +6411,7 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
       storyCardHtml(entry, "what_changed", buildFieldTimelineHtml(entry, "what_changed", hl), entry.section_summaries?.what_changed, hl, term, useRegex, opts) +
       buildSourcesCardHtml(entry, hl) +
       buildGsrCdrPatternCardHtml(entry, term, useRegex) +
-      '<div class="field-group entry-main-card"><div class="field-label">Status</div><div class="field-value">' + statusHtml() + '</div>' + splitImpact +
+      statusOpen() +
       '<div class="field-label">' + escapeHtml(L.impact || "Estimated impact") + '</div><div class="field-value">' + impactHtml(entry.section_summaries?.estimated_impact, entry.estimated_impact?.summary) + cardsCaveat(entry.estimated_impact?.caveat) + '</div>' +
       '</div>';
     const asideHtml =
@@ -6561,7 +6569,7 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
     ? storyCardHtml(entry, "incident_summary", buildFieldTimelineHtml(entry, "incident_summary", hl) + buildFieldTimelineHtml(entry, "status", hl), entry.section_summaries?.incident_summary, hl, term, useRegex, opts) + sourcesCardHtml +
       broaderPatternCardHtml
     : storyCardHtml(entry, "incident_summary", buildFieldTimelineHtml(entry, "incident_summary", hl), entry.section_summaries?.incident_summary, hl, term, useRegex, opts) + sourcesCardHtml + broaderPatternCardHtml +
-      '<div class="field-group entry-main-card"><div class="field-label">Status</div><div class="field-value">' + statusHtml() + '</div></div>';
+      (dropStatus ? '' : '<div class="field-group entry-main-card"><div class="field-label">Status</div><div class="field-value">' + statusHtml() + '</div></div>');
   // Violation/Concern Type and Status Stage move into the glance card's harm line
   // instead (2026-09-22, Joe's call; see buildGlanceHeadHtml) -- omitted here only
   // when glance is actually showing for this entry, so the information is never

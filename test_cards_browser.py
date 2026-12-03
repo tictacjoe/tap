@@ -1044,7 +1044,8 @@ def test_impact_own_fold_and_by_the_numbers(browser, site_url):
     card.locator(".card-head").click()
     page.wait_for_timeout(800)
     sums = card.evaluate("c => [...c.querySelectorAll('.opened-fold > summary')].map(s => s.textContent)")
-    assert "Estimated impact" in sums and "Status" in sums, sums
+    # F14: no Status fold; the timeline's last event is the current status.
+    assert "Estimated impact" in sums and "Status" not in sums, sums
     assert "By the numbers" in sums, sums
     assert not any("Key figures" in s for s in sums), sums
     assert card.locator(".opened-sections .figure-group-label").count() == 0
