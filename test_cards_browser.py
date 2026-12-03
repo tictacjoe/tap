@@ -167,25 +167,93 @@ def test_sort_bar_fits_a_360px_phone(browser, site_url):
     page.context.close()
 
 
-def test_desktop_headers_sit_over_their_columns(browser, site_url):
+_CAP = "parseFloat(getComputedStyle(document.documentElement).fontSize) * 46 + 1"
+
+
+def test_desktop_card_is_the_phone_card(browser, site_url):
     page = _open_tab(browser, site_url)
-    offsets = page.evaluate("""() => {
+    got = page.evaluate("""() => {
       const card = [...document.querySelectorAll('#entries .entry-cardmode')]
-        .find(c => c.querySelector('.card-status') && c.querySelector('.card-resp'));
-      const cols = { started: '.card-col-started', updated: '.card-col-updated', status: '.card-status',
-                     tracker: '.card-chip', responsible: '.card-resp' };
-      const out = {};
-      for (const [key, sel] of Object.entries(cols)) {
-        const btn = document.querySelector('#entries .card-sort[data-sort="' + key + '"]');
-        out[key] = Math.abs(btn.getBoundingClientRect().left - card.querySelector(sel).getBoundingClientRect().left);
-      }
-      out.entryIsButton = document.querySelector('#entries .card-sort-entry').tagName === 'BUTTON';
-      out.entryShown = document.querySelector('#entries .card-sort-entry').getBoundingClientRect().width > 0;
-      return out;
+        .find(c => c.querySelector('.card-resp b'));
+      const head = card.querySelector('.card-head');
+      return {
+        display: getComputedStyle(head).display,
+        radius: getComputedStyle(document.querySelector('#entries .card-sort')).borderTopLeftRadius,
+        who: card.querySelector('.card-resp b').getBoundingClientRect().width > 0
+             && card.querySelector('.card-resp b').textContent.trim(),
+        started: card.querySelector('.card-col-started')?.getBoundingClientRect().width || 0,
+        entryLabels: document.querySelectorAll('#entries .card-sort-entry').length,
+      };
     }""")
-    assert not offsets.pop("entryIsButton")
-    assert offsets.pop("entryShown")
-    assert all(v <= 4 for v in offsets.values()), offsets
+    assert got["display"] == "block", got
+    assert got["radius"] != "0px", got
+    assert got["who"] == "Who:", got
+    assert got["started"] == 0, got
+    assert got["entryLabels"] == 0, got
+    page.context.close()
+
+
+@pytest.mark.parametrize("width", [901, 1440])
+def test_desktop_card_column_is_46rem_and_centered(browser, site_url, width):
+    page = _open_tab(browser, site_url, viewport={"width": width, "height": 900})
+    got = page.evaluate("""() => {
+      const cap = """ + _CAP + """;
+      const box = document.querySelector('#entries');
+      const cs = getComputedStyle(box), r = box.getBoundingClientRect();
+      const mid = r.left + parseFloat(cs.paddingLeft) + (r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / 2;
+      const card = document.querySelector('#entries .entry-cardmode').getBoundingClientRect();
+      const bar = document.querySelector('#entries .card-sort-bar').getBoundingClientRect();
+      return { cap, w: card.width, off: Math.abs(card.left + card.width / 2 - mid),
+               barLeft: Math.abs(bar.left - card.left),
+               above: ['#tab-controls', '#status-key-tab', '#count'].map(sel => {
+                 const b = document.querySelector(sel).getBoundingClientRect();
+                 return b.width <= cap && Math.abs(b.left - card.left) <= 2 ? null : [sel, b.left, b.width];
+               }).filter(Boolean),
+               scroll: document.documentElement.scrollWidth, inner: innerWidth };
+    }""")
+    assert got["w"] <= got["cap"], got
+    assert got["off"] <= 2, got
+    assert got["barLeft"] <= 2, got
+    assert got["above"] == [], got
+    assert got["scroll"] <= got["inner"], got
+    page.context.close()
+
+
+def test_records_column_is_46rem_and_centered(browser, site_url):
+    context = browser.new_context(viewport={"width": 1440, "height": 900})
+    page = context.new_page()
+    _load(page, site_url)
+    page.wait_for_selector("#headlines-view .entry-cardmode", timeout=15000)
+    got = page.evaluate("""() => {
+      const cap = """ + _CAP + """;
+      const wrap = document.querySelector('#headlines-wrap');
+      const cs = getComputedStyle(wrap), r = wrap.getBoundingClientRect();
+      const mid = r.left + parseFloat(cs.paddingLeft) + (r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / 2;
+      return ['#headlines-view .entry-cardmode', '#headlines-controls'].map(sel => {
+        const b = document.querySelector(sel).getBoundingClientRect();
+        return { sel, ok: b.width <= cap && Math.abs(b.left + b.width / 2 - mid) <= 2, w: b.width, cap };
+      });
+    }""")
+    assert all(g["ok"] for g in got), got
+    context.close()
+
+
+def test_desktop_opened_card_fits(browser, site_url):
+    page = _open_tab(browser, site_url)
+    page.locator("#entries .entry-cardmode button.card-what").first.click()
+    page.wait_for_timeout(400)
+    got = page.evaluate("""() => {
+      const card = document.querySelector('#entries .entry-cardmode');
+      const right = card.getBoundingClientRect().right;
+      const over = [...card.querySelectorAll('*')].filter(e => {
+        const b = e.getBoundingClientRect();
+        return b.width > 0 && b.right > right + 1;
+      }).map(e => e.className).slice(0, 5);
+      return { full: card.classList.contains('card-fullscreen'), over,
+               opened: !!card.querySelector('.opened-fold') };
+    }""")
+    assert not got["full"] and got["opened"], got
+    assert got["over"] == [], got
     page.context.close()
 
 
@@ -973,7 +1041,7 @@ def _fold_summaries(page, n=12):
     out = []
     for i in range(min(cards.count(), n)):
         c = cards.nth(i)
-        c.locator(".card-head").click()
+        c.locator("button.card-what").click()  # headline is the toggle; head center is now the Who line (a link)
         page.wait_for_timeout(250)
         out += c.evaluate("c => [...c.querySelectorAll('.opened-fold > summary')].map(s => s.textContent)")
     return out

@@ -1975,10 +1975,8 @@
   /* ================= CARD LIST (cards redesign phase 2, ?cards=1) =================
      Phone first: each entry is a stacked card (date + chip, headline, then
      Responsible / Harms / Status lines); the tracker-colored left border
-     comes from .curated-card. Above 900px the same cards line up as columns
-     Started | Updated | Status | Tracker | Entry | Responsible under the
-     sort bar, which shares the grid (--card-cols) so headers sit over
-     their columns. */
+     comes from .curated-card. Desktop shows the same card, capped at 46rem
+     and centered (rule at the end of this section). */
   .entry.entry-cardmode { margin-bottom: 0.6rem; }
   .entry-cardmode > .card-head {
     display: block;
@@ -2094,64 +2092,28 @@
     cursor: pointer;
   }
   .card-sort[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  .card-sort-entry { display: none; }
   @media (max-width: 380px) {
     .card-sort-bar { gap: 0.2rem; }
     .card-sort { font-size: 0.68rem; padding: 0.4rem 0.1rem; }
   }
 
+  /* Desktop (2026-12-03): the phone card at every width, in one centered
+     column at most 46rem wide (Joe: "entries are a bit too wide"). On
+     Records every block except the Who sidebar shares the column; card
+     lists in #entries (tracker and Who pages) cap the sort bar and cards,
+     and a tracker page's search/filters, status key and count line up
+     with them. */
   @media (min-width: 901px) {
-    #entries, #headlines-view { --card-cols: 6.5rem 6.5rem 8.5rem 11rem minmax(0, 1fr) 12rem; }
-    .card-sort-bar, .entry-cardmode > .card-head {
-      display: grid;
-      grid-template-columns: var(--card-cols);
-      column-gap: 0.8rem;
-      align-items: start;
+    #headlines-wrap > *:not(#front-who),
+    html.cards-mode #tab-controls,
+    html.cards-mode #status-key-tab,
+    html.cards-mode #count,
+    #entries .card-sort-bar,
+    #entries .entry-cardmode {
+      max-width: 46rem;
+      margin-left: auto;
+      margin-right: auto;
     }
-    .card-sort-bar { padding: 0 0.9rem 0 calc(0.9rem + 6px); }
-    .card-sort {
-      flex: none;
-      border: none;
-      border-radius: 0;
-      background: none;
-      text-align: left;
-      padding: 0.2rem 0;
-      font-weight: 700;
-      font-size: 0.85rem;
-    }
-    .card-sort[aria-pressed="true"] { background: none; color: var(--ink); text-decoration: underline; }
-    .card-sort[data-sort="started"] { grid-column: 1; }
-    .card-sort[data-sort="updated"] { grid-column: 2; }
-    .card-sort[data-sort="status"] { grid-column: 3; }
-    .card-sort[data-sort="tracker"] { grid-column: 4; }
-    .card-sort-entry { display: block; grid-column: 5; font-weight: 700; font-size: 0.85rem; padding: 0.2rem 0; color: var(--ink-soft); }
-    .card-sort[data-sort="responsible"] { grid-column: 6; }
-    .entry-cardmode > .card-head > * { grid-row: 1; }
-    .card-top { display: contents; }
-    .card-date { display: none; }
-    .card-col-started { display: block; grid-column: 1; }
-    .card-col-updated { display: block; grid-column: 2; }
-    .card-status { grid-column: 3; }
-    .card-chip { grid-column: 4; }
-    .card-what { grid-column: 5; }
-    .entry-cardmode > .card-head > .card-harm { grid-column: 5; grid-row: 2; }
-    .entry-cardmode > .card-head > .card-issue { grid-column: 5; grid-row: 3; }
-    .card-resp { grid-column: 6; }
-    /* No blank gap under the headline (2026-12-03). The base .entry-head
-       gap (1rem) set a row gap here too, so row-gap 0: the headline's own
-       margin-bottom spaces it from Harms, as on phones. And every
-       side-column cell (dates, status, chip, Who) spans all three rows,
-       the last one 1fr, so a wrapped name list or status, or the padded
-       tracker chip (27px), grows that row, not the headline row above
-       Harms. */
-    .entry-cardmode > .card-head { row-gap: 0; grid-template-rows: auto auto 1fr; }
-    .entry-cardmode > .card-head > .card-col-started,
-    .entry-cardmode > .card-head > .card-col-updated,
-    .entry-cardmode > .card-head > .card-status,
-    .entry-cardmode > .card-head .card-chip,
-    .entry-cardmode > .card-head > .card-resp { grid-row: 1 / span 3; }
-    .card-status b, .card-resp b { display: none; }
-    .card-col-started, .card-col-updated, .card-chip { font-size: 0.85rem; color: var(--ink-soft); }
   }
 
   /* Who view (cards redesign phase 4): #who is the full Who's responsible
@@ -9231,7 +9193,7 @@ function buildCardSortBar(onChange) {
     return '<button type="button" class="card-sort" data-sort="' + key + '" aria-pressed="' + on + '"' +
       ' aria-label="Sort by ' + text + (on ? ", sorted " + (cardSort.dir === "desc" ? "descending" : "ascending") : "") + '">' +
       text + arrow + '</button>';
-  }).join("") + '<span class="card-sort-entry">Entry</span>';
+  }).join("");
   bar.addEventListener("click", (e) => {
     const btn = e.target.closest(".card-sort");
     if (!btn) return;

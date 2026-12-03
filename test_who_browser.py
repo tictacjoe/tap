@@ -669,3 +669,12 @@ def test_search_finds_entry_by_responsible_only(browser, site_url):
     page.wait_for_function("document.querySelector('#count') && document.querySelector('#count').textContent !== ''", timeout=60000)
     assert page.locator('#entries [data-entry-id="%s"]' % pick["id"]).count() == 0
     page.context.close()
+
+
+def test_who_page_cards_capped(browser, site_url):
+    page = _open_who(browser, site_url, "kristi-noem", viewport={"width": 1440, "height": 900})
+    got = page.evaluate("""() => ({
+      w: document.querySelector('#entries .entry-cardmode').getBoundingClientRect().width,
+      cap: parseFloat(getComputedStyle(document.documentElement).fontSize) * 46 + 1 })""")
+    assert got["w"] <= got["cap"], got
+    page.context.close()
