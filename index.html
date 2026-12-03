@@ -1178,6 +1178,8 @@
     font-weight: 700;
     margin: 0 0 0.35rem;
   }
+  /* Impact caveat inside the cards-mode Estimated impact card (F12). */
+  .impact-caveat { margin: 0.6rem 0 0; }
 
   /* Columnar entry-detail layout (2026-09-18, Deregulation/Government
      Services/Prosecution only -- Reporting and Claim-checks keep the
@@ -6306,8 +6308,21 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
     const open = fullHtml.indexOf("<mark") !== -1 ? " open" : "";
     return summary(skim) + '<details class="full-story skim-more"' + open + '><summary>' + label + '</summary>' + fullHtml + '</details>';
   };
-  const impactHtml = (skim, full) => skimThenMore(skim, hl(full), "More on the impact");
-  const statusHtml = () => skimThenMore(entry.section_summaries?.status, buildFieldTimelineHtml(entry, "status", hl), "More on the status");
+  // Cards mode (F11, Joe 2026-12-03): the Estimated impact card is already a
+  // fold of its own, so it shows the skim line and the full text together,
+  // with no "More on the impact" toggle inside it.
+  const impactHtml = (skim, full) => cardsMode ? summary(skim) + hl(full)
+    : skimThenMore(skim, hl(full), "More on the impact");
+  // Cards mode (F12, Joe 2026-12-03): the impact caveat sits at the end of the
+  // Estimated impact card instead of in the Confidence note. A plain
+  // paragraph, not a .field-label, so the fold title stays "Estimated impact".
+  const cardsCaveat = c => cardsMode && c
+    ? '<p class="impact-caveat"><b>Caveat:</b> <em>' + hl(c) + '</em></p>' : '';
+  // Cards mode (F13, Joe 2026-12-03): same as the impact card, the Status
+  // card shows the skim line and the full status together, no inner toggle.
+  const statusHtml = () => cardsMode
+    ? summary(entry.section_summaries?.status) + buildFieldTimelineHtml(entry, "status", hl)
+    : skimThenMore(entry.section_summaries?.status, buildFieldTimelineHtml(entry, "status", hl), "More on the status");
 
   if (cfg.kind === "deregulation") {
     // "What happened" (renamed from "What changed" 2026-09-21, Joe's call),
@@ -6337,7 +6352,7 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
       buildSourcesCardHtml(entry, hl) +
       buildGsrCdrPatternCardHtml(entry, term, useRegex) +
       '<div class="field-group entry-main-card"><div class="field-label">Status</div><div class="field-value">' + statusHtml() + '</div>' + splitImpact +
-      '<div class="field-label">Estimated impact</div><div class="field-value">' + impactHtml(entry.section_summaries?.estimated_impact, entry.estimated_health_impact?.summary) + '</div>' +
+      '<div class="field-label">Estimated impact</div><div class="field-value">' + impactHtml(entry.section_summaries?.estimated_impact, entry.estimated_health_impact?.summary) + cardsCaveat(entry.estimated_health_impact?.caveat) + '</div>' +
       '</div>';
     // Primary proponent is dropped when the glance card's Principal already
     // names the same person (see repeatsPrincipal).
@@ -6354,7 +6369,7 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
     // click-to-open treatment as CLA's Confidence note/Sources cards) --
     // matches buildSourcesCardHtml's own wrapper so both boxes read the
     // same way.
-    const noteHtml = '<div class="field-group entry-aside-card">' + buildConfidenceNoteHtml(entry, hl, summary, true, entry.estimated_health_impact?.caveat) + '</div>' + buildPullQuoteHtml(entry, hl);
+    const noteHtml = '<div class="field-group entry-aside-card">' + buildConfidenceNoteHtml(entry, hl, summary, true, cardsMode ? "" : entry.estimated_health_impact?.caveat) + '</div>' + buildPullQuoteHtml(entry, hl);
     return buildEntryColsHtml(mainHtml, asideHtml, noteHtml) +
       buildUpdateRequestHtml(entry, cfg);
   }
@@ -6389,7 +6404,7 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
       buildSourcesCardHtml(entry, hl) +
       buildGsrCdrPatternCardHtml(entry, term, useRegex) +
       '<div class="field-group entry-main-card"><div class="field-label">Status</div><div class="field-value">' + statusHtml() + '</div>' + splitImpact +
-      '<div class="field-label">' + escapeHtml(L.impact || "Estimated impact") + '</div><div class="field-value">' + impactHtml(entry.section_summaries?.estimated_impact, entry.estimated_impact?.summary) + '</div>' +
+      '<div class="field-label">' + escapeHtml(L.impact || "Estimated impact") + '</div><div class="field-value">' + impactHtml(entry.section_summaries?.estimated_impact, entry.estimated_impact?.summary) + cardsCaveat(entry.estimated_impact?.caveat) + '</div>' +
       '</div>';
     const asideHtml =
       (cfg.trackerKey === "trumpfamily" ? buildTrumpFamilyCardHtml(entry, hl) : "") +
@@ -6405,7 +6420,7 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
       (!entry.primary_proponent?.name || repeatsPrincipal(entry.primary_proponent.name, glanceWho) ? '' :
         '<div class="field-group entry-aside-card"><div class="field-label">' + escapeHtml(L.proponent || "Primary proponent") + '</div><div class="field-value"><strong>' + hl(entry.primary_proponent?.name) + '</strong> — ' + hl(entry.primary_proponent?.role) + (entry.primary_proponent?.note ? '<br><em>' + hl(entry.primary_proponent.note) + '</em>' : '') + '</div></div>') +
       figuresCard(entry.estimated_impact?.figures);
-    const noteHtml = '<div class="field-group entry-aside-card">' + buildConfidenceNoteHtml(entry, hl, summary, true, entry.estimated_impact?.caveat) + '</div>' + buildPullQuoteHtml(entry, hl);
+    const noteHtml = '<div class="field-group entry-aside-card">' + buildConfidenceNoteHtml(entry, hl, summary, true, cardsMode ? "" : entry.estimated_impact?.caveat) + '</div>' + buildPullQuoteHtml(entry, hl);
     return buildEntryColsHtml(mainHtml, asideHtml, noteHtml) +
       buildUpdateRequestHtml(entry, cfg);
   }

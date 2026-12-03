@@ -2074,3 +2074,33 @@ test("cards mode: no Institution card (F9), By the numbers label (F10)", () => {
   assert.match(old, />Institution</);
   assert.match(old, />Key figures</);
 });
+
+test("cards mode: Estimated impact shows skim and full text, no More on the impact toggle (F11)", () => {
+  const e = { ...F_ENTRY, section_summaries: { estimated_impact: "Skim." } };
+  const cards = buildDetailHtml(e, { kind: "govservices" }, "", false, { row: true, cards: true });
+  assert.ok(cards.includes('<div class="field-label">Estimated impact</div><div class="field-value"><p class="field-summary">Skim.</p>Delayed processing times.</div>'));
+  assert.doesNotMatch(cards, /More on the impact/);
+  assert.match(buildDetailHtml(e, { kind: "govservices" }), /More on the impact/);
+});
+
+test("cards mode: the impact caveat moves into the Estimated impact card (F12)", () => {
+  for (const [kind, e] of [["govservices", { ...F_ENTRY, estimated_impact: { ...F_ENTRY.estimated_impact, caveat: "Rough estimate." } }],
+      ["deregulation", { ...F_ENTRY, estimated_impact: undefined, estimated_health_impact: { ...F_ENTRY.estimated_impact, caveat: "Rough estimate." } }]]) {
+    const cards = buildDetailHtml(e, { kind }, "", false, { row: true, cards: true });
+    assert.ok(cards.includes('Delayed processing times.<p class="impact-caveat"><b>Caveat:</b> <em>Rough estimate.</em></p></div>'), kind);
+    assert.doesNotMatch(cards, /Caveat on the impact/, kind);
+    const old = buildDetailHtml(e, { kind });
+    assert.match(old, /Caveat on the impact/, kind + " (no cards)");
+    assert.doesNotMatch(old, /impact-caveat/, kind + " (no cards)");
+  }
+});
+
+test("cards mode: Status shows skim and full status, no More on the status toggle (F13)", () => {
+  for (const kind of ["govservices", "deregulation"]) {
+    const e = { ...F_ENTRY, status: "Full status text.", section_summaries: { status: "Status skim." } };
+    const cards = buildDetailHtml(e, { kind }, "", false, { row: true, cards: true });
+    assert.ok(cards.includes('<div class="field-label">Status</div><div class="field-value"><p class="field-summary">Status skim.</p><p>Full status text.</p></div>'), kind);
+    assert.doesNotMatch(cards, /More on the status/, kind);
+    assert.match(buildDetailHtml(e, { kind }), /More on the status/, kind + " (no cards)");
+  }
+});
