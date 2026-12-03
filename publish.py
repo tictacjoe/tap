@@ -121,7 +121,7 @@ def publish_json_entries(source_dir: Path, dest_file: Path, excluded_ids: set,
                           dry_run: bool = False, check_glance=None,
                           update_markers=None, timeline_fields=(),
                           published_stems=None, check_responsible=None,
-                          used_responsible=None) -> tuple:
+                          used_responsible=None, check_at_issue=None) -> tuple:
     """Read all *.json files in source_dir, exclude by FILENAME (stem,
     no .json extension) -- not a schema field, since prosecution and
     deregulation don't share a consistent id-field name (prosecution
@@ -165,6 +165,13 @@ def publish_json_entries(source_dir: Path, dest_file: Path, excluded_ids: set,
             if problems:
                 print(f"    WARNING: malformed responsible stripped from {f.stem}: {'; '.join(problems)}")
                 del published["responsible"]
+        # at_issue (2026-12-03): the card's drafted concern line; a bad
+        # value is stripped the same way, so the entry still publishes.
+        if check_at_issue is not None and "at_issue" in published:
+            problems = check_at_issue(published["at_issue"])
+            if problems:
+                print(f"    WARNING: malformed at_issue stripped from {f.stem}: {'; '.join(problems)}")
+                del published["at_issue"]
         for item in published.get("responsible") or []:
             item["slug"] = responsible_slug(item["display"])
             if used_responsible is not None:
@@ -254,6 +261,19 @@ def load_responsible_checker(working: Path, names_root: Path = None):
         return None
     names = load_names(root)
     return lambda value: check_responsible(value, names)
+
+
+def load_at_issue_checker(working: Path):
+    """check_at_issue from the working repo's tracker/validate_at_issue.py
+    (a one-argument checker returning a list of problems), or None when
+    that checkout predates the field."""
+    tracker_dir = working / "tracker"
+    if not (tracker_dir / "validate_at_issue.py").exists():
+        return None
+    if str(tracker_dir) not in sys.path:
+        sys.path.insert(0, str(tracker_dir))
+    from validate_at_issue import check_at_issue
+    return check_at_issue
 
 
 def load_update_markers(working: Path):
@@ -514,6 +534,12 @@ def main():
         print(f"ERROR: cannot load validate_responsible from {working / 'tracker'}: {exc}")
         sys.exit(1)
 
+    try:
+        check_at_issue = load_at_issue_checker(working)
+    except ImportError as exc:
+        print(f"ERROR: cannot load validate_at_issue from {working / 'tracker'}: {exc}")
+        sys.exit(1)
+
     used_responsible = set()  # displays on published entries, for the names file
 
     try:
@@ -571,7 +597,7 @@ def main():
     if prosecution_src.exists():
         included, excl_count = publish_json_entries(
             prosecution_src, site / "data" / "prosecution.json",
-            excluded_ids, dry_run=args.dry_run, check_glance=check_glance, check_responsible=check_responsible,
+            excluded_ids, dry_run=args.dry_run, check_glance=check_glance, check_responsible=check_responsible, check_at_issue=check_at_issue,
             used_responsible=used_responsible,
             update_markers=update_markers,
             timeline_fields=update_markers.TIMELINE_FIELDS["prosecution"],
@@ -590,7 +616,7 @@ def main():
     if deregulation_src.exists():
         included, excl_count = publish_json_entries(
             deregulation_src, site / "data" / "deregulation.json",
-            excluded_ids, dry_run=args.dry_run, check_glance=check_glance, check_responsible=check_responsible,
+            excluded_ids, dry_run=args.dry_run, check_glance=check_glance, check_responsible=check_responsible, check_at_issue=check_at_issue,
             used_responsible=used_responsible,
             update_markers=update_markers,
             timeline_fields=update_markers.TIMELINE_FIELDS["deregulation"],
@@ -607,7 +633,7 @@ def main():
     if govservices_src.exists():
         included, excl_count = publish_json_entries(
             govservices_src, site / "data" / "government-services.json",
-            excluded_ids, dry_run=args.dry_run, check_glance=check_glance, check_responsible=check_responsible,
+            excluded_ids, dry_run=args.dry_run, check_glance=check_glance, check_responsible=check_responsible, check_at_issue=check_at_issue,
             used_responsible=used_responsible,
             update_markers=update_markers,
             timeline_fields=update_markers.TIMELINE_FIELDS["government-services"],
@@ -631,7 +657,7 @@ def main():
     if tfs_src.exists():
         included, excl_count = publish_json_entries(
             tfs_src, site / "data" / "trumpfamily.json",
-            excluded_ids, dry_run=args.dry_run, check_glance=check_glance, check_responsible=check_responsible,
+            excluded_ids, dry_run=args.dry_run, check_glance=check_glance, check_responsible=check_responsible, check_at_issue=check_at_issue,
             used_responsible=used_responsible,
             update_markers=update_markers,
             timeline_fields=update_markers.TIMELINE_FIELDS["trumpfamily"],
@@ -651,7 +677,7 @@ def main():
     if dai_src.exists():
         included, excl_count = publish_json_entries(
             dai_src, site / "data" / "dai.json",
-            excluded_ids, dry_run=args.dry_run, check_glance=check_glance, check_responsible=check_responsible,
+            excluded_ids, dry_run=args.dry_run, check_glance=check_glance, check_responsible=check_responsible, check_at_issue=check_at_issue,
             used_responsible=used_responsible,
             update_markers=update_markers,
             timeline_fields=update_markers.TIMELINE_FIELDS["dai"],

@@ -883,3 +883,46 @@ def test_names_payload_slug_collision_raises():
     with pytest.raises(ValueError) as err:
         responsible_names_payload(names, {"A.B.", "A B"})
     assert "A.B." in str(err.value) and "A B" in str(err.value)
+
+
+# --- at_issue publish guard (At issue for all trackers, 2026-12-03) ---
+from publish import load_at_issue_checker
+
+
+def test_publish_strips_a_malformed_at_issue_but_keeps_the_entry(tmp_path, capsys):
+    source_dir = _one_entry_dir(tmp_path, {"id": "e", "at_issue": "Hatch Act concern"})
+    included, _ = publish_json_entries(
+        source_dir, tmp_path / "out.json", excluded_ids=set(),
+        check_at_issue=lambda v: ["at_issue names a law"])
+    assert included[0]["id"] == "e" and "at_issue" not in included[0]
+    assert "WARNING: malformed at_issue stripped from e: at_issue names a law" in capsys.readouterr().out
+
+
+def test_publish_keeps_a_valid_or_missing_at_issue(tmp_path):
+    source_dir = _one_entry_dir(tmp_path, {"id": "e", "at_issue": "Nepotism"})
+    included, _ = publish_json_entries(source_dir, tmp_path / "out.json", excluded_ids=set(),
+                                       check_at_issue=lambda v: [])
+    assert included[0]["at_issue"] == "Nepotism"
+    included, _ = publish_json_entries(source_dir, tmp_path / "out.json", excluded_ids=set())
+    assert included[0]["at_issue"] == "Nepotism"
+
+
+def test_publish_without_at_issue_calls_no_checker(tmp_path):
+    source_dir = _one_entry_dir(tmp_path, {"id": "e"})
+    def boom(v):
+        raise AssertionError("called")
+    included, _ = publish_json_entries(source_dir, tmp_path / "out.json", excluded_ids=set(), check_at_issue=boom)
+    assert "at_issue" not in included[0]
+
+
+@pytest.mark.skipif(not (TAP_DATA / "tracker/validate_at_issue.py").exists(),
+                    reason="tap-data working repo not present")
+def test_load_at_issue_checker_imports_the_working_repos_validator():
+    check = load_at_issue_checker(TAP_DATA)
+    assert check("Family conflict of interest") == []
+    assert check("Hatch Act concern") != []
+
+
+def test_load_at_issue_checker_without_the_module_gives_none(tmp_path):
+    (tmp_path / "tracker").mkdir()
+    assert load_at_issue_checker(tmp_path) is None
