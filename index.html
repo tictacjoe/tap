@@ -1984,9 +1984,6 @@
   }
   .opened-fold[open] > summary::before { transform: rotate(90deg); }
   .opened-fold[open] > summary { margin-bottom: 0.4rem; }
-  @media (min-width: 901px) {
-    .entry-cardmode .opened-title { display: none; }
-  }
   /* The opened sections read top to bottom in one column (spec order), so
      only the first .entry-col shows; distributeEntryCards() then sees one
      visible column and keeps every card in order. */
@@ -1995,7 +1992,7 @@
   /* Phone full screen (phase 3): below 901px an opened card covers the
      screen (above the sticky top bar, below the Listen bar and modals)
      and scrolls on its own; the page under it stays put. Its head is
-     hidden: .opened-title is the title here. Only inside this media
+     hidden; the opened top block starts with the Harms line (F5). Only inside this media
      query, so widening the window falls back to the in-place card. */
   .card-back { display: none; }
   @media (max-width: 900px) {
@@ -2051,6 +2048,9 @@
     cursor: pointer;
   }
   .card-sort[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  /* "Decision-makers" (F4) is twice as long as the other labels: a bigger
+     share of the phone bar so it fits at 360px with its arrow. */
+  .card-sort[data-sort="responsible"] { flex-grow: 2.4; }
   .card-sort-entry { display: none; }
   @media (max-width: 380px) {
     .card-sort-bar { gap: 0.2rem; }
@@ -3437,7 +3437,8 @@ const CARD_SORTS = {
   updated: { label: "Updated", first: "desc" },
   status: { label: "Status", first: "asc" },
   tracker: { label: "Tracker", first: "asc" },
-  responsible: { label: "Responsible", first: "asc" },
+  // "Decision-makers" (F4, Joe 2026-12-03): the sort key stays "responsible".
+  responsible: { label: "Decision-makers", first: "asc" },
 };
 
 /* `started` is published as the leading YYYY, YYYY-MM or YYYY-MM-DD of
@@ -3673,7 +3674,7 @@ function buildCardHeadHtml(entry, cfg, sortKey, hl, todayNum) {
       '<span class="card-col-started">' + (startedText ? mark(sortKey === "started", escapeHtml(startedText)) : '') + '</span>' +
       '<span class="card-col-updated">' + (updatedText ? mark(sortKey === "updated", escapeHtml(updatedText)) : '') + '</span>' +
       '<div class="card-what">' + hl(g ? g.what : (entry[cfg.titleField] || "Untitled")) + '</div>' +
-      line("card-resp", "Responsible", resp && mark(sortKey === "responsible", hl(resp))) +
+      line("card-resp", "Decision-makers", resp &&mark(sortKey === "responsible", hl(resp))) +
       line("card-harm", "Harms", harm && hl(harm)) +
       line("card-status", "Status", status && mark(sortKey === "status", escapeHtml(status))) +
     '</div>';
@@ -3683,29 +3684,44 @@ function buildCardHeadHtml(entry, cfg, sortKey, hl, todayNum) {
 /* opened-entry:start */
 /* Opened-entry pieces (cards redesign phase 3, 2026-12-02; behind ?cards=1).
    Pure HTML builders; hl escapes (and search-highlights) text. The top
-   block: tracker chip + headline (glance `what`, else the title field),
-   who (glance `who`, else the responsible names), the caller's summary
-   HTML, and the full status stage. Each part is left out when empty. */
+   block (F5, Joe 2026-12-03): a Harms line (glance harm.who plus its
+   certainty), a Decision-makers line (the responsible names as Who links,
+   then the Institution value unless it repeats them), the caller's summary
+   HTML, and the full status stage. No chip, headline or glance `who` line:
+   the summary used to read as if the reader already knew who acted. Each
+   part is left out when empty. */
 function openedSummaryText(entry, cfg) {
   const s = (entry && entry.section_summaries) || {};
   return (cfg && cfg.kind === "prosecution" ? s.incident_summary : s.what_changed) || "";
 }
 
+function openedDecisionMakersHtml(entry, hl) {
+  const people = Array.isArray(entry.responsible) ? entry.responsible.filter(r => r && r.display) : [];
+  const names = people.map(r => r.slug
+    ? '<a class="who-link" href="#who/' + encodeURIComponent(r.slug) + '" data-slug="' + escapeHtml(r.slug) + '">' + hl(r.display) + '</a>'
+    : hl(r.display)).join(", ");
+  const plain = people.map(r => r.display).join(", ");
+  // Institution parts that repeat a name are dropped ("ICE, DHS" after the
+  // name ICE leaves "DHS"); a list split on " / " keeps that separator.
+  const raw = String(entry.institution || "");
+  const sep = raw.includes(" / ") ? " / " : ", ";
+  const kept = raw.split(sep === " / " ? " / " : /,\s*/).filter(part => part.trim() && !repeatsPrincipal(part, plain));
+  const inst = kept.length ? hl(kept.join(sep)) : "";
+  return names && inst ? names + " \u2014 " + inst : (names || inst);
+}
+
 function buildOpenedTopHtml(entry, cfg, hl, summaryHtml) {
   const g = glanceActive(entry, cfg) ? entry.glance : null;
-  const chip = trackerChipHtml(cfg.trackerKey || cfg.kind);
-  const what = g ? g.what : (entry[cfg.titleField] || "");
-  const resp = Array.isArray(entry.responsible)
-    ? entry.responsible.map(r => r && r.display).filter(Boolean).join(", ") : "";
-  const who = g ? g.who : resp;
+  const line = (cls, label, html) => html
+    ? '<div class="card-line ' + cls + '"><b>' + label + ':</b> ' + html + '</div>' : '';
+  const harm = g && g.harm.who
+    ? hl(g.harm.who) + (g.harm.certainty ? ' <span class="opened-certainty">(' + escapeHtml(g.harm.certainty) + ')</span>' : '') : "";
   const status = statusStageInfo(entry.status_stage) ? entry.status_stage : "";
-  const title = (chip || what)
-    ? '<div class="opened-title">' + (chip ? '<span class="card-chip">' + chip + '</span>' : '') +
-      (what ? '<p class="opened-what">' + hl(what) + '</p>' : '') + '</div>' : '';
-  return '<div class="opened-top">' + title +
-    (who ? '<p class="opened-who">' + hl(who) + '</p>' : '') +
+  return '<div class="opened-top">' +
+    line("opened-harm", "Harms", harm) +
+    line("opened-who", "Decision-makers", openedDecisionMakersHtml(entry, hl)) +
     (summaryHtml || '') +
-    (status ? '<div class="card-line opened-status"><b>Status:</b> ' + escapeHtml(status) + '</div>' : '') +
+    line("opened-status", "Status", status && escapeHtml(status)) +
   '</div>';
 }
 
@@ -3714,14 +3730,6 @@ function buildOpenedTimelineHtml(entry, hl) {
   return '<div class="opened-timeline"><div class="field-label">Timeline' +
     ' <span class="field-label-hint">(<span class="hint-click">click</span><span class="hint-tap">tap</span> an event to see its source)</span></div>' +
     buildKeyEventsRailHtml(entry, hl) + '</div>';
-}
-
-function buildOpenedHarmCardHtml(entry, cfg, hl) {
-  if (!glanceActive(entry, cfg)) return "";
-  const h = entry.glance.harm;
-  return '<div class="field-group entry-aside-card"><div class="field-label">Harm to</div>' +
-    '<p>' + hl(h.who) + '</p>' +
-    '<p>Harm status: ' + escapeHtml(h.certainty) + '</p></div>';
 }
 
 function buildOpenedIllegalityCardHtml(id, data, hl) {
@@ -3742,12 +3750,13 @@ function buildOpenedIllegalityCardHtml(id, data, hl) {
 }
 
 /* The whole opened entry in card mode: top block, timeline, then the sections
-   (story, Harm, Illegality, Sources, the rest) which foldOpenedSections()
+   (story, Illegality, Sources, the rest) which foldOpenedSections()
    folds once the markup is in the page. */
 function buildOpenedEntryHtml(entry, cfg, term, useRegex) {
   const hl = (text) => highlightMatches(stripProcessLabels(text), term, useRegex);
   const id = entry[cfg.idField];
-  const afterStory = buildOpenedHarmCardHtml(entry, cfg, hl) + buildOpenedIllegalityCardHtml(id, ILLEGALITY_DATA, hl);
+  // No Harm card (F7, Joe 2026-12-03): the top block's Harms line carries it.
+  const afterStory = buildOpenedIllegalityCardHtml(id, ILLEGALITY_DATA, hl);
   return buildOpenedTopHtml(entry, cfg, hl, summaryLineHtml(openedSummaryText(entry, cfg), term, useRegex)) +
     buildOpenedTimelineHtml(entry, hl) +
     '<div class="opened-sections">' +
@@ -4763,8 +4772,11 @@ function figureKindOf(fig) {
    different kind of number and mixing them in unlabeled would be more
    confusing, not less. figureCategory/figureKindOf/isFigureSavings stay in
    place for oneLinerBase()'s separate list-view coloring, untouched here. */
-function buildFiguresHtml(figs, hl) {
+function buildFiguresHtml(figs, hl, flat) {
   if (!figs || !figs.length) return "";
+  // flat (cards mode, F10): one list in data order, no "Scale & scope" group.
+  if (flat) return '<ul class="exhibit-list">' + figs.map(f =>
+    '<li>' + hl(f.metric) + ': <strong>' + hl(f.value) + '</strong> (' + hl(f.source) + ')</li>').join("") + '</ul>';
   const combined = figs.filter(f => figureCategory(f) !== "Scale & scope");
   const scaleScope = figs.filter(f => figureCategory(f) === "Scale & scope");
   const listHtml = list => '<ul class="exhibit-list">' + list.map(f =>
@@ -6273,6 +6285,14 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
   // but never show the reader why.
   const hl = (text) => highlightMatches(stripProcessLabels(text), term, useRegex);
   const summary = (text) => summaryLineHtml(text, term, useRegex);
+  // Cards mode (?cards=1, F8 and F10, Joe 2026-12-03): Estimated impact gets
+  // its own card after Status (splitImpact closes Status's card and opens
+  // the next), and the figures card is "By the numbers", one flat list.
+  const cardsMode = !!(opts && opts.cards);
+  const splitImpact = cardsMode ? '</div><div class="field-group entry-main-card">' : '';
+  const figuresCard = figs => figs && figs.length
+    ? '<div class="field-group entry-aside-card"><div class="field-label">' + (cardsMode ? 'By the numbers' : 'Key figures') + '</div>' +
+      buildFiguresHtml(figs, hl, cardsMode) + '</div>' : '';
   // Impact block (2026-11-19, Joe, section cleanup): the bold skim line used to
   // be followed at once by the full impact summary, which mostly restated it.
   // Now the skim line shows and the full text sits behind a "More on the
@@ -6319,7 +6339,7 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
       storyCardHtml(entry, "what_changed", buildFieldTimelineHtml(entry, "what_changed", hl), entry.section_summaries?.what_changed, hl, term, useRegex, opts) +
       buildSourcesCardHtml(entry, hl) +
       buildGsrCdrPatternCardHtml(entry, term, useRegex) +
-      '<div class="field-group entry-main-card"><div class="field-label">Status</div><div class="field-value">' + statusHtml() + '</div>' +
+      '<div class="field-group entry-main-card"><div class="field-label">Status</div><div class="field-value">' + statusHtml() + '</div>' + splitImpact +
       '<div class="field-label">Estimated impact</div><div class="field-value">' + impactHtml(entry.section_summaries?.estimated_impact, entry.estimated_health_impact?.summary) + '</div>' +
       '</div>';
     // Primary proponent is dropped when the glance card's Principal already
@@ -6332,7 +6352,7 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
       // detail box with no heading after the columnar layout (866dbed) moved
       // the figures out from under "Estimated impact". Same label in the
       // govservices branch below.
-      (entry.estimated_health_impact?.figures?.length ? '<div class="field-group entry-aside-card"><div class="field-label">Key figures</div>' + buildFiguresHtml(entry.estimated_health_impact.figures, hl) + '</div>' : '');
+      figuresCard(entry.estimated_health_impact?.figures);
     // entry-aside-card + collapsible (2026-09-23, Joe's call: same
     // click-to-open treatment as CLA's Confidence note/Sources cards) --
     // matches buildSourcesCardHtml's own wrapper so both boxes read the
@@ -6371,7 +6391,7 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
       storyCardHtml(entry, "what_changed", buildFieldTimelineHtml(entry, "what_changed", hl), entry.section_summaries?.what_changed, hl, term, useRegex, opts) +
       buildSourcesCardHtml(entry, hl) +
       buildGsrCdrPatternCardHtml(entry, term, useRegex) +
-      '<div class="field-group entry-main-card"><div class="field-label">Status</div><div class="field-value">' + statusHtml() + '</div>' +
+      '<div class="field-group entry-main-card"><div class="field-label">Status</div><div class="field-value">' + statusHtml() + '</div>' + splitImpact +
       '<div class="field-label">' + escapeHtml(L.impact || "Estimated impact") + '</div><div class="field-value">' + impactHtml(entry.section_summaries?.estimated_impact, entry.estimated_impact?.summary) + '</div>' +
       '</div>';
     const asideHtml =
@@ -6381,11 +6401,13 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
       // DAI: Agencies / Lead official) are dropped when the glance card's
       // Principal already says the same thing (see repeatsPrincipal), and
       // when empty (some DAI entries name no lead official).
-      (!entry.institution || repeatsPrincipal(entry.institution, glanceWho) ? '' :
+      // Cards mode: no Institution card (F9); the opened top block's
+      // Decision-makers line carries it.
+      (!entry.institution || cardsMode || repeatsPrincipal(entry.institution, glanceWho) ? '' :
         '<div class="field-group entry-aside-card"><div class="field-label">' + escapeHtml(L.institution || "Institution") + '</div><div class="field-value">' + hl(entry.institution) + '</div></div>') +
       (!entry.primary_proponent?.name || repeatsPrincipal(entry.primary_proponent.name, glanceWho) ? '' :
         '<div class="field-group entry-aside-card"><div class="field-label">' + escapeHtml(L.proponent || "Primary proponent") + '</div><div class="field-value"><strong>' + hl(entry.primary_proponent?.name) + '</strong> — ' + hl(entry.primary_proponent?.role) + (entry.primary_proponent?.note ? '<br><em>' + hl(entry.primary_proponent.note) + '</em>' : '') + '</div></div>') +
-      (entry.estimated_impact?.figures?.length ? '<div class="field-group entry-aside-card"><div class="field-label">Key figures</div>' + buildFiguresHtml(entry.estimated_impact.figures, hl) + '</div>' : '');
+      figuresCard(entry.estimated_impact?.figures);
     const noteHtml = '<div class="field-group entry-aside-card">' + buildConfidenceNoteHtml(entry, hl, summary, true, entry.estimated_impact?.caveat) + '</div>' + buildPullQuoteHtml(entry, hl);
     return buildEntryColsHtml(mainHtml, asideHtml, noteHtml) +
       buildUpdateRequestHtml(entry, cfg);
@@ -7833,7 +7855,7 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
         const names = people.map(r => r.slug
           ? '<a class="who-link" href="#' + WHO_VIEW + '/' + encodeURIComponent(r.slug) + '" data-slug="' + escapeHtml(r.slug) + '">' + hl(r.display) + '</a>'
           : hl(r.display)).join(", ");
-        respEl.innerHTML = '<b>Responsible:</b> ' +
+        respEl.innerHTML = '<b>Decision-makers:</b> ' +
           (cardSort.key === "responsible" ? '<mark class="card-hl">' + names + '</mark>' : names);
         wireWhoLinks(respEl);
       }
@@ -8170,7 +8192,10 @@ function buildEntryDetail(el, detail, args, isOneLiner) {
     wireTriageButtons(detail);
   } else {
     wireEntryContent(detail, args.entry, args.cfg, args.term, args.useRegex);
-    if (el.classList.contains("entry-cardmode")) foldOpenedSections(detail);
+    if (el.classList.contains("entry-cardmode")) {
+      foldOpenedSections(detail);
+      wireWhoLinks(detail); // the top block's Decision-makers names (F5)
+    }
   }
   el.dataset.detailBuilt = "1";
 }

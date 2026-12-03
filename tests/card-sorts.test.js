@@ -1,5 +1,5 @@
 // Card sorts (cards redesign phase 2, 2026-12-02): the five sort keys the card
-// list uses -- Started, Updated, Status, Tracker, Responsible -- and the card's
+// list uses -- Started, Updated, Status, Tracker, Decision-makers -- and the card's
 // date line. Functions are taken from index.html by marker region, or by brace
 // matching for rowSortKey/compareRowSort (as tools/build_index.js does).
 const test = require("node:test");
@@ -41,7 +41,7 @@ const sortIds = (entries, cfg, key, dir) =>
 
 test("CARD_SORTS lists the five sorts in button order", () => {
   assert.deepEqual(Object.keys(CARD_SORTS), ["started", "updated", "status", "tracker", "responsible"]);
-  assert.deepEqual(Object.values(CARD_SORTS).map(s => s.label), ["Started", "Updated", "Status", "Tracker", "Responsible"]);
+  assert.deepEqual(Object.values(CARD_SORTS).map(s => s.label), ["Started", "Updated", "Status", "Tracker", "Decision-makers"]);
   assert.deepEqual(Object.values(CARD_SORTS).map(s => s.first), ["desc", "desc", "asc", "asc", "asc"]);
 });
 

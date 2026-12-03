@@ -2,7 +2,7 @@
 tap-data/docs/superpowers/specs/2026-12-02-cards-redesign-design.md, "Person
 / agency page"). With ?cards=1, #who opens the full Who's responsible index
 and #who/<slug> a person or agency page (header, status buttons, sort row,
-their cards); a card's Responsible names link there. Back always returns to
+their cards); a card's Decision-makers names link there. Back always returns to
 where the visitor was. Without the flag a #who hash is ignored. The site is
 served from this repo's own directory on a free port. Skips if Playwright or
 Chromium is missing."""

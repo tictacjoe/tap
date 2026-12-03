@@ -2,7 +2,7 @@
 spec tap-data/docs/superpowers/specs/2026-12-02-cards-redesign-design.md).
 With ?cards=1 the curated tracker tabs, the Records "TAP entries" feed and
 search results draw cards under a five-button sort row (Started, Updated,
-Status, Tracker, Responsible); without it the old layout is unchanged. The
+Status, Tracker, Decision-makers); without it the old layout is unchanged. The
 site is served from this repo's own directory on a free port. Skips if
 Playwright or Chromium is missing."""
 
@@ -94,7 +94,7 @@ def _bar_labels(page, sel="#entries"):
 
 def test_sort_bar_has_five_buttons_in_order(browser, site_url):
     page = _open_tab(browser, site_url)
-    assert _bar_labels(page) == ["Started", "Updated ▼", "Status", "Tracker", "Responsible"]
+    assert _bar_labels(page) == ["Started", "Updated ▼", "Status", "Tracker", "Decision-makers"]
     page.context.close()
 
 
@@ -149,7 +149,7 @@ def test_sort_bar_fits_a_360px_phone(browser, site_url):
     page = _open_tab(browser, site_url, viewport={"width": 360, "height": 740},
                      device_scale_factor=3, is_mobile=True, has_touch=True)
     _sort(page, "responsible")
-    assert page.locator('#entries .card-sort[data-sort="responsible"]').inner_text().strip() == "Responsible ▲"
+    assert page.locator('#entries .card-sort[data-sort="responsible"]').inner_text().strip() == "Decision-makers ▲"
     fit = page.evaluate("""() => {
       const btns = [...document.querySelectorAll('#entries .card-sort')];
       return {
@@ -417,13 +417,13 @@ def test_opened_entry_order_on_desktop(browser, site_url):
     ys = card.evaluate("""c => {
       const d = c.querySelector('.entry-detail');
       const y = s => { const e = d.querySelector(s); return e ? e.getBoundingClientRect().top : null; };
-      return [y('.opened-who'), y('.opened-top .field-summary'), y('.opened-status'),
+      return [y('.opened-harm'), y('.opened-who'), y('.opened-top .field-summary'), y('.opened-status'),
               y('.opened-timeline'), y('.opened-sections')];
     }""")
     assert all(v is not None for v in ys), ys
     assert ys == sorted(ys) and len(set(ys)) == len(ys), ys
-    # The card head above already shows chip and headline on desktop.
-    assert not card.locator(".opened-title").is_visible()
+    # F5: no chip or headline in the opened block; the card head shows them.
+    assert card.locator(".entry-detail .tracker-chip, .opened-title").count() == 0
     page.context.close()
 
 
@@ -550,8 +550,10 @@ def test_opened_sections_are_one_column_in_order_on_desktop(browser, site_url):
     names = [i[0] for i in info]
     assert len({i[1] for i in info}) == 1, info
     assert [i[2] for i in info] == sorted(i[2] for i in info), info
-    order = [n for n in names if n in ("story", "Harm to", "Possible illegality", "Sources")]
-    assert order == ["story", "Harm to", "Possible illegality", "Sources"], names
+    # F7: no Harm to card; the top block's Harms line carries it.
+    assert "Harm to" not in names, names
+    order = [n for n in names if n in ("story", "Possible illegality", "Sources")]
+    assert order == ["story", "Possible illegality", "Sources"], names
     page.context.close()
 
 
@@ -1000,4 +1002,50 @@ def test_phone_back_after_back_to_list_and_retap_shows_the_list(browser, site_ur
     assert page.evaluate("activeTracker") == "prosecution"
     assert target.get_attribute("class").split().count("open") == 0
     assert page.locator("#entries .entry-cardmode").first.is_visible()
+    page.context.close()
+
+
+# --- Phase 4 follow-ups F5-F10 (Joe's second phone check, 2026-12-03) ---------------
+
+def test_opened_top_names_link_to_who_and_carry_institution(browser, site_url):
+    page = _open_tab(browser, site_url, key="dai")
+    page.evaluate("ensureFullEntries('dai')")
+    page.wait_for_timeout(1000)
+    eid = page.evaluate("""() => {
+      const e = TRACKERS.dai.data.find(x => x.institution && (x.responsible || []).some(r => r.slug)
+        && !(x.responsible || []).some(r => (r.display || '').toLowerCase() === x.institution.toLowerCase()));
+      return e ? e[TRACKERS.dai.idField] : null; }""")
+    assert eid, "no dai entry with a slugged name and a separate institution"
+    card = page.locator('#entries .entry-cardmode[data-entry-id="%s"]' % eid)
+    card.scroll_into_view_if_needed()
+    card.locator(".card-head").click()
+    page.wait_for_timeout(800)
+    line = card.locator(".opened-top .opened-who")
+    assert line.inner_text().startswith("Decision-makers:")
+    assert "—" in line.inner_text()
+    # The Institution moved to the top line, so no Agencies card below.
+    assert card.locator(".opened-sections .field-label", has_text="Agencies").count() == 0
+    line.locator("a.who-link").first.click()
+    page.wait_for_timeout(800)
+    assert page.evaluate("activeTracker") == "who"
+    page.context.close()
+
+
+def test_impact_own_fold_and_by_the_numbers(browser, site_url):
+    page = _open_tab(browser, site_url, key="govservices")
+    page.evaluate("ensureFullEntries('govservices')")
+    page.wait_for_timeout(1000)
+    eid = page.evaluate("""() => {
+      const e = TRACKERS.govservices.data.find(x => x.estimated_impact && (x.estimated_impact.figures || []).length > 1);
+      return e ? e[TRACKERS.govservices.idField] : null; }""")
+    assert eid
+    card = page.locator('#entries .entry-cardmode[data-entry-id="%s"]' % eid)
+    card.scroll_into_view_if_needed()
+    card.locator(".card-head").click()
+    page.wait_for_timeout(800)
+    sums = card.evaluate("c => [...c.querySelectorAll('.opened-fold > summary')].map(s => s.textContent)")
+    assert "Estimated impact" in sums and "Status" in sums, sums
+    assert "By the numbers" in sums, sums
+    assert not any("Key figures" in s for s in sums), sums
+    assert card.locator(".opened-sections .figure-group-label").count() == 0
     page.context.close()

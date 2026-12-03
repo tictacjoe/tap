@@ -2038,3 +2038,39 @@ test("the figures card opens with a Key figures label (2026-11-21)", () => {
   const none = buildDetailHtml({ what_changed: "x", status: "y" }, { kind: "govservices" });
   assert(!none.includes("Key figures"), "no figures, no card");
 });
+
+// Cards mode follow-ups (F8-F10, Joe 2026-12-03): with opts.cards, Estimated
+// impact is its own card after Status, there's no Institution card, and the
+// figures card reads "By the numbers". Without opts.cards nothing changes.
+const F_ENTRY = {
+  institution: "Department of Commerce",
+  what_changed: "Reduced staffing by 30%.",
+  status: "Ongoing.",
+  estimated_impact: { summary: "Delayed processing times.", figures: [{ metric: "Jobs", value: "500", source: "OPM" }] },
+  sources: [],
+};
+const cardOf = (html, label) => {
+  const at = html.indexOf('<div class="field-label">' + label + '</div>');
+  return html.lastIndexOf('<div class="field-group', at);
+};
+
+test("cards mode: Estimated impact is its own card after Status (F8)", () => {
+  for (const [kind, e] of [["govservices", F_ENTRY],
+      ["deregulation", { ...F_ENTRY, estimated_impact: undefined, estimated_health_impact: F_ENTRY.estimated_impact }]]) {
+    const cards = buildDetailHtml(e, { kind }, "", false, { row: true, cards: true });
+    assert.notEqual(cardOf(cards, "Status"), cardOf(cards, "Estimated impact"), kind);
+    assert.ok(cards.indexOf(">Status<") < cards.indexOf(">Estimated impact<"), kind);
+    const old = buildDetailHtml(e, { kind });
+    assert.equal(cardOf(old, "Status"), cardOf(old, "Estimated impact"), kind + " (no cards)");
+  }
+});
+
+test("cards mode: no Institution card (F9), By the numbers label (F10)", () => {
+  const cards = buildDetailHtml(F_ENTRY, { kind: "govservices" }, "", false, { row: true, cards: true });
+  assert.doesNotMatch(cards, />Institution</);
+  assert.match(cards, /<div class="field-label">By the numbers<\/div>/);
+  assert.doesNotMatch(cards, /Key figures/);
+  const old = buildDetailHtml(F_ENTRY, { kind: "govservices" });
+  assert.match(old, />Institution</);
+  assert.match(old, />Key figures</);
+});
