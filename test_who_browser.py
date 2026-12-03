@@ -374,3 +374,162 @@ def test_who_hash_ignored_without_flag(browser, site_url):
     assert page.locator(".who-page").count() == 0
     assert page.locator("#headlines-wrap").is_visible()
     page.context.close()
+
+
+# ---- Front page lookup blocks on Records (Task 5) ----
+# "Who's responsible" (top 8 per side, counted like the Who view: every
+# curated entry, no since-2025 cut) and "Browse by status" (counts over the
+# Records base: curated, since Jan 2025, tracker filter applied, before the
+# status filter) sit above the Records feed tabs with ?cards=1.
+
+FRONT_STAGE = "In court"  # present in every curated tracker's data
+
+
+def _front(browser, site_url, **ctx):
+    page = _page(browser, **ctx)
+    _load(page, site_url)
+    page.wait_for_selector("#front-who .who-btn", timeout=15000)
+    return page
+
+
+def _front_status_count(page, stage):
+    return int(page.locator('#front-status .front-status-btn[data-stage="%s"] .front-status-count' % stage).inner_text())
+
+
+def _records_total(page):
+    text = page.locator("#headlines-count").inner_text()
+    m = re.search(r"of (\d+) records", text) or re.search(r"^(\d+) record", text)
+    return int(m.group(1))
+
+
+def test_front_page_order_on_phone(browser, site_url):
+    page = _front(browser, site_url, viewport={"width": 390, "height": 844})
+    ys = page.evaluate("""['#global-search', '#front-who', '#front-status', '.records-feed-tabs']
+      .map(s => document.querySelector(s).getBoundingClientRect().top)""")
+    assert ys == sorted(ys) and len(set(ys)) == 4, ys
+    assert page.get_attribute("#global-search", "placeholder") == "Search a person, agency or topic"
+    assert "search-large" in page.get_attribute("#search-mode-box", "class")
+    page.context.close()
+
+
+def test_who_top8_and_switch(browser, site_url):
+    page = _front(browser, site_url)
+    assert page.locator("#front-who h2").inner_text() == "Who's responsible"
+    btns = page.locator("#front-who .who-btn")
+    assert btns.count() == 8
+    people = page.evaluate("buildWhoIndex(TRACKERS, headlinesCuratedKeys()).people.slice(0, 8).map(i => [i.slug, i.count])")
+    shown = page.evaluate("""[...document.querySelectorAll('#front-who .who-btn')]
+      .map(a => [a.dataset.slug, +a.querySelector('.who-count').textContent])""")
+    assert shown == people
+    assert shown[0][1] == max(c for _, c in shown)
+    # Agencies side.
+    page.click('#front-who button.who-side[data-side="agencies"]')
+    page.wait_for_function("""document.querySelector('#front-who button.who-side[data-side="agencies"]')
+      .getAttribute('aria-pressed') === 'true'""")
+    kinds = page.evaluate("""[...document.querySelectorAll('#front-who .who-btn')]
+      .map(a => buildWhoIndex(TRACKERS, headlinesCuratedKeys()).bySlug[a.dataset.slug].kind)""")
+    assert len(kinds) == 8 and set(kinds) == {"agency"}
+    page.click('#front-who button.who-side[data-side="people"]')
+    page.wait_for_function("""document.querySelector('#front-who button.who-side[data-side="people"]')
+      .getAttribute('aria-pressed') === 'true'""")
+    # A front button's count equals that page's "All" count.
+    first = page.locator("#front-who .who-btn").first
+    slug = first.get_attribute("data-slug")
+    want = int(first.locator(".who-count").inner_text())
+    first.click()
+    page.wait_for_selector("#entries .who-page h2.who-name")
+    assert page.url.endswith("#who/" + slug)
+    assert _all_count(page) == want
+    page.go_back()
+    page.wait_for_function("activeTracker === 'headlines'")
+    page.wait_for_selector("#front-who .who-btn")
+    # See all opens the full index.
+    see_all = page.locator("#front-who a.who-see-all")
+    assert see_all.get_attribute("href") == "#who"
+    see_all.click()
+    page.wait_for_selector("#entries .who-index .who-btn")
+    assert page.url.endswith("#who")
+    assert page.locator("#entries .who-index .who-btn").count() > 8
+    page.go_back()
+    page.wait_for_function("activeTracker === 'headlines'")
+    page.context.close()
+
+
+def test_status_button_sets_records_filter(browser, site_url):
+    page = _front(browser, site_url)
+    assert page.locator("#front-status h2").inner_text() == "Browse by status"
+    assert page.locator('#front-status .front-status-btn[data-stage=""]').count() == 0
+    want = _front_status_count(page, FRONT_STAGE)
+    page.click('#front-status .front-status-btn[data-stage="%s"]' % FRONT_STAGE)
+    page.wait_for_function("headlinesStatusFilter === %r" % FRONT_STAGE)
+    assert page.input_value("#headlines-status-filter") == FRONT_STAGE
+    btn = page.locator('#front-status .front-status-btn[data-stage="%s"]' % FRONT_STAGE)
+    assert btn.get_attribute("aria-pressed") == "true"
+    lines = page.evaluate("[...document.querySelectorAll('#headlines-view .entry-cardmode .card-status')].map(e => e.textContent.replace('Status:', '').trim())")
+    assert lines and all(t == FRONT_STAGE for t in lines), set(lines)
+    assert want == _records_total(page)
+    # A second tap clears the filter.
+    btn.click()
+    page.wait_for_function("headlinesStatusFilter === ''")
+    assert page.input_value("#headlines-status-filter") == ""
+    assert page.locator('#front-status .front-status-btn[aria-pressed="true"]').count() == 0
+    page.context.close()
+
+
+def test_status_button_from_reporting_feed_switches_to_curated(browser, site_url):
+    page = _front(browser, site_url)
+    page.click("#feed-tab-reporting")
+    page.wait_for_function("headlinesFeed === 'reporting'")
+    page.click('#front-status .front-status-btn[data-stage="%s"]' % FRONT_STAGE)
+    page.wait_for_function("headlinesFeed === 'curated' && headlinesStatusFilter === %r" % FRONT_STAGE)
+    assert page.locator("#feed-tab-curated").get_attribute("aria-selected") == "true"
+    assert page.input_value("#headlines-status-filter") == FRONT_STAGE
+    page.context.close()
+
+
+def test_status_counts_follow_tracker_filter(browser, site_url):
+    page = _front(browser, site_url)
+    before = _front_status_count(page, FRONT_STAGE)
+    page.select_option("#headlines-tracker-filter", "govservices")
+    page.wait_for_function("headlinesTrackerFilter === 'govservices'")
+    want = page.evaluate("""buildHeadlineItems().filter(i => i.tracker === 'govservices' &&
+      extractFirstDate(i.date) >= 20250101 && i.statusStage === %r).length""" % FRONT_STAGE)
+    assert 0 < want < before
+    assert _front_status_count(page, FRONT_STAGE) == want
+    # The Who block does not follow the tracker filter.
+    assert page.locator("#front-who .who-btn").count() == 8
+    page.context.close()
+
+
+def test_front_page_fits_360px(browser, site_url):
+    page = _front(browser, site_url, **_PHONE_360)
+    fit = page.evaluate("""() => {
+      const w = document.documentElement.clientWidth;
+      const counts = [...document.querySelectorAll('#front-who .who-count, #front-status .front-status-count')]
+        .map(e => e.getBoundingClientRect());
+      return { scroll: document.documentElement.scrollWidth, n: counts.length,
+               outside: counts.filter(r => r.left < 0 || r.right > w).length };
+    }""")
+    assert fit["n"] > 8 and fit["scroll"] <= 360 and fit["outside"] == 0, fit
+    page.context.close()
+
+
+def test_desktop_who_rail_left_of_records(browser, site_url):
+    page = _front(browser, site_url)
+    page.wait_for_selector("#headlines-view .entry-cardmode")
+    rail = page.locator("#front-who").bounding_box()
+    card = page.locator("#headlines-view .entry-cardmode").first.bounding_box()
+    assert rail["x"] + rail["width"] <= card["x"], (rail, card)
+    assert page.evaluate("document.documentElement.scrollWidth") <= 1440
+    page.context.close()
+
+
+def test_no_front_blocks_without_flag(browser, site_url):
+    page = _page(browser)
+    _load(page, site_url, query="")
+    assert page.locator("#headlines-wrap").is_visible()
+    assert not page.locator("#front-who").is_visible()
+    assert not page.locator("#front-status").is_visible()
+    assert page.evaluate("document.getElementById('front-who').innerHTML.trim()") == ""
+    assert page.get_attribute("#global-search", "placeholder").startswith("Search everything")
+    page.context.close()

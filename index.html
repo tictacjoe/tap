@@ -2149,6 +2149,58 @@
   a.who-link { color: inherit; text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 2px; }
   a.who-link:hover { text-decoration-color: currentColor; }
 
+  /* Front page lookup blocks on Records (?cards=1): "Who's responsible"
+     and "Browse by status" above the feed tabs. On a phone they stack in
+     DOM order; above 900px #front-who is a sticky left rail beside the
+     rest of Records. The rows end in a 1fr track so the rail (which spans
+     them all) never stretches the auto rows the Records parts sit in. */
+  .front-who, .front-status { margin: 0 0 1rem; }
+  .front-title { font-size: 1.15rem; line-height: 1.25; margin: 0 0 0.3rem; color: var(--ink); }
+  .front-who .who-sides { margin: 0.4rem 0 0.6rem; }
+  a.who-see-all { display: inline-block; margin-top: 0.6rem; padding: 0.3rem 0; font-weight: 600; }
+  .front-status-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .front-status-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font: inherit;
+    font-size: 0.85rem;
+    min-height: 36px;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .front-status-count { color: var(--ink-soft); }
+  .front-status-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .front-status-btn[aria-pressed="true"] .front-status-count { color: inherit; }
+  /* Larger only where it fits: on a phone the box is already full width and
+     a bigger monospace font cuts the placeholder off sooner. */
+  @media (min-width: 601px) {
+    .global-search-box.search-large { padding: 1.05rem 1.2rem; }
+    .global-search-box.search-large input[type="text"] { font-size: 1.15rem; }
+  }
+  @media (min-width: 901px) {
+    #headlines-wrap.front-cards {
+      display: grid;
+      grid-template-columns: 17rem minmax(0, 1fr);
+      grid-template-rows: repeat(7, auto) 1fr;
+      column-gap: 1.75rem;
+      align-items: start;
+    }
+    #headlines-wrap.front-cards > * { grid-column: 2; min-width: 0; }
+    #headlines-wrap.front-cards > #front-who {
+      grid-column: 1;
+      grid-row: 1 / -1;
+      position: sticky;
+      top: 3rem;
+      margin-bottom: 0;
+    }
+    #front-who .who-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+
   /* ================= DEMO MODE & GUIDED TOUR ================= */
   .demo-spotlight {
     position: absolute;
@@ -2440,6 +2492,10 @@
   <div id="entries"></div>
 </main>
 <div id="headlines-wrap" style="display:none">
+  <!-- Front page lookup blocks (cards redesign phase 4, ?cards=1 only):
+       filled by renderFrontLookup(); hidden without the flag. -->
+  <section id="front-who" class="front-who" hidden></section>
+  <section id="front-status" class="front-status" hidden></section>
   <div class="records-feed-tabs" role="tablist" aria-label="Records feed">
     <button type="button" role="tab" id="feed-tab-curated" aria-selected="true">TAP entries</button>
     <button type="button" role="tab" id="feed-tab-reporting" aria-selected="false">Uncurated reporting</button>
@@ -4223,6 +4279,19 @@ function renderHeadlinesView(appendOnly) {
   updateStatusKey("status-key-records",
     headlinesFeed === "curated" && curatedKeys.some(k => TRACKERS[k] && TRACKERS[k].statusStageLive));
 
+  // Front page lookup blocks: the curated since-2025 base with the tracker
+  // filter applied (on the curated feed; the Reporting feed has none of
+  // its own here), taken before the status filter, so each status count
+  // equals what tapping it lists.
+  if (CARDS_ON && !appendOnly) {
+    let front = items.filter(i => curatedKeys.includes(i.tracker));
+    if (headlinesFeed === "curated" && headlinesTrackerFilter) {
+      front = front.filter(i => i.tracker === headlinesTrackerFilter);
+      if (headlinesSubFilter) front = front.filter(i => (i.category || "Uncategorized") === headlinesSubFilter);
+    }
+    renderFrontLookup(front);
+  }
+
   // Reporting not here yet: say so instead of showing an empty "0 records" feed.
   if (headlinesFeed === "reporting" && !reportingLoaded) {
     container.innerHTML = reportingNotReadyHtml();
@@ -4354,6 +4423,77 @@ function renderHeadlinesCards(items, appendOnly, container, countEl) {
   });
   container.appendChild(frag);
   showHeadlinesLoadMore(pairs.length - toRender.length);
+}
+
+/* Front page lookup blocks on Records (cards redesign phase 4, ?cards=1).
+   #front-who: "Who's responsible", the People / Agencies switch (shares
+   whoState.side with the Who view), the top 8 names and "See all". Counted
+   like the Who view (every curated entry, no since-2025 cut), so a
+   button's count equals its page's "All" count; the tracker filter does
+   not narrow it. #front-status: "Browse by status", one button per stage
+   present in `items` (the Records base: curated, since Jan 2025, tracker
+   filter applied, before the status filter). Rebuilt on each full render. */
+function renderFrontLookup(items) {
+  renderFrontWho();
+  renderFrontStatus(items);
+}
+
+function renderFrontWho() {
+  const el = document.getElementById("front-who");
+  const side = whoState.side === "agencies" ? "agencies" : "people";
+  const idx = buildWhoIndex(TRACKERS, headlinesCuratedKeys());
+  const sideBtn = (key, label) => '<button type="button" class="who-side" data-side="' + key +
+    '" aria-pressed="' + (side === key) + '">' + label + '</button>';
+  el.innerHTML = '<h2 class="front-title">Who\'s responsible</h2>' +
+    '<div class="who-sides" role="group" aria-label="People or agencies">' +
+    sideBtn("people", "People") + sideBtn("agencies", "Agencies") + '</div>' +
+    whoButtonsHtml(idx[side], 8) +
+    // who-link: wireWhoLinks opens it via openWho("", ...) with Records as
+    // the Back place.
+    '<a class="who-link who-see-all" href="#' + WHO_VIEW + '" data-slug="">See all</a>';
+  el.querySelectorAll("button.who-side").forEach(btn => btn.addEventListener("click", () => {
+    whoState.side = btn.dataset.side;
+    renderFrontWho();
+    const again = el.querySelector('button.who-side[data-side="' + btn.dataset.side + '"]');
+    if (again) again.focus();
+  }));
+  wireWhoLinks(el);
+  el.hidden = false;
+}
+
+function renderFrontStatus(items) {
+  const el = document.getElementById("front-status");
+  if (!headlinesStatusFilterOn()) {
+    el.hidden = true;
+    el.innerHTML = "";
+    return;
+  }
+  const counts = STATUS_STAGES.map(s => ({
+    stage: s.name,
+    count: items.filter(i => i.statusStage === s.name).length,
+  })).filter(c => c.count > 0);
+  const active = headlinesFeed === "curated" ? headlinesStatusFilter : "";
+  el.innerHTML = '<h2 class="front-title">Browse by status</h2>' +
+    '<div class="front-status-list" role="group" aria-label="Browse by status">' +
+    counts.map(c => '<button type="button" class="front-status-btn" data-stage="' + escapeHtml(c.stage) +
+      '" aria-pressed="' + (active === c.stage) + '"><span class="front-status-name">' + escapeHtml(c.stage) +
+      '</span><span class="front-status-count">' + c.count + '</span></button>').join("") + '</div>';
+  el.querySelectorAll("button.front-status-btn").forEach(btn =>
+    btn.addEventListener("click", () => setFrontStatus(btn.dataset.stage)));
+  el.hidden = false;
+}
+
+/* A status button: set the Records status filter (a second tap on the
+   active one clears it), switching to the curated feed first when on
+   Uncurated reporting. */
+function setFrontStatus(stage) {
+  if (headlinesFeed !== "curated") setHeadlinesFeed("curated");
+  headlinesStatusFilter = headlinesStatusFilter === stage ? "" : stage;
+  document.getElementById("headlines-status-filter").value = headlinesStatusFilter;
+  headlinesRenderLimit = RENDER_STEP;
+  renderHeadlinesView();
+  const again = document.querySelector('#front-status .front-status-btn[data-stage="' + CSS.escape(stage) + '"]');
+  if (again) again.focus();
 }
 
 /* Records/Headlines has no URL or history footprint of its own -- every
@@ -10101,6 +10241,14 @@ fetch("data/site_meta.json")
     if (el) el.textContent = formatSiteUpdated(meta && meta.updated);
   })
   .catch(() => {});
+
+// Front page lookup (cards redesign phase 4; ?cards=1 only): the search box
+// leads with names, and Records gets the lookup-block layout.
+if (CARDS_ON) {
+  document.getElementById("global-search").placeholder = "Search a person, agency or topic";
+  document.getElementById("search-mode-box").classList.add("search-large");
+  document.getElementById("headlines-wrap").classList.add("front-cards");
+}
 
 // Who pages' role lines (cards redesign phase 4; ?cards=1 only). Same
 // non-blocking handling: any failure leaves RESPONSIBLE_NAMES {} and pages
