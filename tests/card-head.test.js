@@ -39,6 +39,12 @@ const FULL = {
   responsible: [{ display: "Joint Task Force-Southern Border", sort: "joint task force-southern border", kind: "agency" }],
 };
 
+test("the headline is the card's button; the head is not (no nested links)", () => {
+  const html = buildCardHeadHtml(FULL, CFG, "updated", hl, TODAY);
+  assert.doesNotMatch(html, /role="button"/);
+  assert.match(html, /<button type="button" class="card-what" aria-expanded="false">/);
+});
+
 test("a full entry draws date, chip, headline and the three labeled lines in order", () => {
   const html = buildCardHeadHtml(FULL, CFG, "updated", hl, TODAY);
   const order = ['class="card-date"', "tracker-chip", 'class="card-what"', "<b>Who:</b>", "<b>Harms:</b>", "<b>Status:</b>"]

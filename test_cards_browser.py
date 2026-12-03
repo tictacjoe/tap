@@ -369,19 +369,35 @@ def test_search_without_the_flag_keeps_old_results(browser, site_url):
 @pytest.mark.parametrize("key", ["Enter", " "])
 def test_card_opens_from_the_keyboard(browser, site_url, key):
     page = _open_tab(browser, site_url)
+    # The headline is the card's real button (2026-12-03): the head itself is
+    # no longer role=button, so its Who links are not nested in a button.
     head = page.locator("#entries .entry-cardmode .card-head").first
-    assert head.get_attribute("role") == "button"
-    assert head.get_attribute("aria-expanded") == "false"
-    head.focus()
+    toggle = head.locator("button.card-what")
+    assert head.get_attribute("role") is None
+    assert toggle.get_attribute("aria-expanded") == "false"
+    toggle.focus()
     page.keyboard.press(key)
     page.wait_for_timeout(600)
     card = page.locator("#entries .entry-cardmode").first
     assert "open" in (card.get_attribute("class") or "")
-    assert head.get_attribute("aria-expanded") == "true"
+    assert toggle.get_attribute("aria-expanded") == "true"
     page.keyboard.press(key)
     page.wait_for_timeout(300)
     assert "open" not in (card.get_attribute("class") or "")
-    assert head.get_attribute("aria-expanded") == "false"
+    assert toggle.get_attribute("aria-expanded") == "false"
+    page.context.close()
+
+
+def test_who_links_are_not_inside_a_button(browser, site_url):
+    page = _open_tab(browser, site_url)
+    assert page.locator("#entries .card-head a.who-link").count() > 0
+    assert page.locator("#entries .card-head[role='button']").count() == 0
+    assert page.locator("#entries .card-head button a, #entries .card-head [role='button'] a").count() == 0
+    # Clicking a Who link opens the Who page, not the card.
+    card = page.locator("#entries .entry-cardmode:has(.card-head a.who-link)").first
+    card.locator(".card-head a.who-link").first.click()
+    page.wait_for_timeout(600)
+    assert page.evaluate("location.hash").startswith("#who/")
     page.context.close()
 
 
@@ -650,7 +666,7 @@ def test_back_button_returns_to_the_same_scroll(browser, site_url):
     assert abs(page.evaluate("scrollY") - before) <= 2
     assert page.evaluate("document.getElementById('entries').dataset.marker") == "kept"
     assert "open" not in (card.get_attribute("class") or "")
-    assert card.locator(".card-head").get_attribute("aria-expanded") == "false"
+    assert card.locator(".card-head .card-what").get_attribute("aria-expanded") == "false"
     assert page.evaluate("history.state && history.state.type") != "cardfull"
     page.context.close()
 

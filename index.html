@@ -1986,6 +1986,14 @@
   .card-chip .tracker-chip { font-size: 0.72rem; letter-spacing: 0.03em; text-transform: uppercase; }
   .card-col-started, .card-col-updated { display: none; }
   .card-what { font-weight: 700; color: var(--ink); line-height: 1.3; margin-bottom: 0.3rem; }
+  /* The headline is a real button (keyboard and screen-reader toggle): no
+     button chrome, so it reads as the card's title. */
+  button.card-what {
+    display: block; width: 100%; padding: 0; border: 0; background: none;
+    font: inherit; font-weight: 700; line-height: 1.3; color: var(--ink);
+    text-align: left; cursor: pointer;
+  }
+  button.card-what:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
   .card-line { font-size: 0.92rem; color: var(--ink); line-height: 1.35; }
   .card-line b { color: var(--ink); }
   mark.card-hl { background: var(--brass-light); color: inherit; padding: 0 0.15em; border-radius: 2px; }
@@ -3693,14 +3701,17 @@ function buildCardHeadHtml(entry, cfg, sortKey, hl, todayNum, ill) {
     ? entry.responsible.map(r => r && r.display).filter(Boolean).join(", ") : "";
   const harm = g ? g.harm.who : "";
   const status = statusStageInfo(entry.status_stage) ? entry.status_stage : "";
-  return '<div class="entry-head card-head" role="button" tabindex="0" aria-expanded="false">' +
+  // The headline is the card's open/close button (2026-12-03); the head is
+  // a plain div that still opens on a click anywhere, so the Who links
+  // (added later in the head) are not nested in a button.
+  return '<div class="entry-head card-head">' +
       '<div class="card-top">' +
         '<span class="card-date">' + (dateText ? mark(sortKey === "started" || sortKey === "updated", escapeHtml(dateText)) : '') + '</span>' +
         (chip ? '<span class="card-chip">' + mark(sortKey === "tracker", chip) + '</span>' : '') +
       '</div>' +
       '<span class="card-col-started">' + (startedText ? mark(sortKey === "started", escapeHtml(startedText)) : '') + '</span>' +
       '<span class="card-col-updated">' + (updatedText ? mark(sortKey === "updated", escapeHtml(updatedText)) : '') + '</span>' +
-      '<div class="card-what">' + hl(g ? g.what : (entry[cfg.titleField] || "Untitled")) + '</div>' +
+      '<button type="button" class="card-what" aria-expanded="false">' + hl(g ? g.what : (entry[cfg.titleField] || "Untitled")) + '</button>' +
       line("card-resp", "Who", resp && mark(sortKey === "responsible", hl(resp))) +
       line("card-harm", "Harms", harm && hl(harm)) +
       line("card-issue", "At issue", atIssueHtml(entry, cfg, hl, true, ill)) +
@@ -7986,21 +7997,19 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
         buildOpenedEntryHtml(entry, cfg, term, useRegex),
     });
     const head = div.querySelector(".entry-head");
-    // The head is the card's open/close button: click, Enter or Space
-    // (final review I1, 2026-12-02; Records rows worked the same way).
+    // The head opens and closes the card on a click; the headline is its
+    // keyboard button (final review I1, 2026-12-02; split 2026-12-03).
     const toggle = () => {
       if (div.classList.contains("card-fullscreen")) leaveCardFullscreen();
       else if (div.classList.contains("open")) {
         div.classList.remove("open");
-        head.setAttribute("aria-expanded", "false");
+        setCardExpanded(div, false);
       } else openEntryCard(div);
     };
+    // A click anywhere on the head toggles; the keyboard reaches the
+    // headline button (button.card-what), whose Enter/Space click bubbles
+    // here. Who links stop their click (wireWhoLinks).
     head.addEventListener("click", toggle);
-    head.addEventListener("keydown", (e) => {
-      if (e.target !== head || (e.key !== "Enter" && e.key !== " ")) return;
-      e.preventDefault();
-      toggle();
-    });
     // Responsible names link to their Who pages (cards redesign phase 4).
     // Built here, not in the pure head, so the head stays Node-testable.
     if (CARDS_ON) {
@@ -8173,13 +8182,18 @@ function fillSourcesPanel(panel, trackerKey, trailFn) {
   });
 }
 
+// A card's open state lives on its headline button (card-list heads).
+function setCardExpanded(card, open) {
+  const btn = card.querySelector(":scope > .card-head .card-what");
+  if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+}
+
 // Opens a card and builds (or starts loading) its detail, then deals its
 // cards into columns. Used by both head clicks, openCardById and the tour.
 function openEntryCard(card) {
   card.classList.add("open");
   // Card-list heads are buttons that report their state (cards redesign).
-  const cardHead = card.querySelector(":scope > .card-head");
-  if (cardHead) cardHead.setAttribute("aria-expanded", "true");
+  setCardExpanded(card, true);
   ensureEntryDetail(card);
   distributeEntryCards(card);
   if (cardFullscreenOn() && card.classList.contains("entry-cardmode")) openCardFullscreen(card);
@@ -8240,10 +8254,10 @@ function closeCardFullscreen() {
   card.classList.remove("open", "card-fullscreen");
   const back = card.querySelector(":scope > .card-back");
   if (back) back.remove();
-  const head = card.querySelector(":scope > .card-head");
-  if (head) head.setAttribute("aria-expanded", "false");
+  setCardExpanded(card, false);
   window.scrollTo(0, Number(card.dataset.listScroll) || 0);
-  if (head && card.isConnected) head.focus({ preventScroll: true });
+  const toggleBtn = card.querySelector(":scope > .card-head .card-what");
+  if (toggleBtn && card.isConnected) toggleBtn.focus({ preventScroll: true });
   return true;
 }
 
