@@ -8215,6 +8215,9 @@ function setCardExpanded(card, open) {
 // Opens a card and builds (or starts loading) its detail, then deals its
 // cards into columns. Used by both head clicks, openCardById and the tour.
 function openEntryCard(card) {
+  // An unused "Back to event" from a jump before the card was closed has
+  // lost its context: drop it (2026-12-03). Every reopen comes through here.
+  card.querySelectorAll(".key-event-back-item").forEach(el => el.remove());
   card.classList.add("open");
   // Card-list heads are buttons that report their state (cards redesign).
   setCardExpanded(card, true);
@@ -9631,7 +9634,9 @@ function addKeyEventBackButton(scope, card, firstHit, eventLink) {
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "key-event-back";
-  btn.textContent = "↑ Back to event";
+  // The arrow is decoration: hidden from screen readers, so the name is
+  // just "Back to event".
+  btn.innerHTML = '<span aria-hidden="true">↑</span> Back to event';
   item.appendChild(btn);
   if (firstHit && firstHit.parentElement === list) list.insertBefore(item, firstHit);
   else list.insertBefore(item, list.firstChild);

@@ -263,3 +263,32 @@ def test_unmatched_event_back_button_at_list_top(browser, site_url, tab, entry_i
     page.wait_for_timeout(700)
     assert "source-flash" in (card.locator("li.key-event").first.get_attribute("class") or "")
     assert errors == []
+
+
+@pytest.mark.parametrize("tab,entry_id,url", CASES)
+def test_back_button_cleared_when_card_reopens(browser, site_url, tab, entry_id, url):
+    """An unused back button must not linger after the card is closed and reopened."""
+    page, errors = _open(browser, site_url, tab, entry_id, url)
+    card = page.locator(f'.entry[data-entry-id="{entry_id}"]')
+    card.locator(".key-event-link").last.click()
+    page.wait_for_timeout(300)
+    assert card.locator(".key-event-back").count() == 1
+    head = card.locator(":scope > .entry-head")
+    head.scroll_into_view_if_needed()
+    head.click(position={"x": 8, "y": 8})          # close
+    page.wait_for_timeout(200)
+    assert "open" not in (card.get_attribute("class") or "").split()
+    head.click(position={"x": 8, "y": 8})          # reopen
+    page.wait_for_timeout(300)
+    assert "open" in (card.get_attribute("class") or "").split()
+    assert card.locator(".key-event-back").count() == 0
+    assert errors == []
+
+
+def test_back_button_accessible_name_skips_the_arrow(browser, site_url):
+    page, errors = _open(browser, site_url, "govservices", GSR_ID, GSR_URL)
+    card = page.locator(f'.entry[data-entry-id="{GSR_ID}"]')
+    card.locator(".key-event-link").last.click()
+    page.wait_for_timeout(300)
+    assert card.get_by_role("button", name="Back to event", exact=True).count() == 1
+    assert errors == []
