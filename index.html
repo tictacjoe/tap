@@ -2028,6 +2028,15 @@
   }
   .opened-fold[open] > summary::before { transform: rotate(90deg); }
   .opened-fold[open] > summary { margin-bottom: 0.4rem; }
+  /* An opened card shows Who / Harms / At issue / Status once (2026-12-03):
+     the opened top's copy (it adds the department and the harm's
+     certainty) replaces the head's. Each head line hides only once its
+     opened counterpart exists, so a loading card or an entry missing one
+     keeps that line. Phones' full-screen card already hides the head. */
+  .entry-cardmode.open:has(.opened-top .opened-who) > .card-head > .card-resp,
+  .entry-cardmode.open:has(.opened-top .opened-harm) > .card-head > .card-harm,
+  .entry-cardmode.open:has(.opened-top .opened-issue) > .card-head > .card-issue,
+  .entry-cardmode.open:has(.opened-top .opened-status) > .card-head > .card-status { display: none; }
   /* The opened sections read top to bottom in one column (spec order), so
      only the first .entry-col shows; distributeEntryCards() then sees one
      visible column and keeps every card in order. */

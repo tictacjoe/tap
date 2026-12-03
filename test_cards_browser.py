@@ -1259,3 +1259,25 @@ def test_search_group_headings_line_up_with_cards(browser, site_url):
     }""")
     assert abs(got["head"] - got["card"]) <= 2 and got["headRight"] <= got["cardRight"] + 2, got
     page.context.close()
+
+
+def test_opened_card_shows_each_line_once(browser, site_url):
+    page = _open_tab(browser, site_url)
+    card = page.locator("#entries .entry-cardmode").first
+    card.locator("button.card-what").click()
+    page.wait_for_timeout(400)
+    counts = card.evaluate("""c => {
+      const out = {};
+      for (const label of ['Who:', 'Harms:', 'At issue:', 'Status:']) {
+        const inTop = [...c.querySelectorAll('.opened-top b')].some(b => b.textContent.trim() === label);
+        if (!inTop) continue;
+        out[label] = [...c.querySelectorAll('b')]
+          .filter(b => b.textContent.trim() === label && b.offsetWidth > 0).length;
+      }
+      return out;
+    }""")
+    assert counts and all(n == 1 for n in counts.values()), counts
+    card.locator("button.card-what").click()
+    page.wait_for_timeout(300)
+    assert card.locator(".card-head .card-resp").is_visible()
+    page.context.close()
