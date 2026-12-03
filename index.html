@@ -3700,6 +3700,127 @@ function relatedLinkHistory(place, url, targetKey, targetId) {
   ];
 }
 /* opened-entry:end */
+/* who-index:start */
+/* Who index (cards redesign phase 4, 2026-12-02): who is named as responsible
+   across the trackers, and the small pure builders behind the #who view and
+   the front-page blocks. No DOM and no globals beyond STATUS_STAGES,
+   statusStageInfo, trackerChipHtml and escapeHtml; callers pass `trackers`
+   (the TRACKERS object) and `keys` (the tracker keys to count). */
+const WHO_VIEW = "who";
+
+/* Index every published `responsible` slug. One count per entry per slug (an
+   entry naming a slug twice counts once). Items without a slug are skipped.
+   People and agencies are split by `kind`; each side sorts by count, then
+   `sort` A to Z. Item.trackers lists tracker keys in `keys` order. */
+function buildWhoIndex(trackers, keys) {
+  const bySlug = {};
+  keys.forEach(key => {
+    const t = trackers[key];
+    if (!t || !Array.isArray(t.data)) return;
+    t.data.forEach(entry => {
+      const seen = new Set();
+      (Array.isArray(entry.responsible) ? entry.responsible : []).forEach(r => {
+        if (!r || !r.slug || seen.has(r.slug)) return;
+        seen.add(r.slug);
+        let item = bySlug[r.slug];
+        if (!item) {
+          item = bySlug[r.slug] = {
+            slug: r.slug, display: r.display, kind: r.kind,
+            sort: r.sort || r.display || r.slug, count: 0, trackers: [],
+          };
+        }
+        item.count++;
+        if (!item.trackers.includes(key)) item.trackers.push(key);
+      });
+    });
+  });
+  const byCount = (a, b) => b.count - a.count || String(a.sort).localeCompare(String(b.sort));
+  const all = Object.values(bySlug);
+  return {
+    people: all.filter(i => i.kind === "person").sort(byCount),
+    agencies: all.filter(i => i.kind === "agency").sort(byCount),
+    bySlug,
+  };
+}
+
+/* Every entry naming `slug`, as {entry, cfg} pairs, in `keys` order. */
+function whoEntries(trackers, keys, slug) {
+  const out = [];
+  keys.forEach(key => {
+    const t = trackers[key];
+    if (!t || !Array.isArray(t.data)) return;
+    t.data.forEach(entry => {
+      if ((Array.isArray(entry.responsible) ? entry.responsible : []).some(r => r && r.slug === slug)) {
+        out.push({ entry, cfg: t });
+      }
+    });
+  });
+  return out;
+}
+
+/* Stages present among the pairs, in STATUS_STAGES order. */
+function whoStatusCounts(pairs) {
+  return STATUS_STAGES.map(s => ({
+    stage: s.name,
+    count: pairs.filter(p => p.entry.status_stage === s.name).length,
+  })).filter(c => c.count > 0);
+}
+
+/* "#who" -> {slug: ""}; "#who/<slug>" -> {slug} (decoded); else null. */
+function whoHashParse(hash) {
+  if (hash === "#" + WHO_VIEW) return { slug: "" };
+  const prefix = "#" + WHO_VIEW + "/";
+  if (typeof hash !== "string" || !hash.startsWith(prefix) || hash.length === prefix.length) return null;
+  try { return { slug: decodeURIComponent(hash.slice(prefix.length)) }; } catch (e) { return null; }
+}
+
+/* The harmsHashAction contract: "load" opens the view; on "switch" a stale
+   who hash off the view is cleared. Never "set": the view writes its own
+   hash when it opens (the slug is not known here). */
+function whoHashAction(hash, activeView, phase) {
+  const onWho = whoHashParse(hash) !== null;
+  if (phase === "load") return onWho ? "open" : null;
+  if (activeView !== WHO_VIEW && onWho) return "clear";
+  return null;
+}
+
+/* History steps for opening a who page: stamp the visitor's place, then push
+   the page (empty slug = the index). */
+function whoLinkHistory(place, placeUrl, slug) {
+  return [
+    { op: "replace", state: place, url: placeUrl },
+    { op: "push", state: { type: "who", slug, status: "", scrollY: 0 },
+      url: "#" + WHO_VIEW + (slug ? "/" + encodeURIComponent(slug) : "") },
+  ];
+}
+
+/* A grid of name buttons; limit 0 lists all. */
+function whoButtonsHtml(items, limit) {
+  const shown = limit > 0 ? items.slice(0, limit) : items;
+  return '<ul class="who-grid">' + shown.map(i =>
+    '<li><a class="who-btn" href="#' + WHO_VIEW + '/' + encodeURIComponent(i.slug) +
+    '" data-slug="' + escapeHtml(i.slug) + '"><span class="who-name">' + escapeHtml(i.display) +
+    '</span><span class="who-count">' + i.count + '</span></a></li>').join("") + '</ul>';
+}
+
+/* Header of a who page: name, role (left out when empty), count, chips. */
+function whoHeaderHtml(item, role) {
+  return '<h2 class="who-name">' + escapeHtml(item.display) + '</h2>' +
+    (role ? '<p class="who-role">' + escapeHtml(role) + '</p>' : "") +
+    '<p class="who-meta">' + item.count + (item.count === 1 ? " entry" : " entries") + '</p>' +
+    item.trackers.map(trackerChipHtml).join("");
+}
+
+/* Status filter buttons: "All (N)" first, then one per stage present. */
+function whoStatusButtonsHtml(counts, total, active) {
+  const btn = (stage, label) =>
+    '<button type="button" class="who-status-btn" data-stage="' + escapeHtml(stage) + '"' +
+    (active === stage ? ' aria-pressed="true"' : ' aria-pressed="false"') + '>' + escapeHtml(label) + '</button>';
+  return '<div class="who-status" role="group" aria-label="Filter by status">' +
+    btn("", "All (" + total + ")") +
+    counts.map(c => btn(c.stage, c.stage + " (" + c.count + ")")).join("") + '</div>';
+}
+/* who-index:end */
 
 /* trackerHasStatusStage() is evaluated once per tracker after the data
    loads (loadAllData() calls this) and kept as TRACKERS[key].statusStageLive,
