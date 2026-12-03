@@ -1399,6 +1399,17 @@
   .full-story[open] > summary::before { transform: rotate(90deg); }
   .exhibit-list li { transition: background-color 0.4s ease; }
   .source-flash { background: var(--highlight); }
+  .key-event { transition: background-color 0.4s ease; }
+  /* "↑ Back to event" after a key-event jump (2026-12-03). */
+  .exhibit-list li.key-event-back-item { list-style: none; }
+  .key-event-back {
+    border: 0; background: none; padding: 0.15rem 0; cursor: pointer;
+    font: inherit; font-size: 0.85rem; color: var(--brass); text-decoration: underline;
+  }
+  .key-event-back:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  @media (max-width: 600px) {
+    .key-event-back { min-height: 44px; }
+  }
   .entry-col .field-value,
   .entry-col .confidence-box,
   .entry-col .exhibit-list {
@@ -9599,8 +9610,43 @@ function wireKeyEventLinks(container) {
         setTimeout(() => li.classList.remove("source-flash"), 2000);
       });
       (hits[0] || card).scrollIntoView({ behavior: "smooth", block: "center" });
+      addKeyEventBackButton(scope, card, hits[0], a);
     });
   });
+}
+
+/* "↑ Back to event" (2026-12-03, spec
+   tap-data/docs/superpowers/specs/2026-12-03-key-event-back-link-design.md):
+   after a key-event jump, one button sits just above the first flashed
+   source row (top of the Sources list when no row matched). It scrolls back
+   to the clicked event, flashes it, returns focus to its link and removes
+   itself. A newer jump replaces it, so it always points at the latest event.
+   Browser Back is untouched (it closes the phone full-screen card). */
+function addKeyEventBackButton(scope, card, firstHit, eventLink) {
+  scope.querySelectorAll(".key-event-back-item").forEach(el => el.remove());
+  const list = card.querySelector(".exhibit-list");
+  if (!list) return;
+  const item = document.createElement("li");
+  item.className = "key-event-back-item";
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "key-event-back";
+  btn.textContent = "↑ Back to event";
+  item.appendChild(btn);
+  if (firstHit && firstHit.parentElement === list) list.insertBefore(item, firstHit);
+  else list.insertBefore(item, list.firstChild);
+  btn.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const eventItem = eventLink.closest("li.key-event");
+    item.remove();
+    if (!eventItem) return;
+    eventItem.classList.add("source-flash");
+    setTimeout(() => eventItem.classList.remove("source-flash"), 2000);
+    eventItem.scrollIntoView({ behavior: "smooth", block: "center" });
+    eventLink.focus({ preventScroll: true });
+  });
+  btn.focus({ preventScroll: true });
 }
 
 /* Browser-only counterpart to buildUpdateRequestHtml() -- reads the

@@ -166,6 +166,10 @@ def test_phone_width_has_no_overflow_and_tall_tap_targets(browser, site_url, tab
     links = card.locator(".key-event-link")
     for i in range(links.count()):
         assert links.nth(i).bounding_box()["height"] >= 44
+    links.last.click()
+    page.wait_for_timeout(300)
+    assert card.locator(".key-event-back").bounding_box()["height"] >= 44
+    assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
     assert errors == []
 
 
@@ -180,3 +184,82 @@ def test_dark_mode_rail_line_follows_the_theme(browser, site_url):
     if light == dark:
         pytest.skip("site defines no dark theme tokens; rail line uses var(--rule) so it will follow one")
     assert light != dark
+
+
+# ---- "↑ Back to event" button at the flashed sources (2026-12-03) ----
+
+_BACK_NEXT_IS_FLASH = """(id) => {
+    const b = document.querySelector('.entry[data-entry-id="' + id + '"] .key-event-back-item');
+    return !!(b && b.nextElementSibling && b.nextElementSibling.classList.contains('source-flash'));
+}"""
+_BACK_IS_LIST_TOP = """(id) => {
+    const b = document.querySelector('.entry[data-entry-id="' + id + '"] .key-event-back-item');
+    return !!(b && b.parentElement.classList.contains('exhibit-list') && b.parentElement.firstElementChild === b);
+}"""
+_ACTIVE_CLASS = "document.activeElement ? document.activeElement.className : ''"
+
+
+@pytest.mark.parametrize("tab,entry_id,url", CASES)
+def test_jump_shows_one_back_button(browser, site_url, tab, entry_id, url):
+    page, errors = _open(browser, site_url, tab, entry_id, url)
+    card = page.locator(f'.entry[data-entry-id="{entry_id}"]')
+    card.locator(".key-event-link").last.click()
+    page.wait_for_timeout(150)
+    back = card.locator(".key-event-back")
+    assert back.count() == 1
+    assert back.is_visible()
+    assert back.inner_text().strip() == "↑ Back to event"
+    assert "key-event-back" in page.evaluate(_ACTIVE_CLASS)
+    assert page.evaluate(_BACK_NEXT_IS_FLASH, entry_id)
+    assert errors == []
+
+
+@pytest.mark.parametrize("tab,entry_id,url", CASES)
+def test_second_jump_keeps_one_back_button_pointing_at_latest(browser, site_url, tab, entry_id, url):
+    page, errors = _open(browser, site_url, tab, entry_id, url)
+    card = page.locator(f'.entry[data-entry-id="{entry_id}"]')
+    links = card.locator(".key-event-link")
+    links.nth(1).click()
+    page.wait_for_timeout(300)
+    links.nth(2).click()
+    page.wait_for_timeout(300)
+    assert card.locator(".key-event-back").count() == 1
+    card.locator(".key-event-back").click()
+    page.wait_for_timeout(700)
+    events = card.locator("li.key-event")
+    assert "source-flash" in (events.nth(2).get_attribute("class") or "")
+    assert "source-flash" not in (events.nth(1).get_attribute("class") or "")
+    assert errors == []
+
+
+@pytest.mark.parametrize("tab,entry_id,url", CASES)
+def test_back_returns_to_event_and_removes_itself(browser, site_url, tab, entry_id, url):
+    page, errors = _open(browser, site_url, tab, entry_id, url)
+    card = page.locator(f'.entry[data-entry-id="{entry_id}"]')
+    card.locator(".key-event-link").last.click()
+    page.wait_for_timeout(700)
+    card.locator(".key-event-back").click()
+    page.wait_for_timeout(700)
+    assert card.locator(".key-event-back").count() == 0
+    last = card.locator("li.key-event").last
+    box = last.bounding_box()
+    assert 0 <= box["y"] <= page.viewport_size["height"] - box["height"]
+    assert "source-flash" in (last.get_attribute("class") or "")
+    assert "key-event-link" in page.evaluate(_ACTIVE_CLASS)
+    assert card.locator(".entry-detail").is_visible()
+    page.wait_for_timeout(2400)
+    assert card.locator("li.key-event.source-flash").count() == 0
+    assert errors == []
+
+
+@pytest.mark.parametrize("tab,entry_id,url", CASES)
+def test_unmatched_event_back_button_at_list_top(browser, site_url, tab, entry_id, url):
+    page, errors = _open(browser, site_url, tab, entry_id, url)
+    card = page.locator(f'.entry[data-entry-id="{entry_id}"]')
+    card.locator(".key-event-link").first.click()
+    page.wait_for_timeout(300)
+    assert page.evaluate(_BACK_IS_LIST_TOP, entry_id)
+    card.locator(".key-event-back").click()
+    page.wait_for_timeout(700)
+    assert "source-flash" in (card.locator("li.key-event").first.get_attribute("class") or "")
+    assert errors == []
