@@ -426,8 +426,9 @@ FRONT_STAGE = "In court"  # present in every curated tracker's data
 
 
 def _front(browser, site_url, **ctx):
+    # The front Who block is off by default (Joe 2026-12-03); &frontwho=1 shows it.
     page = _page(browser, **ctx)
-    _load(page, site_url)
+    _load(page, site_url, query="?cards=1&frontwho=1")
     page.wait_for_selector("#front-who .who-btn", timeout=15000)
     return page
 
@@ -589,6 +590,25 @@ def test_desktop_who_rail_left_of_records(browser, site_url):
     assert rail["x"] + rail["width"] <= card["x"], (rail, card)
     assert page.evaluate("document.documentElement.scrollWidth") <= 1440
     page.context.close()
+
+
+def test_front_who_block_off_by_default(browser, site_url):
+    # Joe 2026-12-03: the block is turned off on the cards front page for now.
+    page = _page(browser, viewport={"width": 390, "height": 844})
+    _load(page, site_url)
+    page.wait_for_selector("#front-status .front-status-btn")
+    assert not page.locator("#front-who").is_visible()
+    assert page.evaluate("document.getElementById('front-who').innerHTML.trim()") == ""
+    ys = page.evaluate("""['#global-search', '#front-status', '.records-feed-tabs']
+      .map(s => document.querySelector(s).getBoundingClientRect().top)""")
+    assert ys == sorted(ys) and len(set(ys)) == 3, ys
+    # No empty left rail on desktop: the grid is only for the Who rail.
+    assert "front-cards" not in (page.get_attribute("#headlines-wrap", "class") or "")
+    page.context.close()
+    # The Who pages still work.
+    who = _open_who(browser, site_url, "kristi-noem")
+    assert who.locator("#entries .who-page h2.who-name").inner_text() == "Kristi Noem"
+    who.context.close()
 
 
 def test_no_front_blocks_without_flag(browser, site_url):

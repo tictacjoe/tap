@@ -2742,6 +2742,10 @@ let sortValue = "";
    cardSort is the one card sort shared by tracker tabs, Records and
    search (spec "Sorts": default Updated, newest first). */
 const CARDS_ON = new URLSearchParams(location.search).get("cards") === "1";
+// Front-page "Who's responsible" block: off for now (Joe 2026-12-03, may
+// return later). &frontwho=1 (with ?cards=1) still shows it, for previews
+// and tests. The Who pages, card name links and search link stay on.
+const FRONT_WHO_ON = CARDS_ON && new URLSearchParams(location.search).get("frontwho") === "1";
 let cardSort = { key: "updated", dir: "desc" };
 
 /* default-group-mode:start */
@@ -4472,6 +4476,11 @@ let frontWhoOrder = "count";
 
 function renderFrontWho() {
   const el = document.getElementById("front-who");
+  if (!FRONT_WHO_ON) {
+    el.hidden = true;
+    el.innerHTML = "";
+    return;
+  }
   const side = whoState.side === "agencies" ? "agencies" : "people";
   const idx = buildWhoIndex(TRACKERS, headlinesCuratedKeys());
   const sideBtn = (key, label) => '<button type="button" class="who-side" data-side="' + key +
@@ -10311,7 +10320,8 @@ fetch("data/site_meta.json")
 if (CARDS_ON) {
   document.getElementById("global-search").placeholder = "Search a person, agency or topic";
   document.getElementById("search-mode-box").classList.add("search-large");
-  document.getElementById("headlines-wrap").classList.add("front-cards");
+  // The two-column grid exists only for the Who rail.
+  if (FRONT_WHO_ON) document.getElementById("headlines-wrap").classList.add("front-cards");
 }
 
 // Who pages' role lines (cards redesign phase 4; ?cards=1 only). Same
