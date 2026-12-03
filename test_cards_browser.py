@@ -1236,3 +1236,26 @@ def test_confidence_note_shows_nothing_when_closed(browser, site_url):
       return [d.open, !!(next && next.classList.contains('field-summary')), !!d.querySelector('.field-summary')]; }""")
     assert info == [False, False, True], info
     page.context.close()
+
+
+# --- Final review fixes (desktop 46rem column) ------------------------------
+
+def test_records_without_the_flag_keeps_full_width(browser, site_url):
+    page = _open_records(browser, site_url, query="")
+    got = page.evaluate("""() => ({
+      w: document.querySelector('#headlines-view').getBoundingClientRect().width,
+      cap: parseFloat(getComputedStyle(document.documentElement).fontSize) * 46 })""")
+    assert got["w"] > got["cap"] * 1.5, got
+    page.context.close()
+
+
+def test_search_group_headings_line_up_with_cards(browser, site_url):
+    page = _open_records(browser, site_url)
+    _search(page, "Noem")
+    got = page.evaluate("""() => {
+      const card = document.querySelector('""" + _CURATED + """ .entry-cardmode').getBoundingClientRect();
+      const h = document.querySelector('""" + _CURATED + """ .search-group-heading').getBoundingClientRect();
+      return { card: card.left, head: h.left, headRight: h.right, cardRight: card.right };
+    }""")
+    assert abs(got["head"] - got["card"]) <= 2 and got["headRight"] <= got["cardRight"] + 2, got
+    page.context.close()

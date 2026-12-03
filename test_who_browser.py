@@ -678,3 +678,16 @@ def test_who_page_cards_capped(browser, site_url):
       cap: parseFloat(getComputedStyle(document.documentElement).fontSize) * 46 + 1 })""")
     assert got["w"] <= got["cap"], got
     page.context.close()
+
+
+def test_who_page_header_lines_up_with_cards(browser, site_url):
+    page = _open_who(browser, site_url, "kristi-noem", viewport={"width": 1440, "height": 900})
+    got = page.evaluate("""() => {
+      const card = document.querySelector('#entries .entry-cardmode').getBoundingClientRect().left;
+      return ['.who-head', '.who-status-slot', '.card-sort-bar'].map(sel => {
+        const l = document.querySelector('#entries .who-page ' + sel).getBoundingClientRect().left;
+        return Math.abs(l - card) <= 2 ? null : [sel, l, card];
+      }).filter(Boolean);
+    }""")
+    assert got == [], got
+    page.context.close()

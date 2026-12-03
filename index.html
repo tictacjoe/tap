@@ -2101,10 +2101,13 @@
      column at most 46rem wide (Joe: "entries are a bit too wide"). On
      Records every block except the Who sidebar shares the column; card
      lists in #entries (tracker and Who pages) cap the sort bar and cards,
-     and a tracker page's search/filters, status key and count line up
-     with them. */
+     and a tracker page's search/filters, status key and count, a Who
+     page's header and status buttons, and search result groups line up
+     with them. Cards mode only: the old layout keeps its full width. */
   @media (min-width: 901px) {
-    #headlines-wrap > *:not(#front-who),
+    html.cards-mode #headlines-wrap > *:not(#front-who),
+    html.cards-mode #entries .who-page > *,
+    html.cards-mode #entries .search-group,
     html.cards-mode #tab-controls,
     html.cards-mode #status-key-tab,
     html.cards-mode #count,
