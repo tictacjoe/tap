@@ -2121,3 +2121,11 @@ test("cards mode: no Status card when the entry has a timeline; kept without one
     assert.match(buildDetailHtml({ ...e, key_events: ke }, { kind }), /field-label">Status</, kind + " (no cards)");
   }
 });
+
+test("cards mode: a long full story is split into several paragraphs; without cards it is one (F18)", () => {
+  const long = Array.from({ length: 20 }, (_, i) => `This is sentence ${i} of a long story with enough words in it.`).join(" ");
+  const e = { ...F_ENTRY, what_changed: long };
+  const count = html => (html.match(/<p>This is sentence/g) || []).length;
+  assert.ok(count(buildDetailHtml(e, { kind: "govservices" }, "", false, { row: true, cards: true })) > 1);
+  assert.equal(count(buildDetailHtml(e, { kind: "govservices" })), 1);
+});

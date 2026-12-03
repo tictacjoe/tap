@@ -5879,13 +5879,62 @@ function stripUpdateMarker(text) {
   return rest.charAt(0).toUpperCase() + rest.slice(1);
 }
 
+/* Full-story paragraphs (cards mode, F18, Joe 2026-12-03): about half the
+   stories are one 3,000-5,000 character block with no blank lines. A
+   paragraph longer than PARA_SPLIT_OVER characters is cut at sentence ends
+   into chunks of at least PARA_TARGET characters (a short last chunk joins
+   the one before). A period after a known abbreviation ("U.S.", "Dec.",
+   "Sen."), a single capital initial, or inside **bold** is not a sentence
+   end. A chunk still over PARA_LIST_OVER (a long semicolon list, such as a
+   roll of deaths) is cut again after semicolons the same way. Display
+   only: the data is unchanged. */
+const PARA_SPLIT_OVER = 700, PARA_TARGET = 380, PARA_MIN_LAST = 160, PARA_LIST_OVER = 1200;
+const PARA_ABBREV = /(?:^|[\s(])(?:[A-Z]|[A-Za-z](?:\.[A-Za-z])+|Mr|Mrs|Ms|Dr|Sen|Sens|Rep|Reps|Gov|Govs|Gen|Gens|Atty|Dept|Univ|Assn|Bros|Mt|Ft|Ave|Blvd|Lt|Col|Sgt|Capt|Adm|Maj|Cmdr|Supt|Det|St|Jr|Sr|Inc|Corp|Co|Ltd|No|Nos|Vol|vs|v|etc|approx|est|al|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|Mon|Tue|Wed|Thu|Fri|Sat|Sun|Fig|Ex|Art|Sec|Ch|Pub|Pt|U\.S|a\.m|p\.m)\.$/;
+function groupParaPieces(pieces) {
+  const chunks = [];
+  let cur = "";
+  pieces.filter(Boolean).forEach(pc => {
+    cur = cur ? cur + " " + pc : pc;
+    if (cur.length >= PARA_TARGET) { chunks.push(cur); cur = ""; }
+  });
+  if (cur) {
+    if (chunks.length && cur.length < PARA_MIN_LAST) chunks[chunks.length - 1] += " " + cur;
+    else chunks.push(cur);
+  }
+  return chunks;
+}
+function cutParaAt(text, re, keep) {
+  const pieces = [];
+  let start = 0, m;
+  re.lastIndex = 0;
+  while ((m = re.exec(text))) {
+    const end = m.index + m[0].length;
+    if (!keep(m)) continue;
+    if ((text.slice(0, end).match(/\*\*/g) || []).length % 2) continue; // inside **bold**
+    pieces.push(text.slice(start, end).trim());
+    start = end;
+  }
+  pieces.push(text.slice(start).trim());
+  return pieces;
+}
+function splitLongParagraph(text) {
+  if (!text || text.length <= PARA_SPLIT_OVER) return [text];
+  const sentences = cutParaAt(text, /[.!?](?:\*\*)?["”')\]]*\s+(?=["“(\[]?[A-Z0-9$])/g,
+    m => !PARA_ABBREV.test(text.slice(Math.max(0, m.index - 12), m.index + 1)));
+  const chunks = groupParaPieces(sentences).flatMap(c => c.length > PARA_LIST_OVER
+    ? groupParaPieces(cutParaAt(c, /;\s+/g, () => true)) : [c]);
+  return chunks.length ? chunks : [text];
+}
+
 /* One field as HTML: base narrative, a muted label, then the updates,
    newest first. With no timeline entry for the field (no markers, or a
    stale cache) the raw prose renders as one unsplit paragraph. hl() is
    applied to every paragraph, as before, so search highlighting and the
    round-4 label hiding still work. */
-function buildFieldTimelineHtml(entry, field, hl) {
+function buildFieldTimelineHtml(entry, field, hl, split) {
   const part = entry.timeline && entry.timeline[field];
+  // split (cards mode full story, F18): long paragraphs become several <p>s.
+  const paras = text => (split ? splitLongParagraph(text) : [text]).map(t => "<p>" + hl(t) + "</p>").join("");
   if (!part || !Array.isArray(part.updates) || part.updates.length === 0) {
     // A field with no Update markers can still be authored as more than one
     // paragraph (a blank line between them, e.g. narrative_combined's merged
@@ -5896,12 +5945,12 @@ function buildFieldTimelineHtml(entry, field, hl) {
     // whitespace, so a raw "\n\n" renders as nothing without this split).
     // A field with no blank line at all still yields exactly one <p>, byte-
     // for-byte the same as before this split existed.
-    return entry[field] ? entry[field].split(/\n\s*\n/).map(p => "<p>" + hl(p.trim()) + "</p>").join("") : "";
+    return entry[field] ? entry[field].split(/\n\s*\n/).map(p => paras(p.trim())).join("") : "";
   }
   const sorted = sortUpdatesNewestFirst(part.updates);
-  return (part.base ? "<p>" + hl(part.base) + "</p>" : "") +
+  return (part.base ? paras(part.base) : "") +
     '<p class="update-timeline-label">' + updatesLabel(sorted.length) + "</p>" +
-    sorted.map(u => "<p>" + hl(stripUpdateMarker(u.text)) + "</p>").join("");
+    sorted.map(u => paras(stripUpdateMarker(u.text))).join("");
 }
 /* update-timeline:end */
 
@@ -6386,7 +6435,7 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
     // in distributeEntryCards(), and as the second card it always seeds the middle
     // column -- same technique as CLA's shared Anticipated Defense / TAP's Rebuttal card.
     const mainHtml =
-      storyCardHtml(entry, "what_changed", buildFieldTimelineHtml(entry, "what_changed", hl), entry.section_summaries?.what_changed, hl, term, useRegex, opts) +
+      storyCardHtml(entry, "what_changed", buildFieldTimelineHtml(entry, "what_changed", hl, cardsMode), entry.section_summaries?.what_changed, hl, term, useRegex, opts) +
       buildSourcesCardHtml(entry, hl) +
       buildGsrCdrPatternCardHtml(entry, term, useRegex) +
       statusOpen() +
@@ -6438,7 +6487,7 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
     // in distributeEntryCards(), and as the second card it always seeds the middle
     // column -- same technique as CLA's shared Anticipated Defense / TAP's Rebuttal card.
     const mainHtml =
-      storyCardHtml(entry, "what_changed", buildFieldTimelineHtml(entry, "what_changed", hl), entry.section_summaries?.what_changed, hl, term, useRegex, opts) +
+      storyCardHtml(entry, "what_changed", buildFieldTimelineHtml(entry, "what_changed", hl, cardsMode), entry.section_summaries?.what_changed, hl, term, useRegex, opts) +
       buildSourcesCardHtml(entry, hl) +
       buildGsrCdrPatternCardHtml(entry, term, useRegex) +
       statusOpen() +
@@ -6596,9 +6645,9 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
   // the sources box"), so it is card 3 and tops the third column.
   const sourcesCardHtml = buildProsecutionSourcesCardHtml(entry);
   const mainHtml = entry.narrative_combined
-    ? storyCardHtml(entry, "incident_summary", buildFieldTimelineHtml(entry, "incident_summary", hl) + buildFieldTimelineHtml(entry, "status", hl), entry.section_summaries?.incident_summary, hl, term, useRegex, opts) + sourcesCardHtml +
+    ? storyCardHtml(entry, "incident_summary", buildFieldTimelineHtml(entry, "incident_summary", hl, cardsMode) + buildFieldTimelineHtml(entry, "status", hl, cardsMode), entry.section_summaries?.incident_summary, hl, term, useRegex, opts) + sourcesCardHtml +
       broaderPatternCardHtml
-    : storyCardHtml(entry, "incident_summary", buildFieldTimelineHtml(entry, "incident_summary", hl), entry.section_summaries?.incident_summary, hl, term, useRegex, opts) + sourcesCardHtml + broaderPatternCardHtml +
+    : storyCardHtml(entry, "incident_summary", buildFieldTimelineHtml(entry, "incident_summary", hl, cardsMode), entry.section_summaries?.incident_summary, hl, term, useRegex, opts) + sourcesCardHtml + broaderPatternCardHtml +
       (dropStatus ? '' : '<div class="field-group entry-main-card"><div class="field-label">Status</div><div class="field-value">' + statusHtml() + '</div></div>');
   // Violation/Concern Type and Status Stage move into the glance card's harm line
   // instead (2026-09-22, Joe's call; see buildGlanceHeadHtml) -- omitted here only
