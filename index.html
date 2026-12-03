@@ -9757,9 +9757,28 @@ function wireWhoLinks(root) {
    flag a #who hash is left alone like any unknown hash. */
 function syncWhoHash() {
   if (!CARDS_ON || !curatedLoaded) return;
-  if (whoHashAction(location.hash, activeTracker, "switch") === "clear") {
-    history.replaceState(history.state, "", location.pathname + location.search);
-  }
+  // Leaving without a new step (tracker chip, Start Over, Records, Harms...):
+  // the step still holds a {type:"who"} state, which Back-then-Forward would
+  // replay as the Who page. Swap it for the view being entered (review fix,
+  // 2026-12-02). Checked apart from the hash: Harms' sync has already
+  // rewritten the URL to #harms by now.
+  const st = history.state;
+  const leaving = activeTracker !== WHO_VIEW && !!st && st.type === "who";
+  const clear = whoHashAction(location.hash, activeTracker, "switch") === "clear";
+  if (!leaving && !clear) return;
+  history.replaceState(leaving ? whoLeaveState() : st, "",
+    clear ? location.pathname + location.search : location.href);
+}
+
+/* The history state for the view a visitor just left the Who view for, so
+   Forward onto that step shows that view (scroll at the top, where these
+   views open). null (nothing to replay) for anything else. */
+function whoLeaveState() {
+  if (activeTracker === "headlines") return { ...captureHeadlinesSnapshot(), scrollY: 0 };
+  if (TRACKERS[activeTracker]) return { type: "entry", tracker: activeTracker, id: null };
+  if (activeTracker === HARMS_VIEW) return { type: "harms", scrollY: 0 };
+  if (activeTracker === ILLEGALITY_VIEW) return { type: "illegality", scrollY: 0 };
+  return null;
 }
 
 // Renders the index or the page for whoState into #entries.

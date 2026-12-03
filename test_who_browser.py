@@ -261,6 +261,75 @@ def test_leaving_who_clears_hash(browser, site_url, how):
     page.context.close()
 
 
+_LEAVE_TO = {
+    # how -> (selector, activeTracker after leaving)
+    "chip": ('.browse-chip[data-tracker="govservices"]', "govservices"),
+    "start-over": ("#start-over-btn", "headlines"),
+    "records": ("#records-tab-row button", "headlines"),
+    "harms": ('.browse-chip[data-view="harms"]', "harms"),
+}
+
+
+@pytest.mark.parametrize("how", list(_LEAVE_TO))
+def test_leaving_who_then_back_and_forward_shows_the_view_left_to(browser, site_url, how):
+    """Review fix: leaving pushes no step, so the Who step itself must come
+    to hold the view left to. Back then Forward lands there, never on the
+    Who page under a URL without #who."""
+    page = _page(browser)
+    _load(page, site_url)
+    page.wait_for_selector("#headlines-view .entry-cardmode")
+    link = page.locator("#headlines-view .entry-cardmode .card-resp a.who-link").first
+    slug = link.get_attribute("data-slug")
+    link.click()
+    page.wait_for_timeout(500)
+    assert page.url.endswith("#who/" + slug)
+    sel, view = _LEAVE_TO[how]
+    page.click(sel)
+    page.wait_for_timeout(600)
+    assert page.evaluate("activeTracker") == view
+    assert "#who" not in page.url
+    page.go_back()
+    page.wait_for_timeout(800)
+    assert page.evaluate("activeTracker") == "headlines"
+    page.go_forward()
+    page.wait_for_timeout(800)
+    assert page.evaluate("activeTracker") == view
+    assert "#who" not in page.url and page.url.startswith(site_url)
+    assert page.locator("#entries .who-view").count() == 0 or not page.locator("#entries .who-view").is_visible()
+    page.context.close()
+
+
+_PHONE_360 = {"viewport": {"width": 360, "height": 780}}
+_FITS_360 = """() => {
+  const w = document.documentElement.clientWidth;
+  const counts = [...document.querySelectorAll('#entries .who-count')].map(e => e.getBoundingClientRect());
+  return { scroll: document.documentElement.scrollWidth, w,
+           outside: counts.filter(r => r.left < 0 || r.right > w).length, n: counts.length };
+}"""
+
+
+def test_full_index_fits_a_360px_phone(browser, site_url):
+    page = _page(browser, **_PHONE_360)
+    _load(page, site_url, hash_="#who")
+    for side in ("people", "agencies"):
+        page.click('#entries button.who-side[data-side="%s"]' % side)
+        page.wait_for_timeout(300)
+        fit = page.evaluate(_FITS_360)
+        assert fit["n"] > 0, side
+        assert fit["scroll"] <= 360 and fit["outside"] == 0, (side, fit)
+    page.context.close()
+
+
+@pytest.mark.parametrize("slug", ["joint-task-force-southern-border", "robert-f-kennedy-jr",
+                                  "cybersecurity-and-infrastructure-security-agency"])
+def test_person_page_fits_a_360px_phone(browser, site_url, slug):
+    page = _page(browser, **_PHONE_360)
+    _load(page, site_url, hash_="#who/" + slug)
+    page.wait_for_selector("#entries .who-page h2.who-name", timeout=15000)
+    assert page.evaluate("document.documentElement.scrollWidth") <= 360
+    page.context.close()
+
+
 def test_search_from_who_page_returns_there(browser, site_url):
     page = _open_who(browser, site_url, "kristi-noem")
     page.fill("#global-search", "court")
