@@ -102,6 +102,17 @@ def strip_status_stage(page, files):
             page.route("**/data/" + rel + name, _fulfill_with(json.dumps(entries)))
 
 
+# Row pills carry the full form and the short word (tap-site 922d2a6); CSS
+# shows one by width. This returns the form a reader sees, never the hidden
+# .sr-only name. A non-compact pill has no child spans: its own text.
+PILL_VISIBLE_JS = """(p) => {
+    const forms = [...p.querySelectorAll('.status-pill-full, .status-pill-short')];
+    if (!forms.length) return p.textContent.trim();
+    const shown = forms.find(f => getComputedStyle(f).display !== 'none');
+    return shown ? shown.textContent.trim() : null;
+}"""
+
+
 def _open(browser, site_url, inject=(), width=1280):
     context = browser.new_context(viewport={"width": width, "height": 900})
     page = context.new_page()
@@ -162,9 +173,10 @@ def test_pills_with_injected_field(browser, site_url):
         "#headlines-view .headline-entry",
         """els => els.map(e => {
             const pill = e.querySelector('.status-pill');
-            return [e.dataset.tracker, pill ? pill.textContent.trim() : null,
+            const visible = PILL_VISIBLE;
+            return [e.dataset.tracker, pill ? visible(pill) : null,
                     pill ? pill.closest('.headline-row-status').previousElementSibling.classList.contains('headline-row-tracker') : null];
-        })""")
+        })""".replace("PILL_VISIBLE", PILL_VISIBLE_JS))
     cla = [r for r in rows if r[0] == "prosecution"]
     other = [r for r in rows if r[0] != "prosecution"]
     assert cla and other
@@ -181,9 +193,10 @@ def test_pills_with_injected_field(browser, site_url):
         "#entries .entry .entry-row",
         """els => els.map(t => {
             const pill = t.querySelector('.status-pill');
-            return pill ? [pill.textContent.trim(), pill.closest('.headline-row-status').previousElementSibling
+            const visible = PILL_VISIBLE;
+            return pill ? [visible(pill), pill.closest('.headline-row-status').previousElementSibling
                 .classList.contains('entry-row-tracker-slot')] : null;
-        })""")
+        })""".replace("PILL_VISIBLE", PILL_VISIBLE_JS))
     assert pills and all(p == ["⚖ Court ruled", True] for p in pills)
     assert "Status Stage" not in page.locator("#entries").inner_text()
 
@@ -258,7 +271,10 @@ def test_rows_use_compact_pills_at_phone_width(browser, site_url):
     page = _open(browser, site_url, inject=["prosecution.json"], width=400)
     compact = page.eval_on_selector_all(
         "#headlines-view .headline-entry[data-tracker='prosecution'] .status-pill",
-        "els => els.map(e => [e.textContent.trim(), e.getAttribute('aria-label'), e.getAttribute('title')])")
+        "els => els.map(e => [(" + PILL_VISIBLE_JS + ")(e),"
+        " e.querySelector('.sr-only') && e.querySelector('.sr-only').textContent.trim(),"
+        " e.getAttribute('title')])")
     assert compact
-    assert all(c == ["⚖", "Court ruled", "Court ruled"] for c in compact)
+    # Phone width: the short word shows; the full name is the .sr-only text and the title.
+    assert all(c == ["Ruled", "Court ruled", "Court ruled"] for c in compact), compact[:3]
     page.context.close()

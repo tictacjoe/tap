@@ -128,6 +128,16 @@ def _fulfill_with(body):
     return lambda route: route.fulfill(body=body, content_type="application/json")
 
 
+# The pill form a reader sees (same as test_status_pills_browser.py): row
+# pills carry the full form and the short word, and CSS shows one by width.
+PILL_VISIBLE_JS = """(p) => {
+    const forms = [...p.querySelectorAll('.status-pill-full, .status-pill-short')];
+    if (!forms.length) return p.textContent.trim();
+    const shown = forms.find(f => getComputedStyle(f).display !== 'none');
+    return shown ? shown.textContent.trim() : null;
+}"""
+
+
 def _inject_status_stage(page, stage="Court ruled"):
     data_dir = pathlib.Path(__file__).parent / "data"
     for name in _CURATED_FILES:
@@ -152,9 +162,10 @@ def test_curated_feed_with_compact_pills_fits_the_phone(site_url, phone_browser)
 
         pills = page.eval_on_selector_all(
             "#headlines-view .headline-entry .status-pill",
-            "els => els.map(e => [e.textContent.trim(), e.getAttribute('aria-label')])")
+            "els => els.map(e => [(" + PILL_VISIBLE_JS + ")(e),"
+            " e.querySelector('.sr-only') && e.querySelector('.sr-only').textContent.trim()])")
         assert pills, "expected compact pills on the curated feed rows"
-        assert all(p == ["⚖", "Court ruled"] for p in pills), pills[:3]
+        assert all(p == ["Ruled", "Court ruled"] for p in pills), pills[:3]
 
         measured = page.evaluate(_MEASURE)
         assert measured == {"innerWidth": PILL_PHONE_WIDTH, "scrollWidth": PILL_PHONE_WIDTH}, measured
