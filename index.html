@@ -2126,6 +2126,19 @@
     .entry-cardmode > .card-head > .card-harm { grid-column: 5; grid-row: 2; }
     .entry-cardmode > .card-head > .card-issue { grid-column: 5; grid-row: 3; }
     .card-resp { grid-column: 6; }
+    /* No blank gap under the headline (2026-12-03). The base .entry-head
+       gap (1rem) set a row gap here too, so row-gap 0: the headline's own
+       margin-bottom spaces it from Harms, as on phones. And every
+       side-column cell (dates, status, chip, Who) spans all three rows,
+       the last one 1fr, so a wrapped name list or status, or the padded
+       tracker chip (27px), grows that row, not the headline row above
+       Harms. */
+    .entry-cardmode > .card-head { row-gap: 0; grid-template-rows: auto auto 1fr; }
+    .entry-cardmode > .card-head > .card-col-started,
+    .entry-cardmode > .card-head > .card-col-updated,
+    .entry-cardmode > .card-head > .card-status,
+    .entry-cardmode > .card-head .card-chip,
+    .entry-cardmode > .card-head > .card-resp { grid-row: 1 / span 3; }
     .card-status b, .card-resp b { display: none; }
     .card-col-started, .card-col-updated, .card-chip { font-size: 0.85rem; color: var(--ink-soft); }
   }
