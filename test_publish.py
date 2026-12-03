@@ -815,13 +815,13 @@ def test_publish_keeps_a_valid_responsible(tmp_path):
     source_dir = _one_entry_dir(tmp_path, {"id": "e", "responsible": RESP})
     included, _ = publish_json_entries(
         source_dir, tmp_path / "out.json", excluded_ids=set(), check_responsible=lambda r: [])
-    assert included[0]["responsible"] == RESP
+    assert included[0]["responsible"] == [dict(i, slug=responsible_slug(i["display"])) for i in RESP]
 
 
-def test_publish_without_a_responsible_checker_leaves_it_untouched(tmp_path):
+def test_publish_without_a_responsible_checker_only_adds_the_slug(tmp_path):
     source_dir = _one_entry_dir(tmp_path, {"id": "e", "responsible": RESP})
     included, _ = publish_json_entries(source_dir, tmp_path / "out.json", excluded_ids=set())
-    assert included[0]["responsible"] == RESP
+    assert included[0]["responsible"] == [dict(i, slug=responsible_slug(i["display"])) for i in RESP]
 
 
 @pytest.mark.skipif(not (TAP_DATA / "tracker/validate_responsible.py").exists(),
@@ -839,3 +839,47 @@ def test_load_responsible_checker_imports_the_working_repos_validator(tmp_path):
                     reason="tap-data working repo not present")
 def test_load_responsible_checker_without_a_names_file_gives_none(tmp_path):
     assert load_responsible_checker(TAP_DATA, names_root=tmp_path) is None
+
+
+# --- responsible slugs and the published names file (cards phase 4) ---
+from publish import responsible_slug, responsible_names_payload
+
+
+def test_responsible_slug_examples():
+    assert responsible_slug("Robert F. Kennedy Jr.") == "robert-f-kennedy-jr"
+    assert responsible_slug("Joint Task Force-Southern Border") == "joint-task-force-southern-border"
+    assert responsible_slug("José Ruiz") == "jose-ruiz"
+
+
+def test_publish_adds_slug_to_each_responsible_item(tmp_path):
+    source_dir = tmp_path / "entries"
+    source_dir.mkdir()
+    entry = {"id": "e1", "responsible": [
+        {"display": "José Ruiz", "sort": "Ruiz, José", "kind": "person", "slug": "authored-wrong"},
+        {"display": "Department of Justice", "sort": "Justice", "kind": "agency"}]}
+    (source_dir / "e1.json").write_text(json.dumps(entry))
+    used = set()
+    included, _ = publish_json_entries(source_dir, tmp_path / "out.json", set(),
+                                       check_responsible=lambda value: [], used_responsible=used)
+    assert [i["slug"] for i in included[0]["responsible"]] == ["jose-ruiz", "department-of-justice"]
+    assert used == {"José Ruiz", "Department of Justice"}
+
+
+def test_names_payload_lists_only_used_names_with_roles():
+    names = {
+        "Pam Bondi": {"sort": "Bondi, Pam", "kind": "person", "role": "Attorney General", "aliases": []},
+        "Department of Justice": {"sort": "Justice", "kind": "agency", "aliases": []},
+        "Unused Person": {"sort": "Person, Unused", "kind": "person", "role": "x", "aliases": []}}
+    payload = responsible_names_payload(names, {"Pam Bondi", "Department of Justice"})
+    assert payload == {
+        "pam-bondi": {"display": "Pam Bondi", "kind": "person", "sort": "Bondi, Pam", "role": "Attorney General"},
+        "department-of-justice": {"display": "Department of Justice", "kind": "agency",
+                                  "sort": "Justice", "role": ""}}
+
+
+def test_names_payload_slug_collision_raises():
+    names = {"A.B.": {"sort": "B", "kind": "person", "aliases": []},
+             "A B": {"sort": "B2", "kind": "person", "aliases": []}}
+    with pytest.raises(ValueError) as err:
+        responsible_names_payload(names, {"A.B.", "A B"})
+    assert "A.B." in str(err.value) and "A B" in str(err.value)

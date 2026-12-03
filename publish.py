@@ -42,6 +42,7 @@ Usage:
 
 import json
 import re
+import unicodedata
 import shutil
 import subprocess
 import sys
@@ -92,10 +93,35 @@ def started_date(date_of_action):
     return m.group(1) if m else None
 
 
+def responsible_slug(display: str) -> str:
+    """URL slug for a responsible name: accents dropped, lowercased, each
+    run of non [a-z0-9] becomes one '-', ends trimmed."""
+    ascii_text = unicodedata.normalize("NFKD", display).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", ascii_text.lower()).strip("-")
+
+
+def responsible_names_payload(names: dict, used: set) -> dict:
+    """{slug: {display, kind, sort, role}} for the used displays only
+    (role "" for agencies and empty roles). Raises ValueError naming both
+    displays when two used names share a slug."""
+    payload = {}
+    owner = {}
+    for display in sorted(used):
+        slug = responsible_slug(display)
+        if slug in owner:
+            raise ValueError(f"responsible slug collision {slug!r}: {owner[slug]!r} and {display!r}")
+        owner[slug] = display
+        info = names[display]
+        payload[slug] = {"display": display, "kind": info["kind"], "sort": info["sort"],
+                         "role": info.get("role") or ""}
+    return payload
+
+
 def publish_json_entries(source_dir: Path, dest_file: Path, excluded_ids: set,
                           dry_run: bool = False, check_glance=None,
                           update_markers=None, timeline_fields=(),
-                          published_stems=None, check_responsible=None) -> tuple:
+                          published_stems=None, check_responsible=None,
+                          used_responsible=None) -> tuple:
     """Read all *.json files in source_dir, exclude by FILENAME (stem,
     no .json extension) -- not a schema field, since prosecution and
     deregulation don't share a consistent id-field name (prosecution
@@ -117,7 +143,11 @@ def publish_json_entries(source_dir: Path, dest_file: Path, excluded_ids: set,
     with a WARNING.
 
     published_stems, when given (a set), gets the filename stem of every
-    entry written, so callers know the published ids without re-reading."""
+    entry written, so callers know the published ids without re-reading.
+
+    Every kept `responsible` item gets a `slug` derived from its display
+    (responsible_slug), overwriting any authored one. used_responsible,
+    when given (a set), collects the display of every such item."""
     files = sorted(source_dir.glob("*.json"))
     included = []
     excluded_count = 0
@@ -135,6 +165,10 @@ def publish_json_entries(source_dir: Path, dest_file: Path, excluded_ids: set,
             if problems:
                 print(f"    WARNING: malformed responsible stripped from {f.stem}: {'; '.join(problems)}")
                 del published["responsible"]
+        for item in published.get("responsible") or []:
+            item["slug"] = responsible_slug(item["display"])
+            if used_responsible is not None:
+                used_responsible.add(item["display"])
         if check_glance is not None and "glance" in published:
             problems = check_glance(published["glance"])
             if problems:
@@ -480,6 +514,8 @@ def main():
         print(f"ERROR: cannot load validate_responsible from {working / 'tracker'}: {exc}")
         sys.exit(1)
 
+    used_responsible = set()  # displays on published entries, for the names file
+
     try:
         update_markers = load_update_markers(working)
     except ImportError as exc:
@@ -536,6 +572,7 @@ def main():
         included, excl_count = publish_json_entries(
             prosecution_src, site / "data" / "prosecution.json",
             excluded_ids, dry_run=args.dry_run, check_glance=check_glance, check_responsible=check_responsible,
+            used_responsible=used_responsible,
             update_markers=update_markers,
             timeline_fields=update_markers.TIMELINE_FIELDS["prosecution"],
             published_stems=published_ids
@@ -554,6 +591,7 @@ def main():
         included, excl_count = publish_json_entries(
             deregulation_src, site / "data" / "deregulation.json",
             excluded_ids, dry_run=args.dry_run, check_glance=check_glance, check_responsible=check_responsible,
+            used_responsible=used_responsible,
             update_markers=update_markers,
             timeline_fields=update_markers.TIMELINE_FIELDS["deregulation"],
             published_stems=published_ids
@@ -570,6 +608,7 @@ def main():
         included, excl_count = publish_json_entries(
             govservices_src, site / "data" / "government-services.json",
             excluded_ids, dry_run=args.dry_run, check_glance=check_glance, check_responsible=check_responsible,
+            used_responsible=used_responsible,
             update_markers=update_markers,
             timeline_fields=update_markers.TIMELINE_FIELDS["government-services"],
             published_stems=published_ids
@@ -593,6 +632,7 @@ def main():
         included, excl_count = publish_json_entries(
             tfs_src, site / "data" / "trumpfamily.json",
             excluded_ids, dry_run=args.dry_run, check_glance=check_glance, check_responsible=check_responsible,
+            used_responsible=used_responsible,
             update_markers=update_markers,
             timeline_fields=update_markers.TIMELINE_FIELDS["trumpfamily"],
             published_stems=published_ids
@@ -612,6 +652,7 @@ def main():
         included, excl_count = publish_json_entries(
             dai_src, site / "data" / "dai.json",
             excluded_ids, dry_run=args.dry_run, check_glance=check_glance, check_responsible=check_responsible,
+            used_responsible=used_responsible,
             update_markers=update_markers,
             timeline_fields=update_markers.TIMELINE_FIELDS["dai"],
             published_stems=published_ids
@@ -620,6 +661,25 @@ def main():
     else:
         print(f"  WARNING: {dai_src} not found, skipping")
     print()
+
+    # --- responsible names file: only names used by the five trackers ---
+    names_file = working / "tracker" / "responsible_names.json"
+    if names_file.exists():
+        sys.path.insert(0, str(working / "tracker"))
+        from validate_responsible import load_names
+        try:
+            names_payload = responsible_names_payload(load_names(working), used_responsible)
+        except ValueError as exc:
+            print(f"ERROR: {exc}")
+            sys.exit(1)
+        people = sum(1 for v in names_payload.values() if v["kind"] == "person")
+        print(f"=== responsible-names === {len(names_payload)} names ({people} people, "
+              f"{len(names_payload) - people} agencies)")
+        if not args.dry_run:
+            (site / "data" / "responsible-names.json").write_text(
+                json.dumps(names_payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
+                encoding="utf-8")
+        print()
 
     # --- moved-ids (Phase B): old-link redirects for site and connector ---
     moved_src = working / "tracker" / "moved_ids.json"
