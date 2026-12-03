@@ -1050,3 +1050,34 @@ def test_impact_own_fold_and_by_the_numbers(browser, site_url):
     assert not any("Key figures" in s for s in sums), sums
     assert card.locator(".opened-sections .figure-group-label").count() == 0
     page.context.close()
+
+
+def test_broader_pattern_not_bold(browser, site_url):
+    # F15: <strong> from **markers** in a Broader Pattern box renders at normal weight.
+    page = _open_tab(browser, site_url, key="govservices")
+    page.evaluate("ensureFullEntries('govservices')")
+    page.wait_for_timeout(1000)
+    eid = page.evaluate("""() => { const e = TRACKERS.govservices.data.find(x => /\\*\\*/.test(x.cause || ''));
+      return e ? e[TRACKERS.govservices.idField] : null; }""")
+    assert eid, "no entry with bold in its cause"
+    card = page.locator('#entries .entry-cardmode[data-entry-id="%s"]' % eid)
+    card.scroll_into_view_if_needed()
+    card.locator(".card-head").click()
+    page.wait_for_timeout(800)
+    weights = card.evaluate("""c => [...c.querySelectorAll('.pattern-card strong')]
+      .map(s => [getComputedStyle(s).fontWeight, getComputedStyle(s.parentElement).fontWeight])""")
+    assert weights, "no strong inside the pattern card"
+    assert all(w == p for w, p in weights), weights
+    page.context.close()
+
+
+def test_phone_status_key_uses_full_names(browser, site_url):
+    # F16: in cards mode the portrait-phone key names stages in full, like the cards.
+    page = _phone_tab(browser, site_url)
+    names = page.evaluate("""() => [...document.querySelectorAll('#status-key-tab .status-key-name')]
+      .map(n => n.innerText.trim())""")
+    assert names[:2] == ["Reversed or withdrawn", "Court ruled"], names
+    fit = page.evaluate("""() => { const k = document.getElementById('status-key-tab');
+      return [k.scrollWidth <= k.clientWidth, document.documentElement.scrollWidth <= window.innerWidth]; }""")
+    assert fit == [True, True], fit
+    page.context.close()

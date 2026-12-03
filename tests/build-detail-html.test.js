@@ -1703,7 +1703,8 @@ for (const kind of ["govservices", "deregulation"]) {
     confidence_note: "Note.", primary_proponent: { name: "Jane", role: "Secretary", note: "" }, sources: [],
   });
   // Labels per top-level main card, in order (aside cards trimmed off the last chunk).
-  const mainCards = (html) => html.split('<div class="field-group entry-main-card">').slice(1)
+  // The Broader Pattern card also carries "pattern-card" (F15), so split on the shared prefix.
+  const mainCards = (html) => html.split(/<div class="field-group entry-main-card(?: pattern-card)?">/).slice(1)
     .map(c => [...c.split("entry-aside-card")[0].matchAll(/<div class="field-label">([^<]+)<\/div>/g)].map(m => m[1]));
 
   test(`${kind} puts Status and Estimated impact together in the second (middle) card; Caveat is not there (2026-11-19)`, () => {
@@ -2004,7 +2005,7 @@ test("prosecution puts Anticipated Defense and TAP's Rebuttal inside the Broader
     };
     const result = buildDetailHtml(entry, { kind: "prosecution" });
     assert(result.includes(
-      '<div class="field-group entry-main-card"><div class="field-label">Broader Pattern</div><div class="field-value">Pattern.</div>' +
+      '<div class="field-group entry-main-card pattern-card"><div class="field-label">Broader Pattern</div><div class="field-value">Pattern.</div>' +
       '<div class="field-label">Anticipated Defense</div><div class="field-value">Defense.</div>' +
       '<div class="field-label">TAP\'s Rebuttal</div><div class="field-value">Rebuttal.</div></div>'
     ), `one field-group holds all three (narrative_combined=${narrative_combined})`);

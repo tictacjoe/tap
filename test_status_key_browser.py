@@ -82,7 +82,7 @@ def test_key_on_a_tracker_tab(browser, site_url):
 
 
 def test_key_is_plain_single_column_with_hyphens(browser, site_url):
-    """Joe, 2026-11-20 rev 2: no icons or colors, "Name - meaning", one column."""
+    """Joe, 2026-11-20 rev 2: no icons or colors, "Name - meaning"; three columns on desktop (2026-12-02)."""
     page = _open(browser, site_url)
     key = page.locator("#status-key-records")
     items = key.locator(".status-key-item")
@@ -94,4 +94,6 @@ def test_key_is_plain_single_column_with_hyphens(browser, site_url):
         xs.add(round(item.bounding_box()["x"]))
         assert item.locator(".status-key-name").evaluate(
             "el => getComputedStyle(el).color") == body_color
-    assert len(xs) == 1  # every stage starts at the same left edge
+    # Desktop spreads the six stages over three columns, read across (Joe,
+    # 2026-12-02: "isn't so crowded on the left"); one column only on a phone.
+    assert len(xs) == 3, xs

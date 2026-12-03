@@ -1563,6 +1563,10 @@
     .status-key { grid-template-columns: minmax(0, 1fr); }
     .status-key-full { display: none; }
     .status-key-short { display: inline; }
+    /* Cards mode (F16, Joe 2026-12-03): the cards' Status lines use the full
+       stage names, so the phone key does too ("Court ruled", not "Ruled"). */
+    .cards-mode .status-key-full { display: inline; }
+    .cards-mode .status-key-short { display: none; }
   }
   .entry-title > .status-pill { margin-right: 0.5rem; }
   .oneliner-text > .status-pill { margin-right: 0.4rem; }
@@ -1647,6 +1651,9 @@
      "this phrase is a link" inside a paragraph of running text. */
   .cause-reference-link { color: var(--brass); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--brass) 50%, transparent); }
   .cause-reference-link:hover { text-decoration-color: var(--brass); }
+  /* F15 (Joe 2026-12-03): no bold inside Broader Pattern boxes in cards mode
+     (the box also holds CLA's Anticipated Defense and TAP's Rebuttal). */
+  .entry-cardmode .pattern-card strong { font-weight: inherit; }
 
   .figure-group-label {
     font-family: ui-monospace, monospace;
@@ -2741,6 +2748,8 @@ let sortValue = "";
    cardSort is the one card sort shared by tracker tabs, Records and
    search (spec "Sorts": default Updated, newest first). */
 const CARDS_ON = new URLSearchParams(location.search).get("cards") === "1";
+// html.cards-mode lets CSS tell the flag apart (F16: the status key's full names).
+if (CARDS_ON) document.documentElement.classList.add("cards-mode");
 // Front-page "Who's responsible" block: off for now (Joe 2026-12-03, may
 // return later). &frontwho=1 (with ?cards=1) still shows it, for previews
 // and tests. The Who pages, card name links and search link stay on.
@@ -6554,7 +6563,7 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
   // card 3 (top-right column, beside Sources) instead of the defense/rebuttal
   // pair landing wherever the shortest column fell at the end.
   const broaderPatternCardHtml =
-    '<div class="field-group entry-main-card"><div class="field-label">Broader Pattern</div><div class="field-value">' + buildCauseFieldHtml(entry, term, useRegex) + '</div>' +
+    '<div class="field-group entry-main-card pattern-card"><div class="field-label">Broader Pattern</div><div class="field-value">' + buildCauseFieldHtml(entry, term, useRegex) + '</div>' +
     '<div class="field-label">Anticipated Defense</div><div class="field-value">' + hl(entry.rebuttal_anticipated) + '</div>' +
     '<div class="field-label">TAP\'s Rebuttal</div><div class="field-value">' + hl(entry.comeback) + '</div></div>';
   // Sources sits second in reading order, right after What happened, open by
@@ -6716,7 +6725,7 @@ function splitCauseReferences(text, references) {
    [TAP Analysis, not sourced] label is shown, not stripped, same as CLA. */
 function buildGsrCdrPatternCardHtml(entry, term, useRegex) {
   if (!entry.cause) return "";
-  return '<div class="field-group entry-main-card"><div class="field-label">Broader Pattern</div><div class="field-value">' + buildCauseFieldHtml(entry, term, useRegex) + '</div></div>';
+  return '<div class="field-group entry-main-card pattern-card"><div class="field-label">Broader Pattern</div><div class="field-value">' + buildCauseFieldHtml(entry, term, useRegex) + '</div></div>';
 }
 
 function buildCauseFieldHtml(entry, term, useRegex) {
