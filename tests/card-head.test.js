@@ -16,7 +16,7 @@ function region(name) {
 }
 
 const { buildCardHeadHtml, escapeHtml } = (0, eval)(
-  ["escape-html", "tracker-colors", "status-stage", "glance-head", "card-sorts", "card-head"].map(region).join("\n") +
+  ["escape-html", "tracker-colors", "status-stage", "glance-head", "violation-concern-value", "card-sorts", "card-head"].map(region).join("\n") +
   "\n({ buildCardHeadHtml, escapeHtml });"
 );
 
@@ -87,4 +87,20 @@ test("text is escaped through hl", () => {
   const e = { ...FULL, glance: { ...FULL.glance, what: "<b>x</b>" } };
   const html = buildCardHeadHtml(e, CFG, "updated", hl, TODAY);
   assert.match(html, /&lt;b&gt;x&lt;\/b&gt;/);
+});
+
+// F22 (Joe 2026-12-03): Cabinet-Level cards show the short At issue form
+// (before the first " -- " / " \u2014 ") between Harms and Status.
+test("At issue: Cabinet-Level only, short form, between Harms and Status", () => {
+  const cla = { kind: "prosecution", glanceEnabled: true, titleField: "title" };
+  const e = { ...FULL, offense_category: "Hatch Act -- used the office to campaign" };
+  const html = buildCardHeadHtml(e, cla, "updated", hl, TODAY);
+  assert.match(html, /<div class="card-line card-issue"><b>At issue:<\/b> Hatch Act<\/div>/);
+  const order = ["<b>Harms:</b>", "<b>At issue:</b>", "<b>Status:</b>"].map(s => html.indexOf(s));
+  assert.deepEqual(order, order.slice().sort((a, b) => a - b));
+  const dash = { ...FULL, offense_category: "Other/Unclassified", concern_type: "Nepotism \u2014 hired a relative" };
+  assert.match(buildCardHeadHtml(dash, cla, "updated", hl, TODAY), /<b>At issue:<\/b> Nepotism<\/div>/);
+  assert.doesNotMatch(buildCardHeadHtml(dash, cla, "updated", hl, TODAY), /not alleged/);
+  assert.doesNotMatch(buildCardHeadHtml(e, CFG, "updated", hl, TODAY), /At issue/);
+  assert.doesNotMatch(buildCardHeadHtml(FULL, cla, "updated", hl, TODAY), /At issue/);
 });

@@ -18,7 +18,7 @@ function region(name) {
 
 const api = (0, eval)(
   ["escape-html", "principal-repeat", "tracker-colors", "status-stage", "glance-head", "format-key-event-date", "key-events-rail",
-   "illegality-label-text", "opened-entry"].map(region).join("\n") +
+   "illegality-label-text", "violation-concern-value", "opened-entry"].map(region).join("\n") +
   "\n({ openedSummaryText, buildOpenedTopHtml, buildOpenedTimelineHtml, buildOpenedIllegalityCardHtml, buildKeyEventsRailHtml, escapeHtml, ILLEGALITY_LABEL_TEXT, relatedLinkHistory });"
 );
 const { openedSummaryText, buildOpenedTopHtml, buildOpenedTimelineHtml,
@@ -41,12 +41,13 @@ const FULL = {
   key_events: [{ date: "2026-03-01", text: "Leak reported", sources: [] }],
 };
 
-test("top block runs Harms, Who, summary, status in order; no chip or headline", () => {
+test("top block runs Who, Harms, Status, summary in order; no chip or headline (F22)", () => {
   const html = buildOpenedTopHtml(FULL, CFG, hl, "<p>SUMMARY_MARKER</p>");
-  const order = ["<b>Harms:</b>", "<b>Who:</b>", "SUMMARY_MARKER", "<b>Status:</b>"].map(s => html.indexOf(s));
+  const order = ["<b>Who:</b>", "<b>Harms:</b>", "<b>Status:</b>", "SUMMARY_MARKER"].map(s => html.indexOf(s));
   order.forEach((at, i) => assert.notEqual(at, -1, "missing piece " + i));
   assert.deepEqual(order, order.slice().sort((a, b) => a - b));
-  assert.match(html, /^<div class="opened-top"><div class="card-line opened-harm">/);
+  assert.match(html, /^<div class="opened-top"><div class="card-line opened-who">/);
+  assert.doesNotMatch(html, /At issue/);
   assert.match(html, /<b>Harms:<\/b> About 2,400 border-mission soldiers <span class="opened-certainty">\(projected\)<\/span>/);
   assert.match(html, /<b>Status:<\/b>\s*Finding issued/);
   assert.doesNotMatch(html, /tracker-chip|opened-title|opened-what|Housed ~2,400/);
@@ -115,4 +116,23 @@ test("relatedLinkHistory returns a replace then a push", () => {
     { op: "replace", state: { type: "headlines" }, url: "#x" },
     { op: "push", state: { type: "entry", tracker: "dai", id: "e1" }, url: "#x" },
   ]);
+});
+
+// F22 (Joe 2026-12-03): Cabinet-Level's opened top block carries the full
+// Violation/Concern Type as an At issue line between Harms and Status.
+const CLA_CFG = { kind: "prosecution", glanceEnabled: true, titleField: "title" };
+test("At issue: Cabinet-Level only, full text, between Harms and Status", () => {
+  const e = { ...FULL, offense_category: "Hatch Act -- used the office to campaign for allies" };
+  const html = buildOpenedTopHtml(e, CLA_CFG, hl, "<p>S</p>");
+  assert.match(html, /<b>At issue:<\/b> Hatch Act -- used the office to campaign for allies<\/div>/);
+  const order = ["<b>Harms:</b>", "<b>At issue:</b>", "<b>Status:</b>", "<p>S</p>"].map(s => html.indexOf(s));
+  assert.deepEqual(order, order.slice().sort((a, b) => a - b));
+  assert.doesNotMatch(buildOpenedTopHtml(e, CFG, hl, ""), /At issue/);
+});
+
+test("At issue: a concern carries the caveat; no type leaves the line out", () => {
+  const c = { ...FULL, offense_category: "Other/Unclassified", concern_type: "Conflict of interest \u2014 long story" };
+  assert.match(buildOpenedTopHtml(c, CLA_CFG, hl, ""),
+    /<b>At issue:<\/b> Conflict of interest \u2014 long story <em>\(not alleged as a legal violation\)<\/em>/);
+  assert.doesNotMatch(buildOpenedTopHtml({ ...FULL, offense_category: "Uncategorized" }, CLA_CFG, hl, ""), /At issue/);
 });

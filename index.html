@@ -2113,6 +2113,7 @@
     .card-chip { grid-column: 4; }
     .card-what { grid-column: 5; }
     .entry-cardmode > .card-head > .card-harm { grid-column: 5; grid-row: 2; }
+    .entry-cardmode > .card-head > .card-issue { grid-column: 5; grid-row: 3; }
     .card-resp { grid-column: 6; }
     .card-status b, .card-resp b { display: none; }
     .card-col-started, .card-col-updated, .card-chip { font-size: 0.85rem; color: var(--ink-soft); }
@@ -3668,9 +3669,9 @@ function statusKeyHtml() {
 /* card-head:start */
 /* Card list item head (cards redesign phase 2, 2026-12-02; spec "Card").
    Top to bottom: date + tracker chip, headline (glance `what`, else the
-   tracker's title field), then bold-labeled Responsible / Harms (glance
-   harm.who only) / Status (full stage name) lines, each omitted when
-   empty. No status pill, sources count, timeline or harm category. The
+   tracker's title field), then bold-labeled Who / Harms (glance
+   harm.who only) / At issue (Cabinet-Level only, the short form; F22) /
+   Status (full stage name) lines, each omitted when empty. No status pill, sources count, timeline or harm category. The
    active sort's value is wrapped in <mark class="card-hl">. The two
    .card-col-* spans are the desktop Started and Updated columns (CSS hides
    them on a phone, where .card-date carries the one date). hl escapes
@@ -3699,6 +3700,7 @@ function buildCardHeadHtml(entry, cfg, sortKey, hl, todayNum) {
       '<div class="card-what">' + hl(g ? g.what : (entry[cfg.titleField] || "Untitled")) + '</div>' +
       line("card-resp", "Who", resp && mark(sortKey === "responsible", hl(resp))) +
       line("card-harm", "Harms", harm && hl(harm)) +
+      line("card-issue", "At issue", atIssueHtml(entry, cfg, hl, true)) +
       line("card-status", "Status", status && mark(sortKey === "status", escapeHtml(status))) +
     '</div>';
 }
@@ -3707,10 +3709,11 @@ function buildCardHeadHtml(entry, cfg, sortKey, hl, todayNum) {
 /* opened-entry:start */
 /* Opened-entry pieces (cards redesign phase 3, 2026-12-02; behind ?cards=1).
    Pure HTML builders; hl escapes (and search-highlights) text. The top
-   block (F5, Joe 2026-12-03): a Harms line (glance harm.who plus its
-   certainty), a Who line (the responsible names as Who links,
-   then the Institution value unless it repeats them), the caller's summary
-   HTML, and the full status stage. No chip, headline or glance `who` line:
+   block (F5, reordered F22, Joe 2026-12-03): a Who line (the responsible
+   names as Who links, then the Institution value unless it repeats them),
+   a Harms line (glance harm.who plus its certainty), an At issue line
+   (Cabinet-Level only, full text), the full status stage, then the
+   caller's summary HTML. No chip, headline or glance `who` line:
    the summary used to read as if the reader already knew who acted. Each
    part is left out when empty. */
 function openedSummaryText(entry, cfg) {
@@ -3741,10 +3744,11 @@ function buildOpenedTopHtml(entry, cfg, hl, summaryHtml) {
     ? hl(g.harm.who) + (g.harm.certainty ? ' <span class="opened-certainty">(' + escapeHtml(g.harm.certainty) + ')</span>' : '') : "";
   const status = statusStageInfo(entry.status_stage) ? entry.status_stage : "";
   return '<div class="opened-top">' +
-    line("opened-harm", "Harms", harm) +
     line("opened-who", "Who", openedDecisionMakersHtml(entry, hl)) +
-    (summaryHtml || '') +
+    line("opened-harm", "Harms", harm) +
+    line("opened-issue", "At issue", atIssueHtml(entry, cfg, hl, false)) +
     line("opened-status", "Status", status && escapeHtml(status)) +
+    (summaryHtml || '') +
   '</div>';
 }
 
@@ -6669,7 +6673,8 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
   const glanceShowing = glanceActive(entry, cfg);
   const rowCaller = !!(opts && opts.row);
   const asideHtml =
-    (glanceShowing && !rowCaller ? '' : buildViolationConcernCardHtml(entry, hl, cardsMode ? "At issue" : "")) +
+    // Cards mode: no box; the opened top block's At issue line carries it (F22).
+    (cardsMode || (glanceShowing && !rowCaller) ? '' : buildViolationConcernCardHtml(entry, hl, "")) +
     // Computed "Status Stage" card until the pill replaces it (spec 5.6).
     (glanceShowing || cfg.statusStageLive ? '' : '<div class="field-group entry-aside-card"><div class="field-label">Status Stage</div><div class="field-value">' + hl(entry.status_category) + '</div></div>');
   // collapsible=true here only (Joe's call, 2026-09-22): Deregulation and
@@ -6707,7 +6712,21 @@ function violationConcernValue(entry) {
   return { text: isRealViolation ? entry.offense_category : isRealConcern ? entry.concern_type : "", isConcern: isRealConcern };
 }
 
-// label: the card's title; cards mode passes "At issue" (F21, Joe 2026-12-03).
+// Cards "At issue" line (F22, Joe 2026-12-03): Cabinet-Level only. short=true
+// (the unopened card head) keeps the part before the first " -- " / " \u2014 "
+// (most values run a short type, then a long explanation); short=false (the
+// opened top block) keeps the full text and adds the concern caveat. hl
+// escapes the text. "" when there's no type or the tracker isn't Cabinet-Level.
+function atIssueHtml(entry, cfg, hl, short) {
+  if (!cfg || cfg.kind !== "prosecution") return "";
+  const v = violationConcernValue(entry);
+  if (!v.text) return "";
+  if (short) return hl(v.text.split(/ -- | \u2014 /)[0]);
+  return hl(v.text) + (v.isConcern ? ' <em>(not alleged as a legal violation)</em>' : '');
+}
+
+// label: the card's title ("" for the default). Cards mode drew it as "At
+// issue" (F21) until F22 moved that into the opened top block's line.
 function buildViolationConcernCardHtml(entry, hl, label) {
   const v = violationConcernValue(entry);
   // No type at all: no card, rather than an empty one (audit 5.1 follow-up, 2026-11-30).

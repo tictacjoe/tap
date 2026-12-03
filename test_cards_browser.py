@@ -417,13 +417,35 @@ def test_opened_entry_order_on_desktop(browser, site_url):
     ys = card.evaluate("""c => {
       const d = c.querySelector('.entry-detail');
       const y = s => { const e = d.querySelector(s); return e ? e.getBoundingClientRect().top : null; };
-      return [y('.opened-harm'), y('.opened-who'), y('.opened-top .field-summary'), y('.opened-status'),
+      return [y('.opened-who'), y('.opened-harm'), y('.opened-status'), y('.opened-top .field-summary'),
               y('.opened-timeline'), y('.opened-sections')];
     }""")
     assert all(v is not None for v in ys), ys
     assert ys == sorted(ys) and len(set(ys)) == len(ys), ys
     # F5: no chip or headline in the opened block; the card head shows them.
     assert card.locator(".entry-detail .tracker-chip, .opened-title").count() == 0
+    page.context.close()
+
+
+def test_cla_at_issue_lines(browser, site_url):
+    # F22: Cabinet-Level cards carry an At issue line (short form on the
+    # card head, full text in the opened top block, between Harms and
+    # Status); the opened sections no longer hold an At issue box.
+    page = _open_tab(browser, site_url, key="prosecution")
+    card = page.locator("#entries .entry-cardmode:has(.card-issue)").first
+    short = card.locator(".card-head .card-issue").inner_text()
+    assert short.startswith("At issue:") and " -- " not in short and " \u2014 " not in short, short
+    card.locator(".card-head").click()
+    page.wait_for_timeout(600)
+    ys = card.evaluate("""c => {
+      const d = c.querySelector('.entry-detail');
+      const y = s => { const e = d.querySelector(s); return e ? e.getBoundingClientRect().top : null; };
+      return [y('.opened-who'), y('.opened-harm'), y('.opened-issue'), y('.opened-status')];
+    }""")
+    assert all(v is not None for v in ys) and ys == sorted(ys), ys
+    full = card.locator(".opened-top .opened-issue").inner_text()
+    assert len(full) >= len(short), (short, full)
+    assert "At issue" not in card.locator(".opened-sections").inner_text()
     page.context.close()
 
 
