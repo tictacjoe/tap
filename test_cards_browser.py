@@ -2,7 +2,7 @@
 spec tap-data/docs/superpowers/specs/2026-12-02-cards-redesign-design.md).
 With ?cards=1 the curated tracker tabs, the Records "TAP entries" feed and
 search results draw cards under a five-button sort row (Started, Updated,
-Status, Tracker, Decision-makers); without it the old layout is unchanged. The
+Status, Tracker, Who); without it the old layout is unchanged. The
 site is served from this repo's own directory on a free port. Skips if
 Playwright or Chromium is missing."""
 
@@ -94,7 +94,7 @@ def _bar_labels(page, sel="#entries"):
 
 def test_sort_bar_has_five_buttons_in_order(browser, site_url):
     page = _open_tab(browser, site_url)
-    assert _bar_labels(page) == ["Started", "Updated ▼", "Status", "Tracker", "Decision-makers"]
+    assert _bar_labels(page) == ["Started", "Updated ▼", "Status", "Tracker", "Who"]
     page.context.close()
 
 
@@ -149,7 +149,7 @@ def test_sort_bar_fits_a_360px_phone(browser, site_url):
     page = _open_tab(browser, site_url, viewport={"width": 360, "height": 740},
                      device_scale_factor=3, is_mobile=True, has_touch=True)
     _sort(page, "responsible")
-    assert page.locator('#entries .card-sort[data-sort="responsible"]').inner_text().strip() == "Decision-makers ▲"
+    assert page.locator('#entries .card-sort[data-sort="responsible"]').inner_text().strip() == "Who ▲"
     fit = page.evaluate("""() => {
       const btns = [...document.querySelectorAll('#entries .card-sort')];
       return {
@@ -1021,7 +1021,7 @@ def test_opened_top_names_link_to_who_and_carry_institution(browser, site_url):
     card.locator(".card-head").click()
     page.wait_for_timeout(800)
     line = card.locator(".opened-top .opened-who")
-    assert line.inner_text().startswith("Decision-makers:")
+    assert line.inner_text().startswith("Who:")
     assert "—" in line.inner_text()
     # The Institution moved to the top line, so no Agencies card below.
     assert card.locator(".opened-sections .field-label", has_text="Agencies").count() == 0

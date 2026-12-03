@@ -1,5 +1,5 @@
 // Card head markup (cards redesign phase 2, 2026-12-02; spec "Card"):
-// date + tracker chip, headline, then bold-labeled Decision-makers / Harms /
+// date + tracker chip, headline, then bold-labeled Who / Harms /
 // Status lines, with the active sort's value highlighted.
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -41,7 +41,7 @@ const FULL = {
 
 test("a full entry draws date, chip, headline and the three labeled lines in order", () => {
   const html = buildCardHeadHtml(FULL, CFG, "updated", hl, TODAY);
-  const order = ['class="card-date"', "tracker-chip", 'class="card-what"', "<b>Decision-makers:</b>", "<b>Harms:</b>", "<b>Status:</b>"]
+  const order = ['class="card-date"', "tracker-chip", 'class="card-what"', "<b>Who:</b>", "<b>Harms:</b>", "<b>Status:</b>"]
     .map(s => html.indexOf(s));
   order.forEach((at, i) => assert.notEqual(at, -1, "missing piece " + i));
   assert.deepEqual(order, order.slice().sort((a, b) => a - b));
@@ -56,7 +56,7 @@ test("missing responsible, glance harm and status omit their lines", () => {
   const bare = { id: "g2", title: "Plain title only", last_verified: "2026-10-01" };
   const html = buildCardHeadHtml(bare, CFG, "updated", hl, TODAY);
   assert.match(html, /Plain title only/);
-  assert.doesNotMatch(html, /Decision-makers:|Harms:|Status:/);
+  assert.doesNotMatch(html, /Who:|Harms:|Status:/);
 });
 
 test("several responsible people are joined with a comma", () => {
@@ -64,7 +64,7 @@ test("several responsible people are joined with a comma", () => {
     { display: "Kristi Noem", sort: "noem", kind: "person" },
     { display: "Tom Homan", sort: "homan", kind: "person" },
   ] };
-  assert.match(buildCardHeadHtml(e, CFG, "updated", hl, TODAY), /<b>Decision-makers:<\/b>\s*Kristi Noem, Tom Homan/);
+  assert.match(buildCardHeadHtml(e, CFG, "updated", hl, TODAY), /<b>Who:<\/b>\s*Kristi Noem, Tom Homan/);
 });
 
 test("the active sort's value is highlighted and nothing else is", () => {

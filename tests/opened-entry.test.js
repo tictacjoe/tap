@@ -1,6 +1,6 @@
 // Opened-entry builders (cards redesign phase 3, 2026-12-02): the top block,
 // timeline and illegality card of the opened-entry view. F5/F7 (Joe
-// 2026-12-03): the top block runs Harms, Decision-makers, summary, Status;
+// 2026-12-03): the top block runs Harms, Who, summary, Status;
 // no chip, headline or Harm card.
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -41,9 +41,9 @@ const FULL = {
   key_events: [{ date: "2026-03-01", text: "Leak reported", sources: [] }],
 };
 
-test("top block runs Harms, Decision-makers, summary, status in order; no chip or headline", () => {
+test("top block runs Harms, Who, summary, status in order; no chip or headline", () => {
   const html = buildOpenedTopHtml(FULL, CFG, hl, "<p>SUMMARY_MARKER</p>");
-  const order = ["<b>Harms:</b>", "<b>Decision-makers:</b>", "SUMMARY_MARKER", "<b>Status:</b>"].map(s => html.indexOf(s));
+  const order = ["<b>Harms:</b>", "<b>Who:</b>", "SUMMARY_MARKER", "<b>Status:</b>"].map(s => html.indexOf(s));
   order.forEach((at, i) => assert.notEqual(at, -1, "missing piece " + i));
   assert.deepEqual(order, order.slice().sort((a, b) => a - b));
   assert.match(html, /^<div class="opened-top"><div class="card-line opened-harm">/);
@@ -52,9 +52,9 @@ test("top block runs Harms, Decision-makers, summary, status in order; no chip o
   assert.doesNotMatch(html, /tracker-chip|opened-title|opened-what|Housed ~2,400/);
 });
 
-test("Decision-makers: Who links for slugs, plain names otherwise, institution after the names", () => {
+test("Who: Who links for slugs, plain names otherwise, institution after the names", () => {
   const html = buildOpenedTopHtml(FULL, CFG, hl, "");
-  assert.match(html, /<b>Decision-makers:<\/b> <a class="who-link" href="#who\/jtf-sb" data-slug="jtf-sb">Joint Task Force-Southern Border<\/a>, Pete Hegseth \u2014 U.S. Army<\/div>/);
+  assert.match(html, /<b>Who:<\/b> <a class="who-link" href="#who\/jtf-sb" data-slug="jtf-sb">Joint Task Force-Southern Border<\/a>, Pete Hegseth \u2014 U.S. Army<\/div>/);
 });
 
 test("institution is left off when it repeats a name, and shown alone when no names", () => {
@@ -65,7 +65,7 @@ test("institution is left off when it repeats a name, and shown alone when no na
   const slash = { ...FULL, responsible: [{ display: "Doug Burgum" }], institution: "National Park Service / Department of the Interior" };
   assert.match(buildOpenedTopHtml(slash, CFG, hl, ""), /Doug Burgum \u2014 National Park Service \/ Department of the Interior<\/div>/);
   const none = { id: "n", institution: "ICE" };
-  assert.match(buildOpenedTopHtml(none, CFG, hl, ""), /<b>Decision-makers:<\/b> ICE<\/div>/);
+  assert.match(buildOpenedTopHtml(none, CFG, hl, ""), /<b>Who:<\/b> ICE<\/div>/);
 });
 
 test("prosecution summary comes from incident_summary, others from what_changed", () => {
@@ -78,7 +78,7 @@ test("no glance: no Harms line; names still show", () => {
   const e = { id: "n", title: "Plain title", responsible: [{ display: "Kristi Noem" }, { display: "Tom Homan" }] };
   const html = buildOpenedTopHtml(e, CFG, hl, "");
   assert.doesNotMatch(html, /Harms:|Plain title/);
-  assert.match(html, /<b>Decision-makers:<\/b> Kristi Noem, Tom Homan<\/div>/);
+  assert.match(html, /<b>Who:<\/b> Kristi Noem, Tom Homan<\/div>/);
   assert.doesNotMatch(html, /opened-status/);
 });
 

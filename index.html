@@ -2048,9 +2048,6 @@
     cursor: pointer;
   }
   .card-sort[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  /* "Decision-makers" (F4) is twice as long as the other labels: a bigger
-     share of the phone bar so it fits at 360px with its arrow. */
-  .card-sort[data-sort="responsible"] { flex-grow: 2.4; }
   .card-sort-entry { display: none; }
   @media (max-width: 380px) {
     .card-sort-bar { gap: 0.2rem; }
@@ -3437,8 +3434,8 @@ const CARD_SORTS = {
   updated: { label: "Updated", first: "desc" },
   status: { label: "Status", first: "asc" },
   tracker: { label: "Tracker", first: "asc" },
-  // "Decision-makers" (F4, Joe 2026-12-03): the sort key stays "responsible".
-  responsible: { label: "Decision-makers", first: "asc" },
+  // "Who" (F4, Joe 2026-12-03; briefly Decision-makers): the sort key stays "responsible".
+  responsible: { label: "Who", first: "asc" },
 };
 
 /* `started` is published as the leading YYYY, YYYY-MM or YYYY-MM-DD of
@@ -3674,7 +3671,7 @@ function buildCardHeadHtml(entry, cfg, sortKey, hl, todayNum) {
       '<span class="card-col-started">' + (startedText ? mark(sortKey === "started", escapeHtml(startedText)) : '') + '</span>' +
       '<span class="card-col-updated">' + (updatedText ? mark(sortKey === "updated", escapeHtml(updatedText)) : '') + '</span>' +
       '<div class="card-what">' + hl(g ? g.what : (entry[cfg.titleField] || "Untitled")) + '</div>' +
-      line("card-resp", "Decision-makers", resp &&mark(sortKey === "responsible", hl(resp))) +
+      line("card-resp", "Who", resp && mark(sortKey === "responsible", hl(resp))) +
       line("card-harm", "Harms", harm && hl(harm)) +
       line("card-status", "Status", status && mark(sortKey === "status", escapeHtml(status))) +
     '</div>';
@@ -3685,7 +3682,7 @@ function buildCardHeadHtml(entry, cfg, sortKey, hl, todayNum) {
 /* Opened-entry pieces (cards redesign phase 3, 2026-12-02; behind ?cards=1).
    Pure HTML builders; hl escapes (and search-highlights) text. The top
    block (F5, Joe 2026-12-03): a Harms line (glance harm.who plus its
-   certainty), a Decision-makers line (the responsible names as Who links,
+   certainty), a Who line (the responsible names as Who links,
    then the Institution value unless it repeats them), the caller's summary
    HTML, and the full status stage. No chip, headline or glance `who` line:
    the summary used to read as if the reader already knew who acted. Each
@@ -3719,7 +3716,7 @@ function buildOpenedTopHtml(entry, cfg, hl, summaryHtml) {
   const status = statusStageInfo(entry.status_stage) ? entry.status_stage : "";
   return '<div class="opened-top">' +
     line("opened-harm", "Harms", harm) +
-    line("opened-who", "Decision-makers", openedDecisionMakersHtml(entry, hl)) +
+    line("opened-who", "Who", openedDecisionMakersHtml(entry, hl)) +
     (summaryHtml || '') +
     line("opened-status", "Status", status && escapeHtml(status)) +
   '</div>';
@@ -6402,7 +6399,7 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
       // Principal already says the same thing (see repeatsPrincipal), and
       // when empty (some DAI entries name no lead official).
       // Cards mode: no Institution card (F9); the opened top block's
-      // Decision-makers line carries it.
+      // Who line carries it.
       (!entry.institution || cardsMode || repeatsPrincipal(entry.institution, glanceWho) ? '' :
         '<div class="field-group entry-aside-card"><div class="field-label">' + escapeHtml(L.institution || "Institution") + '</div><div class="field-value">' + hl(entry.institution) + '</div></div>') +
       (!entry.primary_proponent?.name || repeatsPrincipal(entry.primary_proponent.name, glanceWho) ? '' :
@@ -7855,7 +7852,7 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
         const names = people.map(r => r.slug
           ? '<a class="who-link" href="#' + WHO_VIEW + '/' + encodeURIComponent(r.slug) + '" data-slug="' + escapeHtml(r.slug) + '">' + hl(r.display) + '</a>'
           : hl(r.display)).join(", ");
-        respEl.innerHTML = '<b>Decision-makers:</b> ' +
+        respEl.innerHTML = '<b>Who:</b> ' +
           (cardSort.key === "responsible" ? '<mark class="card-hl">' + names + '</mark>' : names);
         wireWhoLinks(respEl);
       }
@@ -8194,7 +8191,7 @@ function buildEntryDetail(el, detail, args, isOneLiner) {
     wireEntryContent(detail, args.entry, args.cfg, args.term, args.useRegex);
     if (el.classList.contains("entry-cardmode")) {
       foldOpenedSections(detail);
-      wireWhoLinks(detail); // the top block's Decision-makers names (F5)
+      wireWhoLinks(detail); // the top block's Who names (F5)
     }
   }
   el.dataset.detailBuilt = "1";
