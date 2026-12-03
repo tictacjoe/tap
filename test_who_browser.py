@@ -178,6 +178,46 @@ def test_full_index_lists_a_to_z_with_people_agencies_switch(browser, site_url):
     page.context.close()
 
 
+def _index_rows(page):
+    """(sort key, count) for every button on the full index, in page order."""
+    return page.evaluate("""(() => { const idx = buildWhoIndex(TRACKERS, headlinesCuratedKeys());
+      return [...document.querySelectorAll('#entries .who-btn')]
+        .map(a => [String(idx.bySlug[a.dataset.slug].sort), idx.bySlug[a.dataset.slug].count]); })()""")
+
+
+def test_full_index_sort_switch_a_to_z_and_most_entries(browser, site_url):
+    # Joe 2026-12-02 phone check: the full index sorts A to Z or by number of entries.
+    page = _page(browser)
+    _load(page, site_url, hash_="#who")
+    orders = page.locator("#entries button.who-order")
+    assert [orders.nth(i).inner_text() for i in range(orders.count())] == ["A to Z", "Most entries"]
+    assert orders.nth(0).get_attribute("aria-pressed") == "true"
+    a_to_z = _index_rows(page)
+    orders.nth(1).click()
+    page.wait_for_function("document.querySelectorAll('#entries button.who-order')[1].getAttribute('aria-pressed') === 'true'")
+    by_count = _index_rows(page)
+    # Same names, now most entries first, ties A to Z.
+    assert sorted(by_count) == sorted(a_to_z)
+    assert by_count == sorted(by_count, key=lambda r: (-r[1], r[0]))
+    assert by_count != a_to_z
+    # The order survives switching sides, and applies to agencies too.
+    page.locator("#entries button.who-side").nth(1).click()
+    page.wait_for_function("document.querySelectorAll('#entries button.who-side')[1].getAttribute('aria-pressed') === 'true'")
+    assert page.locator("#entries button.who-order").nth(1).get_attribute("aria-pressed") == "true"
+    agencies = _index_rows(page)
+    assert agencies == sorted(agencies, key=lambda r: (-r[1], r[0]))
+    # Back from a person page keeps the chosen order.
+    first = page.locator("#entries .who-btn").first
+    slug = first.get_attribute("data-slug")
+    first.click()
+    page.wait_for_function("location.hash === '#who/' + " + repr(slug))
+    page.go_back()
+    page.wait_for_function("location.hash === '#who'")
+    page.wait_for_selector("#entries button.who-order")
+    assert page.locator("#entries button.who-order").nth(1).get_attribute("aria-pressed") == "true"
+    page.context.close()
+
+
 def test_status_buttons_filter_cards(browser, site_url):
     page = _open_who(browser, site_url, "kristi-noem")
     stages = page.locator('#entries .who-status-btn:not([data-stage=""])')

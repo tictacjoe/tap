@@ -2107,7 +2107,7 @@
   .who-meta { margin: 0 0 0.4rem; color: var(--ink-soft); font-size: 0.9rem; }
   .who-head .tracker-chip { margin: 0 0.35rem 0.3rem 0; display: inline-block; }
   .who-sides, .who-status { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.7rem 0; }
-  .who-side, .who-status-btn {
+  .who-side, .who-order, .who-status-btn {
     font: inherit;
     font-size: 0.85rem;
     min-height: 36px;
@@ -2118,7 +2118,7 @@
     color: var(--ink);
     cursor: pointer;
   }
-  .who-side[aria-pressed="true"], .who-status-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .who-side[aria-pressed="true"], .who-order[aria-pressed="true"], .who-status-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .who-grid {
     list-style: none;
     margin: 0;
@@ -9858,7 +9858,7 @@ function bindIllegalityRows(root) {
    the DOM and history work. Counted over the curated published trackers
    (headlinesCuratedKeys: no Reporting, no User Topics, no hidden trackers)
    with no pre-2025 cut, so a page lists every entry naming that slug. */
-let whoState = { slug: "", status: "", side: "people" };
+let whoState = { slug: "", status: "", side: "people", order: "az" };
 // data/responsible-names.json ({slug: {display, kind, sort, role}}). Only the
 // role line reads it, so any failure leaves {} and pages show no role.
 let RESPONSIBLE_NAMES = {};
@@ -9896,7 +9896,7 @@ function openWho(slug, place, placeUrl) {
   whoLinkHistory(place, placeUrl, slug).forEach(step =>
     step.op === "push" ? history.pushState(step.state, "", step.url) : history.replaceState(step.state, "", step.url));
   document.getElementById("global-search").value = "";
-  whoState = { slug, status: "", side: whoState.side };
+  whoState = { slug, status: "", side: whoState.side, order: whoState.order };
   activeTracker = WHO_VIEW;
   renderDispatch();
   window.scrollTo(0, 0);
@@ -9954,21 +9954,33 @@ function renderWhoView() {
   const keys = headlinesCuratedKeys();
   const idx = buildWhoIndex(TRACKERS, keys);
   if (!whoState.slug) {
-    // The full index is for lookup, not ranking: A to Z by sort key.
+    // The full index sorts A to Z by sort key (the default, for lookup) or
+    // by entry count (Joe 2026-12-02). buildWhoIndex already returns each
+    // side most entries first, ties A to Z, so "count" keeps its order.
     const side = whoState.side === "agencies" ? "agencies" : "people";
-    const items = idx[side].slice().sort((a, b) => String(a.sort).localeCompare(String(b.sort)));
+    const order = whoState.order === "count" ? "count" : "az";
+    const items = order === "count" ? idx[side].slice()
+      : idx[side].slice().sort((a, b) => String(a.sort).localeCompare(String(b.sort)));
     const sideBtn = (key, label) => '<button type="button" class="who-side" data-side="' + key +
       '" aria-pressed="' + (side === key) + '">' + label + '</button>';
+    const orderBtn = (key, label) => '<button type="button" class="who-order" data-order="' + key +
+      '" aria-pressed="' + (order === key) + '">' + label + '</button>';
     el.innerHTML = '<div class="who-view who-index"><h2 class="who-title">Who\'s responsible</h2>' +
       '<div class="who-sides" role="group" aria-label="People or agencies">' +
       sideBtn("people", "People") + sideBtn("agencies", "Agencies") + '</div>' +
+      '<div class="who-sides who-orders" role="group" aria-label="Sort">' +
+      orderBtn("az", "A to Z") + orderBtn("count", "Most entries") + '</div>' +
       whoButtonsHtml(items, 0) + '</div>';
-    el.querySelectorAll("button.who-side").forEach(btn => btn.addEventListener("click", () => {
-      whoState.side = btn.dataset.side;
-      renderWhoView();
-      const again = el.querySelector('button.who-side[data-side="' + btn.dataset.side + '"]');
-      if (again) again.focus();
-    }));
+    // Either switch re-renders and keeps focus on the button just pressed.
+    const wireSwitch = (cls, attr, apply) => el.querySelectorAll("button." + cls).forEach(btn =>
+      btn.addEventListener("click", () => {
+        apply(btn.dataset[attr]);
+        renderWhoView();
+        const again = el.querySelector("button." + cls + "[data-" + attr + '="' + btn.dataset[attr] + '"]');
+        if (again) again.focus();
+      }));
+    wireSwitch("who-side", "side", v => { whoState.side = v; });
+    wireSwitch("who-order", "order", v => { whoState.order = v; });
     wireWhoLinks(el);
     return;
   }
@@ -10473,7 +10485,7 @@ window.addEventListener("popstate", (e) => {
     // And one started on a Who page (its #who/<slug> is kept on the step).
     const who = CARDS_ON ? whoHashParse(location.hash) : null;
     if (who) {
-      whoState = { slug: who.slug, status: who.slug === whoState.slug ? whoState.status : "", side: whoState.side };
+      whoState = { slug: who.slug, status: who.slug === whoState.slug ? whoState.status : "", side: whoState.side, order: whoState.order };
       activeTracker = WHO_VIEW;
     }
     renderDispatch();
@@ -10495,7 +10507,7 @@ window.addEventListener("popstate", (e) => {
   } else if (e.state.type === "who") {
     // Back (or Forward) to a Who page or the index (whoLinkHistory, or the
     // stamp a link on a Who page left): its status filter and scroll.
-    whoState = { slug: e.state.slug || "", status: e.state.status || "", side: whoState.side };
+    whoState = { slug: e.state.slug || "", status: e.state.status || "", side: whoState.side, order: whoState.order };
     activeTracker = WHO_VIEW;
     document.getElementById("global-search").value = "";
     renderDispatch();
