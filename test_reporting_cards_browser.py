@@ -1,0 +1,132 @@
+"""Browser tests for Reporting cards in cards mode (2026-12-04; spec
+tap-data/docs/superpowers/specs/2026-12-04-reporting-cards-design.md).
+With ?cards=1 the Records "Uncurated reporting" feed and the search
+"Reporting, uncurated" group draw compact cards that open in place;
+without it the old rows are unchanged. Skips if Playwright or Chromium
+is missing."""
+
+import functools
+import http.server
+import pathlib
+import threading
+
+import pytest
+
+sync_api = pytest.importorskip("playwright.sync_api")
+
+SITE_DIR = pathlib.Path(__file__).parent
+
+class _Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+@pytest.fixture(scope="module")
+def site_url():
+    handler = functools.partial(_Quiet, directory=str(SITE_DIR))
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_address[1]}"
+    server.shutdown()
+    server.server_close()
+
+
+@pytest.fixture(scope="module")
+def browser():
+    with sync_api.sync_playwright() as playwright:
+        try:
+            instance = playwright.chromium.launch()
+        except Exception as exc:
+            pytest.skip(f"Chromium not available for Playwright: {exc}")
+        yield instance
+        instance.close()
+
+
+def _reporting(browser, site_url, query="?cards=1", width=1100):
+    page = browser.new_page(viewport={"width": width, "height": 900})
+    page.goto(site_url + "/index.html" + query, wait_until="networkidle")
+    page.wait_for_timeout(1000)
+    if "cards=1" in query:
+        page.click("#tracker-menu-btn")
+        page.click('.tracker-menu-opt[data-value="tracker"]')
+    else:
+        page.click("#records-tab-btn") if page.locator("#records-tab-btn").count() else None
+        page.locator("#feed-tab-reporting").click()
+    page.wait_for_function("reportingLoaded", timeout=60000)
+    page.wait_for_timeout(800)
+    return page
+
+
+def test_reporting_feed_draws_cards_not_rows(browser, site_url):
+    page = _reporting(browser, site_url)
+    assert page.locator("#headlines-view .reporting-card").count() == 300
+    assert page.locator("#headlines-view .headline-entry").count() == 0
+    page.close()
+
+
+def test_card_text_is_clamped_to_five_lines(browser, site_url):
+    page = _reporting(browser, site_url)
+    clamp = page.eval_on_selector("#headlines-view .reporting-what", "b => getComputedStyle(b).webkitLineClamp")
+    assert clamp == "5"
+    page.close()
+
+
+def test_card_opens_and_closes_in_place(browser, site_url):
+    page = _reporting(browser, site_url)
+    card = page.locator("#headlines-view .reporting-card").first
+    btn = card.locator(".reporting-what")
+    btn.click()
+    assert btn.get_attribute("aria-expanded") == "true"
+    assert card.locator(".reporting-open").is_visible()
+    assert "TAP has not checked it" in card.locator(".reporting-open").inner_text()
+    assert btn.evaluate("b => getComputedStyle(b).webkitLineClamp") == "none"
+    btn.click()
+    assert btn.get_attribute("aria-expanded") == "false"
+    assert not card.locator(".reporting-open").is_visible()
+    page.close()
+
+
+def test_source_links_do_not_toggle_the_card(browser, site_url):
+    page = _reporting(browser, site_url)
+    card = page.locator("#headlines-view .reporting-card").first
+    card.locator(".reporting-what").click()
+    link = card.locator(".reporting-sources a").first
+    if not link.count():
+        pytest.skip("first card has no source link")
+    link.evaluate("a => a.addEventListener('click', e => e.preventDefault())")
+    link.click()
+    assert card.locator(".reporting-what").get_attribute("aria-expanded") == "true"
+    page.close()
+
+
+def test_open_full_entry_jumps_to_the_reporting_page(browser, site_url):
+    page = _reporting(browser, site_url)
+    card = page.locator("#headlines-view .reporting-card").first
+    item = card.get_attribute("data-entry-id")
+    card.locator(".reporting-what").click()
+    card.locator(".reporting-full-entry").click()
+    page.wait_for_timeout(1000)
+    assert page.evaluate("history.state.id") == item
+    assert page.locator(f'#entries .entry.open[data-entry-id="{item}"]').count() == 1
+    page.go_back()
+    page.wait_for_timeout(1000)
+    assert page.locator("#headlines-view .reporting-card").count() >= 300
+    page.close()
+
+
+def test_load_more_appends_cards_and_keeps_open_ones_open(browser, site_url):
+    page = _reporting(browser, site_url)
+    first = page.locator("#headlines-view .reporting-card").first.locator(".reporting-what")
+    first.click()
+    page.click("#headlines-load-more-btn")
+    page.wait_for_timeout(800)
+    assert page.locator("#headlines-view .reporting-card").count() == 600
+    assert page.locator("#headlines-view .reporting-card").first.locator(".reporting-what").get_attribute("aria-expanded") == "true"
+    page.close()
+
+
+def test_old_layout_unchanged_without_cards(browser, site_url):
+    page = _reporting(browser, site_url, query="")
+    assert page.locator("#headlines-view .headline-entry").count() > 0
+    assert page.locator(".reporting-card").count() == 0
+    page.close()

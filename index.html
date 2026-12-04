@@ -2134,6 +2134,22 @@
   button.card-what:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
   .card-line { font-size: 0.92rem; color: var(--ink); line-height: 1.35; }
   .card-line b { color: var(--ink); }
+  /* Reporting card (cards mode, 2026-12-04): outlined slate chip (never a
+     curated tracker color), bold first sentence then the rest in regular
+     weight, clamped to five lines until the card is opened. */
+  .reporting-chip { background: transparent; color: #6b7178; border: 1px solid #6b7178; font-family: ui-monospace, monospace; font-size: 0.72rem; letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap; }
+  button.card-what.reporting-what {
+    font-weight: 400; display: -webkit-box; -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5; overflow: hidden; margin-bottom: 0; overflow-wrap: anywhere;
+  }
+  .reporting-what b { font-weight: 700; }
+  .reporting-card.reporting-opened .reporting-what { -webkit-line-clamp: unset; display: block; }
+  .reporting-open { padding: 0 0.9rem 0.8rem; }
+  .reporting-open > p:first-child { margin-top: 0; padding-top: 0.6rem; border-top: 1px solid var(--rule); }
+  .reporting-open p { margin: 0 0 0.5rem; font-size: 0.92rem; line-height: 1.45; overflow-wrap: anywhere; }
+  .reporting-unverified { font-style: italic; color: var(--ink-soft); }
+  button.reporting-full-entry { font: inherit; font-size: 0.85rem; background: none; border: 1px solid var(--rule-strong); border-radius: 3px; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
+  button.reporting-full-entry:hover, button.reporting-full-entry:focus-visible { border-color: var(--brass); color: var(--brass); }
   mark.card-hl { background: var(--brass-light); color: inherit; padding: 0 0.15em; border-radius: 2px; }
 
   /* Opened entry in card mode (cards redesign phase 3): folded sections. */
@@ -4279,6 +4295,46 @@ function updateStatusKey(id, show) {
   if (show && !el.innerHTML) el.innerHTML = statusKeyHtml();
 }
 
+/* Reporting card element (cards mode, 2026-12-04): the pure
+   buildReportingCardHtml() plus open/close in place and the "Open full
+   entry" jump, which is the same jump a Reporting row's headline does
+   (Copy link and Triage-this live on that page). The raw item comes from a
+   by-id Map, rebuilt whenever TRACKERS.tracker.data is replaced. */
+let reportingByIdCache = { data: null, map: null };
+function reportingEntryById(id) {
+  const data = TRACKERS.tracker.data;
+  if (reportingByIdCache.data !== data) reportingByIdCache = { data, map: new Map(data.map(e => [e.id, e])) };
+  return reportingByIdCache.map.get(id);
+}
+
+function buildReportingCard(item, displayDate, hl) {
+  const entry = (item.id && reportingEntryById(item.id)) || {};
+  const tpl = document.createElement("template");
+  tpl.innerHTML = buildReportingCardHtml(entry, displayDate, hl || escapeHtml, todayDateNum());
+  const card = tpl.content.firstElementChild;
+  const btn = card.querySelector(".reporting-what");
+  const open = card.querySelector(".reporting-open");
+  // A click anywhere on the head toggles; the keyboard reaches the button,
+  // whose Enter/Space click bubbles here.
+  card.querySelector(".card-head").addEventListener("click", () => {
+    const opening = !card.classList.contains("reporting-opened");
+    card.classList.toggle("reporting-opened", opening);
+    btn.setAttribute("aria-expanded", String(opening));
+    open.hidden = !opening;
+  });
+  card.querySelector(".reporting-full-entry").addEventListener("click", () => {
+    history.replaceState(captureSearchOrRecordsPlace(true), "", location.href);
+    history.pushState({ type: "entry", tracker: "tracker", id: item.id || null }, "", location.href);
+    if (item.id) {
+      goToTrackerHome("tracker");
+      openCardById(item.id);
+    } else {
+      selectDatabaseTab("tracker");
+    }
+  });
+  return card;
+}
+
 function buildHeadlineRow(item, displayDate) {
   const row = document.createElement("div");
   row.className = "headline-entry";
@@ -4684,6 +4740,13 @@ function renderHeadlinesView(appendOnly) {
     ? (item.trail.lastSubstantiveUpdate || item.date)
     : (item.sortDate || item.date);
   newlyRendered.forEach(item => {
+    // Cards mode: this branch is only reached by the Reporting feed (the
+    // curated feed returned to renderHeadlinesCards above), so every item
+    // is a Reporting card (2026-12-04). Cards need no text fitting.
+    if (CARDS_ON) {
+      frag.appendChild(buildReportingCard(item, rowDisplayDate(item)));
+      return;
+    }
     const row = buildHeadlineRow(item, rowDisplayDate(item));
     newTextSpans.push(row.querySelector(".headline-row-text"));
     frag.appendChild(row);

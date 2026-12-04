@@ -340,7 +340,7 @@ def test_records_no_duplicates(browser, site_url):
 
     _pick(page, "tracker")
     assert page.evaluate("[activeTracker, headlinesFeed]") == ["headlines", "reporting"]
-    assert page.locator("#headlines-view .entry-cardmode").count() == 0
+    assert page.locator("#headlines-view .entry-cardmode:not(.reporting-card)").count() == 0
     assert page.locator("#headlines-view").inner_text().strip() != ""
     # The status buttons stay: a tap on one returns to the TAP entries feed.
     assert page.locator(".front-status-btn").count() == 6
