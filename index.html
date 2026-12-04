@@ -2144,12 +2144,15 @@
   }
   .reporting-what b { font-weight: 700; }
   .reporting-card.reporting-opened .reporting-what { -webkit-line-clamp: unset; display: block; }
+  /* Opened: the head is just the bold first sentence; the whole paragraph
+     sits under "What happened" (2026-12-04). */
+  .reporting-card.reporting-opened .reporting-rest { display: none; }
   .reporting-open { padding: 0 0.9rem 0.8rem; }
-  .reporting-open > p:first-child { margin-top: 0; padding-top: 0.6rem; border-top: 1px solid var(--rule); }
+  .reporting-open > :first-child { margin-top: 0; padding-top: 0.6rem; border-top: 1px solid var(--rule); }
+  .reporting-full-text { font-size: 0.92rem; line-height: 1.45; margin-bottom: 0.5rem; overflow-wrap: anywhere; }
+  .reporting-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  .reporting-actions .update-request-row { margin: 0; }
   .reporting-open p { margin: 0 0 0.5rem; font-size: 0.92rem; line-height: 1.45; overflow-wrap: anywhere; }
-  .reporting-unverified { font-style: italic; color: var(--ink-soft); }
-  button.reporting-full-entry { font: inherit; font-size: 0.85rem; background: none; border: 1px solid var(--rule-strong); border-radius: 3px; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
-  button.reporting-full-entry:hover, button.reporting-full-entry:focus-visible { border-color: var(--brass); color: var(--brass); }
   mark.card-hl { background: var(--brass-light); color: inherit; padding: 0 0.15em; border-radius: 2px; }
 
   /* Opened entry in card mode (cards redesign phase 3): folded sections. */
@@ -3656,9 +3659,9 @@ function cardDateLabel(entry, sortKey, todayNum) {
    docs/superpowers/specs/2026-12-04-reporting-cards-design.md). Top line
    "date · source +N" with an outlined Reporting chip; the button holds the
    first sentence in bold and the rest of the paragraph after it (CSS clamps
-   it to five lines); a hidden opened part has the full text, why it
-   matters, every source and the "Open full entry" jump. Pure: Node tests
-   run it. hl escapes (and search-highlights) text. */
+   it to five lines); a hidden opened part has "What happened" (the full
+   text), the source links, Queue for triage and Copy link (opened view,
+   spec 2026-12-04-reporting-card-open-design.md). Pure: Node tests run it. hl escapes (and search-highlights) text. */
 // First sentence: ends at . ! or ? (plus an optional closing quote or
 // bracket) followed by whitespace and a capital letter or an opening quote.
 // A period after a title (Rep., Sen., Jr., v.) never ends it; one after an
@@ -3708,29 +3711,36 @@ function reportingDateLabel(iso, todayNum) {
   return String(Math.floor(todayNum / 10000)) === d[1] ? md : md + ", " + d[1];
 }
 
-function buildReportingCardHtml(entry, displayDate, hl, todayNum) {
+function buildReportingCardHtml(entry, displayDate, hl, todayNum, isOwner) {
   const what = entry.what_happened || "";
   const override = entry.narrative_override && entry.narrative_override.headline;
   const [head, rest] = override ? [override, what] : splitFirstSentence(what);
   const top = [reportingDateLabel(displayDate, todayNum), reportingSourceLabel(entry)].filter(Boolean).join(" · ");
-  const sources = reportingSources(entry).map(s => s.url
+  const sourceList = reportingSources(entry);
+  const sources = sourceList.map(s => s.url
     ? '<a href="' + escapeHtml(s.url) + '" target="_blank" rel="noopener">' + escapeHtml(s.name) + '</a>'
     : escapeHtml(s.name)).join(", ");
+  // Queue for triage + Copy link (2026-12-04, spec
+  // 2026-12-04-reporting-card-open-design.md): both need the item's id.
+  const actions = buildTriageButtonHtml(entry, !!isOwner) + (entry.id
+    ? '<button type="button" class="share-link-btn" data-share-tracker="tracker" data-share-id="' + escapeHtml(entry.id) + '" title="Copy a link to this entry">🔗 Copy link</button>'
+    : '');
   return '<div class="entry entry-cardmode reporting-card" data-tracker="tracker"' +
       (entry.id ? ' data-entry-id="' + escapeHtml(entry.id) + '"' : '') + '>' +
     '<div class="entry-head card-head">' +
       '<div class="card-top"><span class="card-date">' + escapeHtml(top) + '</span>' +
         '<span class="tracker-chip reporting-chip">Reporting</span></div>' +
       '<button type="button" class="card-what reporting-what" aria-expanded="false"><b>' + hl(head) + '</b>' +
-        (rest ? ' ' + hl(rest) : '') + '</button>' +
+        (rest ? '<span class="reporting-rest"> ' + hl(rest) + '</span>' : '') + '</button>' +
     '</div>' +
-    // No repeat of the paragraph here: opening lifts the five-line cut, so
-    // the head already shows all of it (final check, 2026-12-04).
+    // Opened (Joe, 2026-12-04): CSS hides .reporting-rest so the head is
+    // just the bold first sentence, and the whole paragraph shows once, under
+    // "What happened". Why it matters, the "not checked" line and Open full
+    // entry were dropped.
     '<div class="reporting-open" hidden>' +
-      (entry.why_it_matters ? '<p><b>Why it matters:</b> ' + hl(entry.why_it_matters) + '</p>' : '') +
-      (sources ? '<p class="reporting-sources"><b>Sources:</b> ' + sources + '</p>' : '') +
-      '<p class="reporting-unverified">Uncurated reporting: summarised from the daily newsletter; TAP has not checked it.</p>' +
-      '<button type="button" class="reporting-full-entry">Open full entry</button>' +
+      '<div class="field-label">What happened</div><div class="field-value reporting-full-text">' + hl(what) + '</div>' +
+      (sources ? '<p class="reporting-sources"><b>' + (sourceList.length > 1 ? 'Sources' : 'Source') + ':</b> ' + sources + '</p>' : '') +
+      (actions ? '<div class="reporting-actions">' + actions + '</div>' : '') +
     '</div>' +
   '</div>';
 }
@@ -4314,9 +4324,9 @@ function updateStatusKey(id, show) {
 }
 
 /* Reporting card element (cards mode, 2026-12-04): the pure
-   buildReportingCardHtml() plus open/close in place and the "Open full
-   entry" jump, which is the same jump a Reporting row's headline does
-   (Copy link and Triage-this live on that page). The raw item comes from a
+   buildReportingCardHtml() plus open/close in place and the wiring for the
+   opened part's Queue for triage and Copy link buttons (they replaced the
+   "Open full entry" jump the same day). The raw item comes from a
    by-id Map, rebuilt whenever TRACKERS.tracker.data is replaced. */
 let reportingByIdCache = { data: null, map: null };
 function reportingEntryById(id) {
@@ -4328,7 +4338,7 @@ function reportingEntryById(id) {
 function buildReportingCard(item, displayDate, hl) {
   const entry = (item.id && reportingEntryById(item.id)) || {};
   const tpl = document.createElement("template");
-  tpl.innerHTML = buildReportingCardHtml(entry, displayDate, hl || escapeHtml, todayDateNum());
+  tpl.innerHTML = buildReportingCardHtml(entry, displayDate, hl || escapeHtml, todayDateNum(), isOwnerDevice());
   const card = tpl.content.firstElementChild;
   const btn = card.querySelector(".reporting-what");
   const open = card.querySelector(".reporting-open");
@@ -4340,16 +4350,10 @@ function buildReportingCard(item, displayDate, hl) {
     btn.setAttribute("aria-expanded", String(opening));
     open.hidden = !opening;
   });
-  card.querySelector(".reporting-full-entry").addEventListener("click", () => {
-    history.replaceState(captureSearchOrRecordsPlace(true), "", location.href);
-    history.pushState({ type: "entry", tracker: "tracker", id: item.id || null }, "", location.href);
-    if (item.id) {
-      goToTrackerHome("tracker");
-      openCardById(item.id);
-    } else {
-      selectDatabaseTab("tracker");
-    }
-  });
+  // Queue for triage and Copy link sit in the opened part, outside
+  // .card-head, so their clicks never toggle the card.
+  wireTriageButtons(card);
+  wireShareLinkButtons(card);
   return card;
 }
 

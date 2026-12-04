@@ -78,7 +78,8 @@ def test_card_opens_and_closes_in_place(browser, site_url):
     btn.click()
     assert btn.get_attribute("aria-expanded") == "true"
     assert card.locator(".reporting-open").is_visible()
-    assert "TAP has not checked it" in card.locator(".reporting-open").inner_text()
+    assert "WHAT HAPPENED" in card.locator(".reporting-open").inner_text().upper()
+    assert not card.locator(".reporting-rest").is_visible()
     assert btn.evaluate("b => getComputedStyle(b).webkitLineClamp") == "none"
     btn.click()
     assert btn.get_attribute("aria-expanded") == "false"
@@ -99,18 +100,25 @@ def test_source_links_do_not_toggle_the_card(browser, site_url):
     page.close()
 
 
-def test_open_full_entry_jumps_to_the_reporting_page(browser, site_url):
+def test_triage_and_copy_link_do_not_toggle_the_card(browser, site_url):
+    # Opened-view buttons (2026-12-04, spec 2026-12-04-reporting-card-open-design.md).
+    # The clipboard and the triage form are stubbed so nothing is posted.
     page = _reporting(browser, site_url)
+    page.evaluate("""() => {
+        Object.defineProperty(navigator, "clipboard", {value: {writeText: u => { window.__copied = u; return Promise.resolve(); }}, configurable: true});
+        document.getElementById("triage-hidden-form").submit = () => { window.__triaged = true; };
+    }""")
     card = page.locator("#headlines-view .reporting-card").first
     item = card.get_attribute("data-entry-id")
-    card.locator(".reporting-what").click()
-    card.locator(".reporting-full-entry").click()
-    page.wait_for_timeout(1000)
-    assert page.evaluate("history.state.id") == item
-    assert page.locator(f'#entries .entry.open[data-entry-id="{item}"]').count() == 1
-    page.go_back()
-    page.wait_for_timeout(1000)
-    assert page.locator("#headlines-view .reporting-card").count() >= 300
+    btn = card.locator(".reporting-what")
+    btn.click()
+    card.locator(".share-link-btn[data-share-tracker]").click()
+    page.wait_for_timeout(200)
+    assert page.evaluate("window.__copied").endswith("#tracker/" + item)
+    assert btn.get_attribute("aria-expanded") == "true"
+    card.locator(".triage-btn").click()
+    assert page.evaluate("window.__triaged") is True
+    assert btn.get_attribute("aria-expanded") == "true"
     page.close()
 
 

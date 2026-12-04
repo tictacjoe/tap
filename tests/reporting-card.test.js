@@ -17,7 +17,7 @@ function region(name) {
 }
 
 const { splitFirstSentence, reportingSourceLabel, reportingDateLabel, buildReportingCardHtml, escapeHtml } = (0, eval)(
-  "const location = { href: \"https://example.org/\" };\n" + ["escape-html", "safe-href", "card-sorts", "reporting-card"].map(region).join("\n") +
+  "const location = { href: \"https://example.org/\" };\n" + ["escape-html", "safe-href", "card-sorts", "triage-form-config", "build-triage-button-html", "reporting-card"].map(region).join("\n") +
   "\n({ splitFirstSentence, reportingSourceLabel, reportingDateLabel, buildReportingCardHtml, escapeHtml });"
 );
 
@@ -52,10 +52,49 @@ test("card: top line, chip, bold head then rest, closed by default", () => {
   assert.match(html, /data-entry-id="r1"/);
   assert.match(html, /class="card-date">Dec 3 · Axios</);
   assert.match(html, /class="tracker-chip reporting-chip">Reporting</);
-  assert.match(html, /aria-expanded="false"><b>A b\.<\/b> C d\.<\/button>/);
+  assert.match(html, /aria-expanded="false"><b>A b\.<\/b><span class="reporting-rest"> C d\.<\/span><\/button>/);
   assert.match(html, /class="reporting-open" hidden/);
-  assert.match(html, /Uncurated reporting: summarised from the daily newsletter; TAP has not checked it\./);
-  assert.match(html, /class="reporting-full-entry">Open full entry</);
+  // No hover tooltip on the card itself (Copy link's own title is fine).
+  assert.doesNotMatch(html.slice(0, html.indexOf('class="reporting-open"')), /\btitle="/);
+});
+
+test("card: opened part has What happened, Source link, triage and copy link", () => {
+  const html = buildReportingCardHtml(E, "2026-12-03", hl, TODAY, true);
+  const open = html.slice(html.indexOf('class="reporting-open"'));
+  assert.match(open, /class="field-label">What happened</);
+  assert.match(open, /reporting-full-text">A b\. C d\.</);
+  assert.match(open, /<b>Source:<\/b> <a href="https:\/\/a\.x/);
+  assert.match(open, />Queue for triage</);
+  assert.match(open, /data-share-tracker="tracker" data-share-id="r1"/);
+  assert.match(open, /🔗 Copy link/);
+  assert.doesNotMatch(html, /Why it matters/);
+  assert.doesNotMatch(html, /TAP has not checked it/);
+  assert.doesNotMatch(html, /reporting-full-entry/);
+});
+
+test("public device reads Triage this", () => {
+  assert.match(buildReportingCardHtml(E, "2026-12-03", hl, TODAY), />Triage this</);
+});
+
+test("two sources read Sources", () => {
+  const html = buildReportingCardHtml({ ...E, source_names: ["Reuters", "WSJ"], source_urls: ["https://r.x", "https://w.x"] }, "2026-12-03", hl, TODAY);
+  assert.match(html, /<b>Sources:<\/b>/);
+});
+
+test("no id: no triage, no copy link, no action row", () => {
+  const html = buildReportingCardHtml({ ...E, id: null }, "2026-12-03", hl, TODAY, true);
+  assert.doesNotMatch(html, /triage-btn/);
+  assert.doesNotMatch(html, /data-share-id/);
+  assert.doesNotMatch(html, /reporting-actions/);
+});
+
+test("no source: no Source line", () => {
+  assert.doesNotMatch(buildReportingCardHtml({ ...E, source_name: null }, "2026-12-03", hl, TODAY), /reporting-sources/);
+});
+
+test("what happened is escaped and passed through hl", () => {
+  const html = buildReportingCardHtml({ ...E, what_happened: "<i>x</i>. Yes" }, "2026-12-03", t => "[" + escapeHtml(t || "") + "]", TODAY);
+  assert.match(html, /reporting-full-text">\[&lt;i&gt;x&lt;\/i&gt;\. Yes\]</);
 });
 
 test("no source: date alone, no stray separator", () => {
@@ -68,14 +107,7 @@ test("one-sentence item: whole text bold, nothing after it", () => {
 
 test("override headline is bold, followed by the full text", () => {
   const html = buildReportingCardHtml({ ...E, narrative_override: { headline: "Short head" } }, "2026-12-03", hl, TODAY);
-  assert.match(html, /<b>Short head<\/b> A b\. C d\./);
-});
-
-test("why it matters only when present; values are escaped", () => {
-  assert.doesNotMatch(buildReportingCardHtml({ ...E, why_it_matters: "" }, "2026-12-03", hl, TODAY), /Why it matters/);
-  const x = buildReportingCardHtml({ ...E, what_happened: "<i>x</i>. Yes", why_it_matters: "w" }, "2026-12-03", hl, TODAY);
-  assert.match(x, /&lt;i&gt;x&lt;\/i&gt;\./);
-  assert.match(x, /<b>Why it matters:<\/b> w/);
+  assert.match(html, /<b>Short head<\/b><span class="reporting-rest"> A b\. C d\.<\/span>/);
 });
 
 test("multi-source links all sources", () => {
@@ -86,20 +118,20 @@ test("multi-source links all sources", () => {
 
 test("a source with no URL is plain text", () => {
   const html = buildReportingCardHtml({ ...E, source_url: null }, "2026-12-03", hl, TODAY);
-  assert.match(html, /<b>Sources:<\/b> Axios</);
+  assert.match(html, /<b>Source:<\/b> Axios</);
 });
 
 test("a non-http source URL is not linked", () => {
   const html = buildReportingCardHtml({ ...E, source_url: "javascript:alert(1)" }, "2026-12-03", hl, TODAY);
   assert.doesNotMatch(html, /javascript:/);
-  assert.match(html, /<b>Sources:<\/b> Axios</);
+  assert.match(html, /<b>Source:<\/b> Axios</);
 });
 
-test("the opened part does not repeat the paragraph the head already shows", () => {
+test("the opened part starts with What happened, holding the whole paragraph once", () => {
   const html = buildReportingCardHtml({ ...E, what_happened: "First part here. Second part there.", why_it_matters: "w" }, "2026-12-03", hl, TODAY);
   const open = html.slice(html.indexOf('class="reporting-open"'));
-  assert.doesNotMatch(open, /First part here/);
-  assert.match(open, /^class="reporting-open" hidden><p><b>Why it matters:<\/b> w<\/p>/);
+  assert.match(open, /^class="reporting-open" hidden><div class="field-label">What happened<\/div><div class="field-value reporting-full-text">First part here\. Second part there\.<\/div>/);
+  assert.equal(open.split(">First part here").length, 2);
 });
 
 test("title and initial abbreviations do not end the headline (final review I1)", () => {
