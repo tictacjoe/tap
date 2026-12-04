@@ -16,9 +16,9 @@ function region(name) {
   return source.slice(s + a.length, e);
 }
 
-const { splitFirstSentence, reportingSourceLabel, reportingDateLabel, buildReportingCardHtml, escapeHtml } = (0, eval)(
+const { splitFirstSentence, reportingSourceLabel, reportingDateLabel, reportingCategoryTag, buildReportingCardHtml, escapeHtml } = (0, eval)(
   "const location = { href: \"https://example.org/\" };\n" + ["escape-html", "safe-href", "card-sorts", "triage-form-config", "build-triage-button-html", "reporting-card"].map(region).join("\n") +
-  "\n({ splitFirstSentence, reportingSourceLabel, reportingDateLabel, buildReportingCardHtml, escapeHtml });"
+  "\n({ splitFirstSentence, reportingSourceLabel, reportingDateLabel, reportingCategoryTag, buildReportingCardHtml, escapeHtml });"
 );
 
 const TODAY = 20261204;
@@ -58,11 +58,12 @@ test("card: top line, chip, bold head then rest, closed by default", () => {
   assert.doesNotMatch(html.slice(0, html.indexOf('class="reporting-open"')), /\btitle="/);
 });
 
-test("card: opened part has What happened, Source link, triage and copy link", () => {
+test("card: opened part has More, Source link, triage and copy link", () => {
   const html = buildReportingCardHtml(E, "2026-12-03", hl, TODAY, true);
   const open = html.slice(html.indexOf('class="reporting-open"'));
-  assert.match(open, /class="field-label">What happened</);
-  assert.match(open, /reporting-full-text">A b\. C d\.</);
+  assert.match(open, /class="field-label">More</);
+  assert.match(open, /reporting-full-text">C d\.</);
+  assert.doesNotMatch(open, /What happened/);
   assert.match(open, /<b>Source:<\/b> <a href="https:\/\/a\.x/);
   assert.match(open, />Queue for triage</);
   assert.match(open, /data-share-tracker="tracker" data-share-id="r1"/);
@@ -92,9 +93,9 @@ test("no source: no Source line", () => {
   assert.doesNotMatch(buildReportingCardHtml({ ...E, source_name: null }, "2026-12-03", hl, TODAY), /reporting-sources/);
 });
 
-test("what happened is escaped and passed through hl", () => {
-  const html = buildReportingCardHtml({ ...E, what_happened: "<i>x</i>. Yes" }, "2026-12-03", t => "[" + escapeHtml(t || "") + "]", TODAY);
-  assert.match(html, /reporting-full-text">\[&lt;i&gt;x&lt;\/i&gt;\. Yes\]</);
+test("More text is escaped and passed through hl", () => {
+  const html = buildReportingCardHtml({ ...E, what_happened: "First. Then <i>x</i> Yes" }, "2026-12-03", t => "[" + escapeHtml(t || "") + "]", TODAY);
+  assert.match(html, /reporting-full-text">\[Then &lt;i&gt;x&lt;\/i&gt; Yes\]</);
 });
 
 test("no source: date alone, no stray separator", () => {
@@ -127,11 +128,11 @@ test("a non-http source URL is not linked", () => {
   assert.match(html, /<b>Source:<\/b> Axios</);
 });
 
-test("the opened part starts with What happened, holding the whole paragraph once", () => {
+test("the opened part starts with More, holding only the rest", () => {
   const html = buildReportingCardHtml({ ...E, what_happened: "First part here. Second part there.", why_it_matters: "w" }, "2026-12-03", hl, TODAY);
   const open = html.slice(html.indexOf('class="reporting-open"'));
-  assert.match(open, /^class="reporting-open" hidden><div class="field-label">What happened<\/div><div class="field-value reporting-full-text">First part here\. Second part there\.<\/div>/);
-  assert.equal(open.split(">First part here").length, 2);
+  assert.match(open, /^class="reporting-open" hidden><div class="field-label">More<\/div><div class="field-value reporting-full-text">Second part there\.<\/div>/);
+  assert.doesNotMatch(open, />First part here/);
 });
 
 test("title and initial abbreviations do not end the headline (final review I1)", () => {
@@ -149,4 +150,70 @@ test("a sentence ending in a closing quote or bracket ends the headline (final r
 
 test("a middle initial before a surname is not a sentence end", () => {
   assert.deepEqual(splitFirstSentence("Bills would rename Dulles for Donald J. Trump. Critics balked."), ["Bills would rename Dulles for Donald J. Trump.", "Critics balked."]);
+});
+
+test("one-sentence item has no More section", () => {
+  const html = buildReportingCardHtml({ ...E, what_happened: "Only one." }, "2026-12-03", hl, TODAY, true);
+  const open = html.slice(html.indexOf('class="reporting-open"'));
+  assert.doesNotMatch(open, /field-label">More</);
+  assert.doesNotMatch(open, /reporting-full-text/);
+  assert.match(open, /reporting-sources/);
+  assert.match(open, /share-link-btn/);
+});
+
+test("override headline: More holds the full text", () => {
+  const html = buildReportingCardHtml({ ...E, narrative_override: { headline: "Short head" } }, "2026-12-03", hl, TODAY);
+  const open = html.slice(html.indexOf('class="reporting-open"'));
+  assert.match(open, /field-label">More<\/div><div class="field-value reporting-full-text">A b\. C d\.</);
+});
+
+test("category tags use set B names and fold strays", () => {
+  const want = {
+    "Human and Civil Rights Abuses": "Rights and Liberties",
+    "Government Services Disruption and Collapse": "Cuts to Services",
+    "Weaponization of Institutions": "Targeting Opponents",
+    "Media Suppression and Authoritarian Tactics": "Pressure on Press and Speech",
+    "Corruption": "Corruption",
+    "Power Consolidation": "Expanding Presidential Power",
+    "Imperial and Geopolitical": "Foreign Affairs and Military",
+    "Resistance": "Courts, States and Protest",
+    "Far-Right and Russian Influence": "Extremist and Russian Ties",
+    "Trump Economic Downturn": "Economy and Prices",
+    "Imperial": "Foreign Affairs and Military",
+    "Imperial Watch and Geopolitical": "Foreign Affairs and Military",
+    "Geopolitical Chaos": "Foreign Affairs and Military",
+    "Resilience and Resistance": "Courts, States and Protest",
+    "Government Collapse": "Cuts to Services",
+    "Pentagon Plans Mass Firings of Civilian Workforce": "Cuts to Services",
+    "White Supremacist": "Extremist and Russian Ties",
+    " corruption ": "Corruption",
+  };
+  for (const [k, v] of Object.entries(want)) assert.equal(reportingCategoryTag(k), v, k);
+  for (const k of [null, undefined, "", "Uncategorized", "Other", "Other Alarming", "Other Things to Keep an Eye On",
+    "Announcement", "Supreme Court", "Disinformation", "Propaganda", "<b>x</b>", "constructor", "__proto__"]) {
+    assert.equal(reportingCategoryTag(k), "", String(k));
+  }
+});
+
+test("card top line shows the category tag after the Reporting chip", () => {
+  const html = buildReportingCardHtml({ ...E, category: "Resistance" }, "2026-12-03", hl, TODAY);
+  assert.match(html, /<span class="reporting-chips"><span class="tracker-chip reporting-chip">Reporting<\/span><span class="tracker-chip reporting-tag">Courts, States and Protest<\/span><\/span><\/div>/);
+  assert.doesNotMatch(buildReportingCardHtml({ ...E, category: "Uncategorized" }, "2026-12-03", hl, TODAY), /reporting-tag/);
+  assert.doesNotMatch(buildReportingCardHtml(E, "2026-12-03", hl, TODAY), /reporting-tag/);
+});
+
+test("category tags also read the site's canonical names (normalizeCategory output)", () => {
+  const want = {
+    "Human & Civil Rights": "Rights and Liberties",
+    "Government Services Disruption": "Cuts to Services",
+    "Media Suppression": "Pressure on Press and Speech",
+    "Imperial & Geopolitical": "Foreign Affairs and Military",
+    "Far-Right & Russian Influence": "Extremist and Russian Ties",
+    "Economic Downturn": "Economy and Prices",
+    "Weaponization of Institutions": "Targeting Opponents",
+    "Power Consolidation": "Expanding Presidential Power",
+    "Resistance": "Courts, States and Protest",
+    "Corruption": "Corruption",
+  };
+  for (const [k, v] of Object.entries(want)) assert.equal(reportingCategoryTag(k), v, k);
 });
