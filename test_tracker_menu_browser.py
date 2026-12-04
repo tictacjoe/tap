@@ -321,3 +321,33 @@ def test_select_database_tab_reporting_opens_its_card_view(browser, site_url):
     assert _btn_text(page) == page.evaluate("reportingOptionText()")
     assert errors == []
     page.context.close()
+
+
+def test_records_no_duplicates(browser, site_url):
+    """Records has no pill, feed tabs, tracker or status dropdown in cards
+    mode: the tracker menu and the six status buttons replace them."""
+    page, errors = _page(browser, site_url)
+    gone = ["#records-tab-row button", "#feed-tab-curated", "#feed-tab-reporting",
+            "#headlines-tracker-filter", "#headlines-status-filter"]
+    for sel in gone:
+        for i in range(page.locator(sel).count()):
+            assert not page.locator(sel).nth(i).is_visible(), sel
+    assert page.locator(".front-status-btn").count() == 6
+    assert page.locator(".front-status-btn").first.is_visible()
+
+    _pick(page, "tracker")
+    assert page.evaluate("[activeTracker, headlinesFeed]") == ["headlines", "reporting"]
+    assert page.locator("#headlines-view .entry-cardmode").count() == 0
+    assert page.locator("#headlines-view").inner_text().strip() != ""
+    # The status buttons stay: a tap on one returns to the TAP entries feed.
+    assert page.locator(".front-status-btn").count() == 6
+    for sel in gone:
+        for i in range(page.locator(sel).count()):
+            assert not page.locator(sel).nth(i).is_visible(), sel
+
+    _pick(page, "all")
+    assert page.evaluate("[activeTracker, headlinesFeed]") == ["headlines", "curated"]
+    assert page.locator("#headlines-view .entry-cardmode").count() > 0
+    assert page.locator(".front-status-btn").first.is_visible()
+    assert errors == []
+    page.context.close()

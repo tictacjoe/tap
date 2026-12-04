@@ -246,7 +246,8 @@ def test_responsible_line_links_to_page_and_back_restores_records(browser, site_
     page = _page(browser)
     _load(page, site_url)
     page.wait_for_selector("#headlines-view .entry-cardmode")
-    page.select_option("#headlines-tracker-filter", "dai")
+    page.click('#front-status .front-status-btn[data-stage="%s"]' % FRONT_STAGE)
+    page.wait_for_function("headlinesStatusFilter === %r" % FRONT_STAGE)
     page.wait_for_timeout(500)
     page.evaluate("""() => { window.__opens = 0; const o = openEntryCard;
       openEntryCard = c => { window.__opens++; return o(c); }; }""")
@@ -265,7 +266,7 @@ def test_responsible_line_links_to_page_and_back_restores_records(browser, site_
     page.go_back()
     page.wait_for_timeout(1000)
     assert page.evaluate("activeTracker") == "headlines"
-    assert page.input_value("#headlines-tracker-filter") == "dai"
+    assert page.evaluate("headlinesStatusFilter") == FRONT_STAGE
     assert abs(page.evaluate("window.scrollY") - y) <= 2
     assert "#who" not in page.url and page.url.startswith(site_url)
     page.context.close()
@@ -450,7 +451,8 @@ def _records_total(page):
 
 def test_front_page_order_on_phone(browser, site_url):
     page = _front(browser, site_url, viewport={"width": 390, "height": 844})
-    ys = page.evaluate("""['#global-search', '#front-who', '#front-status', '.records-feed-tabs']
+    page.wait_for_selector("#headlines-view .entry-cardmode")
+    ys = page.evaluate("""['#global-search', '#front-who', '#front-status', '#headlines-view .entry-cardmode']
       .map(s => document.querySelector(s).getBoundingClientRect().top)""")
     assert ys == sorted(ys) and len(set(ys)) == 4, ys
     assert page.get_attribute("#global-search", "placeholder") == "Search a person, agency or topic"
@@ -551,25 +553,25 @@ def test_status_button_sets_records_filter(browser, site_url):
 
 def test_status_button_from_reporting_feed_switches_to_curated(browser, site_url):
     page = _front(browser, site_url)
-    page.click("#feed-tab-reporting")
+    page.click("#tracker-menu-btn")
+    page.click('.tracker-menu-opt[data-value="tracker"]')
     page.wait_for_function("headlinesFeed === 'reporting'")
     page.click('#front-status .front-status-btn[data-stage="%s"]' % FRONT_STAGE)
     page.wait_for_function("headlinesFeed === 'curated' && headlinesStatusFilter === %r" % FRONT_STAGE)
-    assert page.locator("#feed-tab-curated").get_attribute("aria-selected") == "true"
+    assert page.get_attribute("#tracker-menu-btn", "data-value") == "all"
     assert page.input_value("#headlines-status-filter") == FRONT_STAGE
     page.context.close()
 
 
-def test_status_counts_follow_tracker_filter(browser, site_url):
+def test_status_counts_cover_all_curated_trackers(browser, site_url):
+    # Cards mode has no Records tracker filter (the tracker menu opens each
+    # tracker instead), so a status count spans every curated tracker.
     page = _front(browser, site_url)
-    before = _front_status_count(page, FRONT_STAGE)
-    page.select_option("#headlines-tracker-filter", "govservices")
-    page.wait_for_function("headlinesTrackerFilter === 'govservices'")
-    want = page.evaluate("""buildHeadlineItems().filter(i => i.tracker === 'govservices' &&
+    assert page.evaluate("headlinesTrackerFilter") == ""
+    want = page.evaluate("""buildHeadlineItems().filter(i => headlinesCuratedKeys().includes(i.tracker) &&
       extractFirstDate(i.date) >= 20250101 && i.statusStage === %r).length""" % FRONT_STAGE)
-    assert 0 < want < before
+    assert want > 0
     assert _front_status_count(page, FRONT_STAGE) == want
-    # The Who block does not follow the tracker filter.
     assert page.locator("#front-who .who-btn").count() == 8
     page.context.close()
 
@@ -604,7 +606,7 @@ def test_front_who_block_off_by_default(browser, site_url):
     page.wait_for_selector("#front-status .front-status-btn")
     assert not page.locator("#front-who").is_visible()
     assert page.evaluate("document.getElementById('front-who').innerHTML.trim()") == ""
-    ys = page.evaluate("""['#global-search', '#front-status', '.records-feed-tabs']
+    ys = page.evaluate("""['#global-search', '#front-status', '#headlines-view']
       .map(s => document.querySelector(s).getBoundingClientRect().top)""")
     assert ys == sorted(ys) and len(set(ys)) == 3, ys
     # No empty left rail on desktop: the grid is only for the Who rail.

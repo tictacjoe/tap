@@ -312,9 +312,11 @@ def test_records_tracker_sort_groups_trackers_a_to_z(browser, site_url):
 
 def test_records_status_filter_still_filters_cards(browser, site_url):
     page = _open_records(browser, site_url)
-    if not page.locator("#headlines-status-filter").is_visible():
+    # Cards mode drives the filter from the front status buttons.
+    btn = page.locator('#front-status .front-status-btn[data-stage="In court"]')
+    if btn.count() == 0:
         pytest.skip("status filter not live")
-    page.select_option("#headlines-status-filter", "In court")
+    btn.click()
     page.wait_for_timeout(500)
     lines = page.locator("#headlines-view .entry-cardmode .card-status").all_inner_texts()
     assert lines and all(t.replace("Status:", "").strip() == "In court" for t in lines)
@@ -349,7 +351,8 @@ def test_records_load_more_appends_cards(browser, site_url):
 
 def test_records_uncurated_feed_keeps_rows(browser, site_url):
     page = _open_records(browser, site_url)
-    page.click("#feed-tab-reporting")
+    page.click("#tracker-menu-btn")
+    page.click('.tracker-menu-opt[data-value="tracker"]')
     page.wait_for_timeout(2500)
     assert page.locator("#headlines-view .entry-cardmode").count() == 0
     assert page.locator("#headlines-view .card-sort-bar").count() == 0
