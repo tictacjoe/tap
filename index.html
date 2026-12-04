@@ -2909,6 +2909,9 @@ function flattenTrackerPosts(posts) {
         why_it_matters: entry.why_it_matters || "",
         source_name: entry.source_name || null,
         source_url: entry.source_url || null,
+        // All sources, so multi-source items show "+N" (spec 2026-12-04-reporting-uncategorized-design.md)
+        source_names: entry.source_names || null,
+        source_urls: entry.source_urls || null,
         post_title: post.title || "",
       });
     });
@@ -3753,6 +3756,18 @@ const REPORTING_CATEGORY_TAGS = new Map([
 function reportingCategoryTag(category) {
   return REPORTING_CATEGORY_TAGS.get(String(category || "").trim().toLowerCase()) || "";
 }
+
+/* Reporting filter dropdown label: the set-B tag name when there is one
+   (value unchanged), else the category itself (Propaganda...). Spec
+   2026-12-04-reporting-uncategorized-design.md item 3. */
+function reportingFilterLabel(value) {
+  return reportingCategoryTag(value) || value;
+}
+
+/* Categories removed from Reporting everywhere (browsing, search, global
+   search). "Uncategorized" is shown since 2026-12-04 (spec
+   2026-12-04-reporting-uncategorized-design.md item 1). */
+const REPORTING_EXCLUDED_CATEGORIES = new Set(["Announcement", "White Supremacist", "Other"]);
 
 function buildReportingCardHtml(entry, displayDate, hl, todayNum, isOwner) {
   const what = entry.what_happened || "";
@@ -9383,7 +9398,7 @@ function renderFilterOptions(cfg) {
     values = [...new Set(cfg.data.map(e => filterBaseValue(e[cfg.filterField])).filter(Boolean))].sort();
   }
   sel.innerHTML = '<option value="">all ' + pluralize(cfg.filterLabel) + '</option>' +
-    values.map(v => '<option value="' + escapeHtml(v) + '">' + escapeHtml(cfg.kind === "govservices" ? govservicesDomainLabel(v) : cfg.kind === "communitytopics" ? verdictLabel(v) : v) + '</option>').join("");
+    values.map(v => '<option value="' + escapeHtml(v) + '">' + escapeHtml(cfg.kind === "govservices" ? govservicesDomainLabel(v) : cfg.kind === "communitytopics" ? verdictLabel(v) : cfg.kind === "tracker" ? reportingFilterLabel(v) : v) + '</option>').join("");
   sel.value = filterValue;
 }
 
@@ -11679,8 +11694,8 @@ function ensureReporting() {
         // These categories are excluded entirely from Reporting -- not
         // just hidden from the filter dropdown, but removed from
         // browsing, search, and global search everywhere in the site.
-        const EXCLUDED_TRACKER_CATEGORIES = new Set(["Announcement", "White Supremacist", "Uncategorized", "Other"]);
-        TRACKERS.tracker.data = flattened.filter(e => !EXCLUDED_TRACKER_CATEGORIES.has(e.category));
+        // The set lives in the reporting-card region (REPORTING_EXCLUDED_CATEGORIES).
+        TRACKERS.tracker.data = flattened.filter(e => !REPORTING_EXCLUDED_CATEGORIES.has(e.category));
         reportingLoaded = true;
         return true;
       })
