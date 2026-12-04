@@ -2,7 +2,7 @@
 // cla_concern_ids.js <tap-data-root> [--unclassified]
 //
 // Prints a JSON array of Cabinet-Level (CLA) entry ids that the site shows as a
-// "concern" (not alleged as a legal violation). The "Possible Illegality" gate in
+// "concern" (not flagged as a possible legal violation). The "Possible Illegality" gate in
 // tap-data must never list such an entry, and the classifier lives only in
 // index.html, so this script borrows it from there.
 //

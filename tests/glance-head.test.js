@@ -146,7 +146,7 @@ test("Cabinet-Level: the concern caveat still renders in the glance line when it
     status_category: "Ongoing",
   };
   const html = api.buildGlanceHeadHtml(entry, cfgOn, { hl: hlPlain });
-  assert.ok(html.includes(">Violation/Concern Type:</span> Norms/Institutional Erosion <em>(no legal violation alleged)</em>"));
+  assert.ok(html.includes(">Violation/Concern Type:</span> Norms/Institutional Erosion <em>(not flagged as a possible legal violation)</em>"));
 });
 
 test("non-Cabinet-Level trackers don't get the Violation/Concern Type or Status Stage spans", () => {

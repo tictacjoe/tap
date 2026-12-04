@@ -5398,7 +5398,7 @@ function classifyOffenseCategory(raw) {
     // tests/cla-concern-classification.test.js). Appended last, so they only see
     // text every rule above missed. Each entry's own text alleges a violation --
     // a court finding, formal bar charges, a named statute it "would conflict
-    // with" -- so a concern type (shown as "no legal violation alleged")
+    // with" -- so a concern type (shown as "not flagged as a possible legal violation")
     // would contradict it. "held to violate" restores the Kennedy Center
     // entry's old label after its text was reworded.
     [/held to violate a federal court injunction/, "Federal Court Order Defiance"],
@@ -6682,7 +6682,7 @@ function buildEvidenceDrawerHtml(entry, cfg, hl, opts) {
 
 /* One card, not two: shows the real Violation Type when classifyOffenseCategory matched
    a statute/doctrine, else the Concern Type when classifyConcernType matched a pattern
-   (with the same "no legal violation alleged" caveat as before), else no card
+   (with the same "not flagged as a possible legal violation" caveat as before), else no card
    at all (2026-11-30; was a plain "Other/Unclassified" until then). Replaces the old always-shown "Violation Type" card
    plus a second "Accountability Concern Type" card that only appeared for concern matches --
    that pairing showed "Violation Type: Other/Unclassified" right next to the concern label,
@@ -7046,8 +7046,11 @@ function violationConcernValue(entry) {
 }
 
 // The concern caveat, one wording everywhere the site marks a concern (Joe
-// 2026-12-03: "legal" keeps it from reading as "nothing wrong here").
-const NO_LEGAL_VIOLATION = "no legal violation alleged";
+// 2026-12-03: "legal" keeps it from reading as "nothing wrong here"). Since
+// 2026-12-04 it describes TAP's own Possible Illegality screen, not anyone
+// else's claims: "no legal violation alleged" was false next to "Court ruled"
+// where plaintiffs alleged one, or a court found one TAP chose not to list.
+const NO_LEGAL_VIOLATION = "not flagged as a possible legal violation";
 const NO_LEGAL_VIOLATION_HTML = ' <em>(' + NO_LEGAL_VIOLATION + ')</em>';
 
 // Cards "At issue" line. short=true is the unopened card head, short=false

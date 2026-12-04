@@ -253,7 +253,7 @@ test("each of the 12 previously unmatched published entries gets its 2026-10-18 
 // (Kennedy Center reworded to "Held to Violate"; Pirro reworded to "were suspended") --
 // restored to the same labels they had. Entries whose own text alleges a violation
 // (a court finding, formal bar charges, a named statute it "would conflict with") get a
-// Violation Type, so the site never tags them "(no legal violation alleged)";
+// Violation Type, so the site never tags them "(not flagged as a possible legal violation)";
 // entries whose text disclaims one get a concern type.
 const EXPECTED_2026_10_31_VIOLATIONS = {
   "trump-kennedy-center-injunction-violation-2026": "Federal Court Order Defiance",

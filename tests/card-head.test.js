@@ -105,7 +105,7 @@ test("At issue: Cabinet-Level only, short form, between Harms and Status", () =>
   const order = ["<b>Harms:</b>", "<b>At issue:</b>", "<b>Status:</b>"].map(s => html.indexOf(s));
   assert.deepEqual(order, order.slice().sort((a, b) => a - b));
   const dash = { ...FULL, offense_category: "Other/Unclassified", concern_type: "Nepotism \u2014 hired a relative" };
-  assert.match(buildCardHeadHtml(dash, cla, "updated", hl, TODAY), /<b>At issue:<\/b> Nepotism <em>\(no legal violation alleged\)<\/em><\/div>/);
+  assert.match(buildCardHeadHtml(dash, cla, "updated", hl, TODAY), /<b>At issue:<\/b> Nepotism <em>\(not flagged as a possible legal violation\)<\/em><\/div>/);
   assert.doesNotMatch(buildCardHeadHtml(e, CFG, "updated", hl, TODAY), /At issue/);
   assert.doesNotMatch(buildCardHeadHtml(FULL, cla, "updated", hl, TODAY), /At issue/);
 });
@@ -132,7 +132,7 @@ test("At issue (all trackers): flagged laws, first plus +N more", () => {
 test("At issue (all trackers): drafted line with the caveat; law wins; empty list is unflagged", () => {
   const e = { ...FULL, at_issue: "Family conflict of interest" };
   assert.equal(issue(buildCardHeadHtml(e, CFG, "updated", hl, TODAY, { laws: {}, entries: {} })),
-    "<b>At issue:</b> Family conflict of interest <em>(no legal violation alleged)</em>");
+    "<b>At issue:</b> Family conflict of interest <em>(not flagged as a possible legal violation)</em>");
   assert.match(issue(buildCardHeadHtml(e, CFG, "updated", hl, TODAY, ILL)), /Possible legal violation/);
   assert.doesNotMatch(buildCardHeadHtml(e, CFG, "updated", hl, TODAY, ILL), /Family conflict/);
   assert.match(issue(buildCardHeadHtml(e, CFG, "updated", hl, TODAY, { laws: {}, entries: { g1: [] } })), /Family conflict/);
