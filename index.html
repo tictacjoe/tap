@@ -3635,6 +3635,69 @@ function cardDateLabel(entry, sortKey, todayNum) {
 }
 /* card-sorts:end */
 
+/* reporting-card:start */
+/* Reporting card (cards mode, Joe 2026-12-04; spec tap-data
+   docs/superpowers/specs/2026-12-04-reporting-cards-design.md). Top line
+   "date · source +N" with an outlined Reporting chip; the button holds the
+   first sentence in bold and the rest of the paragraph after it (CSS clamps
+   it to five lines); a hidden opened part has the full text, why it
+   matters, every source and the "Open full entry" jump. Pure: Node tests
+   run it. hl escapes (and search-highlights) text. */
+// First sentence: ends at . ! or ? followed by whitespace and a capital
+// letter or an opening quote, so "Don Jr.'s" and mid-sentence "U.S." don't
+// end it early. No break point: the whole text is the head.
+function splitFirstSentence(text) {
+  const t = String(text || "").trim();
+  const m = /^(.+?[.!?])\s+(?=[A-Z“"])/s.exec(t);
+  return m ? [m[1], t.slice(m[0].length)] : [t, ""];
+}
+
+function reportingSources(entry) {
+  const multi = Array.isArray(entry.source_names) && entry.source_names.length > 0;
+  const names = multi ? entry.source_names : (entry.source_name ? [entry.source_name] : []);
+  const urls = multi ? (entry.source_urls || []) : [entry.source_url];
+  return names.map((name, i) => ({ name, url: urls[i] || null }));
+}
+
+function reportingSourceLabel(entry) {
+  const s = reportingSources(entry || {});
+  return s.length ? s[0].name + (s.length > 1 ? " +" + (s.length - 1) : "") : "";
+}
+
+function reportingDateLabel(iso, todayNum) {
+  const d = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || "");
+  if (!d) return "";
+  const md = CARD_MONTHS[parseInt(d[2], 10) - 1] + " " + parseInt(d[3], 10);
+  return String(Math.floor(todayNum / 10000)) === d[1] ? md : md + ", " + d[1];
+}
+
+function buildReportingCardHtml(entry, displayDate, hl, todayNum) {
+  const what = entry.what_happened || "";
+  const override = entry.narrative_override && entry.narrative_override.headline;
+  const [head, rest] = override ? [override, what] : splitFirstSentence(what);
+  const top = [reportingDateLabel(displayDate, todayNum), reportingSourceLabel(entry)].filter(Boolean).join(" · ");
+  const sources = reportingSources(entry).map(s => s.url
+    ? '<a href="' + escapeHtml(s.url) + '" target="_blank" rel="noopener">' + escapeHtml(s.name) + '</a>'
+    : escapeHtml(s.name)).join(", ");
+  return '<div class="entry entry-cardmode reporting-card" data-tracker="tracker"' +
+      (entry.id ? ' data-entry-id="' + escapeHtml(entry.id) + '"' : '') + '>' +
+    '<div class="entry-head card-head">' +
+      '<div class="card-top"><span class="card-date">' + escapeHtml(top) + '</span>' +
+        '<span class="tracker-chip reporting-chip">Reporting</span></div>' +
+      '<button type="button" class="card-what reporting-what" aria-expanded="false"><b>' + hl(head) + '</b>' +
+        (rest ? ' ' + hl(rest) : '') + '</button>' +
+    '</div>' +
+    '<div class="reporting-open" hidden>' +
+      '<p>' + hl(what) + '</p>' +
+      (entry.why_it_matters ? '<p><b>Why it matters:</b> ' + hl(entry.why_it_matters) + '</p>' : '') +
+      (sources ? '<p class="reporting-sources"><b>Sources:</b> ' + sources + '</p>' : '') +
+      '<p class="reporting-unverified">Uncurated reporting: summarised from the daily newsletter; TAP has not checked it.</p>' +
+      '<button type="button" class="reporting-full-entry">Open full entry</button>' +
+    '</div>' +
+  '</div>';
+}
+/* reporting-card:end */
+
 /* Curated row list (2026-11-22): each curated tracker's adapter, used for
    the row's "sources" box (the same trail Records rows show). */
 const ROW_ADAPTERS = {

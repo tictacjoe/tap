@@ -1,0 +1,90 @@
+// Reporting card markup (cards mode, 2026-12-04; spec
+// tap-data docs/superpowers/specs/2026-12-04-reporting-cards-design.md):
+// top line "date · source", outlined Reporting chip, bold first sentence
+// then the rest of the paragraph (clamped by CSS), and a hidden opened part.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const source = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+
+function region(name) {
+  const a = `/* ${name}:start */`, b = `/* ${name}:end */`;
+  const s = source.indexOf(a), e = source.indexOf(b);
+  if (s === -1 || e === -1) throw new Error(`Markers for ${name} not found in index.html`);
+  return source.slice(s + a.length, e);
+}
+
+const { splitFirstSentence, reportingSourceLabel, reportingDateLabel, buildReportingCardHtml, escapeHtml } = (0, eval)(
+  ["escape-html", "card-sorts", "reporting-card"].map(region).join("\n") +
+  "\n({ splitFirstSentence, reportingSourceLabel, reportingDateLabel, buildReportingCardHtml, escapeHtml });"
+);
+
+const TODAY = 20261204;
+const hl = t => escapeHtml(t || "");
+const E = { id: "r1", date: "2026-12-03", what_happened: "A b. C d.", why_it_matters: null, source_name: "Axios", source_url: "https://a.x", source_names: null, source_urls: null };
+
+test("splitFirstSentence keeps abbreviations inside the first sentence", () => {
+  assert.deepEqual(splitFirstSentence("Loan to a startup backed by Don Jr.’s firm. The loan is big."),
+    ["Loan to a startup backed by Don Jr.’s firm.", "The loan is big."]);
+  assert.deepEqual(splitFirstSentence("Projects in the U.S. The Act would streamline."),
+    ["Projects in the U.S.", "The Act would streamline."]);
+  assert.deepEqual(splitFirstSentence("No break here"), ["No break here", ""]);
+  assert.deepEqual(splitFirstSentence("He said it. “Do not ignore this.”"), ["He said it.", "“Do not ignore this.”"]);
+  assert.deepEqual(splitFirstSentence(""), ["", ""]);
+});
+
+test("source label counts extras", () => {
+  assert.equal(reportingSourceLabel({ source_name: "Reuters", source_names: ["Reuters", "Politico", "WSJ"] }), "Reuters +2");
+  assert.equal(reportingSourceLabel({ source_name: "Axios", source_names: null }), "Axios");
+  assert.equal(reportingSourceLabel({}), "");
+});
+
+test("date label drops the year only for this year", () => {
+  assert.equal(reportingDateLabel("2026-12-03", TODAY), "Dec 3");
+  assert.equal(reportingDateLabel("2025-02-18", TODAY), "Feb 18, 2025");
+  assert.equal(reportingDateLabel("", TODAY), "");
+});
+
+test("card: top line, chip, bold head then rest, closed by default", () => {
+  const html = buildReportingCardHtml(E, "2026-12-03", hl, TODAY);
+  assert.match(html, /data-entry-id="r1"/);
+  assert.match(html, /class="card-date">Dec 3 · Axios</);
+  assert.match(html, /class="tracker-chip reporting-chip">Reporting</);
+  assert.match(html, /aria-expanded="false"><b>A b\.<\/b> C d\.<\/button>/);
+  assert.match(html, /class="reporting-open" hidden/);
+  assert.match(html, /Uncurated reporting: summarised from the daily newsletter; TAP has not checked it\./);
+  assert.match(html, /class="reporting-full-entry">Open full entry</);
+});
+
+test("no source: date alone, no stray separator", () => {
+  assert.match(buildReportingCardHtml({ ...E, source_name: null }, "2026-12-03", hl, TODAY), /class="card-date">Dec 3</);
+});
+
+test("one-sentence item: whole text bold, nothing after it", () => {
+  assert.match(buildReportingCardHtml({ ...E, what_happened: "Only one" }, "2026-12-03", hl, TODAY), /aria-expanded="false"><b>Only one<\/b><\/button>/);
+});
+
+test("override headline is bold, followed by the full text", () => {
+  const html = buildReportingCardHtml({ ...E, narrative_override: { headline: "Short head" } }, "2026-12-03", hl, TODAY);
+  assert.match(html, /<b>Short head<\/b> A b\. C d\./);
+});
+
+test("why it matters only when present; values are escaped", () => {
+  assert.doesNotMatch(buildReportingCardHtml({ ...E, why_it_matters: "" }, "2026-12-03", hl, TODAY), /Why it matters/);
+  const x = buildReportingCardHtml({ ...E, what_happened: "<i>x</i>. Yes", why_it_matters: "w" }, "2026-12-03", hl, TODAY);
+  assert.match(x, /&lt;i&gt;x&lt;\/i&gt;\./);
+  assert.match(x, /<b>Why it matters:<\/b> w/);
+});
+
+test("multi-source links all sources", () => {
+  const html = buildReportingCardHtml({ ...E, source_names: ["Axios", "CNN"], source_urls: ["https://a.x", "https://c.x"] }, "2026-12-03", hl, TODAY);
+  assert.match(html, /Dec 3 · Axios \+1/);
+  assert.match(html, /<a href="https:\/\/a\.x" target="_blank" rel="noopener">Axios<\/a>, <a href="https:\/\/c\.x"/);
+});
+
+test("a source with no URL is plain text", () => {
+  const html = buildReportingCardHtml({ ...E, source_url: null }, "2026-12-03", hl, TODAY);
+  assert.match(html, /<b>Sources:<\/b> Axios</);
+});
