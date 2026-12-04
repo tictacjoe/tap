@@ -3659,13 +3659,30 @@ function cardDateLabel(entry, sortKey, todayNum) {
    it to five lines); a hidden opened part has the full text, why it
    matters, every source and the "Open full entry" jump. Pure: Node tests
    run it. hl escapes (and search-highlights) text. */
-// First sentence: ends at . ! or ? followed by whitespace and a capital
-// letter or an opening quote, so "Don Jr.'s" and mid-sentence "U.S." don't
-// end it early. No break point: the whole text is the head.
+// First sentence: ends at . ! or ? (plus an optional closing quote or
+// bracket) followed by whitespace and a capital letter or an opening quote.
+// A period after a title (Rep., Sen., Jr., v.) never ends it; one after an
+// initial or initialism (G., U.S., D.C.) ends it only when a common
+// sentence opener follows ("...in the U.S. The Act..."), so "U.S. Attorney"
+// and "Elizabeth G. Oyer" stay whole (final review, 2026-12-04). No break
+// point: the whole text is the head.
+const SENTENCE_TITLE_ABBR = /\b(?:Mr|Mrs|Ms|Dr|Sen|Rep|Gov|Gen|Lt|Col|Sgt|Adm|Capt|Cmdr|Gens?|Reps|Sens|Jr|Sr|St|Ft|Mt|No|Inc|Corp|Co|Ltd|v|vs)\.$/;
+const SENTENCE_INITIAL = /(?:^|[\s(])(?:[A-Z]\.)+$/;
+const SENTENCE_OPENERS = /^(?:The|This|That|These|Those|It|Its|He|She|They|We|I|A|An|In|On|At|As|But|And|Meanwhile|However|Earlier|Last|Since|After|Before|While|When|There|His|Her|Their|Officials|According)\b/;
 function splitFirstSentence(text) {
   const t = String(text || "").trim();
-  const m = /^(.+?[.!?])\s+(?=[A-Z“"])/s.exec(t);
-  return m ? [m[1], t.slice(m[0].length)] : [t, ""];
+  const re = /([.!?])([”"’)]?)\s+(?=[A-Z“"])/g;
+  let m;
+  while ((m = re.exec(t))) {
+    const before = t.slice(0, m.index + 1);
+    const after = t.slice(re.lastIndex);
+    if (m[1] === "." && !m[2]) {
+      if (SENTENCE_TITLE_ABBR.test(before)) continue;
+      if (SENTENCE_INITIAL.test(before) && !SENTENCE_OPENERS.test(after)) continue;
+    }
+    return [t.slice(0, m.index + 1 + m[2].length), after];
+  }
+  return [t, ""];
 }
 
 function reportingSources(entry) {

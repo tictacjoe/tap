@@ -101,3 +101,20 @@ test("the opened part does not repeat the paragraph the head already shows", () 
   assert.doesNotMatch(open, /First part here/);
   assert.match(open, /^class="reporting-open" hidden><p><b>Why it matters:<\/b> w<\/p>/);
 });
+
+test("title and initial abbreviations do not end the headline (final review I1)", () => {
+  assert.deepEqual(splitFirstSentence("Rep. Jamie Raskin said it was illegal. Republicans disagreed."), ["Rep. Jamie Raskin said it was illegal.", "Republicans disagreed."]);
+  assert.deepEqual(splitFirstSentence("Acting U.S. Attorney Ed Martin opened a probe. Critics objected."), ["Acting U.S. Attorney Ed Martin opened a probe.", "Critics objected."]);
+  assert.deepEqual(splitFirstSentence("Judge Elizabeth G. Oyer ruled. Appeal next."), ["Judge Elizabeth G. Oyer ruled.", "Appeal next."]);
+  assert.deepEqual(splitFirstSentence("The D.C. Circuit sided with Trump v. Slaughter today. More."), ["The D.C. Circuit sided with Trump v. Slaughter today.", "More."]);
+});
+
+test("a sentence ending in a closing quote or bracket ends the headline (final review I2)", () => {
+  assert.deepEqual(splitFirstSentence("He called it a “site.” Leaders objected."), ["He called it a “site.”", "Leaders objected."]);
+  assert.deepEqual(splitFirstSentence("She said \"no.\" Then left."), ["She said \"no.\"", "Then left."]);
+  assert.deepEqual(splitFirstSentence("It passed (narrowly.) Next vote."), ["It passed (narrowly.)", "Next vote."]);
+});
+
+test("a middle initial before a surname is not a sentence end", () => {
+  assert.deepEqual(splitFirstSentence("Bills would rename Dulles for Donald J. Trump. Critics balked."), ["Bills would rename Dulles for Donald J. Trump.", "Critics balked."]);
+});
