@@ -9015,7 +9015,7 @@ function renderTabs() {
   // can't be chosen back to once a real database is picked.
   const placeholder = document.createElement("option");
   placeholder.value = "";
-  placeholder.textContent = "— choose a database —";
+  placeholder.textContent = CARDS_ON ? "— choose a tracker —" : "— choose a database —";
   placeholder.disabled = true;
   const reportingFeedOn = activeTracker === "headlines" && headlinesFeed === "reporting";
   placeholder.selected = !TRACKERS[activeTracker] && activeTracker !== HARMS_VIEW && activeTracker !== ILLEGALITY_VIEW && !reportingFeedOn;
@@ -10329,7 +10329,7 @@ function globalCountText(term, useRegex, useOneLiners, curatedN, claimN, repN) {
   }
   return (tapTotal === 0 && repN > 0
     ? repN + " in Reporting (uncurated) for \"" + term + "\""
-    : tapTotal + " result(s) across " + globalSearchDatabaseCount(TRACKERS) + " databases" +
+    : tapTotal + " result(s) across " + globalSearchDatabaseCount(TRACKERS) + (CARDS_ON ? " trackers" : " databases") +
       (repN ? ", plus " + repN + " in Reporting (uncurated)" : "") + " for \"" + term + "\"") + suffix;
 }
 
@@ -10357,7 +10357,9 @@ function appendReportingSearchGroup(container, reportingMatches, term) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "search-group-show-all";
-    btn.textContent = "Show all " + reportingMatches.length + " in the Reporting database";
+    btn.textContent = CARDS_ON
+      ? "Show all " + reportingMatches.length + " uncurated reports"
+      : "Show all " + reportingMatches.length + " in the Reporting database";
     btn.addEventListener("click", () => jumpToReportingSearch(term));
     more.appendChild(btn);
     section.appendChild(more);
@@ -11341,7 +11343,7 @@ function showLoadErrors(names) {
   banner.style.margin = "0 auto 1rem";
   banner.style.maxWidth = "880px";
   banner.style.textAlign = "left";
-  banner.textContent = "Could not load: " + names.join(", ") + ". Other databases are unaffected.";
+  banner.textContent = "Could not load: " + names.join(", ") + (CARDS_ON ? ". Other trackers are unaffected." : ". Other databases are unaffected.");
   document.querySelector("main").prepend(banner);
   console.warn("Data load errors:", names);
 }
@@ -11717,7 +11719,7 @@ const TapDemoTour = (() => {
       }
     },
     {
-      title: "Real-Time Cross-Database Search",
+      title: CARDS_ON ? "Real-Time Cross-Tracker Search" : "Real-Time Cross-Database Search",
       desc: "Instant query engine searches across Corporate Deregulation, Cabinet Accountability, Service Redirections, and Reporting simultaneously.",
       target: () => document.getElementById("search-mode-box"),
       action: async () => {
@@ -11750,7 +11752,7 @@ const TapDemoTour = (() => {
       }
     },
     {
-      title: "Filter & Sort Any Database",
+      title: CARDS_ON ? "Filter & Sort Any Tracker" : "Filter & Sort Any Database",
       desc: "Narrow results by domain, status, or category, then sort by biggest impact, most recent activity, or newest additions -- every tracker exposes its own relevant filters.",
       target: () => document.getElementById("tab-controls"),
       action: async () => {

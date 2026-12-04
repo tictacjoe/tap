@@ -442,3 +442,36 @@ def test_card_status_has_definition_title(browser, site_url):
     assert terms.first.inner_text().strip() == title.split(":")[0]
     assert errors == []
     page.context.close()
+
+
+# Page text with the entries' own data removed: curated entries and Reporting
+# posts are quoted content (one says "disaster database") and are not UI copy.
+UI_TEXT_JS = """() => {
+  const clone = document.body.cloneNode(true);
+  clone.querySelectorAll("script, style, noscript, .headline-row, .headline-entry, .entry, .entry-cardmode, .entry-card")
+    .forEach(e => e.remove());
+  return clone.innerText || clone.textContent;
+}"""
+
+
+def _ui_text(page):
+    # cloneNode drops layout, so innerText of a detached clone is textContent-like
+    return page.evaluate(UI_TEXT_JS).lower()
+
+
+def test_no_database_wording(browser, site_url):
+    """Cards mode says 'tracker', never 'database', in its own copy on Records,
+    on a tracker and in a search; the search line reads 'across N trackers'."""
+    page, errors = _page(browser, site_url)
+    assert "database" not in _ui_text(page)
+    _pick(page, "deregulation")
+    assert "database" not in _ui_text(page)
+    page.fill("#global-search", "EPA")
+    page.wait_for_function("reportingLoaded === true || reportingFailed === true", timeout=60000)
+    page.wait_for_timeout(800)
+    assert "database" not in _ui_text(page)
+    line = re.search(r"result\(s\) across[^\n]*", page.inner_text("body"))
+    assert line, "no search summary line"
+    assert re.search(r"across \d+ trackers", line.group(0))
+    assert errors == []
+    page.context.close()
