@@ -3659,8 +3659,9 @@ function cardDateLabel(entry, sortKey, todayNum) {
    docs/superpowers/specs/2026-12-04-reporting-cards-design.md). Top line
    "date · source +N" with an outlined Reporting chip; the button holds the
    first sentence in bold and the rest of the paragraph after it (CSS clamps
-   it to five lines); a hidden opened part has "What happened" (the full
-   text), the source links, Queue for triage and Copy link (opened view,
+   it to five lines); a hidden opened part has "More" (only the text after
+   the bold head; left out when there is none, spec
+   2026-12-04-reporting-more-tags-design.md), the source links, Queue for triage and Copy link (opened view,
    spec 2026-12-04-reporting-card-open-design.md). Pure: Node tests run it. hl escapes (and search-highlights) text. */
 // First sentence: ends at . ! or ? (plus an optional closing quote or
 // bracket) followed by whitespace and a capital letter or an opening quote.
@@ -3734,11 +3735,11 @@ function buildReportingCardHtml(entry, displayDate, hl, todayNum, isOwner) {
         (rest ? '<span class="reporting-rest"> ' + hl(rest) + '</span>' : '') + '</button>' +
     '</div>' +
     // Opened (Joe, 2026-12-04): CSS hides .reporting-rest so the head is
-    // just the bold first sentence, and the whole paragraph shows once, under
-    // "What happened". Why it matters, the "not checked" line and Open full
-    // entry were dropped.
+    // just the bold first sentence, and "More" holds only what follows it
+    // (the full text after an override headline); no rest, no More. Why it
+    // matters, the "not checked" line and Open full entry were dropped.
     '<div class="reporting-open" hidden>' +
-      '<div class="field-label">What happened</div><div class="field-value reporting-full-text">' + hl(what) + '</div>' +
+      (rest ? '<div class="field-label">More</div><div class="field-value reporting-full-text">' + hl(rest) + '</div>' : '') +
       (sources ? '<p class="reporting-sources"><b>' + (sourceList.length > 1 ? 'Sources' : 'Source') + ':</b> ' + sources + '</p>' : '') +
       (actions ? '<div class="reporting-actions">' + actions + '</div>' : '') +
     '</div>' +

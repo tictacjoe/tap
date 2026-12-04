@@ -58,11 +58,12 @@ test("card: top line, chip, bold head then rest, closed by default", () => {
   assert.doesNotMatch(html.slice(0, html.indexOf('class="reporting-open"')), /\btitle="/);
 });
 
-test("card: opened part has What happened, Source link, triage and copy link", () => {
+test("card: opened part has More, Source link, triage and copy link", () => {
   const html = buildReportingCardHtml(E, "2026-12-03", hl, TODAY, true);
   const open = html.slice(html.indexOf('class="reporting-open"'));
-  assert.match(open, /class="field-label">What happened</);
-  assert.match(open, /reporting-full-text">A b\. C d\.</);
+  assert.match(open, /class="field-label">More</);
+  assert.match(open, /reporting-full-text">C d\.</);
+  assert.doesNotMatch(open, /What happened/);
   assert.match(open, /<b>Source:<\/b> <a href="https:\/\/a\.x/);
   assert.match(open, />Queue for triage</);
   assert.match(open, /data-share-tracker="tracker" data-share-id="r1"/);
@@ -92,9 +93,9 @@ test("no source: no Source line", () => {
   assert.doesNotMatch(buildReportingCardHtml({ ...E, source_name: null }, "2026-12-03", hl, TODAY), /reporting-sources/);
 });
 
-test("what happened is escaped and passed through hl", () => {
-  const html = buildReportingCardHtml({ ...E, what_happened: "<i>x</i>. Yes" }, "2026-12-03", t => "[" + escapeHtml(t || "") + "]", TODAY);
-  assert.match(html, /reporting-full-text">\[&lt;i&gt;x&lt;\/i&gt;\. Yes\]</);
+test("More text is escaped and passed through hl", () => {
+  const html = buildReportingCardHtml({ ...E, what_happened: "First. Then <i>x</i> Yes" }, "2026-12-03", t => "[" + escapeHtml(t || "") + "]", TODAY);
+  assert.match(html, /reporting-full-text">\[Then &lt;i&gt;x&lt;\/i&gt; Yes\]</);
 });
 
 test("no source: date alone, no stray separator", () => {
@@ -127,11 +128,11 @@ test("a non-http source URL is not linked", () => {
   assert.match(html, /<b>Source:<\/b> Axios</);
 });
 
-test("the opened part starts with What happened, holding the whole paragraph once", () => {
+test("the opened part starts with More, holding only the rest", () => {
   const html = buildReportingCardHtml({ ...E, what_happened: "First part here. Second part there.", why_it_matters: "w" }, "2026-12-03", hl, TODAY);
   const open = html.slice(html.indexOf('class="reporting-open"'));
-  assert.match(open, /^class="reporting-open" hidden><div class="field-label">What happened<\/div><div class="field-value reporting-full-text">First part here\. Second part there\.<\/div>/);
-  assert.equal(open.split(">First part here").length, 2);
+  assert.match(open, /^class="reporting-open" hidden><div class="field-label">More<\/div><div class="field-value reporting-full-text">Second part there\.<\/div>/);
+  assert.doesNotMatch(open, />First part here/);
 });
 
 test("title and initial abbreviations do not end the headline (final review I1)", () => {
@@ -149,4 +150,19 @@ test("a sentence ending in a closing quote or bracket ends the headline (final r
 
 test("a middle initial before a surname is not a sentence end", () => {
   assert.deepEqual(splitFirstSentence("Bills would rename Dulles for Donald J. Trump. Critics balked."), ["Bills would rename Dulles for Donald J. Trump.", "Critics balked."]);
+});
+
+test("one-sentence item has no More section", () => {
+  const html = buildReportingCardHtml({ ...E, what_happened: "Only one." }, "2026-12-03", hl, TODAY, true);
+  const open = html.slice(html.indexOf('class="reporting-open"'));
+  assert.doesNotMatch(open, /field-label">More</);
+  assert.doesNotMatch(open, /reporting-full-text/);
+  assert.match(open, /reporting-sources/);
+  assert.match(open, /share-link-btn/);
+});
+
+test("override headline: More holds the full text", () => {
+  const html = buildReportingCardHtml({ ...E, narrative_override: { headline: "Short head" } }, "2026-12-03", hl, TODAY);
+  const open = html.slice(html.indexOf('class="reporting-open"'));
+  assert.match(open, /field-label">More<\/div><div class="field-value reporting-full-text">A b\. C d\.</);
 });
