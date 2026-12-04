@@ -8681,6 +8681,37 @@ function reportingOptionText() {
   return withLoadCount("Uncurated reporting", reportingLoaded ? TRACKERS.tracker.data.length : null, reportingFailed);
 }
 
+/* tracker-menu-items:start */
+// Choices for the cards-layout tracker menu (nav cleanup, 2026-12-03). Pure:
+// same order and labels as renderTabs()'s dropdown, plus a swatch colour per
+// choice. reportingText comes from reportingOptionText() so loading/failed
+// wording stays in one place.
+function trackerMenuItems(trackers, reportingText) {
+  const items = [{ value: ALL_TRACKERS_VIEW, label: "All trackers", swatch: null }];
+  const keys = visibleTrackerKeys(trackers);
+  keys.filter(k => k !== "tracker").forEach(k => items.push({
+    value: k,
+    label: trackers[k].label + " (" + trackers[k].data.length + ")",
+    swatch: "var(--trk-" + k + ")",
+  }));
+  items.push({ divider: true });
+  items.push({ value: HARMS_VIEW, label: "Harms (all trackers)", swatch: "var(--ink)" });
+  items.push({ value: ILLEGALITY_VIEW, label: "Possible illegality (all trackers)", swatch: "var(--ink)" });
+  if (keys.includes("tracker")) items.push({ value: "tracker", label: reportingText, swatch: "var(--ink-faint)" });
+  return items;
+}
+
+// Which choice is current: Records curated -> "all", Records reporting feed or
+// the Reporting tracker -> "tracker", a curated tracker -> its key, Harms or
+// Illegality -> the view constant, anything else (Who view etc.) -> null.
+function trackerMenuValue(activeTracker, headlinesFeed, trackers) {
+  if (activeTracker === "headlines") return headlinesFeed === "reporting" ? "tracker" : ALL_TRACKERS_VIEW;
+  if (activeTracker === HARMS_VIEW || activeTracker === ILLEGALITY_VIEW) return activeTracker;
+  if (activeTracker === "tracker") return "tracker";
+  return Object.prototype.hasOwnProperty.call(trackers, activeTracker) ? activeTracker : null;
+}
+/* tracker-menu-items:end */
+
 function renderTabs() {
   const select = document.getElementById("tabs");
   select.innerHTML = "";
