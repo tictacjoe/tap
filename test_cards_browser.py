@@ -93,8 +93,10 @@ def _bar_labels(page, sel="#entries"):
 # --- Task 4: sort row, tracker tabs -------------------------------------------
 
 def test_sort_bar_has_five_buttons_in_order(browser, site_url):
+    # Inside one tracker the Tracker pill is omitted (nav cleanup, 2026-12-04):
+    # four buttons here; mixed views keep all five.
     page = _open_tab(browser, site_url)
-    assert _bar_labels(page) == ["Started", "Updated ▼", "Status", "Tracker", "Who"]
+    assert _bar_labels(page) == ["Started", "Updated ▼", "Status", "Who"]
     page.context.close()
 
 

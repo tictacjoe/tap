@@ -375,3 +375,27 @@ def test_title_goes_home(browser, site_url):
     assert page.locator("#home-link").count() == 0
     assert errors == []
     page.context.close()
+
+
+def test_single_tracker_no_chip(browser, site_url):
+    """A tracker's own list has no tracker chip and no Tracker sort pill;
+    mixed views (All trackers, search results) keep both."""
+    page, errors = _page(browser, site_url)
+    _pick(page, "deregulation")
+    assert page.locator(".entry-cardmode").count() > 0
+    assert page.locator(".entry-cardmode .card-chip:visible").count() == 0
+    assert page.locator('.card-sort[data-sort="tracker"]:visible').count() == 0
+    assert page.locator('.card-sort[data-sort="updated"]').count() > 0
+    _pick(page, "all")
+    assert page.locator(".entry-cardmode .card-chip:visible").count() > 0
+    assert page.locator('.card-sort[data-sort="tracker"]:visible').count() > 0
+    # Tracker sort active in a mixed view falls back to the default on entering a tracker.
+    page.click('.card-sort[data-sort="tracker"]')
+    _pick(page, "deregulation")
+    assert page.evaluate("cardSort.key") == "updated"
+    _pick(page, "all")
+    page.fill("#global-search", "EPA")
+    page.wait_for_timeout(800)
+    assert page.locator(".entry-cardmode .card-chip:visible").count() > 0
+    assert errors == []
+    page.context.close()

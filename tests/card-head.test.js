@@ -147,3 +147,11 @@ test("At issue (all trackers): escaped, none without data, none for User Topics"
   const topics = { kind: "communitytopics", glanceEnabled: true, titleField: "title" };
   assert.doesNotMatch(buildCardHeadHtml(e, topics, "updated", hl, TODAY, ILL), /At issue/);
 });
+
+test("opts.hideChip drops the tracker chip; no opts keeps it", () => {
+  assert.match(buildCardHeadHtml(FULL, CFG, "updated", hl, TODAY), /card-chip/);
+  assert.match(buildCardHeadHtml(FULL, CFG, "updated", hl, TODAY, undefined, {}), /card-chip/);
+  const html = buildCardHeadHtml(FULL, CFG, "updated", hl, TODAY, undefined, { hideChip: true });
+  assert.doesNotMatch(html, /card-chip/);
+  assert.match(html, /class="card-what"/);
+});

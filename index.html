@@ -3813,7 +3813,7 @@ function statusKeyHtml() {
    .card-col-* spans are the desktop Started and Updated columns (CSS hides
    them on a phone, where .card-date carries the one date). hl escapes
    (and search-highlights) text. Pure: Node tests run it. */
-function buildCardHeadHtml(entry, cfg, sortKey, hl, todayNum, ill) {
+function buildCardHeadHtml(entry, cfg, sortKey, hl, todayNum, ill, opts) {
   const key = cfg.trackerKey || cfg.kind;
   const g = glanceActive(entry, cfg) ? entry.glance : null;
   const mark = (on, html) => on ? '<mark class="card-hl">' + html + '</mark>' : html;
@@ -3822,7 +3822,8 @@ function buildCardHeadHtml(entry, cfg, sortKey, hl, todayNum, ill) {
   const dateText = cardDateLabel(entry, sortKey === "started" ? "started" : "updated", todayNum);
   const startedText = cardDateLabel(entry, "started", todayNum).replace(/^Started /, "");
   const updatedText = cardDateLabel(entry, "updated", todayNum);
-  const chip = trackerChipHtml(key);
+  // opts.hideChip: inside a single tracker the chip says nothing (2026-12-04).
+  const chip = opts && opts.hideChip ? "" : trackerChipHtml(key);
   const resp = Array.isArray(entry.responsible)
     ? entry.responsible.map(r => r && r.display).filter(Boolean).join(", ") : "";
   const harm = g ? g.harm.who : "";
@@ -8160,7 +8161,7 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
     div.classList.add("entry-cardmode");
     // Tracker key on the card (as Records rows carry), for mixed lists and tests.
     div.dataset.tracker = cardTrackerKey;
-    div.innerHTML = buildCardHeadHtml(entry, cfg, cardSort.key, hl, todayDateNum(), ILLEGALITY_DATA) +
+    div.innerHTML = buildCardHeadHtml(entry, cfg, cardSort.key, hl, todayDateNum(), ILLEGALITY_DATA, { hideChip: !!cardOpts.hideChip }) +
       '<div class="entry-detail"></div>';
     detailArgs.set(div, {
       entry, cfg, term, useRegex, trackerKey: cardTrackerKey,
@@ -9348,16 +9349,24 @@ function renderGroupedEntries(entries, cfg, container, keyFn, sortGroups, cardOp
     groupEntries.forEach(entry => {
       // Curated trackers list rows inside groups too (2026-11-22).
       const opts = !ROW_ADAPTERS[cfg.trackerKey || cfg.kind] ? cardOpts
-        : { ...(cardOpts || {}), ...(CARDS_ON ? { card: true } : { row: true }) };
+        : { ...(cardOpts || {}), ...(CARDS_ON ? { card: true, hideChip: isSingleTrackerList() } : { row: true }) };
       body.appendChild(buildEntryCard(entry, cfg, null, null, searchTerm, false, opts));
     });
     container.appendChild(div);
   });
 }
 
+/* True inside one curated tracker's own list (not search results): there the
+   tracker chip and the Tracker sort say nothing. */
+function isSingleTrackerList() {
+  return !!TRACKERS[activeTracker] && document.getElementById("global-search").value.trim() === "";
+}
+
 function renderEntries() {
   dropCardFullscreen();
   const cfg = TRACKERS[activeTracker];
+  // Tracker sort has no pill inside one tracker: fall back to the default.
+  if (cardsOnFor(cfg) && isSingleTrackerList() && cardSort.key === "tracker") cardSort = { key: "updated", dir: "desc" };
   const container = document.getElementById("entries");
   const countEl = document.getElementById("count");
   updateStatusKey("status-key-tab", !!cfg.statusStageLive);
@@ -9512,9 +9521,9 @@ function renderEntries() {
 
   container.innerHTML = "";
   if (cardsOnFor(cfg)) {
-    container.appendChild(buildCardSortBar(renderEntries));
+    container.appendChild(buildCardSortBar(renderEntries, { omit: isSingleTrackerList() ? ["tracker"] : [] }));
     toRender.forEach(entry => {
-      container.appendChild(buildEntryCard(entry, cfg, "", null, searchTerm, false, { card: true }));
+      container.appendChild(buildEntryCard(entry, cfg, "", null, searchTerm, false, { card: true, hideChip: isSingleTrackerList() }));
     });
     return;
   }
@@ -9528,7 +9537,7 @@ function renderEntries() {
 /* Grouped views keep their groups under the card layout; the sort bar
    sits above them and orders the cards inside each group. */
 function prependCardSortBar(cfg, container) {
-  if (cardsOnFor(cfg)) container.prepend(buildCardSortBar(renderEntries));
+  if (cardsOnFor(cfg)) container.prepend(buildCardSortBar(renderEntries, { omit: isSingleTrackerList() ? ["tracker"] : [] }));
 }
 
 /* Card layout (?cards=1) applies to this tracker's list: curated trackers
@@ -9552,13 +9561,14 @@ function compareCards(a, b) {
    first direction. On desktop the bar shares the cards' grid, so the
    buttons are the column headers, with a non-sorting "Entry" label. */
 let lastCardSortBar = null;
-function buildCardSortBar(onChange) {
+function buildCardSortBar(onChange, opts) {
+  const omit = (opts && opts.omit) || [];
   const bar = document.createElement("div");
   lastCardSortBar = bar;
   bar.className = "card-sort-bar";
   bar.setAttribute("role", "group");
   bar.setAttribute("aria-label", "Sort entries");
-  bar.innerHTML = Object.keys(CARD_SORTS).map(key => {
+  bar.innerHTML = Object.keys(CARD_SORTS).filter(key => !omit.includes(key)).map(key => {
     const on = key === cardSort.key;
     const text = CARD_SORTS[key].label;
     const arrow = on ? (cardSort.dir === "desc" ? " ▼" : " ▲") : "";
