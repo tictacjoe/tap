@@ -399,3 +399,46 @@ def test_single_tracker_no_chip(browser, site_url):
     assert page.locator(".entry-cardmode .card-chip:visible").count() > 0
     assert errors == []
     page.context.close()
+
+
+def _check_key_folded(page, key_id):
+    """The key is hidden behind the toggle; the toggle opens and closes it
+    and keeps aria-expanded in sync."""
+    key = page.locator("#" + key_id)
+    toggle = page.locator(f'.status-key-toggle[aria-controls="{key_id}"]')
+    assert toggle.is_visible()
+    assert toggle.inner_text().strip() == "What do the statuses mean?"
+    assert toggle.get_attribute("aria-expanded") == "false"
+    assert not key.is_visible()
+    toggle.click()
+    assert key.is_visible()
+    assert toggle.get_attribute("aria-expanded") == "true"
+    toggle.click()
+    assert not key.is_visible()
+    assert toggle.get_attribute("aria-expanded") == "false"
+
+
+def test_status_key_folded(browser, site_url):
+    """Cards mode: the status key sits behind a link on Records and on a
+    tracker; one toggle per view, none left over after switching."""
+    page, errors = _page(browser, site_url)
+    _check_key_folded(page, "status-key-records")
+    assert page.locator(".status-key-toggle").count() == 1
+    _pick(page, "deregulation")
+    _check_key_folded(page, "status-key-tab")
+    assert page.locator(".status-key-toggle:visible").count() == 1
+    assert errors == []
+    page.context.close()
+
+
+def test_card_status_has_definition_title(browser, site_url):
+    """A card's Status text carries 'name: definition' as its title."""
+    page, errors = _page(browser, site_url)
+    _pick(page, "deregulation")
+    terms = page.locator(".entry-cardmode .card-status-term")
+    assert terms.count() > 0
+    title = terms.first.get_attribute("title")
+    assert re.match(r"^[^:]+: .+\.$", title)
+    assert terms.first.inner_text().strip() == title.split(":")[0]
+    assert errors == []
+    page.context.close()

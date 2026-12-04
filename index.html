@@ -1699,6 +1699,10 @@
   /* Status key above the result count (2026-11-20): plain text, tight. */
   .status-key { margin: 0 0 0.5rem; font-size: 0.72rem; line-height: 1.45; color: var(--ink-soft); }
   .status-key[hidden] { display: none; }
+  /* Cards mode: the link that folds the key (2026-12-04). */
+  .status-key-toggle { display: block; margin: 0 0 0.4rem; padding: 0; border: 0; background: none; font: inherit; font-size: 0.78rem; color: var(--ink-soft); text-decoration: underline; cursor: pointer; }
+  .status-key-toggle:hover { color: var(--ink); }
+  .card-status-term { cursor: help; }
   /* Plain text (Joe, 2026-11-20 rev 2): no symbols, no stage colors,
      "Name - meaning" in priority order. Spread over three columns, read
      across (Joe, 2026-12-02: "isn't so crowded on the left"); the label
@@ -3804,6 +3808,15 @@ function statusKeyHtml() {
 /* status-stage:end */
 
 /* card-head:start */
+/* Status text wrapped so hovering it shows "<name>: <definition>" from
+   STATUS_STAGES (the same definitions the status key uses). */
+function statusTermHtml(name, wrap) {
+  const info = statusStageInfo(name);
+  const text = escapeHtml(name);
+  return '<span class="card-status-term" title="' + escapeHtml(info.name + ": " + info.def) + '">' +
+    (wrap ? wrap(true, text) : text) + '</span>';
+}
+
 /* Card list item head (cards redesign phase 2, 2026-12-02; spec "Card").
    Top to bottom: date + tracker chip, headline (glance `what`, else the
    tracker's title field), then bold-labeled Who / Harms (glance
@@ -3842,7 +3855,7 @@ function buildCardHeadHtml(entry, cfg, sortKey, hl, todayNum, ill, opts) {
       line("card-resp", "Who", resp && mark(sortKey === "responsible", hl(resp))) +
       line("card-harm", "Harms", harm && hl(harm)) +
       line("card-issue", "At issue", atIssueHtml(entry, cfg, hl, true, ill)) +
-      line("card-status", "Status", status && mark(sortKey === "status", escapeHtml(status))) +
+      line("card-status", "Status", status && statusTermHtml(status, sortKey === "status" ? mark : null)) +
     '</div>';
 }
 /* card-head:end */
@@ -4168,6 +4181,33 @@ function effectiveFilterField(cfg) {
 function updateStatusKey(id, show) {
   const el = document.getElementById(id);
   if (!el) return;
+  if (CARDS_ON) {
+    // Cards mode: the key sits behind a "What do the statuses mean?" link
+    // just above it. Each view starts folded; the open state is not kept.
+    let toggle = el.previousElementSibling;
+    if (!toggle || !toggle.classList.contains("status-key-toggle")) toggle = null;
+    if (!show) {
+      if (toggle) toggle.remove();
+      el.hidden = true;
+      return;
+    }
+    if (!el.innerHTML) el.innerHTML = statusKeyHtml();
+    if (!toggle) {
+      toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "status-key-toggle";
+      toggle.textContent = "What do the statuses mean?";
+      toggle.setAttribute("aria-controls", id);
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.addEventListener("click", () => {
+        el.hidden = !el.hidden;
+        toggle.setAttribute("aria-expanded", String(!el.hidden));
+      });
+      el.before(toggle);
+      el.hidden = true;
+    }
+    return;
+  }
   el.hidden = !show;
   if (show && !el.innerHTML) el.innerHTML = statusKeyHtml();
 }

@@ -198,6 +198,7 @@ def test_desktop_card_is_the_phone_card(browser, site_url):
 @pytest.mark.parametrize("width", [901, 1440])
 def test_desktop_card_column_is_46rem_and_centered(browser, site_url, width):
     page = _open_tab(browser, site_url, viewport={"width": width, "height": 900})
+    page.click('.status-key-toggle[aria-controls="status-key-tab"]')  # the key is folded by default
     got = page.evaluate("""() => {
       const cap = """ + _CAP + """;
       const box = document.querySelector('#entries');
@@ -1185,6 +1186,7 @@ def test_broader_pattern_not_bold(browser, site_url):
 def test_phone_status_key_uses_full_names(browser, site_url):
     # F16: in cards mode the portrait-phone key names stages in full, like the cards.
     page = _phone_tab(browser, site_url)
+    page.click('.status-key-toggle[aria-controls="status-key-tab"]')  # the key is folded by default
     names = page.evaluate("""() => [...document.querySelectorAll('#status-key-tab .status-key-name')]
       .map(n => n.innerText.trim())""")
     assert names[:2] == ["Reversed or withdrawn", "Court ruled"], names

@@ -53,7 +53,7 @@ test("a full entry draws date, chip, headline and the three labeled lines in ord
   assert.deepEqual(order, order.slice().sort((a, b) => a - b));
   assert.match(html, /Nov 8/);
   assert.match(html, /Housed ~2,400 border-mission soldiers/);
-  assert.match(html, /<b>Status:<\/b>\s*(<mark class="card-hl">)?Finding issued/);
+  assert.match(html, /<b>Status:<\/b>\s*<span class="card-status-term" title="[^"]+">(<mark class="card-hl">)?Finding issued/);
   assert.match(html, /<b>Harms:<\/b>\s*About 2,400 border-mission soldiers/);
   assert.doesNotMatch(html, /status-pill/);
 });
@@ -154,4 +154,15 @@ test("opts.hideChip drops the tracker chip; no opts keeps it", () => {
   const html = buildCardHeadHtml(FULL, CFG, "updated", hl, TODAY, undefined, { hideChip: true });
   assert.doesNotMatch(html, /card-chip/);
   assert.match(html, /class="card-what"/);
+});
+
+test("the Status text is wrapped with its definition as a title", () => {
+  const html = buildCardHeadHtml({ ...FULL, status_stage: "In court" }, CFG, "updated", hl, TODAY);
+  assert.match(html, /<span class="card-status-term" title="In court: A lawsuit or appeal is pending\.">In court<\/span>/);
+});
+
+test("the status title survives the sort highlight and hideChip", () => {
+  const html = buildCardHeadHtml({ ...FULL, status_stage: "In court" }, CFG, "status", hl, TODAY, undefined, { hideChip: true });
+  assert.match(html, /<span class="card-status-term" title="In court: A lawsuit or appeal is pending\."><mark class="card-hl">In court<\/mark><\/span>/);
+  assert.doesNotMatch(html, /tracker-chip/);
 });
