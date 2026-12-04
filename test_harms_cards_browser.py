@@ -1,0 +1,116 @@
+"""Harms view as tracker-style cards (2026-12-03; spec tap-data/docs/
+superpowers/specs/2026-12-03-harms-illegality-cards-design.md). With
+?cards=1 each harm is a card (certainty tag + tracker chip, headline link,
+Harms line) in the 46rem desktop column; without it the one-line rows stay.
+Server/browser fixtures copied from test_cards_browser.py; skips without
+Playwright/Chromium."""
+
+import functools
+import http.server
+import pathlib
+import threading
+
+import pytest
+
+sync_api = pytest.importorskip("playwright.sync_api")
+
+SITE_DIR = pathlib.Path(__file__).parent
+
+# 46rem in px, plus a pixel of rounding slack (same as test_cards_browser.py).
+_CAP = "parseFloat(getComputedStyle(document.documentElement).fontSize) * 46 + 1"
+
+
+class _Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+@pytest.fixture(scope="module")
+def site_url():
+    handler = functools.partial(_Quiet, directory=str(SITE_DIR))
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_address[1]}"
+    server.shutdown()
+    server.server_close()
+
+
+@pytest.fixture(scope="module")
+def browser():
+    with sync_api.sync_playwright() as playwright:
+        try:
+            instance = playwright.chromium.launch()
+        except Exception as exc:
+            pytest.skip(f"Chromium not available for Playwright: {exc}")
+        yield instance
+        instance.close()
+
+
+def _harms(browser, site_url, query="?cards=1", **ctx):
+    """Open #harms; returns (page, errors) with page and console errors collected."""
+    context = browser.new_context(**(ctx or {"viewport": {"width": 1440, "height": 900}}))
+    page = context.new_page()
+    page.set_default_timeout(5000)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(site_url + "/index.html" + query + "#harms", wait_until="networkidle")
+    page.wait_for_timeout(1500)
+    return page, errors
+
+
+def test_harms_cards_under_flag(browser, site_url):
+    page, errors = _harms(browser, site_url)
+    assert page.locator(".harm-card").count() > 0
+    assert page.locator(".harm-row").count() == 0
+    got = page.evaluate("""() => {
+      const cap = """ + _CAP + """;
+      const box = document.querySelector('#entries');
+      const cs = getComputedStyle(box), r = box.getBoundingClientRect();
+      const mid = r.left + parseFloat(cs.paddingLeft) + (r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / 2;
+      const list = document.querySelector('#entries .harms-list').getBoundingClientRect();
+      return { cap, w: list.width, off: Math.abs(list.left + list.width / 2 - mid) };
+    }""")
+    assert got["w"] <= got["cap"], got
+    assert got["off"] <= 2, got
+    assert errors == []
+    page.context.close()
+
+
+def test_harms_rows_without_flag(browser, site_url):
+    page, errors = _harms(browser, site_url, query="")
+    assert page.locator(".harm-row").count() > 0
+    assert page.locator(".harm-card").count() == 0
+    page.context.close()
+
+
+def test_harm_card_headline_opens_entry(browser, site_url):
+    page, errors = _harms(browser, site_url)
+    link = page.locator(".harm-card .card-what").first
+    key, entry_id = link.get_attribute("data-tracker-key"), link.get_attribute("data-id")
+    link.click()
+    page.wait_for_timeout(800)
+    assert page.evaluate("activeTracker") == key
+    assert page.locator(".entry.open").count() >= 1
+    assert entry_id
+    assert errors == []
+    page.context.close()
+
+
+def test_harm_card_chip_opens_tracker(browser, site_url):
+    page, errors = _harms(browser, site_url)
+    chip = page.locator(".harm-card .card-chip-btn").first
+    key = chip.get_attribute("data-goto-tracker")
+    chip.click()
+    page.wait_for_timeout(800)
+    assert page.evaluate("activeTracker") == key
+    assert errors == []
+    page.context.close()
+
+
+def test_harms_cards_fit_phone(browser, site_url):
+    page, errors = _harms(browser, site_url, viewport={"width": 360, "height": 780},
+                          device_scale_factor=3, is_mobile=True, has_touch=True)
+    assert page.locator(".harm-card").count() > 0
+    assert page.evaluate("[innerWidth, document.documentElement.scrollWidth]") == [360, 360]
+    assert errors == []
+    page.context.close()

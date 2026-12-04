@@ -949,6 +949,18 @@
   .harm-entry-link:hover { text-decoration: underline; color: var(--brass); }
   .harm-what { color: var(--ink-soft); }
   button.harm-tracker { cursor: pointer; font-family: ui-monospace, monospace; }
+  /* Cards mode (?cards=1, 2026-12-03): Harms and Possible Illegality list
+     tracker-style cards (.view-card) built from the tracker card's parts
+     (.card-top, .card-what, .card-line). The chip is a button with no
+     button chrome; the headline is a link that reads as the card's title. */
+  .view-card { padding: 0.7rem 0.9rem; margin-bottom: 0.6rem; }
+  button.card-chip-btn { border: 0; background: none; padding: 0; font: inherit; line-height: 1; cursor: pointer; }
+  button.card-chip-btn .tracker-chip { font-size: 0.72rem; letter-spacing: 0.03em; text-transform: uppercase; }
+  a.card-what { display: block; text-decoration: none; overflow-wrap: anywhere; }
+  a.card-what:hover { text-decoration: underline; color: var(--brass); }
+  .view-card .card-line { overflow-wrap: anywhere; }
+  .harm-card.harm-line-averted .card-what { color: var(--ink-soft); font-weight: 600; }
+  .harm-card.harm-line-averted .card-line, .harm-card.harm-line-averted .card-line b { color: var(--ink-soft); }
   button.harm-tracker:hover { text-decoration: underline; }
   /* Possible Illegality view (2026-11-19; see the illegality-view script
      block). Controls reuse the .controls select/input look; rows are cards
@@ -2120,6 +2132,7 @@
     html.cards-mode #tab-controls,
     html.cards-mode #status-key-tab,
     html.cards-mode #count,
+    html.cards-mode #entries .harms-list,
     #entries .card-sort-bar,
     #entries .entry-cardmode {
       max-width: 46rem;
@@ -7075,7 +7088,7 @@ function collectHarms(trackers) {
 
 /* abbr: tracker key -> short code (phones); names: key -> medium tracker
    name (the tag's text on wider screens). Both passed in so this stays pure. */
-function buildHarmsListHtml(trackers, abbr, names) {
+function buildHarmsListHtml(trackers, abbr, names, cards = false) {
   const rows = collectHarms(trackers);
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const order = (a, b) =>
@@ -7110,6 +7123,23 @@ function buildHarmsListHtml(trackers, abbr, names) {
     encodeURIComponent(r.key) + '/' + encodeURIComponent(r.id) +
     '" class="harm-entry-link" data-tracker-key="' + escapeHtml(r.key) + '" data-id="' + escapeHtml(r.id) + '">' +
     escapeHtml(r.who) + '</a> <span class="harm-what">— ' + escapeHtml(r.what) + '</span></span></li>').join("") + '</ul>';
+  // Cards mode (?cards=1, 2026-12-03, spec 2026-12-03-harms-illegality-cards):
+  // one tracker-style card per harm -- certainty tag and tracker chip (a
+  // button that opens the tracker) on top, the headline (glance what) as the
+  // entry link, then a Harms line. Same hooks as the rows (.harm-tracker,
+  // .harm-entry-link), so the page's click-through binding is shared.
+  const cardsHtml = list => '<div class="harms-cards">' + list.slice().sort(order).map(r => {
+    const chip = trackerChipHtml(r.key);
+    return '<div class="entry curated-card view-card harm-card' + (r.certainty === "averted" ? ' harm-line-averted' : '') + '" style="--trk:var(--trk-' + escapeHtml(r.key) + ')">' +
+      '<div class="card-top"><span class="harm-cert harm-cert-' + r.certainty + '" title="' + escapeHtml(cap(HARM_CERTAINTY_KEY[r.certainty])) + '">' +
+      cap(r.certainty) + '</span>' +
+      (chip ? '<button type="button" class="harm-tracker card-chip-btn" data-goto-tracker="' + escapeHtml(r.key) + '" title="Open ' + escapeHtml(tagName(r.key)) + '">' + chip + '</button>' : '') +
+      '</div>' +
+      '<a href="#' + encodeURIComponent(r.key) + '/' + encodeURIComponent(r.id) +
+      '" class="harm-entry-link card-what" data-tracker-key="' + escapeHtml(r.key) + '" data-id="' + escapeHtml(r.id) + '">' + escapeHtml(r.what) + '</a>' +
+      '<div class="card-line card-harm"><b>Harms:</b> ' + escapeHtml(r.who) + '</div></div>';
+  }).join("") + '</div>';
+  const listHtml = cards ? cardsHtml : linesHtml;
   let html = '<section class="harms-list"><h2 class="harms-title">Harms</h2>' +
     '<p class="harms-total">' + harmed + " harm" + (harmed === 1 ? "" : "s") +
     (parts.length ? ": " + parts.join(", ") : "") +
@@ -7120,7 +7150,7 @@ function buildHarmsListHtml(trackers, abbr, names) {
     const inTier = rows.filter(r => r.tier === tier);
     if (!inTier.length) return;
     html += '<section class="harms-tier" data-tier="' + tier + '"><h3 class="harms-tier-label">' +
-      escapeHtml(HARM_TIER_LABELS[tier]) + ' (' + inTier.length + ')</h3>' + linesHtml(inTier) + '</section>';
+      escapeHtml(HARM_TIER_LABELS[tier]) + ' (' + inTier.length + ')</h3>' + listHtml(inTier) + '</section>';
   });
   const other = rows.filter(r => r.tier === null);
   if (other.length) {
@@ -7129,7 +7159,7 @@ function buildHarmsListHtml(trackers, abbr, names) {
       const inKind = other.filter(r => r.kind === kind);
       if (!inKind.length) return;
       html += '<div class="harms-kind" data-kind="' + kind + '"><h4 class="harms-kind-label">' +
-        escapeHtml(GLANCE_HARM_LABELS[kind]) + ' (' + inKind.length + ')</h4>' + linesHtml(inKind) + '</div>';
+        escapeHtml(GLANCE_HARM_LABELS[kind]) + ' (' + inKind.length + ')</h4>' + listHtml(inKind) + '</div>';
     });
     html += '</section>';
   }
@@ -10363,7 +10393,7 @@ function renderDispatch() {
     headlinesWrapEl.style.display = "none";
     countEl.style.display = "none";
     entriesEl.style.display = "";
-    entriesEl.innerHTML = buildHarmsListHtml(TRACKERS, HEADLINE_TRACKER_ABBR, HEADLINE_TRACKER_MEDIUM);
+    entriesEl.innerHTML = buildHarmsListHtml(TRACKERS, HEADLINE_TRACKER_ABBR, HEADLINE_TRACKER_MEDIUM, CARDS_ON);
     // Tracker tag buttons open that tracker's page; Back returns here at the
     // same scroll position (same history steps as a harm link, no entry id).
     entriesEl.querySelectorAll(".harm-tracker[data-goto-tracker]").forEach(btn => {

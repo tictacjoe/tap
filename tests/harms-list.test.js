@@ -23,6 +23,7 @@ const combined =
   extractFunction(source, "highlight-matches") + "\n" +
   extractFunction(source, "violation-concern-value") + "\n" +
   extractFunction(source, "glance-head") + "\n" +
+  extractFunction(source, "tracker-colors") + "\n" +
   extractFunction(source, "harms-list");
 const api = (0, eval)(`${combined}\n({ collectHarms, buildHarmsListHtml });`);
 
@@ -266,4 +267,39 @@ test("total with no averted has no averted clause", () => {
 test("harmsHashReplacement does nothing until the data has loaded", () => {
   assert.equal(hist.harmsHashReplacement("#harms", "headlines", null, "/tap/", false), null);
   assert.deepEqual(hist.harmsHashReplacement("#harms", "headlines", null, "/tap/", true), { state: null, url: "/tap/" });
+});
+
+// Cards mode (?cards=1, 2026-12-03, spec tap-data docs/superpowers/specs/
+// 2026-12-03-harms-illegality-cards-design.md): one tracker-style card per harm.
+test("cards mode renders one card per harm", () => {
+  const html = api.buildHarmsListHtml(trackersWith([entry("a", {}), entry("b", {})]), ABBR, null, true);
+  assert.equal(html.split('class="entry curated-card view-card harm-card').length - 1, 2);
+  assert(html.includes("<b>Harms:</b> Example detainees"));
+  assert(html.includes('class="harm-entry-link card-what"'));
+  assert(!html.includes("harms-lines"));
+  assert(!html.includes("harm-row-text"));
+});
+
+test("cards mode top row: certainty tag then chip", () => {
+  const html = api.buildHarmsListHtml({ govservices: { idField: "id", glanceEnabled: true, data: [entry("g", {})] } }, ABBR, null, true);
+  assert(html.indexOf("harm-cert-documented") !== -1);
+  assert(html.indexOf("harm-cert-documented") < html.indexOf('class="tracker-chip"'));
+  assert(html.includes('data-goto-tracker="govservices"'));
+});
+
+test("cards mode with no chip leaves the button out", () => {
+  const html = api.buildHarmsListHtml({ zzz: { idField: "id", glanceEnabled: true, data: [entry("z", {})] } }, ABBR, null, true);
+  assert(html.includes("harm-card"));
+  assert(!html.includes("card-chip-btn"));
+});
+
+test("cards mode marks averted cards", () => {
+  const html = api.buildHarmsListHtml(trackersWith([entry("a", { certainty: "averted" })]), ABBR, null, true);
+  assert.match(html, /class="entry curated-card view-card harm-card harm-line-averted"/);
+});
+
+test("default output unchanged without the cards flag", () => {
+  const t = trackersWith([entry("a", {}), entry("b", { certainty: "averted" })]);
+  assert.equal(api.buildHarmsListHtml(t, ABBR), api.buildHarmsListHtml(t, ABBR, undefined, false));
+  assert(api.buildHarmsListHtml(t, ABBR).includes("harms-lines"));
 });
