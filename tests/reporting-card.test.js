@@ -94,3 +94,10 @@ test("a non-http source URL is not linked", () => {
   assert.doesNotMatch(html, /javascript:/);
   assert.match(html, /<b>Sources:<\/b> Axios</);
 });
+
+test("the opened part does not repeat the paragraph the head already shows", () => {
+  const html = buildReportingCardHtml({ ...E, what_happened: "First part here. Second part there.", why_it_matters: "w" }, "2026-12-03", hl, TODAY);
+  const open = html.slice(html.indexOf('class="reporting-open"'));
+  assert.doesNotMatch(open, /First part here/);
+  assert.match(open, /^class="reporting-open" hidden><p><b>Why it matters:<\/b> w<\/p>/);
+});

@@ -3707,8 +3707,9 @@ function buildReportingCardHtml(entry, displayDate, hl, todayNum) {
       '<button type="button" class="card-what reporting-what" aria-expanded="false"><b>' + hl(head) + '</b>' +
         (rest ? ' ' + hl(rest) : '') + '</button>' +
     '</div>' +
+    // No repeat of the paragraph here: opening lifts the five-line cut, so
+    // the head already shows all of it (final check, 2026-12-04).
     '<div class="reporting-open" hidden>' +
-      '<p>' + hl(what) + '</p>' +
       (entry.why_it_matters ? '<p><b>Why it matters:</b> ' + hl(entry.why_it_matters) + '</p>' : '') +
       (sources ? '<p class="reporting-sources"><b>Sources:</b> ' + sources + '</p>' : '') +
       '<p class="reporting-unverified">Uncurated reporting: summarised from the daily newsletter; TAP has not checked it.</p>' +
