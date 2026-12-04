@@ -240,3 +240,9 @@ test("live tracker speaks Status stage from status_stage", () => {
   const gsrOff = texts(buildListenScript(gsr, daiCfg));
   assert.ok(!gsrOff.includes("Status stage"), gsrOff);
 });
+
+test("court outcome is spoken in place of the caveat on Court ruled", () => {
+  const script = buildListenScript(claEntry({ offense_category: "Other/Unclassified", concern_type: "Ethics concern",
+    status_stage: "Court ruled", court_outcome: "struck-rule" }), claCfg);
+  assert.match(script[0].text, /Violation or concern type: Ethics concern, a court struck down the protection\. Status stage:/);
+});

@@ -166,3 +166,22 @@ test("the status title survives the sort highlight and hideChip", () => {
   assert.match(html, /<span class="card-status-term" title="In court: A lawsuit or appeal is pending\."><mark class="card-hl">In court<\/mark><\/span>/);
   assert.doesNotMatch(html, /tracker-chip/);
 });
+
+// Court outcome (2026-12-04 spec): on a Court ruled card with no flagged law,
+// the court's outcome replaces the "not flagged" caveat.
+test("At issue: court_outcome replaces the caveat only on Court ruled, unflagged cards", () => {
+  const e = { ...FULL, at_issue: "Labor board left without a quorum", status_stage: "Court ruled", court_outcome: "upheld" };
+  const none = { laws: {}, entries: {} };
+  assert.equal(issue(buildCardHeadHtml(e, CFG, "updated", hl, TODAY, none)),
+    "<b>At issue:</b> Labor board left without a quorum <em>(courts let it stand)</em>");
+  for (const [v, phrase] of [["struck-rule", "a court struck down the protection"],
+    ["mixed", "courts split on whether it was legal"], ["rejected", "a court rejected the attempt"]]) {
+    assert.match(issue(buildCardHeadHtml({ ...e, court_outcome: v }, CFG, "updated", hl, TODAY, none)), new RegExp("<em>\\(" + phrase + "\\)</em>$"));
+  }
+  const generic = /<em>\(not flagged as a possible legal violation\)<\/em>$/;
+  assert.match(issue(buildCardHeadHtml({ ...e, status_stage: "In court" }, CFG, "updated", hl, TODAY, none)), generic);
+  assert.match(issue(buildCardHeadHtml({ ...e, court_outcome: "against" }, CFG, "updated", hl, TODAY, none)), generic);
+  const flagged = issue(buildCardHeadHtml(e, CFG, "updated", hl, TODAY, ILL));
+  assert.match(flagged, /Possible legal violation/);
+  assert.doesNotMatch(flagged, /<em>\(/);
+});

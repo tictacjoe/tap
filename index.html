@@ -7051,7 +7051,28 @@ function violationConcernValue(entry) {
 // else's claims: "no legal violation alleged" was false next to "Court ruled"
 // where plaintiffs alleged one, or a court found one TAP chose not to list.
 const NO_LEGAL_VIOLATION = "not flagged as a possible legal violation";
-const NO_LEGAL_VIOLATION_HTML = ' <em>(' + NO_LEGAL_VIOLATION + ')</em>';
+
+// Court outcome (2026-12-04 spec, docs/superpowers/specs/2026-12-04-court-
+// outcome-design.md in tap-data): on a Court ruled entry the generic caveat
+// left readers asking how a court got involved, so the entry's
+// `court_outcome` names what the court did instead. Any other stage, or an
+// unknown value, keeps the generic caveat. A court finding of unlawfulness
+// has no value: such an entry is listed in Possible Illegality instead.
+const COURT_OUTCOME_CAVEATS = {
+  "upheld": "courts let it stand",
+  "struck-rule": "a court struck down the protection",
+  "mixed": "courts split on whether it was legal",
+  "rejected": "a court rejected the attempt",
+};
+// Caveat text, no parentheses: the outcome phrase or NO_LEGAL_VIOLATION.
+function concernCaveatText(entry) {
+  const o = entry && entry.status_stage === "Court ruled" &&
+    Object.prototype.hasOwnProperty.call(COURT_OUTCOME_CAVEATS, entry.court_outcome) ? entry.court_outcome : null;
+  return o ? COURT_OUTCOME_CAVEATS[o] : NO_LEGAL_VIOLATION;
+}
+function concernCaveatHtml(entry) {
+  return ' <em>(' + concernCaveatText(entry) + ')</em>';
+}
 
 // Cards "At issue" line. short=true is the unopened card head, short=false
 // the opened top block; hl escapes text. ill is the Possible Illegality data
@@ -7069,7 +7090,7 @@ function atIssueHtml(entry, cfg, hl, short, ill) {
     const v = violationConcernValue(entry);
     if (!v.text) return "";
     const text = short ? v.text.split(/ -- | \u2014 /)[0] : v.text;
-    return hl(text) + (v.isConcern ? NO_LEGAL_VIOLATION_HTML : '');
+    return hl(text) + (v.isConcern ? concernCaveatHtml(entry) : '');
   }
   if (cfg.kind !== "deregulation" && cfg.kind !== "govservices") return "";
   const laws = (ill && ill.laws) || {};
@@ -7081,7 +7102,7 @@ function atIssueHtml(entry, cfg, hl, short, ill) {
       : names.map(n => hl(n)).join(' + '));
   }
   if (typeof entry.at_issue === "string" && entry.at_issue.trim()) {
-    return hl(entry.at_issue) + NO_LEGAL_VIOLATION_HTML;
+    return hl(entry.at_issue) + concernCaveatHtml(entry);
   }
   return "";
 }
@@ -7092,7 +7113,7 @@ function buildViolationConcernCardHtml(entry, hl, label) {
   const v = violationConcernValue(entry);
   // No type at all: no card, rather than an empty one (audit 5.1 follow-up, 2026-11-30).
   if (!v.text) return '';
-  const caveat = v.isConcern ? NO_LEGAL_VIOLATION_HTML : '';
+  const caveat = v.isConcern ? concernCaveatHtml(entry) : '';
   return '<div class="field-group entry-aside-card"><div class="field-label">' + (label || "Violation/Concern Type") + '</div><div class="field-value">' + hl(v.text) + caveat + '</div></div>';
 }
 
@@ -7102,7 +7123,7 @@ function violationConcernTipSuffix(entry, cfg) {
   if (!cfg || cfg.kind !== "prosecution") return "";
   const v = violationConcernValue(entry);
   if (!v.text) return "";
-  return " · Violation/Concern Type: " + v.text + (v.isConcern ? " (" + NO_LEGAL_VIOLATION + ")" : "");
+  return " · Violation/Concern Type: " + v.text + (v.isConcern ? " (" + concernCaveatText(entry) + ")" : "");
 }
 /* violation-concern-value:end */
 
@@ -7297,7 +7318,7 @@ function buildGlanceHeadHtml(entry, cfg, opts) {
   // specifically so this region can pull it in independently.
   const claExtraHtml = cfg.kind !== "prosecution" ? "" : (() => {
     const v = violationConcernValue(entry);
-    const caveat = v.isConcern ? NO_LEGAL_VIOLATION_HTML : '';
+    const caveat = v.isConcern ? concernCaveatHtml(entry) : '';
     return (v.text ? '<span class="glance-harm-item"><span class="glance-harm-label">Violation/Concern Type:</span> ' + hl(v.text) + caveat + '</span>' : '') +
       // Computed "Status Stage" text until the pill replaces it (spec 5.6).
       (cfg.statusStageLive ? '' : '<span class="glance-harm-item"><span class="glance-harm-label">Status Stage:</span> ' + hl(entry.status_category) + '</span>');
@@ -7964,7 +7985,7 @@ function buildListenScript(entry, cfg) {
   const isCla = cfg.kind === "prosecution";
   const glance = glanceActive(entry, cfg);
   const v = isCla ? violationConcernValue(entry) : null;
-  const vText = v && v.text ? say(v.text) + (v.isConcern ? ", " + NO_LEGAL_VIOLATION : "") : "";
+  const vText = v && v.text ? say(v.text) + (v.isConcern ? ", " + concernCaveatText(entry) : "") : "";
 
   // Quick listen, part 1: tracker, when it happened, then who did what.
   let intro = listenSentence(cfg.label);

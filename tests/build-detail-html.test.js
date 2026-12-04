@@ -2160,3 +2160,14 @@ test("cards mode: no Violation/Concern Type / At issue box; the opened top block
   assert.doesNotMatch(cards, /Violation\/Concern Type/);
   assert.match(buildDetailHtml(e, { kind: "prosecution" }, "", false, { row: true }), /Violation\/Concern Type/);
 });
+
+// Court outcome (2026-12-04 spec): a Cabinet-Level concern that is Court ruled
+// shows the outcome phrase in the detail card and the row tooltip.
+test("Cabinet-Level concern: court_outcome replaces the caveat on Court ruled", () => {
+  const entry = { offense_category: "Other/Unclassified", concern_type: "Press Freedom / Newsgathering Interference",
+    status_stage: "Court ruled", court_outcome: "struck-rule", status_category: "x", incident_summary: "x", status: "x" };
+  const html = buildDetailHtml(entry, { kind: "prosecution" });
+  assert(html.includes("Press Freedom / Newsgathering Interference <em>(a court struck down the protection)</em>"));
+  assert.equal(violationConcernTipSuffix(entry, { kind: "prosecution" }),
+    " · Violation/Concern Type: Press Freedom / Newsgathering Interference (a court struck down the protection)");
+});

@@ -926,3 +926,34 @@ def test_load_at_issue_checker_imports_the_working_repos_validator():
 def test_load_at_issue_checker_without_the_module_gives_none(tmp_path):
     (tmp_path / "tracker").mkdir()
     assert load_at_issue_checker(tmp_path) is None
+
+
+# --- court_outcome publish guard (court outcome spec, 2026-12-04) ---
+from publish import load_court_outcome_checker
+
+
+def test_publish_strips_a_bad_court_outcome(tmp_path, capsys):
+    source_dir = _one_entry_dir(tmp_path, {"id": "e", "court_outcome": "against"})
+    included, _ = publish_json_entries(source_dir, tmp_path / "out.json", excluded_ids=set(),
+                                       check_court_outcome=lambda v: ["bad value"])
+    assert included[0]["id"] == "e" and "court_outcome" not in included[0]
+    assert "WARNING: malformed court_outcome stripped from e: bad value" in capsys.readouterr().out
+
+
+def test_publish_keeps_a_valid_court_outcome(tmp_path):
+    source_dir = _one_entry_dir(tmp_path, {"id": "e", "court_outcome": "upheld"})
+    included, _ = publish_json_entries(source_dir, tmp_path / "out.json", excluded_ids=set(),
+                                       check_court_outcome=lambda v: [])
+    assert included[0]["court_outcome"] == "upheld"
+
+
+@pytest.mark.skipif(not (TAP_DATA / "tracker" / "validate_at_issue.py").exists(),
+                    reason="tap-data working repo not present")
+def test_load_court_outcome_checker_uses_the_working_validator():
+    check = load_court_outcome_checker(TAP_DATA)
+    assert check("upheld") == [] and check("against")
+
+
+def test_load_court_outcome_checker_without_the_module_gives_none(tmp_path):
+    (tmp_path / "tracker").mkdir()
+    assert load_court_outcome_checker(tmp_path) is None
