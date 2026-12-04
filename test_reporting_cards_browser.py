@@ -78,7 +78,8 @@ def test_card_opens_and_closes_in_place(browser, site_url):
     btn.click()
     assert btn.get_attribute("aria-expanded") == "true"
     assert card.locator(".reporting-open").is_visible()
-    assert "WHAT HAPPENED" in card.locator(".reporting-open").inner_text().upper()
+    # Label renamed "What happened" -> "More" (spec 2026-12-04-reporting-more-tags-design.md).
+    assert card.locator(".reporting-open").inner_text().upper().startswith("MORE")
     assert not card.locator(".reporting-rest").is_visible()
     assert btn.evaluate("b => getComputedStyle(b).webkitLineClamp") == "none"
     btn.click()
