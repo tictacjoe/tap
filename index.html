@@ -2137,6 +2137,11 @@
   /* Reporting card (cards mode, 2026-12-04): outlined slate chip (never a
      curated tracker color), bold first sentence then the rest in regular
      weight, clamped to five lines until the card is opened. */
+  /* Chip + category tag sit together at the right of the top line and wrap
+     under the date on narrow phones (2026-12-04, more-tags spec). */
+  .reporting-card .card-top { flex-wrap: wrap; row-gap: 0.25rem; }
+  .reporting-chips { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.35rem; margin-left: auto; }
+  .reporting-tag { background: transparent; color: var(--ink-soft); border: 1px solid var(--rule); font-size: 0.72rem; white-space: nowrap; }
   .reporting-chip { background: transparent; color: #6b7178; border: 1px solid #6b7178; font-family: ui-monospace, monospace; font-size: 0.72rem; letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap; }
   button.card-what.reporting-what {
     font-weight: 400; display: -webkit-box; -webkit-box-orient: vertical;
@@ -3712,12 +3717,50 @@ function reportingDateLabel(iso, todayNum) {
   return String(Math.floor(todayNum / 10000)) === d[1] ? md : md + ", " + d[1];
 }
 
+/* Category tag (Joe, 2026-12-04, spec 2026-12-04-reporting-more-tags-design.md):
+   the newsletter's category, renamed to a short plain-language tag (set B).
+   Strays fold into the nearest of the ten; no category, "Uncategorized",
+   catch-alls (Other..., Announcement, Supreme Court, Disinformation,
+   Propaganda) and any unknown label get no tag. Keys are lower-cased.
+   Cards are fed after ensureReporting() has run normalizeCategory(), so
+   the table also holds the canonical names ("Human & Civil Rights"...);
+   the raw labels stay so the lookup works on unnormalized data too. */
+const REPORTING_CATEGORY_TAGS = new Map([
+  ["human and civil rights abuses", "Rights and Liberties"],
+  ["human & civil rights", "Rights and Liberties"],
+  ["government services disruption", "Cuts to Services"],
+  ["media suppression", "Pressure on Press and Speech"],
+  ["imperial & geopolitical", "Foreign Affairs and Military"],
+  ["far-right & russian influence", "Extremist and Russian Ties"],
+  ["economic downturn", "Economy and Prices"],
+  ["government services disruption and collapse", "Cuts to Services"],
+  ["government collapse", "Cuts to Services"],
+  ["pentagon plans mass firings of civilian workforce", "Cuts to Services"],
+  ["weaponization of institutions", "Targeting Opponents"],
+  ["media suppression and authoritarian tactics", "Pressure on Press and Speech"],
+  ["corruption", "Corruption"],
+  ["power consolidation", "Expanding Presidential Power"],
+  ["imperial and geopolitical", "Foreign Affairs and Military"],
+  ["imperial", "Foreign Affairs and Military"],
+  ["imperial watch and geopolitical", "Foreign Affairs and Military"],
+  ["geopolitical chaos", "Foreign Affairs and Military"],
+  ["resistance", "Courts, States and Protest"],
+  ["resilience and resistance", "Courts, States and Protest"],
+  ["far-right and russian influence", "Extremist and Russian Ties"],
+  ["white supremacist", "Extremist and Russian Ties"],
+  ["trump economic downturn", "Economy and Prices"],
+]);
+function reportingCategoryTag(category) {
+  return REPORTING_CATEGORY_TAGS.get(String(category || "").trim().toLowerCase()) || "";
+}
+
 function buildReportingCardHtml(entry, displayDate, hl, todayNum, isOwner) {
   const what = entry.what_happened || "";
   const override = entry.narrative_override && entry.narrative_override.headline;
   const [head, rest] = override ? [override, what] : splitFirstSentence(what);
   const top = [reportingDateLabel(displayDate, todayNum), reportingSourceLabel(entry)].filter(Boolean).join(" · ");
   const sourceList = reportingSources(entry);
+  const tag = reportingCategoryTag(entry.category);
   const sources = sourceList.map(s => s.url
     ? '<a href="' + escapeHtml(s.url) + '" target="_blank" rel="noopener">' + escapeHtml(s.name) + '</a>'
     : escapeHtml(s.name)).join(", ");
@@ -3730,7 +3773,8 @@ function buildReportingCardHtml(entry, displayDate, hl, todayNum, isOwner) {
       (entry.id ? ' data-entry-id="' + escapeHtml(entry.id) + '"' : '') + '>' +
     '<div class="entry-head card-head">' +
       '<div class="card-top"><span class="card-date">' + escapeHtml(top) + '</span>' +
-        '<span class="tracker-chip reporting-chip">Reporting</span></div>' +
+        '<span class="reporting-chips"><span class="tracker-chip reporting-chip">Reporting</span>' +
+        (tag ? '<span class="tracker-chip reporting-tag">' + escapeHtml(tag) + '</span>' : '') + '</span></div>' +
       '<button type="button" class="card-what reporting-what" aria-expanded="false"><b>' + hl(head) + '</b>' +
         (rest ? '<span class="reporting-rest"> ' + hl(rest) + '</span>' : '') + '</button>' +
     '</div>' +
