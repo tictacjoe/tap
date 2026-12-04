@@ -16,6 +16,7 @@ function region(name) {
 
 // Stubs stand in for the page constants/helpers the region reads.
 const site = (0, eval)(
+  region("reporting-load-labels") + "\n" +
   'const visibleTrackerKeys = t => Object.keys(t).filter(k => !t[k].hidden);\n' +
   'const HARMS_VIEW = "harms", ILLEGALITY_VIEW = "illegality", ALL_TRACKERS_VIEW = "all";\n' +
   region("tracker-menu-items") +
@@ -57,4 +58,11 @@ test("current choice for a view", () => {
   assert.equal(trackerMenuValue("harms", "curated", t), "harms");
   assert.equal(trackerMenuValue("illegality", "curated", t), "illegality");
   assert.equal(trackerMenuValue("who", "curated", t), null);
+});
+
+test("a tracker whose file failed reads (unavailable), not (0)", () => {
+  const failed = { deregulation: { label: "Corporate Deregulation", data: [], loadFailed: true },
+    tracker: { label: "Reporting", data: [] } };
+  const by = Object.fromEntries(trackerMenuItems(failed, "RT").filter(i => i.value).map(i => [i.value, i]));
+  assert.equal(by.deregulation.label, "Corporate Deregulation (unavailable)");
 });

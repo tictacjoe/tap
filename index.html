@@ -4754,7 +4754,7 @@ function renderFrontStatus(items) {
 function setFrontStatus(stage) {
   if (headlinesFeed !== "curated") {
     setHeadlinesFeed("curated");
-    renderTrackerMenu(); // the menu button was reading Uncurated reporting
+    if (CARDS_ON) renderTrackerMenu(); // the menu button was reading Uncurated reporting
   }
   headlinesStatusFilter = headlinesStatusFilter === stage ? "" : stage;
   document.getElementById("headlines-status-filter").value = headlinesStatusFilter;
@@ -8842,7 +8842,8 @@ function trackerMenuItems(trackers, reportingText) {
   const keys = visibleTrackerKeys(trackers);
   keys.filter(k => k !== "tracker").forEach(k => items.push({
     value: k,
-    label: trackers[k].label + " (" + trackers[k].data.length + ")",
+    // A tracker whose file failed reads "(unavailable)", not "(0)".
+    label: withLoadCount(trackers[k].label, trackers[k].data.length, trackers[k].loadFailed),
     swatch: "var(--trk-" + k + ")",
   }));
   items.push({ divider: true });
@@ -8884,8 +8885,10 @@ function setTrackerChoice(value) {
 // reads "Choose a tracker" with nothing selected. Keyboard: Enter/Space or
 // Up/Down on the button open the list; in the list Up/Down move (the first
 // press lands on the current choice), Home/End jump, Enter/Space choose,
-// Escape closes back to the button. Focus leaving the menu (a click or tap
-// outside, Tab) closes it.
+// Escape closes back to the button. Focus leaving the menu (Tab) or a
+// pointerdown outside it (the module-level listener below, for iOS taps on
+// non-focusable content that don't blur) closes it.
+let closeTrackerMenu = null;
 function renderTrackerMenu() {
   const wrap = document.getElementById("tracker-menu");
   if (!wrap) return;
@@ -8932,7 +8935,9 @@ function renderTrackerMenu() {
     const li = document.createElement("li");
     if (it.divider) {
       li.className = "tracker-menu-divider";
-      li.setAttribute("role", "separator");
+      // role=separator is not an allowed listbox child; hide it from AT.
+      li.setAttribute("role", "presentation");
+      li.setAttribute("aria-hidden", "true");
       list.appendChild(li);
       return;
     }
@@ -8958,10 +8963,11 @@ function renderTrackerMenu() {
     list.setAttribute("aria-activedescendant", opts[i].id);
     opts[i].scrollIntoView({ block: "nearest" });
   };
+  // Opening lands on the current choice (none current: the first option).
   const open = () => {
     list.hidden = false;
     btn.setAttribute("aria-expanded", "true");
-    setActive(-1);
+    setActive(selectedIndex >= 0 ? selectedIndex : 0);
     list.focus({ preventScroll: true });
   };
   const close = (refocus) => {
@@ -8978,17 +8984,19 @@ function renderTrackerMenu() {
     const newBtn = document.getElementById("tracker-menu-btn");
     if (newBtn) newBtn.focus({ preventScroll: true });
   };
-  const step = (dir) => {
-    if (active < 0) setActive(selectedIndex >= 0 ? selectedIndex : dir > 0 ? 0 : opts.length - 1);
-    else setActive(Math.min(opts.length - 1, Math.max(0, active + dir)));
-  };
+  const step = (dir) => setActive(Math.min(opts.length - 1, Math.max(0, active + dir)));
+  closeTrackerMenu = () => { if (!list.hidden) close(false); };
 
+  // Safari doesn't focus a <button> on mousedown; its default action blurs
+  // the open list (focusout, relatedTarget null) and the click would then
+  // reopen it. Keeping focus on the list lets the click close it.
+  btn.addEventListener("mousedown", (e) => { if (!list.hidden) e.preventDefault(); });
   btn.addEventListener("click", () => (list.hidden ? open() : close(true)));
+  // Up/Down on the closed button open the list on the current choice.
   btn.addEventListener("keydown", (e) => {
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
     e.preventDefault();
-    open();
-    step(e.key === "ArrowDown" ? 1 : -1);
+    if (list.hidden) open();
   });
   list.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") step(e.key === "ArrowDown" ? 1 : -1);
@@ -9005,6 +9013,12 @@ function renderTrackerMenu() {
     if (!wrap.contains(e.relatedTarget)) close(false);
   });
 }
+// One listener for the page's life (the menu itself is redrawn often): a
+// pointerdown outside #tracker-menu closes an open list. Cards mode only.
+if (CARDS_ON) document.addEventListener("pointerdown", (e) => {
+  const wrap = document.getElementById("tracker-menu");
+  if (closeTrackerMenu && wrap && !wrap.contains(e.target)) closeTrackerMenu();
+});
 
 function renderTabs() {
   const select = document.getElementById("tabs");
@@ -10781,6 +10795,7 @@ function renderDispatch() {
     headlinesWrapEl.style.display = "none";
     countEl.style.display = "none";
     entriesEl.style.display = "";
+    if (CARDS_ON) updateStatusKey("status-key-tab", false); // no tracker statuses key here
     entriesEl.innerHTML = buildHarmsListHtml(TRACKERS, HEADLINE_TRACKER_ABBR, HEADLINE_TRACKER_MEDIUM, CARDS_ON);
     // Tracker tag buttons open that tracker's page; Back returns here at the
     // same scroll position (same history steps as a harm link, no entry id).
@@ -10817,6 +10832,7 @@ function renderDispatch() {
     headlinesWrapEl.style.display = "none";
     countEl.style.display = "none";
     entriesEl.style.display = "";
+    if (CARDS_ON) updateStatusKey("status-key-tab", false); // no tracker statuses key here
     renderIllegalityView();
     return;
   }
@@ -11251,8 +11267,7 @@ function startOver() {
   statusGroupOn = false;
   illegalityState = { label: "", status: "", tracker: "", law: "", sort: "status", dir: "asc", term: "" };
   illegalityOpen = new Set();
-  renderDispatch();
-  if (CARDS_ON) renderTrackerMenu(); // button reads "All trackers" again
+  renderDispatch(); // also redraws the tracker menu (renderTabs), reading "All trackers"
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 document.getElementById("start-over-btn").addEventListener("click", startOver);
@@ -11265,7 +11280,12 @@ if (CARDS_ON) {
   home.id = "home-link";
   home.href = "?cards=1";
   home.textContent = h1.textContent;
-  home.addEventListener("click", e => { e.preventDefault(); startOver(); });
+  home.addEventListener("click", e => {
+    // Modified or middle clicks open a new tab/window as usual.
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button) return;
+    e.preventDefault();
+    startOver();
+  });
   h1.textContent = "";
   h1.appendChild(home);
 }

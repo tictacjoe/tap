@@ -104,7 +104,7 @@ def test_menu_swatches(browser, site_url):
       const sw = o.querySelector('.tracker-menu-swatch');
       const prev = o.previousElementSibling;
       return { value: o.dataset.value, swatch: sw ? getComputedStyle(sw).backgroundColor : null,
-               prevDivider: !!prev && prev.matches('li.tracker-menu-divider[role="separator"]') };
+               prevDivider: !!prev && prev.matches('li.tracker-menu-divider[role="presentation"][aria-hidden="true"]') };
     })""")
     curated = page.evaluate("visibleTrackerKeys(TRACKERS).filter(k => k !== 'tracker')")
     ink = page.evaluate(_COLOR_OF, "var(--ink)")
@@ -165,7 +165,7 @@ def test_menu_keyboard(browser, site_url):
     page.keyboard.press("Enter")
     assert page.get_attribute("#tracker-menu-btn", "aria-expanded") == "true"
     assert page.locator("#tracker-menu-list").is_visible()
-    page.keyboard.press("ArrowDown")
+    assert page.get_attribute("#tracker-menu-list", "aria-activedescendant") == "tracker-menu-opt-all"
     page.keyboard.press("ArrowDown")
     page.keyboard.press("Enter")
     page.wait_for_timeout(400)
@@ -259,8 +259,11 @@ def test_reporting_loading_text(browser, site_url):
     assert not re.search(r"\(\d+\)", loading)
     # Open the list while Reporting arrives: the text updates in place.
     page.click("#tracker-menu-btn")
-    while not held:
+    for _ in range(100):  # ~10s
+        if held:
+            break
         page.wait_for_timeout(100)
+    assert held, "data/tracker.json was never requested within ~10s"
     while held:
         held.pop(0).continue_()
     page.wait_for_function("reportingLoaded === true", timeout=60000)
@@ -473,5 +476,135 @@ def test_no_database_wording(browser, site_url):
     line = re.search(r"result\(s\) across[^\n]*", page.inner_text("body"))
     assert line, "no search summary line"
     assert re.search(r"across \d+ trackers", line.group(0))
+    assert errors == []
+    page.context.close()
+
+
+def test_menu_open_activates_current(browser, site_url):
+    """Opening the list makes the current choice the active option (none
+    current, as on a Who page: the first option)."""
+    page, errors = _page(browser, site_url)
+    _pick(page, "deregulation")
+    page.click("#tracker-menu-btn")
+    assert page.get_attribute("#tracker-menu-list", "aria-activedescendant") == "tracker-menu-opt-deregulation"
+    assert page.locator(".tracker-menu-opt.active").get_attribute("data-value") == "deregulation"
+    page.keyboard.press("Escape")
+    # Down on the closed button opens without moving past the current choice.
+    page.focus("#tracker-menu-btn")
+    page.keyboard.press("ArrowDown")
+    assert page.get_attribute("#tracker-menu-list", "aria-activedescendant") == "tracker-menu-opt-deregulation"
+    page.keyboard.press("Escape")
+    page.context.close()
+
+    page, errors2 = _page(browser, site_url, hash_="#who/kristi-noem")
+    page.wait_for_selector("#entries .who-page h2.who-name", timeout=15000)
+    page.click("#tracker-menu-btn")
+    assert page.get_attribute("#tracker-menu-list", "aria-activedescendant") == "tracker-menu-opt-all"
+    assert errors == [] and errors2 == []
+    page.context.close()
+
+
+# Safari (macOS and iOS) does not focus a <button> on mousedown: its default
+# action only blurs whatever had focus, so focusout fires with relatedTarget
+# null before the click. This listener reproduces that default action in
+# Chromium, unless a handler already prevented it.
+_SAFARI_MOUSEDOWN = """() => document.addEventListener("mousedown", (e) => {
+  if (e.defaultPrevented) return;
+  e.preventDefault();             // no Chromium focus move to the button
+  if (document.activeElement) document.activeElement.blur();  // relatedTarget null
+})"""
+
+
+def test_menu_safari_click_on_open_button_closes(browser, site_url):
+    """I1: with the list open, a click on the button closes it even when the
+    browser blurs the list (relatedTarget null) during that click."""
+    page, errors = _page(browser, site_url)
+    page.evaluate(_SAFARI_MOUSEDOWN)
+    page.click("#tracker-menu-btn")
+    assert page.locator("#tracker-menu-list").is_visible()
+    page.click("#tracker-menu-btn")
+    page.wait_for_timeout(100)
+    assert not page.locator("#tracker-menu-list").is_visible()
+    assert page.get_attribute("#tracker-menu-btn", "aria-expanded") == "false"
+    # A plain blur with nothing else going on (Tab away) still closes it.
+    page.click("#tracker-menu-btn")
+    assert page.locator("#tracker-menu-list").is_visible()
+    page.evaluate("document.getElementById('tracker-menu-list').blur()")
+    assert not page.locator("#tracker-menu-list").is_visible()
+    assert errors == []
+    page.context.close()
+
+
+def test_menu_pointerdown_outside_closes(browser, site_url):
+    """I1: iOS may not blur on a tap on non-focusable content, so a
+    pointerdown outside the menu closes the list by itself; one inside
+    does not."""
+    page, errors = _page(browser, site_url)
+    page.click("#tracker-menu-btn")
+    assert page.locator("#tracker-menu-list").is_visible()
+    page.dispatch_event('.tracker-menu-opt[data-value="harms"]', "pointerdown")
+    assert page.locator("#tracker-menu-list").is_visible()
+    assert page.evaluate("document.activeElement.id") == "tracker-menu-list"
+    page.dispatch_event("header.masthead", "pointerdown")
+    assert not page.locator("#tracker-menu-list").is_visible()
+    assert page.get_attribute("#tracker-menu-btn", "aria-expanded") == "false"
+    assert page.evaluate("activeTracker") == "headlines"
+    # Still works after the menu has been redrawn by a pick.
+    _pick(page, "deregulation")
+    page.click("#tracker-menu-btn")
+    page.dispatch_event("header.masthead", "pointerdown")
+    assert not page.locator("#tracker-menu-list").is_visible()
+    assert errors == []
+    page.context.close()
+
+
+def test_status_key_gone_in_harms_and_illegality(browser, site_url):
+    """A tracker's status key link (and an opened key) does not follow the
+    visitor into Harms or Possible illegality."""
+    for view in ("harms", "illegality"):
+        page, errors = _page(browser, site_url)
+        _pick(page, "deregulation")
+        page.click('.status-key-toggle[aria-controls="status-key-tab"]')
+        assert page.locator("#status-key-tab").is_visible()
+        _pick(page, view)
+        assert page.locator(".status-key-toggle:visible").count() == 0, view
+        assert not page.locator("#status-key-tab").is_visible(), view
+        assert errors == []
+        page.context.close()
+
+
+def test_home_link_modified_click(browser, site_url):
+    """A Ctrl/Cmd/Shift/Alt or middle click on the TAP title is left to the
+    browser (new tab or window); a plain click goes home in place."""
+    page, errors = _page(browser, site_url)
+    _pick(page, "deregulation")
+    got = page.evaluate("""() => {
+      const out = [];
+      const spy = (e) => { out.push(e.defaultPrevented); e.preventDefault(); };
+      window.addEventListener("click", spy);
+      const a = document.getElementById("home-link");
+      for (const init of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }])
+        a.dispatchEvent(new MouseEvent("click", Object.assign({ bubbles: true, cancelable: true }, init)));
+      window.removeEventListener("click", spy);
+      return { prevented: out, view: activeTracker };
+    }""")
+    assert got == {"prevented": [False] * 5, "view": "deregulation"}, got
+    page.click("#home-link")
+    page.wait_for_timeout(300)
+    assert page.evaluate("activeTracker") == "headlines"
+    assert errors == []
+    page.context.close()
+
+
+def test_old_layout_front_status_no_menu(browser, site_url):
+    """Old layout: a status button tapped on the Reporting feed does not
+    draw the cards-only tracker menu."""
+    page, errors = _page(browser, site_url, query="")
+    page.evaluate("""() => { activeTracker = "headlines"; setHeadlinesFeed("reporting"); renderDispatch();
+      setFrontStatus(STATUS_STAGES[0].name); }""")
+    page.wait_for_timeout(200)
+    assert page.evaluate("headlinesFeed") == "curated"
+    assert not page.locator("#tracker-menu").is_visible()
+    assert page.locator("#tracker-menu-btn").count() == 0
     assert errors == []
     page.context.close()
