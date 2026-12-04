@@ -422,3 +422,9 @@ test("default results unchanged without the cards flag", () => {
   assert.equal(a, api.buildIllegalityResultsHtml(rows, c, {}, SORT, new Set(["g1"]), false));
   assert.ok(a.includes("ill-head"));
 });
+
+test("cards toggle names its entry for screen readers", () => {
+  const rows = rowsFor({ g2: [V("ica")] });
+  const html = api.buildIllegalityResultsHtml(rows, api.illegalityCounts(rows), {}, SORT, new Set(), true);
+  assert.match(html, /class="ill-toggle ill-toggle-card"[^>]*aria-label="Show laws for: Alpha"/);
+});

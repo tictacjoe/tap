@@ -425,3 +425,24 @@ def test_cards_mode_fits_phone(browser, site_url):
     assert page.locator(".ill-card").count() == 3
     assert page.evaluate("[window.innerWidth, document.documentElement.scrollWidth]") == [360, 360]
     assert errors == []
+
+
+# WCAG AA contrast (4.5:1) of a text element against the page paper.
+_CONTRAST = """(sel) => {
+  const lum = c => { const [r, g, b] = c.match(/\\d+/g).slice(0, 3).map(Number).map(v => {
+    v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const fg = lum(getComputedStyle(document.querySelector(sel)).color);
+  const bg = lum(getComputedStyle(document.querySelector('.ill-card')).backgroundColor);
+  return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+}"""
+
+
+def test_cards_mode_small_text_meets_contrast(browser, site_url):
+    two = json.loads(json.dumps(SMALL))
+    two["entries"][PROS["id"]].append(_violation("bribery", "Other Agency", "Second law."))
+    page, errors = _goto(browser, site_url, data=two, query=_CARDS)
+    _open_view(page)
+    assert page.evaluate(_CONTRAST, ".ill-more") >= 4.5
+    assert page.evaluate(_CONTRAST, ".ill-toggle-card") >= 4.5
+    assert errors == []

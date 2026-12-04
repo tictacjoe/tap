@@ -1062,11 +1062,12 @@
   .ill-view-cards .ill-sort-full { display: inline-flex; }
   .ill-row.ill-card { background: var(--paper); padding: 0.7rem 0.9rem; margin: 0 0 0.6rem; }
   .ill-card .ill-c-label { display: inline-flex; gap: 0.3rem; flex-wrap: wrap; }
-  .ill-more { color: var(--ink-faint); font-size: 0.85rem; }
+  .ill-more { color: var(--ink-soft); font-size: 0.85rem; }
   .ill-toggle.ill-toggle-card {
     width: auto; height: auto; margin-top: 0.35rem; padding: 0.2rem 0;
-    font-family: ui-monospace, monospace; font-size: 0.75rem; color: var(--brass);
+    font-family: ui-monospace, monospace; font-size: 0.75rem; color: var(--ink-soft);
   }
+  .ill-toggle.ill-toggle-card:hover { color: var(--brass); }
   .ill-card .ill-details { margin: 0.4rem 0 0; padding-top: 0.4rem; border-top: 1px solid var(--rule); }
   /* Certainty tag: small outlined label; its title explains the value. */
   .harm-cert {
@@ -7469,7 +7470,7 @@ function buildIllegalityResultsHtml(rows, counts, abbr, sort, open, cards = fals
       line("Law", c.law && '<span title="' + escapeHtml(c.lawTitle) + '">' + escapeHtml(c.law) + '</span>' + moreText(c.lawMore)) +
       line("Who", c.who && '<span title="' + escapeHtml(c.whoTitle) + '">' + escapeHtml(c.who) + '</span>' + moreText(c.whoMore)) +
       line("Status", r.status && escapeHtml(r.status)) +
-      '<button type="button" class="ill-toggle ill-toggle-card" aria-expanded="' + isOpen(r.id) + '" aria-controls="' + did + '">' +
+      '<button type="button" class="ill-toggle ill-toggle-card" aria-expanded="' + isOpen(r.id) + '" aria-controls="' + did + '" aria-label="Show laws for: ' + escapeHtml(r.what) + '">' +
       (isOpen(r.id) ? '\u25BE Hide laws' : '\u25B8 Show laws') + '</button>' +
       '<div class="ill-details" id="' + did + '"' + (isOpen(r.id) ? '' : ' hidden') + '>' + laws + '</div></li>';
   }).join("") + '</ul>';
