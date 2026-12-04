@@ -10512,7 +10512,13 @@ function appendReportingSearchGroup(container, reportingMatches, term) {
   items.forEach(i => { i.sortDate = headlineSortDate(i, todayNum); });
   items.sort((a, b) => extractFirstDate(b.sortDate) - extractFirstDate(a.sortDate));
   const spans = [];
+  // Cards mode: Reporting cards with the search words marked (2026-12-04).
+  const hl = text => highlightMatches(text || "", term, false);
   items.slice(0, SEARCH_REPORTING_CAP).forEach(item => {
+    if (CARDS_ON) {
+      section.appendChild(buildReportingCard(item, item.sortDate || item.date, hl));
+      return;
+    }
     const row = buildHeadlineRow(item, item.sortDate || item.date);
     spans.push(row.querySelector(".headline-row-text"));
     section.appendChild(row);

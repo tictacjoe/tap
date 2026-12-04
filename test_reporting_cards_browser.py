@@ -130,3 +130,38 @@ def test_old_layout_unchanged_without_cards(browser, site_url):
     assert page.locator("#headlines-view .headline-entry").count() > 0
     assert page.locator(".reporting-card").count() == 0
     page.close()
+
+
+def _search(browser, site_url, term, query="?cards=1"):
+    page = browser.new_page(viewport={"width": 1100, "height": 900})
+    page.goto(site_url + "/index.html" + query, wait_until="networkidle")
+    page.wait_for_timeout(800)
+    page.fill("#global-search", term)
+    page.wait_for_selector('#entries section.search-group[data-group="reporting"]', timeout=60000)
+    page.wait_for_timeout(500)
+    return page
+
+
+REPORTING_GROUP = '#entries section.search-group[data-group="reporting"]'
+
+
+def test_search_group_draws_reporting_cards(browser, site_url):
+    page = _search(browser, site_url, "Hadrian")
+    assert page.locator(REPORTING_GROUP + " .reporting-card").count() > 0
+    assert page.locator(REPORTING_GROUP + " .headline-entry").count() == 0
+    page.close()
+
+
+def test_search_terms_are_highlighted_in_reporting_cards(browser, site_url):
+    page = _search(browser, site_url, "Hadrian")
+    marks = page.locator(REPORTING_GROUP + " .reporting-what mark")
+    assert marks.count() > 0
+    assert "hadrian" in marks.first.inner_text().lower()
+    page.close()
+
+
+def test_search_group_old_layout_unchanged(browser, site_url):
+    page = _search(browser, site_url, "Hadrian", query="")
+    assert page.locator(REPORTING_GROUP + " .headline-entry").count() > 0
+    assert page.locator(REPORTING_GROUP + " .reporting-card").count() == 0
+    page.close()
