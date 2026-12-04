@@ -24,6 +24,8 @@ const combined =
   extractFunction(source, "violation-concern-value") + "\n" +
   extractFunction(source, "glance-head") + "\n" +
   extractFunction(source, "tracker-colors") + "\n" +
+  extractFunction(source, "status-stage") + "\n" +
+  extractFunction(source, "card-head") + "\n" +
   extractFunction(source, "harms-list");
 const api = (0, eval)(`${combined}\n({ collectHarms, buildHarmsListHtml });`);
 
@@ -61,7 +63,10 @@ test("collectHarms skips invalid glance, glanceEnabled false, hidden trackers, R
   const ids = api.collectHarms(trackers).map(r => r.id).sort();
   assert.deepEqual(ids, ["g1", "p1"]);
   const p1 = api.collectHarms(trackers).find(r => r.id === "p1");
-  assert.deepEqual(p1, { key: "prosecution", id: "p1", kind: "rights", certainty: "documented", who: "Example detainees", what: "Did an example thing", tier: null });
+  const { entry: e1, cfg: c1, ...plain } = p1;
+  assert.equal(e1.id, "p1");
+  assert.equal(c1, trackers.prosecution);
+  assert.deepEqual(plain, { key: "prosecution", id: "p1", kind: "rights", certainty: "documented", who: "Example detainees", what: "Did an example thing", tier: null });
 });
 
 // First-principle grouping (2026-11-19, spec tap-data
@@ -302,4 +307,36 @@ test("default output unchanged without the cards flag", () => {
   const t = trackersWith([entry("a", {}), entry("b", { certainty: "averted" })]);
   assert.equal(api.buildHarmsListHtml(t, ABBR), api.buildHarmsListHtml(t, ABBR, undefined, false));
   assert(api.buildHarmsListHtml(t, ABBR).includes("harms-lines"));
+});
+
+// Closed harm cards carry the tracker cards' lines too (Joe, 2026-12-04):
+// Who, Harms, At issue, Status, in that order, each omitted when empty.
+test("cards mode shows Who, Harms, At issue and Status in tracker-card order", () => {
+  const e = entry("g", {});
+  e.responsible = [{ display: "Kristi Noem" }, { display: "Tom Homan" }];
+  e.status_stage = "In court";
+  e.at_issue = "Detention conditions";
+  const html = api.buildHarmsListHtml({ govservices: { kind: "govservices", idField: "id", glanceEnabled: true, data: [e] } }, ABBR, null, true);
+  assert(html.includes('<div class="card-line card-resp"><b>Who:</b> Kristi Noem, Tom Homan</div>'));
+  assert(html.includes('<div class="card-line card-issue"><b>At issue:</b> Detention conditions <em>(no legal violation alleged)</em></div>'));
+  assert.match(html, /<div class="card-line card-status"><b>Status:<\/b> <span class="card-status-term" title="In court: [^"]+">In court<\/span><\/div>/);
+  const order = ["card-resp", "card-harm", "card-issue", "card-status"].map(c => html.indexOf(c));
+  assert(order.every(i => i !== -1));
+  assert.deepEqual(order, order.slice().sort((a, b) => a - b));
+});
+
+test("cards mode At issue uses the illegality data when passed", () => {
+  const e = entry("g", {});
+  e.at_issue = "Ignored when a law is flagged";
+  const ill = { laws: { apa: { name: "Administrative Procedure Act" }, ina: { name: "INA" } }, entries: { g: [{ law: "apa" }, { law: "ina" }] } };
+  const html = api.buildHarmsListHtml({ govservices: { kind: "govservices", idField: "id", glanceEnabled: true, data: [e] } }, ABBR, null, true, ill);
+  assert(html.includes("<b>At issue:</b> Possible legal violation: Administrative Procedure Act +1 more"));
+});
+
+test("cards mode leaves out empty Who, At issue and Status lines", () => {
+  const html = api.buildHarmsListHtml(trackersWith([entry("a", {})]), ABBR, null, true);
+  assert(!html.includes("card-resp"));
+  assert(!html.includes("card-issue"));
+  assert(!html.includes("card-status"));
+  assert(html.includes("<b>Harms:</b> Example detainees"));
 });

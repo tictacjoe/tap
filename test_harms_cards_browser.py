@@ -122,3 +122,28 @@ def test_averted_headline_is_not_bold(browser, site_url):
     weight = page.evaluate("getComputedStyle(document.querySelector('.harm-card.harm-line-averted .card-what')).fontWeight")
     assert weight == "400"
     page.context.close()
+
+
+def test_harm_cards_show_tracker_card_lines(browser, site_url):
+    # Closed harm cards carry Who / Harms / At issue / Status like tracker
+    # cards (Joe, 2026-12-04); on live data most cards have all four.
+    page, errors = _harms(browser, site_url)
+    got = page.evaluate("""() => {
+      const cards = [...document.querySelectorAll('.harm-card')];
+      const has = c => cards.filter(x => x.querySelector('.card-line.' + c)).length;
+      const ordered = cards.every(x => {
+        const ix = ['card-resp', 'card-harm', 'card-issue', 'card-status']
+          .map(c => { const el = x.querySelector('.' + c); return el ? [...x.children].indexOf(el) : null; })
+          .filter(i => i !== null);
+        return ix.every((v, i) => i === 0 || ix[i - 1] < v);
+      });
+      return { n: cards.length, resp: has('card-resp'), harm: has('card-harm'),
+               issue: has('card-issue'), status: has('card-status'), ordered };
+    }""")
+    assert got["harm"] == got["n"], got
+    assert got["resp"] > got["n"] * 0.8, got
+    assert got["issue"] > got["n"] * 0.5, got
+    assert got["status"] > got["n"] * 0.8, got
+    assert got["ordered"], got
+    assert errors == []
+    page.context.close()
