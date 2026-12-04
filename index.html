@@ -8934,7 +8934,17 @@ function renderTrackerMenu() {
   btn.setAttribute("aria-expanded", "false");
   btn.setAttribute("aria-controls", "tracker-menu-list");
   if (chosen && chosen.swatch) btn.appendChild(swatchEl(chosen.swatch));
-  btn.appendChild(labelEl(chosen ? chosen.label : "Choose a tracker"));
+  const btnLabel = labelEl(chosen ? chosen.label : "Choose a tracker");
+  btnLabel.id = "tracker-menu-current";
+  btn.appendChild(btnLabel);
+  // Visible heading (2026-12-04) telling visitors what the menu is for; it
+  // also names the button for screen readers ("Browse by tracker, All
+  // trackers"), with the current choice after it.
+  const title = document.createElement("h2");
+  title.id = "tracker-menu-title";
+  title.className = "front-title tracker-menu-title";
+  title.textContent = "Browse by tracker";
+  btn.setAttribute("aria-labelledby", "tracker-menu-title tracker-menu-current");
 
   const list = document.createElement("ul");
   list.id = "tracker-menu-list";
@@ -8965,7 +8975,7 @@ function renderTrackerMenu() {
     list.appendChild(li);
     opts.push(li);
   });
-  wrap.append(btn, list);
+  wrap.append(title, btn, list);
 
   let active = -1;
   const selectedIndex = opts.findIndex(o => o.dataset.value === current);
