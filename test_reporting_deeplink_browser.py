@@ -53,6 +53,18 @@ def _goto(browser, site_url, fragment):
     return page, errors
 
 
+def _goto_highlighted(browser, site_url, tracker, item):
+    """Open a deep link and wait for its card's highlight itself, not a fixed
+    sleep: the highlight lasts DEEP_LINK_HIGHLIGHT_MS (2.5s) from when the
+    card opens, and networkidle + 1.5s sometimes ran past it (flaky, 2026-12-04)."""
+    page = browser.new_context(viewport={"width": 1280, "height": 900}).new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(f"{site_url}/index.html#{tracker}/{item}")
+    page.wait_for_selector(f'.entry.deep-linked[data-entry-id="{item}"]', timeout=15000)
+    return page, errors
+
+
 def _ids(page):
     """(ids drawn on the Reporting tab's default list, every visible Reporting id oldest first)."""
     return page.evaluate("""() => [
@@ -73,10 +85,10 @@ def _hidden_category_id():
 def test_a_recent_reporting_link_opens_and_highlights_its_card(browser, site_url):
     page, errors = _goto(browser, site_url, "tracker/x")  # land on Reporting to learn a drawn id
     drawn, _ = _ids(page)
-    page, errors = _goto(browser, site_url, "tracker/" + drawn[0])
+    page, errors = _goto_highlighted(browser, site_url, "tracker", drawn[0])
     card = page.locator(f'.entry[data-entry-id="{drawn[0]}"]')
     assert card.count() == 1
-    assert "open" in card.get_attribute("class") and "deep-linked" in card.get_attribute("class")
+    assert "open" in card.get_attribute("class")
     assert page.locator(".deep-link-note").count() == 0
     assert errors == []
 
@@ -85,7 +97,7 @@ def test_an_old_reporting_item_past_the_render_cap_is_drawn_and_opened(browser, 
     page, _ = _goto(browser, site_url, "tracker/x")
     drawn, every = _ids(page)
     old = next(i for i in every if i not in set(drawn))  # the oldest undrawn item, from 2025
-    page, errors = _goto(browser, site_url, "tracker/" + old)
+    page, errors = _goto_highlighted(browser, site_url, "tracker", old)
     card = page.locator(f'.entry[data-entry-id="{old}"]')
     assert card.count() == 1
     assert "linked-item" in card.get_attribute("class") and "open" in card.get_attribute("class")
