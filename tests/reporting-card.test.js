@@ -17,7 +17,7 @@ function region(name) {
 }
 
 const { splitFirstSentence, reportingSourceLabel, reportingDateLabel, buildReportingCardHtml, escapeHtml } = (0, eval)(
-  ["escape-html", "card-sorts", "reporting-card"].map(region).join("\n") +
+  "const location = { href: \"https://example.org/\" };\n" + ["escape-html", "safe-href", "card-sorts", "reporting-card"].map(region).join("\n") +
   "\n({ splitFirstSentence, reportingSourceLabel, reportingDateLabel, buildReportingCardHtml, escapeHtml });"
 );
 
@@ -79,12 +79,18 @@ test("why it matters only when present; values are escaped", () => {
 });
 
 test("multi-source links all sources", () => {
-  const html = buildReportingCardHtml({ ...E, source_names: ["Axios", "CNN"], source_urls: ["https://a.x", "https://c.x"] }, "2026-12-03", hl, TODAY);
+  const html = buildReportingCardHtml({ ...E, source_names: ["Axios", "CNN"], source_urls: ["https://a.x/p", "https://c.x/q"] }, "2026-12-03", hl, TODAY);
   assert.match(html, /Dec 3 · Axios \+1/);
-  assert.match(html, /<a href="https:\/\/a\.x" target="_blank" rel="noopener">Axios<\/a>, <a href="https:\/\/c\.x"/);
+  assert.match(html, /<a href="https:\/\/a\.x\/p" target="_blank" rel="noopener">Axios<\/a>, <a href="https:\/\/c\.x\/q"/);
 });
 
 test("a source with no URL is plain text", () => {
   const html = buildReportingCardHtml({ ...E, source_url: null }, "2026-12-03", hl, TODAY);
+  assert.match(html, /<b>Sources:<\/b> Axios</);
+});
+
+test("a non-http source URL is not linked", () => {
+  const html = buildReportingCardHtml({ ...E, source_url: "javascript:alert(1)" }, "2026-12-03", hl, TODAY);
+  assert.doesNotMatch(html, /javascript:/);
   assert.match(html, /<b>Sources:<\/b> Axios</);
 });

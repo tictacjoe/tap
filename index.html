@@ -3656,7 +3656,11 @@ function reportingSources(entry) {
   const multi = Array.isArray(entry.source_names) && entry.source_names.length > 0;
   const names = multi ? entry.source_names : (entry.source_name ? [entry.source_name] : []);
   const urls = multi ? (entry.source_urls || []) : [entry.source_url];
-  return names.map((name, i) => ({ name, url: urls[i] || null }));
+  // Only http(s) URLs are linked (safeHref); anything else shows as plain text.
+  return names.map((name, i) => {
+    const href = urls[i] ? safeHref(urls[i]) : "#";
+    return { name, url: href === "#" ? null : href };
+  });
 }
 
 function reportingSourceLabel(entry) {
