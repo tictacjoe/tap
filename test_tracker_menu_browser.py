@@ -302,3 +302,22 @@ def test_old_layout_keeps_select(browser, site_url):
     assert page.locator("#tracker-menu-btn").count() == 0
     assert errors == []
     page.context.close()
+
+
+def test_select_database_tab_reporting_opens_its_card_view(browser, site_url):
+    """The demo tour's Reporting step calls selectDatabaseTab("tracker") and
+    then uses #count and #sort-order, so in cards mode it must land on the
+    Reporting tracker's card view (a menu pick opens the Records feed)."""
+    page, errors = _page(browser, site_url)
+    page.fill("#global-search", "EPA")
+    page.wait_for_timeout(400)
+    page.evaluate("selectDatabaseTab('tracker')")
+    page.wait_for_timeout(600)
+    assert page.input_value("#global-search") == ""
+    assert page.evaluate("activeTracker") == "tracker"
+    assert page.locator("#count").is_visible()
+    assert page.get_attribute("#tracker-menu-btn", "data-value") == "tracker"
+    assert page.get_attribute('.tracker-menu-opt[data-value="tracker"]', "aria-selected") == "true"
+    assert _btn_text(page) == page.evaluate("reportingOptionText()")
+    assert errors == []
+    page.context.close()

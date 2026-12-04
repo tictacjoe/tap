@@ -8760,7 +8760,11 @@ function showReportingFeed() {
 
 function selectDatabaseTab(key) {
   if (CARDS_ON) {
-    if (TRACKERS[key]) setTrackerChoice(key);
+    if (!TRACKERS[key]) return;
+    // Reporting opens its own card view here (the demo tour's Reporting step
+    // needs #count and #sort-order); a menu pick of it opens the Records feed.
+    if (key === "tracker") { clearGlobalSearchBox(); switchToTracker(key); }
+    else setTrackerChoice(key);
     return;
   }
   const select = document.getElementById("tabs");
@@ -8809,9 +8813,13 @@ function trackerMenuValue(activeTracker, headlinesFeed, trackers) {
 // What a pick in the tracker menu does (cards mode): the old dropdown's
 // change handler, plus emptying the global search box first so the picked
 // view shows instead of the search results (spec 2026-12-03).
-function setTrackerChoice(value) {
+function clearGlobalSearchBox() {
   const globalSearch = document.getElementById("global-search");
   if (globalSearch.value !== "") globalSearch.value = "";
+}
+
+function setTrackerChoice(value) {
+  clearGlobalSearchBox();
   if (value === ALL_TRACKERS_VIEW) showAllTrackers();
   else if (value === "tracker") showReportingFeed();
   else switchToTracker(value);
