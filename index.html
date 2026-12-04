@@ -2144,12 +2144,15 @@
   }
   .reporting-what b { font-weight: 700; }
   .reporting-card.reporting-opened .reporting-what { -webkit-line-clamp: unset; display: block; }
+  /* Opened: the head is just the bold first sentence; the whole paragraph
+     sits under "What happened" (2026-12-04). */
+  .reporting-card.reporting-opened .reporting-rest { display: none; }
   .reporting-open { padding: 0 0.9rem 0.8rem; }
-  .reporting-open > p:first-child { margin-top: 0; padding-top: 0.6rem; border-top: 1px solid var(--rule); }
+  .reporting-open > :first-child { margin-top: 0; padding-top: 0.6rem; border-top: 1px solid var(--rule); }
+  .reporting-full-text { font-size: 0.92rem; line-height: 1.45; margin-bottom: 0.5rem; overflow-wrap: anywhere; }
+  .reporting-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  .reporting-actions .update-request-row { margin: 0; }
   .reporting-open p { margin: 0 0 0.5rem; font-size: 0.92rem; line-height: 1.45; overflow-wrap: anywhere; }
-  .reporting-unverified { font-style: italic; color: var(--ink-soft); }
-  button.reporting-full-entry { font: inherit; font-size: 0.85rem; background: none; border: 1px solid var(--rule-strong); border-radius: 3px; padding: 0.35rem 0.7rem; cursor: pointer; color: var(--ink); }
-  button.reporting-full-entry:hover, button.reporting-full-entry:focus-visible { border-color: var(--brass); color: var(--brass); }
   mark.card-hl { background: var(--brass-light); color: inherit; padding: 0 0.15em; border-radius: 2px; }
 
   /* Opened entry in card mode (cards redesign phase 3): folded sections. */
@@ -4321,9 +4324,9 @@ function updateStatusKey(id, show) {
 }
 
 /* Reporting card element (cards mode, 2026-12-04): the pure
-   buildReportingCardHtml() plus open/close in place and the "Open full
-   entry" jump, which is the same jump a Reporting row's headline does
-   (Copy link and Triage-this live on that page). The raw item comes from a
+   buildReportingCardHtml() plus open/close in place and the wiring for the
+   opened part's Queue for triage and Copy link buttons (they replaced the
+   "Open full entry" jump the same day). The raw item comes from a
    by-id Map, rebuilt whenever TRACKERS.tracker.data is replaced. */
 let reportingByIdCache = { data: null, map: null };
 function reportingEntryById(id) {
@@ -4335,7 +4338,7 @@ function reportingEntryById(id) {
 function buildReportingCard(item, displayDate, hl) {
   const entry = (item.id && reportingEntryById(item.id)) || {};
   const tpl = document.createElement("template");
-  tpl.innerHTML = buildReportingCardHtml(entry, displayDate, hl || escapeHtml, todayDateNum());
+  tpl.innerHTML = buildReportingCardHtml(entry, displayDate, hl || escapeHtml, todayDateNum(), isOwnerDevice());
   const card = tpl.content.firstElementChild;
   const btn = card.querySelector(".reporting-what");
   const open = card.querySelector(".reporting-open");
@@ -4347,16 +4350,10 @@ function buildReportingCard(item, displayDate, hl) {
     btn.setAttribute("aria-expanded", String(opening));
     open.hidden = !opening;
   });
-  card.querySelector(".reporting-full-entry").addEventListener("click", () => {
-    history.replaceState(captureSearchOrRecordsPlace(true), "", location.href);
-    history.pushState({ type: "entry", tracker: "tracker", id: item.id || null }, "", location.href);
-    if (item.id) {
-      goToTrackerHome("tracker");
-      openCardById(item.id);
-    } else {
-      selectDatabaseTab("tracker");
-    }
-  });
+  // Queue for triage and Copy link sit in the opened part, outside
+  // .card-head, so their clicks never toggle the card.
+  wireTriageButtons(card);
+  wireShareLinkButtons(card);
   return card;
 }
 
