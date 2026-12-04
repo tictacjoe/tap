@@ -446,3 +446,15 @@ def test_cards_mode_small_text_meets_contrast(browser, site_url):
     assert page.evaluate(_CONTRAST, ".ill-more") >= 4.5
     assert page.evaluate(_CONTRAST, ".ill-toggle-card") >= 4.5
     assert errors == []
+
+
+def test_cards_mode_hover_keeps_border(browser, site_url):
+    # Like Harms and tracker cards: hovering a card leaves its outline alone.
+    page, errors = _goto(browser, site_url, query=_CARDS)
+    _open_view(page)
+    card = page.locator(".ill-card").first
+    before = card.evaluate("c => getComputedStyle(c).borderTopColor")
+    card.locator(".card-line").first.hover()
+    page.wait_for_timeout(100)
+    assert card.evaluate("c => getComputedStyle(c).borderTopColor") == before
+    assert errors == []

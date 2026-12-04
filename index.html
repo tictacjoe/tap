@@ -959,7 +959,7 @@
   a.card-what { display: block; text-decoration: none; overflow-wrap: anywhere; }
   a.card-what:hover { text-decoration: underline; color: var(--brass); }
   .view-card .card-line { overflow-wrap: anywhere; }
-  .harm-card.harm-line-averted .card-what { color: var(--ink-soft); font-weight: 600; }
+  .harm-card.harm-line-averted .card-what { color: var(--ink-soft); font-weight: 400; }
   .harm-card.harm-line-averted .card-line, .harm-card.harm-line-averted .card-line b { color: var(--ink-soft); }
   button.harm-tracker:hover { text-decoration: underline; }
   /* Possible Illegality view (2026-11-19; see the illegality-view script
@@ -1061,6 +1061,8 @@
   .ill-view-cards .ill-sort-more { display: none; }
   .ill-view-cards .ill-sort-full { display: inline-flex; }
   .ill-row.ill-card { background: var(--paper); padding: 0.7rem 0.9rem; margin: 0 0 0.6rem; }
+  /* No brass outline on hover (the rows had one): tracker and Harms cards don't. */
+  .ill-row.ill-card:hover { border-color: var(--rule-strong); border-left-color: var(--trk, var(--rule-strong)); }
   .ill-card .ill-c-label { display: inline-flex; gap: 0.3rem; flex-wrap: wrap; }
   .ill-more { color: var(--ink-soft); font-size: 0.85rem; }
   .ill-toggle.ill-toggle-card {

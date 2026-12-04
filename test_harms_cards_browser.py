@@ -114,3 +114,11 @@ def test_harms_cards_fit_phone(browser, site_url):
     assert page.evaluate("[innerWidth, document.documentElement.scrollWidth]") == [360, 360]
     assert errors == []
     page.context.close()
+
+
+def test_averted_headline_is_not_bold(browser, site_url):
+    # Georgia has no 600 face, so 600 renders Bold; averted reads at 400.
+    page, errors = _harms(browser, site_url)
+    weight = page.evaluate("getComputedStyle(document.querySelector('.harm-card.harm-line-averted .card-what')).fontWeight")
+    assert weight == "400"
+    page.context.close()
