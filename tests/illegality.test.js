@@ -12,7 +12,7 @@ function extractFunction(source, name) {
 }
 
 const source = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-const combined = ["escape-html", "highlight-matches", "matches-term", "visible-tracker-keys", "harms-list", "illegality-view"]
+const combined = ["escape-html", "highlight-matches", "matches-term", "visible-tracker-keys", "tracker-colors", "harms-list", "illegality-view"]
   .map(n => extractFunction(source, n)).join("\n");
 const api = (0, eval)(`${combined}
 ({ buildIllegalityRows, actionSortDate, sortIllegalityRows, filterIllegalityRows, illegalityCounts,
@@ -359,4 +359,66 @@ test("minor 7: active header says its direction to screen readers", () => {
   html = api.buildIllegalityResultsHtml(rows, api.illegalityCounts(rows), {}, { key: "law", dir: "asc" });
   assert.match(html, /aria-label="Law, sorted ascending"/);
   assert.ok(!/data-sort="who"[^>]*aria-label/.test(html));
+});
+
+// Cards mode (?cards=1, 2026-12-03, spec tap-data docs/superpowers/specs/
+// 2026-12-03-harms-illegality-cards-design.md): one tracker-style card per entry.
+const SORT = { key: "status", dir: "asc" };
+const cardOf = (html, id) => {
+  const a = html.indexOf('aria-controls="ill-d-' + id + '"');
+  return html.slice(html.lastIndexOf("<li", a), html.indexOf("</li>", a));
+};
+
+test("cards results: one card per row, no column header", () => {
+  const rows = rowsFor({ g1: [V("bribery")], g2: [V("ica")], d1: [V("apa")] });
+  const html = api.buildIllegalityResultsHtml(rows, api.illegalityCounts(rows), { govservices: "GSR" }, SORT, new Set(), true);
+  assert.equal(html.split('<li class="ill-row entry curated-card view-card ill-card"').length - 1, 3);
+  assert.ok(!html.includes("ill-head"));
+  assert.ok(!html.includes("ill-sort-btn"));
+});
+
+test("cards results: Law, Who and Status lines with +N more", () => {
+  const rows = rowsFor({ g1: [V("bribery", "Agency A"), V("ica", "Agency B")] });
+  const html = api.buildIllegalityResultsHtml(rows, api.illegalityCounts(rows), {}, SORT, new Set(), true);
+  // Values sit in a span whose title lists every distinct value (hover).
+  assert.match(html, /<b>Law:<\/b> <span title="Bribery; Impoundment Control Act">Bribery<\/span>/);
+  assert.match(html, /<b>Who:<\/b> <span title="Agency A; Agency B">Agency A<\/span>/);
+  assert.equal(html.split(" +1 more").length - 1, 2);
+  assert.ok(html.includes("<b>Status:</b> Unchallenged"));
+});
+
+test("cards results: empty values are left out", () => {
+  const t = trackers({ govservices: { idField: "id", data: [ent("g1", "Zeta", { status_stage: null })] } });
+  const rows = api.buildIllegalityRows(t, { version: 1, laws: { nolabel: { name: "Some law" } }, entries: { g1: [{ law: "nolabel" }] } });
+  const html = api.buildIllegalityResultsHtml(rows, api.illegalityCounts(rows), {}, SORT, new Set(), true);
+  assert.ok(html.includes("ill-card"));
+  assert.ok(!html.includes("<b>Who:</b>"));
+  assert.ok(!html.includes("<b>Status:</b>"));
+  assert.ok(!html.includes("ill-label-"));
+  assert.ok(!html.includes("undefined"));
+});
+
+test("cards results: the open set shows Hide laws, others Show laws", () => {
+  const rows = rowsFor({ g1: [V("bribery")], g2: [V("ica")] });
+  const html = api.buildIllegalityResultsHtml(rows, api.illegalityCounts(rows), {}, SORT, new Set(["g1"]), true);
+  const open = cardOf(html, "g1"), shut = cardOf(html, "g2");
+  assert.match(open, /aria-expanded="true"[^>]*>\u25BE Hide laws</);
+  assert.match(open, /id="ill-d-g1">/);
+  assert.match(shut, /aria-expanded="false"[^>]*>\u25B8 Show laws</);
+  assert.match(shut, /id="ill-d-g2" hidden>/);
+});
+
+test("cards view section class", () => {
+  const rows = rowsFor({ g1: [V("bribery")] });
+  const counts = api.illegalityCounts(rows);
+  assert.ok(api.buildIllegalityHtml(rows, counts, { screened: 1, total: 9 }, {}, { cards: true }).includes('class="ill-view ill-view-cards"'));
+  assert.ok(!api.buildIllegalityHtml(rows, counts, { screened: 1, total: 9 }, {}, {}).includes("ill-view-cards"));
+});
+
+test("default results unchanged without the cards flag", () => {
+  const rows = rowsFor({ g1: [V("bribery")], g2: [V("ica")] });
+  const c = api.illegalityCounts(rows);
+  const a = api.buildIllegalityResultsHtml(rows, c, {}, SORT, new Set(["g1"]));
+  assert.equal(a, api.buildIllegalityResultsHtml(rows, c, {}, SORT, new Set(["g1"]), false));
+  assert.ok(a.includes("ill-head"));
 });

@@ -1055,6 +1055,19 @@
   .ill-label-criminal { color: var(--flag); background: var(--flag-bg); }
   .ill-label-civil { color: #6b5420; background: var(--brass-light); }
   .ill-empty { color: var(--ink-soft); }
+  /* Cards mode (?cards=1, 2026-12-03): the illegality list as tracker-style
+     cards (.view-card, see the Harms view rules). No column header, so the
+     one Sort dropdown and Reverse button sort at every width. */
+  .ill-view-cards .ill-sort-more { display: none; }
+  .ill-view-cards .ill-sort-full { display: inline-flex; }
+  .ill-row.ill-card { background: var(--paper); padding: 0.7rem 0.9rem; margin: 0 0 0.6rem; }
+  .ill-card .ill-c-label { display: inline-flex; gap: 0.3rem; flex-wrap: wrap; }
+  .ill-more { color: var(--ink-faint); font-size: 0.85rem; }
+  .ill-toggle.ill-toggle-card {
+    width: auto; height: auto; margin-top: 0.35rem; padding: 0.2rem 0;
+    font-family: ui-monospace, monospace; font-size: 0.75rem; color: var(--brass);
+  }
+  .ill-card .ill-details { margin: 0.4rem 0 0; padding-top: 0.4rem; border-top: 1px solid var(--rule); }
   /* Certainty tag: small outlined label; its title explains the value. */
   .harm-cert {
     white-space: nowrap;
@@ -2133,6 +2146,7 @@
     html.cards-mode #status-key-tab,
     html.cards-mode #count,
     html.cards-mode #entries .harms-list,
+    html.cards-mode #entries .ill-view,
     #entries .card-sort-bar,
     #entries .entry-cardmode {
       max-width: 46rem;
@@ -7375,7 +7389,7 @@ function buildIllegalityHtml(rows, counts, progress, abbr, controls) {
   const opt = (value, text, cur) => '<option value="' + escapeHtml(value) + '"' + (String(cur || "") === String(value) ? " selected" : "") + '>' + escapeHtml(text) + '</option>';
   const select = (id, label, all, options, cur) => '<label class="ill-control">' + escapeHtml(label) +
     ' <select id="' + id + '">' + opt("", all, cur) + options.map(o => opt(o[0], o[1], cur)).join("") + '</select></label>';
-  let html = '<section class="ill-view"><h2 class="ill-title">Possible illegality (all trackers)</h2>' +
+  let html = '<section class="ill-view' + (c.cards ? ' ill-view-cards' : '') + '"><h2 class="ill-title">Possible illegality (all trackers)</h2>' +
     '<p class="ill-progress">Reviewed so far: ' + p.screened + ' of ' + p.total + ' entries</p>' +
     '<p class="ill-counts">' + counts.total + (counts.total === 1 ? ' entry' : ' entries') + ' · ' + counts.criminal + ' criminal · ' + counts.civil + ' civil/constitutional · ' + (counts.unchallenged || 0) + ' unchallenged</p>' +
     '<p class="ill-note">An entry that cites both kinds of law counts in each split but once in the total. These are possible violations, not findings.</p>' +
@@ -7394,7 +7408,7 @@ function buildIllegalityHtml(rows, counts, progress, abbr, controls) {
     '</div>';
   // The results part sits in its own container so the page can replace just
   // it on a filter/sort/search change and leave the controls (and focus) be.
-  return html + '<div class="ill-results">' + buildIllegalityResultsHtml(rows, counts, abbr, { key: c.sort || "status", dir: c.dir || "asc" }, c.open) + '</div></section>';
+  return html + '<div class="ill-results">' + buildIllegalityResultsHtml(rows, counts, abbr, { key: c.sort || "status", dir: c.dir || "asc" }, c.open, !!c.cards) + '</div></section>';
 }
 
 /* What a row's one line shows (spec 2026-11-19-tap-illegality-one-liners):
@@ -7423,7 +7437,7 @@ function illegalityLineCells(row) {
    entries match." when the filters hide every row), with no header. Used by
    buildIllegalityHtml() and on its own by the page's in-place re-render.
    `sort` = {key, dir}. */
-function buildIllegalityResultsHtml(rows, counts, abbr, sort, open) {
+function buildIllegalityResultsHtml(rows, counts, abbr, sort, open, cards = false) {
   const cur = sort || { key: "status", dir: "asc" };
   const isOpen = id => !!(open && open.has(id));
   const sr = t => '<span class="ill-sr">' + t + ': </span>'; // field names for screen readers
@@ -7434,6 +7448,31 @@ function buildIllegalityResultsHtml(rows, counts, abbr, sort, open) {
   if (!rows.length) {
     return '<p class="ill-empty">' + (counts.total ? "No entries match." : "None listed yet.") + '</p>';
   }
+  // Cards mode (?cards=1, 2026-12-03, spec 2026-12-03-harms-illegality-cards):
+  // tracker-style cards, no column header (the Sort dropdown sorts). Label
+  // tags and tracker chip on top, the headline as the entry link, Law / Who
+  // (+N more) / Status lines, then a Show laws toggle over the same details.
+  // Keeps the .ill-row / .ill-entry-link / .ill-toggle hooks the page binds.
+  if (cards) return '<ul class="ill-rows ill-cards">' + rows.map(r => {
+    const c = illegalityLineCells(r);
+    const did = 'ill-d-' + escapeHtml(r.id);
+    const chip = trackerChipHtml(r.key);
+    const line = (label, html) => html ? '<div class="card-line"><b>' + label + ':</b> ' + html + '</div>' : '';
+    const moreText = n => (n ? '<span class="ill-more"> +' + n + ' more</span>' : '');
+    const laws = r.violations.map(v => '<div class="ill-law">' + (v.label ? tag(v.label, false) + ' ' : '') + escapeHtml(v.name) + (v.cite ? ' (' + escapeHtml(v.cite) + ')' : '') +
+      '<div class="ill-who">Who: ' + escapeHtml(v.who || "") + '</div><div class="ill-why">Why: ' + escapeHtml(v.why || "") + '</div></div>').join("");
+    return '<li class="ill-row entry curated-card view-card ill-card" data-tracker-key="' + escapeHtml(r.key) + '" style="--trk:var(--trk-' + escapeHtml(r.key) + ')">' +
+      '<div class="card-top"><span class="ill-c-label">' + c.labels.map(l => tag(l, true)).join(" ") + '</span>' +
+      (chip ? '<span class="card-chip">' + chip + '</span>' : '') + '</div>' +
+      '<a href="#' + encodeURIComponent(r.key) + '/' + encodeURIComponent(r.id) +
+      '" class="ill-entry-link card-what" data-tracker-key="' + escapeHtml(r.key) + '" data-id="' + escapeHtml(r.id) + '">' + escapeHtml(r.what) + '</a>' +
+      line("Law", c.law && '<span title="' + escapeHtml(c.lawTitle) + '">' + escapeHtml(c.law) + '</span>' + moreText(c.lawMore)) +
+      line("Who", c.who && '<span title="' + escapeHtml(c.whoTitle) + '">' + escapeHtml(c.who) + '</span>' + moreText(c.whoMore)) +
+      line("Status", r.status && escapeHtml(r.status)) +
+      '<button type="button" class="ill-toggle ill-toggle-card" aria-expanded="' + isOpen(r.id) + '" aria-controls="' + did + '">' +
+      (isOpen(r.id) ? '\u25BE Hide laws' : '\u25B8 Show laws') + '</button>' +
+      '<div class="ill-details" id="' + did + '"' + (isOpen(r.id) ? '' : ' hidden') + '>' + laws + '</div></li>';
+  }).join("") + '</ul>';
   const head = '<div class="ill-head"><span></span>' + ILLEGALITY_COLUMN_SORTS.map(([key, text]) => {
     const on = key === cur.key;
     return '<button type="button" class="ill-sort-btn" data-sort="' + key + '" aria-pressed="' + on + '"' +
@@ -10053,7 +10092,7 @@ function renderIllegalityView() {
   const trackers = visibleTrackerKeys(TRACKERS).filter(k => rowKeys.has(k)).map(k => [k, TRACKERS[k].label]);
 
   entriesEl.innerHTML = buildIllegalityHtml(illegalityShownRows(), counts, ILLEGALITY_DATA.progress, HEADLINE_TRACKER_ABBR,
-    Object.assign({}, illegalityState, { laws, trackers, open: illegalityOpen }));
+    Object.assign({}, illegalityState, { laws, trackers, open: illegalityOpen, cards: CARDS_ON }));
   bindIllegalityRows(entriesEl);
 
   // Controls are bound once here; their handlers only touch the results.
@@ -10089,7 +10128,9 @@ function renderIllegalityView() {
     if (tog) {
       const open = tog.getAttribute("aria-expanded") !== "true";
       tog.setAttribute("aria-expanded", String(open));
-      tog.textContent = open ? "\u25BE" : "\u25B8";
+      // Card toggles carry words (cards mode); row toggles just the arrow.
+      tog.textContent = tog.classList.contains("ill-toggle-card")
+        ? (open ? "\u25BE Hide laws" : "\u25B8 Show laws") : (open ? "\u25BE" : "\u25B8");
       const details = document.getElementById(tog.getAttribute("aria-controls"));
       if (details) details.hidden = !open;
       // Remembered so the row stays open through filter/sort/search re-renders.
@@ -10129,7 +10170,7 @@ function renderIllegalityResults() {
   const box = document.querySelector("#entries .ill-results");
   if (!box) return;
   box.innerHTML = buildIllegalityResultsHtml(illegalityShownRows(), illegalityCounts(illegalityAllRows), HEADLINE_TRACKER_ABBR,
-    { key: illegalityState.sort, dir: illegalityState.dir }, illegalityOpen);
+    { key: illegalityState.sort, dir: illegalityState.dir }, illegalityOpen, CARDS_ON);
   bindIllegalityRows(box);
 }
 

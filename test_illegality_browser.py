@@ -94,7 +94,7 @@ def browser():
         instance.close()
 
 
-def _goto(browser, site_url, fragment="", data=SMALL, viewport=None):
+def _goto(browser, site_url, fragment="", data=SMALL, viewport=None, query=""):
     """Open the page with `data` served as data/illegality.json (None = 404).
     Collects uncaught page errors AND console errors."""
     if viewport:  # phone: real mobile emulation, as in test_mobile_overflow.py
@@ -110,7 +110,7 @@ def _goto(browser, site_url, fragment="", data=SMALL, viewport=None):
         page.route("**/data/illegality.json", lambda route: route.fulfill(status=404, body=""))
     else:
         page.route("**/data/illegality.json", _fulfill(data))
-    page.goto(f"{site_url}/index.html" + (f"#{fragment}" if fragment else ""), wait_until="networkidle")
+    page.goto(f"{site_url}/index.html{query}" + (f"#{fragment}" if fragment else ""), wait_until="networkidle")
     page.wait_for_timeout(1500)
     return page, errors
 
@@ -344,4 +344,84 @@ def test_wrongly_typed_fields_fall_back_to_empty(browser, site_url):
     assert data["progress"] == {"screened": 0, "total": 0}
     assert data["laws"] == LAWS
     assert page.locator(LOAD_ERROR_BANNER).count() == 0
+    assert errors == []
+
+
+# --- Cards mode (?cards=1, 2026-12-03; spec tap-data/docs/superpowers/specs/
+# 2026-12-03-harms-illegality-cards-design.md): tracker-style cards, no column
+# header, the one Sort dropdown at every width, 46rem desktop column.
+
+_CARDS = "?cards=1"
+_CAP = "parseFloat(getComputedStyle(document.documentElement).fontSize) * 46 + 1"
+
+
+def _select_sort(page, value):
+    page.select_option("#ill-sort", value)
+    page.wait_for_timeout(200)
+
+
+def test_cards_mode_shows_cards_and_sort_dropdown(browser, site_url):
+    page, errors = _goto(browser, site_url, query=_CARDS)
+    _open_view(page)
+    assert page.locator(".ill-card").count() == 3
+    assert page.locator(".ill-head").count() == 0
+    assert page.locator("#ill-sort").is_visible()
+    assert page.locator("#ill-sort-more").is_hidden()
+    got = page.evaluate("""() => {
+      const cap = """ + _CAP + """;
+      const box = document.querySelector('#entries');
+      const cs = getComputedStyle(box), r = box.getBoundingClientRect();
+      const mid = r.left + parseFloat(cs.paddingLeft) + (r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / 2;
+      const v = document.querySelector('#entries .ill-view').getBoundingClientRect();
+      return { cap, w: v.width, off: Math.abs(v.left + v.width / 2 - mid) };
+    }""")
+    assert got["w"] <= got["cap"], got
+    assert got["off"] <= 2, got
+    assert errors == []
+
+
+def test_cards_mode_sort_dropdown_reorders(browser, site_url):
+    page, errors = _goto(browser, site_url, query=_CARDS)
+    _open_view(page)
+    _select_sort(page, "law")
+    # Administrative Procedure Act, Bribery, Impoundment Control Act.
+    assert _row_ids(page) == [PROS["id"], GSR["id"], DEREG["id"]]
+    assert errors == []
+
+
+def test_cards_mode_toggle_survives_rerender(browser, site_url):
+    page, errors = _goto(browser, site_url, query=_CARDS)
+    _open_view(page)
+    card = f'.ill-card:has(.ill-entry-link[data-id="{DEREG["id"]}"])'
+    page.locator(f"{card} .ill-toggle-card").click()
+    assert page.locator(f"{card} .ill-toggle-card").inner_text() == "\u25BE Hide laws"
+    assert page.locator(f"{card} .ill-details").is_visible()
+    page.click("#ill-search")
+    page.keyboard.type("zebra", delay=20)
+    for _ in range(5):
+        page.keyboard.press("Backspace")
+    page.wait_for_timeout(200)
+    assert page.locator(".ill-card").count() == 3
+    assert page.locator(f"{card} .ill-toggle-card").inner_text() == "\u25BE Hide laws"
+    assert page.locator(f"{card} .ill-details").is_visible()
+    page.locator(f"{card} .ill-toggle-card").click()
+    assert page.locator(f"{card} .ill-toggle-card").inner_text() == "\u25B8 Show laws"
+    assert page.locator(f"{card} .ill-details").is_hidden()
+    assert errors == []
+
+
+def test_cards_mode_headline_opens_entry(browser, site_url):
+    page, errors = _goto(browser, site_url, query=_CARDS)
+    _open_view(page)
+    page.locator(f'.ill-card .card-what[data-id="{PROS["id"]}"]').click()
+    page.wait_for_timeout(300)
+    assert page.evaluate("activeTracker") == "prosecution"
+    assert errors == []
+
+
+def test_cards_mode_fits_phone(browser, site_url):
+    page, errors = _goto(browser, site_url, viewport={"width": 360, "height": 780}, query=_CARDS)
+    _open_view(page)
+    assert page.locator(".ill-card").count() == 3
+    assert page.evaluate("[window.innerWidth, document.documentElement.scrollWidth]") == [360, 360]
     assert errors == []
