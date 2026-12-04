@@ -1,0 +1,304 @@
+"""Browser tests for the colored tracker menu (nav cleanup, 2026-12-03; spec
+tap-data/docs/superpowers/specs/2026-12-03-nav-cleanup-design.md). With
+?cards=1 a button-plus-list menu under the search box replaces the browse
+boxes (#browse-chips) and the database dropdown (#tabs); without the flag
+the old layout is unchanged. The site is served from this repo's own
+directory on a free port. Skips if Playwright or Chromium is missing."""
+
+import functools
+import http.server
+import pathlib
+import re
+import threading
+
+import pytest
+
+sync_api = pytest.importorskip("playwright.sync_api")
+
+SITE_DIR = pathlib.Path(__file__).parent
+
+# Same reference the page uses for each curated tracker key's swatch color.
+_COLOR_OF = """(v) => {
+  const probe = document.createElement('span');
+  probe.style.background = v;
+  document.body.appendChild(probe);
+  const c = getComputedStyle(probe).backgroundColor;
+  probe.remove();
+  return c;
+}"""
+
+
+class _Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+@pytest.fixture(scope="module")
+def site_url():
+    handler = functools.partial(_Quiet, directory=str(SITE_DIR))
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_address[1]}"
+    server.shutdown()
+    server.server_close()
+
+
+@pytest.fixture(scope="module")
+def browser():
+    with sync_api.sync_playwright() as playwright:
+        try:
+            instance = playwright.chromium.launch()
+        except Exception as exc:
+            pytest.skip(f"Chromium not available for Playwright: {exc}")
+        yield instance
+        instance.close()
+
+
+def _load(page, site_url, query="?cards=1"):
+    page.goto(site_url + "/index.html" + query, wait_until="networkidle")
+    page.wait_for_timeout(1200)
+
+
+def _page(browser, site_url, query="?cards=1", hash_="", **ctx):
+    context = browser.new_context(**(ctx or {"viewport": {"width": 1440, "height": 1000}}))
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    _load(page, site_url, query + hash_)
+    return page, errors
+
+
+def _btn_text(page):
+    return page.locator("#tracker-menu-btn").inner_text().strip()
+
+
+def _pick(page, value):
+    page.click("#tracker-menu-btn")
+    page.click(f'.tracker-menu-opt[data-value="{value}"]')
+    page.wait_for_timeout(400)
+
+
+def test_menu_sits_under_search(browser, site_url):
+    page, errors = _page(browser, site_url)
+    assert page.locator("#tracker-menu").is_visible()
+    box = page.evaluate("""() => {
+      const r = id => document.getElementById(id).getBoundingClientRect();
+      return { menu: r('tracker-menu').top, search: r('search-mode-box').bottom,
+               wrap: r('headlines-wrap').top };
+    }""")
+    assert box["search"] < box["menu"] < box["wrap"], box
+    assert not page.locator("#tabs").is_visible()
+    assert not page.locator("#records-tab-row").is_visible()
+    visible_chips = page.evaluate(
+        "[...document.querySelectorAll('#browse-chips *')].filter(e => e.getClientRects().length).length")
+    assert visible_chips == 0
+    assert errors == []
+    page.context.close()
+
+
+def test_menu_swatches(browser, site_url):
+    page, errors = _page(browser, site_url)
+    page.click("#tracker-menu-btn")
+    assert page.locator("#tracker-menu-list").is_visible()
+    opts = page.evaluate("""() => [...document.querySelectorAll('.tracker-menu-opt')].map(o => {
+      const sw = o.querySelector('.tracker-menu-swatch');
+      const prev = o.previousElementSibling;
+      return { value: o.dataset.value, swatch: sw ? getComputedStyle(sw).backgroundColor : null,
+               prevDivider: !!prev && prev.matches('li.tracker-menu-divider[role="separator"]') };
+    })""")
+    curated = page.evaluate("visibleTrackerKeys(TRACKERS).filter(k => k !== 'tracker')")
+    ink = page.evaluate(_COLOR_OF, "var(--ink)")
+    by_value = {o["value"]: o for o in opts}
+    assert by_value["all"]["swatch"] is None
+    for key in curated:
+        assert by_value[key]["swatch"] == page.evaluate(_COLOR_OF, f"var(--trk-{key})"), key
+    assert by_value["harms"]["swatch"] == ink
+    assert by_value["illegality"]["swatch"] == ink
+    assert by_value["tracker"]["swatch"] == page.evaluate(_COLOR_OF, "var(--ink-faint)")
+    assert page.locator(".tracker-menu-divider").count() == 1
+    assert by_value["harms"]["prevDivider"] is True
+    assert errors == []
+    page.context.close()
+
+
+def test_menu_button_reads_view(browser, site_url):
+    """Review Focus 2. A menu pick keeps the old dropdown's behavior and adds
+    no history step, so Back is exercised through views that do push one:
+    a Who link from Records and an entry link from Harms."""
+    page, errors = _page(browser, site_url)
+    assert _btn_text(page).startswith("All trackers")
+    _pick(page, "deregulation")
+    assert _btn_text(page).startswith("Corporate Deregulation")
+    _pick(page, "all")
+    assert _btn_text(page).startswith("All trackers")
+    # Records -> Who page (pushes a step) -> Back restores Records.
+    page.wait_for_selector("#headlines-view .entry-cardmode .card-resp a.who-link")
+    page.locator("#headlines-view .entry-cardmode .card-resp a.who-link").first.click()
+    page.wait_for_timeout(600)
+    assert _btn_text(page) == "Choose a tracker"
+    page.go_back()
+    page.wait_for_timeout(800)
+    assert page.evaluate("activeTracker") == "headlines"
+    assert _btn_text(page).startswith("All trackers")
+    # Harms -> entry in its tracker (pushes steps) -> Back restores Harms.
+    _pick(page, "harms")
+    link = page.locator(".harm-card .card-what").first
+    key = link.get_attribute("data-tracker-key")
+    link.click()
+    page.wait_for_timeout(800)
+    assert _btn_text(page).startswith(page.evaluate(f"TRACKERS['{key}'].label"))
+    page.go_back()
+    page.wait_for_timeout(800)
+    assert page.evaluate("activeTracker") == "harms"
+    assert _btn_text(page).startswith("Harms (all trackers)")
+    page.go_forward()
+    page.wait_for_timeout(800)
+    assert _btn_text(page).startswith(page.evaluate(f"TRACKERS['{key}'].label"))
+    assert errors == []
+    page.context.close()
+
+
+def test_menu_keyboard(browser, site_url):
+    page, errors = _page(browser, site_url)
+    first_curated = page.evaluate("visibleTrackerKeys(TRACKERS).filter(k => k !== 'tracker')[0]")
+    page.focus("#tracker-menu-btn")
+    page.keyboard.press("Enter")
+    assert page.get_attribute("#tracker-menu-btn", "aria-expanded") == "true"
+    assert page.locator("#tracker-menu-list").is_visible()
+    page.keyboard.press("ArrowDown")
+    page.keyboard.press("ArrowDown")
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(400)
+    assert page.evaluate("activeTracker") == first_curated
+    assert not page.locator("#tracker-menu-list").is_visible()
+    assert page.get_attribute("#tracker-menu-btn", "aria-expanded") == "false"
+    # Reopen, Escape closes and puts focus back on the button.
+    page.focus("#tracker-menu-btn")
+    page.keyboard.press("Enter")
+    assert page.locator("#tracker-menu-list").is_visible()
+    page.keyboard.press("Escape")
+    assert not page.locator("#tracker-menu-list").is_visible()
+    assert page.evaluate("document.activeElement.id") == "tracker-menu-btn"
+    assert page.get_attribute("#tracker-menu-btn", "aria-expanded") == "false"
+    # A click outside closes it.
+    page.click("#tracker-menu-btn")
+    assert page.locator("#tracker-menu-list").is_visible()
+    page.mouse.click(5, 5)
+    page.wait_for_timeout(100)
+    assert not page.locator("#tracker-menu-list").is_visible()
+    assert page.evaluate("activeTracker") == first_curated
+    assert errors == []
+    page.context.close()
+
+
+def test_each_choice_lands(browser, site_url):
+    page, errors = _page(browser, site_url)
+    page.click("#tracker-menu-btn")
+    values = page.eval_on_selector_all(".tracker-menu-opt", "os => os.map(o => o.dataset.value)")
+    page.keyboard.press("Escape")
+    assert len(values) == 10, values
+    for value in values:
+        _pick(page, value)
+        if value == "all":
+            assert page.locator("#headlines-wrap").is_visible()
+            assert page.evaluate("[activeTracker, headlinesFeed]") == ["headlines", "curated"]
+            assert page.locator("#headlines-view .entry-cardmode").count() > 0
+        elif value == "harms":
+            assert page.locator("#entries h2.harms-title").is_visible()
+        elif value == "illegality":
+            assert page.locator("#ill-label").is_visible()
+        elif value == "tracker":
+            assert page.evaluate("[activeTracker, headlinesFeed]") == ["headlines", "reporting"]
+        else:
+            assert page.locator("#tab-controls").is_visible(), value
+            assert page.evaluate("activeTracker") == value
+        assert page.get_attribute(f'.tracker-menu-opt[data-value="{value}"]', "aria-selected") == "true"
+    assert errors == []
+    page.context.close()
+
+
+def test_pick_during_search_clears(browser, site_url):
+    """Review Focus 1."""
+    page, errors = _page(browser, site_url)
+    page.fill("#global-search", "EPA")
+    page.wait_for_timeout(600)
+    assert page.locator("#tracker-menu").is_visible()
+    assert _btn_text(page).startswith("All trackers")
+    _pick(page, "deregulation")
+    assert page.input_value("#global-search") == ""
+    assert page.evaluate("activeTracker") == "deregulation"
+    assert page.locator("#tab-controls").is_visible()
+    assert errors == []
+    page.context.close()
+
+
+def test_who_page_menu(browser, site_url):
+    page, errors = _page(browser, site_url, hash_="#who/kristi-noem")
+    page.wait_for_selector("#entries .who-page h2.who-name", timeout=15000)
+    assert page.locator("#tracker-menu").is_visible()
+    assert _btn_text(page) == "Choose a tracker"
+    assert page.locator('.tracker-menu-opt[aria-selected="true"]').count() == 0
+    assert errors == []
+    page.context.close()
+
+
+def test_reporting_loading_text(browser, site_url):
+    """Review Focus 3. Reporting's file is held until the menu has been
+    checked, so the loading text is seen deterministically."""
+    context = browser.new_context(viewport={"width": 1440, "height": 1000})
+    page = context.new_page()
+    held = []
+    page.route("**/data/tracker.json", lambda route: held.append(route))
+    page.goto(site_url + "/index.html?cards=1", wait_until="load")
+    page.wait_for_function("curatedLoaded === true", timeout=60000)
+    page.wait_for_timeout(500)
+    opt = '.tracker-menu-opt[data-value="tracker"]'
+    assert page.evaluate("reportingLoaded") is False
+    loading = page.evaluate("reportingOptionText()")
+    assert page.locator(opt).text_content().strip() == loading
+    assert not re.search(r"\(\d+\)", loading)
+    # Open the list while Reporting arrives: the text updates in place.
+    page.click("#tracker-menu-btn")
+    while not held:
+        page.wait_for_timeout(100)
+    while held:
+        held.pop(0).continue_()
+    page.wait_for_function("reportingLoaded === true", timeout=60000)
+    page.wait_for_timeout(300)
+    loaded = page.locator(opt).text_content().strip()
+    assert loaded == page.evaluate("reportingOptionText()")
+    assert re.search(r"\(\d+\)", loaded)
+    assert page.locator("#tracker-menu-list").is_visible()
+    context.close()
+
+
+def test_menu_phone(browser, site_url):
+    """Review Focus 4."""
+    page, errors = _page(browser, site_url, viewport={"width": 390, "height": 800},
+                         device_scale_factor=3, is_mobile=True, has_touch=True)
+    page.click("#tracker-menu-btn")
+    assert page.locator("#tracker-menu-list").is_visible()
+    got = page.evaluate("""() => {
+      const l = document.getElementById('tracker-menu-list');
+      const r = l.getBoundingClientRect();
+      const b = document.getElementById('tracker-menu-btn').getBoundingClientRect();
+      return { scroll: document.documentElement.scrollWidth, bottom: r.bottom, left: r.left,
+               right: r.right, width: r.width, btnWidth: b.width,
+               scrollable: l.scrollHeight > l.clientHeight };
+    }""")
+    assert got["scroll"] <= 390, got
+    assert got["left"] >= 0 and got["right"] <= 390, got
+    assert got["bottom"] <= 800 or got["scrollable"], got
+    assert abs(got["width"] - got["btnWidth"]) <= 1, got
+    assert errors == []
+    page.context.close()
+
+
+def test_old_layout_keeps_select(browser, site_url):
+    page, errors = _page(browser, site_url, query="")
+    assert page.evaluate("document.getElementById('tabs').tagName") == "SELECT"
+    assert page.locator("#tabs option").first.text_content() == "— choose a database —"
+    assert not page.locator("#tracker-menu").is_visible()
+    assert page.locator("#tracker-menu-btn").count() == 0
+    assert errors == []
+    page.context.close()

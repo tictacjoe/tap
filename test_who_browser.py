@@ -285,29 +285,34 @@ def test_responsible_link_from_a_person_page_backs_to_it(browser, site_url):
     page.context.close()
 
 
-@pytest.mark.parametrize("how", ["chip", "start-over", "records", "harms"])
+_LEAVE_TO = {
+    # how -> activeTracker after leaving. The tracker menu (nav cleanup,
+    # 2026-12-03) replaced the browse chips and the Records button under
+    # ?cards=1, so a Who page is left through its choices.
+    "menu-tracker": "govservices",
+    "start-over": "headlines",
+    "menu-all": "headlines",
+    "menu-harms": "harms",
+}
+
+
+def _leave_who(page, how):
+    if how == "start-over":
+        page.click("#start-over-btn")
+        return
+    value = {"menu-tracker": "govservices", "menu-all": "all", "menu-harms": "harms"}[how]
+    page.click("#tracker-menu-btn")
+    page.click(f'.tracker-menu-opt[data-value="{value}"]')
+
+
+@pytest.mark.parametrize("how", list(_LEAVE_TO))
 def test_leaving_who_clears_hash(browser, site_url, how):
     page = _open_who(browser, site_url, "kristi-noem")
-    sel = {
-        "chip": '.browse-chip[data-tracker="govservices"]',
-        "start-over": "#start-over-btn",
-        "records": "#records-tab-row button",
-        "harms": '.browse-chip[data-view="harms"]',
-    }[how]
-    page.click(sel)
+    _leave_who(page, how)
     page.wait_for_timeout(500)
     assert "#who" not in page.url
     assert page.locator("#entries .who-page").count() == 0 or not page.locator("#entries .who-page").is_visible()
     page.context.close()
-
-
-_LEAVE_TO = {
-    # how -> (selector, activeTracker after leaving)
-    "chip": ('.browse-chip[data-tracker="govservices"]', "govservices"),
-    "start-over": ("#start-over-btn", "headlines"),
-    "records": ("#records-tab-row button", "headlines"),
-    "harms": ('.browse-chip[data-view="harms"]', "harms"),
-}
 
 
 @pytest.mark.parametrize("how", list(_LEAVE_TO))
@@ -323,8 +328,8 @@ def test_leaving_who_then_back_and_forward_shows_the_view_left_to(browser, site_
     link.click()
     page.wait_for_timeout(500)
     assert page.url.endswith("#who/" + slug)
-    sel, view = _LEAVE_TO[how]
-    page.click(sel)
+    view = _LEAVE_TO[how]
+    _leave_who(page, how)
     page.wait_for_timeout(600)
     assert page.evaluate("activeTracker") == view
     assert "#who" not in page.url

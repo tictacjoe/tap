@@ -615,6 +615,95 @@
   .records-tab-row button:hover:not(.active) {
     background: var(--rule-strong);
   }
+  /* Tracker menu (nav cleanup, 2026-12-03; cards mode only): a button that
+     shows the current choice with its tracker-colored swatch, opening a list
+     of every choice (swatch, name, count). Replaces both the dropdown above
+     and the browse boxes (#browse-chips) under ?cards=1 -- a native <select>
+     can't color its options on phones or in Safari. Same width as the search
+     box, centered under it; the list drops below the button at the button's
+     width and scrolls when taller than the screen. */
+  html.cards-mode #tabs,
+  html.cards-mode #records-tab-row,
+  html.cards-mode #browse-chips { display: none; }
+  .tracker-menu {
+    position: relative;
+    max-width: 700px; /* = .global-search-box */
+    margin: 0.8rem auto 0;
+    text-align: left;
+  }
+  .tracker-menu[hidden] { display: none; }
+  .tracker-menu-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    width: 100%;
+    font-family: ui-monospace, monospace;
+    font-size: 0.9rem;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--rule-strong);
+    background: var(--paper-card);
+    color: var(--ink);
+    border-radius: 3px;
+    cursor: pointer;
+    text-align: left;
+  }
+  /* The caret is drawn, not text, so the button's text is just the choice. */
+  .tracker-menu-btn::after {
+    content: "\25BE";
+    margin-left: auto;
+    color: var(--ink-soft);
+  }
+  .tracker-menu-btn:focus-visible,
+  .tracker-menu-list:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  .tracker-menu-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .tracker-menu-swatch {
+    flex-shrink: 0;
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 2px;
+  }
+  .tracker-menu-list {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 2px);
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: 0.25rem 0;
+    list-style: none;
+    max-height: min(70vh, 32rem);
+    overflow-y: auto;
+    background: var(--paper-card);
+    border: 1px solid var(--rule-strong);
+    border-radius: 3px;
+    box-shadow: 0 4px 14px rgba(29, 34, 32, 0.15);
+  }
+  .tracker-menu-list[hidden] { display: none; }
+  .tracker-menu-opt {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.5rem 0.8rem;
+    font-family: ui-monospace, monospace;
+    font-size: 0.88rem;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  /* A choice with no swatch (All trackers) keeps its name in line with the rest. */
+  .tracker-menu-opt.no-swatch { padding-left: calc(0.8rem + 0.85rem + 0.55rem); }
+  .tracker-menu-opt[aria-selected="true"] { font-weight: bold; }
+  .tracker-menu-opt.active { background: var(--brass-light); }
+  @media (hover: hover) {
+    .tracker-menu-opt:hover { background: var(--brass-light); }
+  }
+  .tracker-menu-divider {
+    height: 0;
+    margin: 0.25rem 0.8rem;
+    border-top: 1px solid var(--rule-strong);
+  }
 
   /* ================= MAIN ================= */
   /* Matches #headlines-wrap's width/position below -- both fill the full
@@ -2478,6 +2567,7 @@
   </div>
 
   <div class="regex-error" id="regex-error"></div>
+  <div class="tracker-menu" id="tracker-menu" hidden></div>
   <nav class="browse-chips" id="browse-chips" aria-label="Browse by tracker"></nav>
 
 </header>
@@ -8669,6 +8759,10 @@ function showReportingFeed() {
 }
 
 function selectDatabaseTab(key) {
+  if (CARDS_ON) {
+    if (TRACKERS[key]) setTrackerChoice(key);
+    return;
+  }
   const select = document.getElementById("tabs");
   if (!select || !TRACKERS[key]) return;
   select.value = key;
@@ -8711,6 +8805,145 @@ function trackerMenuValue(activeTracker, headlinesFeed, trackers) {
   return Object.prototype.hasOwnProperty.call(trackers, activeTracker) ? activeTracker : null;
 }
 /* tracker-menu-items:end */
+
+// What a pick in the tracker menu does (cards mode): the old dropdown's
+// change handler, plus emptying the global search box first so the picked
+// view shows instead of the search results (spec 2026-12-03).
+function setTrackerChoice(value) {
+  const globalSearch = document.getElementById("global-search");
+  if (globalSearch.value !== "") globalSearch.value = "";
+  if (value === ALL_TRACKERS_VIEW) showAllTrackers();
+  else if (value === "tracker") showReportingFeed();
+  else switchToTracker(value);
+}
+
+// Draws #tracker-menu (cards mode): a button showing the current choice and
+// a listbox of every choice from trackerMenuItems(). During a global search
+// the button reads "All trackers"; on a view with no choice (a Who page) it
+// reads "Choose a tracker" with nothing selected. Keyboard: Enter/Space or
+// Up/Down on the button open the list; in the list Up/Down move (the first
+// press lands on the current choice), Home/End jump, Enter/Space choose,
+// Escape closes back to the button. Focus leaving the menu (a click or tap
+// outside, Tab) closes it.
+function renderTrackerMenu() {
+  const wrap = document.getElementById("tracker-menu");
+  if (!wrap) return;
+  const searching = document.getElementById("global-search").value.trim() !== "";
+  const current = searching ? ALL_TRACKERS_VIEW : trackerMenuValue(activeTracker, headlinesFeed, TRACKERS);
+  const items = trackerMenuItems(TRACKERS, reportingOptionText());
+  const chosen = items.find(it => !it.divider && it.value === current) || null;
+  const swatchEl = (color) => {
+    const sw = document.createElement("span");
+    sw.className = "tracker-menu-swatch";
+    sw.setAttribute("aria-hidden", "true");
+    sw.style.background = color;
+    return sw;
+  };
+  const labelEl = (text) => {
+    const lb = document.createElement("span");
+    lb.className = "tracker-menu-label";
+    lb.textContent = text;
+    return lb;
+  };
+
+  wrap.hidden = false;
+  wrap.innerHTML = "";
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.id = "tracker-menu-btn";
+  btn.className = "tracker-menu-btn";
+  btn.dataset.value = current || "";
+  btn.setAttribute("aria-haspopup", "listbox");
+  btn.setAttribute("aria-expanded", "false");
+  btn.setAttribute("aria-controls", "tracker-menu-list");
+  if (chosen && chosen.swatch) btn.appendChild(swatchEl(chosen.swatch));
+  btn.appendChild(labelEl(chosen ? chosen.label : "Choose a tracker"));
+
+  const list = document.createElement("ul");
+  list.id = "tracker-menu-list";
+  list.className = "tracker-menu-list";
+  list.setAttribute("role", "listbox");
+  list.setAttribute("aria-label", "Trackers");
+  list.tabIndex = -1;
+  list.hidden = true;
+  const opts = [];
+  items.forEach(it => {
+    const li = document.createElement("li");
+    if (it.divider) {
+      li.className = "tracker-menu-divider";
+      li.setAttribute("role", "separator");
+      list.appendChild(li);
+      return;
+    }
+    li.id = "tracker-menu-opt-" + it.value;
+    li.className = "tracker-menu-opt" + (it.swatch ? "" : " no-swatch");
+    li.setAttribute("role", "option");
+    li.setAttribute("aria-selected", String(it.value === current));
+    li.dataset.value = it.value;
+    if (it.swatch) li.appendChild(swatchEl(it.swatch));
+    li.appendChild(labelEl(it.label));
+    li.addEventListener("click", () => choose(it.value));
+    list.appendChild(li);
+    opts.push(li);
+  });
+  wrap.append(btn, list);
+
+  let active = -1;
+  const selectedIndex = opts.findIndex(o => o.dataset.value === current);
+  const setActive = (i) => {
+    active = i;
+    opts.forEach((o, j) => o.classList.toggle("active", j === i));
+    if (i < 0) { list.removeAttribute("aria-activedescendant"); return; }
+    list.setAttribute("aria-activedescendant", opts[i].id);
+    opts[i].scrollIntoView({ block: "nearest" });
+  };
+  const open = () => {
+    list.hidden = false;
+    btn.setAttribute("aria-expanded", "true");
+    setActive(-1);
+    list.focus({ preventScroll: true });
+  };
+  const close = (refocus) => {
+    list.hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+    setActive(-1);
+    if (refocus) btn.focus({ preventScroll: true });
+  };
+  // The pick re-renders the menu (renderDispatch -> renderTabs), so focus
+  // goes to the new button.
+  const choose = (value) => {
+    close(false);
+    setTrackerChoice(value);
+    const newBtn = document.getElementById("tracker-menu-btn");
+    if (newBtn) newBtn.focus({ preventScroll: true });
+  };
+  const step = (dir) => {
+    if (active < 0) setActive(selectedIndex >= 0 ? selectedIndex : dir > 0 ? 0 : opts.length - 1);
+    else setActive(Math.min(opts.length - 1, Math.max(0, active + dir)));
+  };
+
+  btn.addEventListener("click", () => (list.hidden ? open() : close(true)));
+  btn.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    open();
+    step(e.key === "ArrowDown" ? 1 : -1);
+  });
+  list.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") step(e.key === "ArrowDown" ? 1 : -1);
+    else if (e.key === "Home") setActive(0);
+    else if (e.key === "End") setActive(opts.length - 1);
+    else if (e.key === "Enter" || e.key === " ") {
+      if (active >= 0) choose(opts[active].dataset.value);
+      else close(true);
+    } else if (e.key === "Escape") close(true);
+    else return;
+    e.preventDefault();
+  });
+  list.addEventListener("focusout", (e) => {
+    if (!wrap.contains(e.relatedTarget)) close(false);
+  });
+}
 
 function renderTabs() {
   const select = document.getElementById("tabs");
@@ -8774,6 +9007,10 @@ function renderTabs() {
   recordsBtn.className = activeTracker === "headlines" ? "active" : "";
   recordsBtn.onclick = () => { activeTracker = "headlines"; renderDispatch(); };
   recordsRow.appendChild(recordsBtn);
+
+  // Cards mode: the colored menu stands in for both controls above (CSS
+  // hides them; they are still built so their change/click handlers work).
+  if (CARDS_ON) renderTrackerMenu();
 }
 
 function pluralize(word) {
@@ -10423,6 +10660,9 @@ function renderDispatch() {
   const headlinesWrapEl = document.getElementById("headlines-wrap");
   const entriesEl = document.getElementById("entries");
   const countEl = document.getElementById("count");
+  // Old layout only: cards mode hides #tabs outright (the tracker menu
+  // replaces it), so there is nothing to toggle there.
+  const setTabsHidden = (on) => { if (!CARDS_ON) tabsEl.classList.toggle("visually-hidden", on); };
 
   // Keep #harms in step with the view (every view change comes through here).
   const harmsHash = harmsHashReplacement(location.hash, activeTracker, history.state, location.pathname + location.search, curatedLoaded);
@@ -10442,6 +10682,7 @@ function renderDispatch() {
     headlinesWrapEl.style.display = "none";
     entriesEl.style.display = "";
     countEl.style.display = "";
+    if (CARDS_ON) renderTrackerMenu(); // stays visible during a search (reads "All trackers")
     renderGlobalResults(term, useRegex, useOneLiners, useImpactSort);
     return;
   }
@@ -10453,7 +10694,7 @@ function renderDispatch() {
   renderBrowseChips();
 
   if (activeTracker === "headlines") {
-    tabsEl.classList.add("visually-hidden");
+    setTabsHidden(true);
     mainEl.style.display = "none";
     headlinesWrapEl.style.display = "";
     renderHeadlinesControls();
@@ -10462,7 +10703,7 @@ function renderDispatch() {
   }
 
   if (activeTracker === HARMS_VIEW) {
-    tabsEl.classList.remove("visually-hidden");
+    setTabsHidden(false);
     mainEl.style.display = "";
     controlsEl.style.display = "none";
     headlinesWrapEl.style.display = "none";
@@ -10498,7 +10739,7 @@ function renderDispatch() {
   if (activeTracker === ILLEGALITY_VIEW) {
     // Like Harms: the tracker's own controls bar and count are hidden; the
     // view brings its own filter bar (ill-* controls) inside #entries.
-    tabsEl.classList.remove("visually-hidden");
+    setTabsHidden(false);
     mainEl.style.display = "";
     controlsEl.style.display = "none";
     headlinesWrapEl.style.display = "none";
@@ -10511,7 +10752,7 @@ function renderDispatch() {
   if (activeTracker === WHO_VIEW) {
     // Like Harms: no tracker controls or count; the database dropdown is
     // only visually hidden (the Who view is not one of its options).
-    tabsEl.classList.add("visually-hidden");
+    setTabsHidden(true);
     mainEl.style.display = "";
     controlsEl.style.display = "none";
     headlinesWrapEl.style.display = "none";
@@ -10522,7 +10763,7 @@ function renderDispatch() {
     return;
   }
 
-  tabsEl.classList.remove("visually-hidden");
+  setTabsHidden(false);
   mainEl.style.display = "";
   controlsEl.style.display = "";
   headlinesWrapEl.style.display = "none";
@@ -10718,6 +10959,8 @@ function renderBrowseChips() {
   const row = document.getElementById("browse-chips");
   if (!row) return;
   row.innerHTML = "";
+  // Cards mode: the tracker menu (renderTrackerMenu) replaces these boxes.
+  if (CARDS_ON) return;
   // Contents table (Joe, 2026-12-02, mockup D): a "Trackers" box with one row
   // per curated tracker plus Claim-checks, then an "Across all trackers" box
   // with Harms, Possible illegality and Uncurated reporting. Rows stay
@@ -11049,6 +11292,14 @@ function onReportingLoaded() {
   renderBrowseChips();
   const tabOpt = document.querySelector('#tabs option[value="tracker"]');
   if (tabOpt) tabOpt.textContent = reportingOptionText();
+  // Same for the tracker menu (cards mode): its Reporting choice, and the
+  // button when it shows that choice, are updated in place so an open list
+  // stays open and keeps focus.
+  if (CARDS_ON) {
+    const menuLabels = [document.querySelector('#tracker-menu-opt-tracker .tracker-menu-label'),
+      document.querySelector('#tracker-menu-btn[data-value="tracker"] .tracker-menu-label')];
+    menuLabels.forEach(el => { if (el) el.textContent = reportingOptionText(); });
+  }
   const feedTab = document.getElementById("feed-tab-reporting");
   feedTab.textContent = withLoadCount("Uncurated reporting", reportingLoaded ? reportingFeedCount() : null, reportingFailed);
   if (!reportingViewActive()) return;
