@@ -351,3 +351,27 @@ def test_records_no_duplicates(browser, site_url):
     assert page.locator(".front-status-btn").first.is_visible()
     assert errors == []
     page.context.close()
+
+
+def test_title_goes_home(browser, site_url):
+    """Cards mode: the TAP title is the home link and Start Over is gone;
+    the old layout keeps the Start Over button and has no home link."""
+    page, errors = _page(browser, site_url)
+    assert not page.locator("#start-over-btn").is_visible()
+    _pick(page, "deregulation")
+    page.fill("#global-search", "EPA")
+    page.wait_for_timeout(600)
+    page.click("#home-link")
+    page.wait_for_timeout(400)
+    assert page.input_value("#global-search") == ""
+    assert page.evaluate("activeTracker") == "headlines"
+    assert _btn_text(page).startswith("All trackers")
+    assert page.url.endswith("?cards=1")
+    assert errors == []
+    page.context.close()
+
+    page, errors = _page(browser, site_url, query="")
+    assert page.locator("#start-over-btn").is_visible()
+    assert page.locator("#home-link").count() == 0
+    assert errors == []
+    page.context.close()

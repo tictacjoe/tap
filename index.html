@@ -625,6 +625,9 @@
   html.cards-mode #tabs,
   html.cards-mode #records-tab-row,
   html.cards-mode #browse-chips { display: none; }
+  /* The TAP title is the home link in cards mode; Start Over is retired. */
+  html.cards-mode #start-over-btn { display: none; }
+  html.cards-mode #home-link { color: inherit; text-decoration: none; }
   /* Records in cards mode: the tracker menu replaces the feed tabs and the
      tracker dropdown, and the front status buttons replace the status one. */
   html.cards-mode .records-feed-tabs,
@@ -11171,7 +11174,7 @@ document.getElementById("search-advanced-btn").addEventListener("click", () => {
   document.getElementById(id).addEventListener("change", updateAdvancedBtn));
 /* intro-and-advanced:end */
 
-document.getElementById("start-over-btn").addEventListener("click", () => {
+function startOver() {
   document.getElementById("global-search").value = "";
   document.getElementById("global-regex").checked = false;
   document.getElementById("global-oneliner").checked = false;
@@ -11197,8 +11200,23 @@ document.getElementById("start-over-btn").addEventListener("click", () => {
   illegalityState = { label: "", status: "", tracker: "", law: "", sort: "status", dir: "asc", term: "" };
   illegalityOpen = new Set();
   renderDispatch();
+  if (CARDS_ON) renderTrackerMenu(); // button reads "All trackers" again
   window.scrollTo({ top: 0, behavior: "smooth" });
-});
+}
+document.getElementById("start-over-btn").addEventListener("click", startOver);
+
+/* Cards layout: the TAP title is the home link (replaces Start Over). The
+   href keeps visitors without JavaScript in the cards layout. */
+if (CARDS_ON) {
+  const h1 = document.querySelector("header.masthead h1");
+  const home = document.createElement("a");
+  home.id = "home-link";
+  home.href = "?cards=1";
+  home.textContent = h1.textContent;
+  home.addEventListener("click", e => { e.preventDefault(); startOver(); });
+  h1.textContent = "";
+  h1.appendChild(home);
+}
 
 /* Suggest-a-Topic modal: styled to match the site instead of sending
    visitors to Google's default Forms UI, but still submits to the exact
@@ -11996,7 +12014,7 @@ const TapDemoTour = (() => {
     if (spotlight) spotlight.style.display = "none";
 
     // Clean teardown: reset search & filters
-    const startOverBtn = document.getElementById("start-over-btn");
+    const startOverBtn = document.getElementById(CARDS_ON ? "home-link" : "start-over-btn");
     if (startOverBtn) startOverBtn.click();
   }
 

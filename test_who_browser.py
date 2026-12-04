@@ -291,7 +291,7 @@ _LEAVE_TO = {
     # 2026-12-03) replaced the browse chips and the Records button under
     # ?cards=1, so a Who page is left through its choices.
     "menu-tracker": "govservices",
-    "start-over": "headlines",
+    "start-over": "headlines",  # the TAP title (#home-link) since 2026-12-03
     "menu-all": "headlines",
     "menu-harms": "harms",
 }
@@ -299,7 +299,7 @@ _LEAVE_TO = {
 
 def _leave_who(page, how):
     if how == "start-over":
-        page.click("#start-over-btn")
+        page.click("#home-link")
         return
     value = {"menu-tracker": "govservices", "menu-all": "all", "menu-harms": "harms"}[how]
     page.click("#tracker-menu-btn")
