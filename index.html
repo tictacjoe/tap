@@ -10220,8 +10220,13 @@ function openEntryFromHash() {
   const hash = window.location.hash.replace(/^#/, "");
   const slash = hash.indexOf("/");
   if (slash === -1) return;
-  const key = decodeURIComponent(hash.slice(0, slash));
-  const id = decodeURIComponent(hash.slice(slash + 1));
+  // A bad percent-escape (e.g. "#who/%E0") makes decodeURIComponent throw;
+  // treat it as a malformed hash and ignore it like any other.
+  let key, id;
+  try {
+    key = decodeURIComponent(hash.slice(0, slash));
+    id = decodeURIComponent(hash.slice(slash + 1));
+  } catch (e) { return; }
   if (!id) return;
   // A moved id (Phase B) lands on its new tracker and the address bar is
   // rewritten to the new link, so a copied URL is the current one.

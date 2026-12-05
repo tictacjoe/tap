@@ -146,6 +146,21 @@ def test_unknown_slug_shows_message(browser, site_url):
     page.context.close()
 
 
+@pytest.mark.parametrize("hash_", ["#who/%E0", "#prosecution/%E0", "#%E0/some-id"])
+def test_malformed_hash_is_ignored_without_error(browser, site_url, hash_):
+    """A bad percent-escape in the link (deferred minor, 2026-12-04) used to
+    throw "URI malformed" from openEntryFromHash and stop the load script;
+    it must be ignored like any other unusable hash."""
+    page = _page(browser)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    _load(page, site_url, hash_=hash_)
+    assert errors == []
+    # The page still finished loading and drew its entries.
+    assert page.locator("#entries > *").count() > 0
+    page.context.close()
+
+
 def test_full_index_lists_a_to_z_with_people_agencies_switch(browser, site_url):
     page = _page(browser)
     _load(page, site_url, hash_="#who")
