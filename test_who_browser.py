@@ -551,15 +551,19 @@ def test_status_button_sets_records_filter(browser, site_url):
     page.context.close()
 
 
-def test_status_button_from_reporting_feed_switches_to_curated(browser, site_url):
+def test_status_buttons_hidden_on_reporting_feed(browser, site_url):
+    # Browse by status is curated only (Joe, 2026-12-04): hidden on the
+    # Uncurated reporting feed, back when the curated feed returns.
     page = _front(browser, site_url)
     page.click("#tracker-menu-btn")
     page.click('.tracker-menu-opt[data-value="tracker"]')
     page.wait_for_function("headlinesFeed === 'reporting'")
-    page.click('#front-status .front-status-btn[data-stage="%s"]' % FRONT_STAGE)
-    page.wait_for_function("headlinesFeed === 'curated' && headlinesStatusFilter === %r" % FRONT_STAGE)
-    assert page.get_attribute("#tracker-menu-btn", "data-value") == "all"
-    assert page.input_value("#headlines-status-filter") == FRONT_STAGE
+    assert not page.locator("#front-status").is_visible()
+    assert page.locator("#front-status .front-status-btn").count() == 0
+    page.click("#tracker-menu-btn")
+    page.click('.tracker-menu-opt[data-value="all"]')
+    page.wait_for_function("headlinesFeed === 'curated'")
+    assert page.locator('#front-status .front-status-btn[data-stage="%s"]' % FRONT_STAGE).is_visible()
     page.context.close()
 
 

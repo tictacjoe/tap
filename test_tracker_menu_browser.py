@@ -342,8 +342,9 @@ def test_records_no_duplicates(browser, site_url):
     assert page.evaluate("[activeTracker, headlinesFeed]") == ["headlines", "reporting"]
     assert page.locator("#headlines-view .entry-cardmode:not(.reporting-card)").count() == 0
     assert page.locator("#headlines-view").inner_text().strip() != ""
-    # The status buttons stay: a tap on one returns to the TAP entries feed.
-    assert page.locator(".front-status-btn").count() == 6
+    # Browse by status is hidden on Uncurated reporting (Joe, 2026-12-04):
+    # statuses are curated only.
+    assert not page.locator("#front-status").is_visible()
     for sel in gone:
         for i in range(page.locator(sel).count()):
             assert not page.locator(sel).nth(i).is_visible(), sel
