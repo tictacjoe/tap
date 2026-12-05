@@ -51,7 +51,9 @@ test("card: top line, chip, bold head then rest, closed by default", () => {
   const html = buildReportingCardHtml(E, "2026-12-03", hl, TODAY);
   assert.match(html, /data-entry-id="r1"/);
   assert.match(html, /class="card-date">Dec 3 · Axios</);
-  assert.match(html, /class="tracker-chip reporting-chip">Reporting</);
+  // No "Reporting" chip (Joe, 2026-12-04): the pinned feed label and the
+  // search group heading say where you are.
+  assert.doesNotMatch(html, /reporting-chip"|>Reporting</);
   assert.match(html, /aria-expanded="false"><b>A b\.<\/b><span class="reporting-rest"> C d\.<\/span><\/button>/);
   assert.match(html, /class="reporting-open" hidden/);
   // No hover tooltip on the card itself (Copy link's own title is fine).
@@ -197,7 +199,7 @@ test("category tags use set B names and fold strays", () => {
 
 test("card top line shows the category tag after the Reporting chip", () => {
   const html = buildReportingCardHtml({ ...E, category: "Resistance" }, "2026-12-03", hl, TODAY);
-  assert.match(html, /<span class="reporting-chips"><span class="tracker-chip reporting-chip">Reporting<\/span><span class="tracker-chip reporting-tag">Courts, States and Protest<\/span><\/span><\/div>/);
+  assert.match(html, /<span class="reporting-chips"><span class="tracker-chip reporting-tag">Courts, States and Protest<\/span><\/span><\/div>/);
   assert.doesNotMatch(buildReportingCardHtml({ ...E, category: "Uncategorized" }, "2026-12-03", hl, TODAY), /reporting-tag/);
   assert.doesNotMatch(buildReportingCardHtml(E, "2026-12-03", hl, TODAY), /reporting-tag/);
 });

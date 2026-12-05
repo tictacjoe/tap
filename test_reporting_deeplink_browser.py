@@ -72,20 +72,29 @@ def _ids(page):
         [...TRACKERS.tracker.data].sort((a, b) => (a.date || '').localeCompare(b.date || '')).map(e => e.id)]""")
 
 
-def _hidden_category_id():
-    """An id whose category the site removes from Reporting. Since 2026-12-04
-    Uncategorized items are shown (spec tap-data
-    docs/superpowers/specs/2026-12-04-reporting-uncategorized-design.md);
-    the removed ones are Announcement, White Supremacist and Other (raw
-    labels per CATEGORY_CANONICAL_MAP in index.html)."""
-    removed = {"announcement", "white supremacist", "other", "other alarming",
-               "other things to keep an eye on"}
-    posts = json.loads((SITE_DIR / "data" / "tracker.json").read_text())
-    for post in posts:
-        for entry in post.get("entries") or []:
-            if (entry.get("category") or "").strip().lower() in removed and entry.get("id"):
-                return entry["id"]
-    pytest.skip("no removed-category Reporting item in the published data")
+HIDDEN_ID = "aaaaaaaaaaaaaaaa"
+
+
+def _goto_with_hidden_item(browser, site_url, fragment):
+    """Like _goto, but data/tracker.json gains one item under a category the
+    site removes ("Announcement"). Since 2026-12-04 the published data has
+    none left (TAP assigns them real categories), so the test supplies its own."""
+    context = browser.new_context(viewport={"width": 1280, "height": 900})
+
+    def add_hidden(route):
+        posts = json.loads(route.fetch().text())
+        posts.append({"date": "2025-01-02", "title": "test", "url": "https://example.test/p",
+                      "entries": [{"id": HIDDEN_ID, "date": "2025-01-02", "category": "Announcement",
+                                   "what_happened": "Housekeeping."}]})
+        route.fulfill(status=200, content_type="application/json", body=json.dumps(posts))
+
+    context.route("**/data/tracker.json", add_hidden)
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(f"{site_url}/index.html#{fragment}", wait_until="networkidle")
+    page.wait_for_timeout(1500)
+    return page, errors
 
 
 def test_a_recent_reporting_link_opens_and_highlights_its_card(browser, site_url):
@@ -116,8 +125,10 @@ def test_an_old_reporting_item_past_the_render_cap_is_drawn_and_opened(browser, 
 
 @pytest.mark.parametrize("which", ["unknown", "hidden"])
 def test_an_unknown_or_hidden_reporting_id_shows_the_note(browser, site_url, which):
-    item = "ffffffffffffffff" if which == "unknown" else _hidden_category_id()
-    page, errors = _goto(browser, site_url, "tracker/" + item)
+    if which == "unknown":
+        page, errors = _goto(browser, site_url, "tracker/ffffffffffffffff")
+    else:
+        page, errors = _goto_with_hidden_item(browser, site_url, "tracker/" + HIDDEN_ID)
     note = page.locator("#entries > .deep-link-note")
     assert note.count() == 1 and NOTE in note.inner_text()
     assert page.evaluate("activeTracker") == "tracker"

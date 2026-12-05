@@ -2142,6 +2142,17 @@
   .reporting-card .card-top { flex-wrap: wrap; row-gap: 0.25rem; }
   .reporting-chips { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.35rem; margin-left: auto; }
   .reporting-tag { background: transparent; color: var(--ink-soft); border: 1px solid var(--rule); font-size: 0.72rem; white-space: nowrap; }
+  /* Pinned Reporting context (Joe, 2026-12-04): replaces the per-card
+     "Reporting" chip. Sticks just under the sticky .top-bar. */
+  .reporting-pinned-label, .search-group[data-group="reporting"] > .search-group-heading {
+    position: sticky; top: var(--top-bar-h, 2.4rem); z-index: 5; background: var(--paper-card);
+  }
+  .reporting-pinned-label {
+    font-family: ui-monospace, monospace; font-size: 0.8rem; letter-spacing: 0.04em;
+    text-transform: uppercase; color: #6b7178; padding: 0.4rem 0; border-bottom: 1px solid #6b7178;
+    margin-bottom: 0.5rem;
+  }
+  .reporting-pinned-label[hidden] { display: none; }
   .reporting-chip { background: transparent; color: #6b7178; border: 1px solid #6b7178; font-family: ui-monospace, monospace; font-size: 0.72rem; letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap; }
   button.card-what.reporting-what {
     font-weight: 400; display: -webkit-box; -webkit-box-orient: vertical;
@@ -2688,6 +2699,7 @@
     <button type="button" role="tab" id="feed-tab-curated" aria-selected="true">TAP entries</button>
     <button type="button" role="tab" id="feed-tab-reporting" aria-selected="false">Uncurated reporting</button>
   </div>
+  <div id="reporting-feed-label" class="reporting-pinned-label" hidden>Uncurated reporting</div>
   <div class="controls" id="headlines-controls">
     <select id="headlines-sort"></select>
     <select id="headlines-tracker-filter"></select>
@@ -3805,7 +3817,9 @@ function buildReportingCardHtml(entry, displayDate, hl, todayNum, isOwner) {
       (entry.id ? ' data-entry-id="' + escapeHtml(entry.id) + '"' : '') + '>' +
     '<div class="entry-head card-head">' +
       '<div class="card-top"><span class="card-date">' + escapeHtml(top) + '</span>' +
-        '<span class="reporting-chips"><span class="tracker-chip reporting-chip">Reporting</span>' +
+        // No "Reporting" chip (Joe, 2026-12-04): the pinned feed label
+        // (#reporting-feed-label) and the pinned search group heading say it.
+        '<span class="reporting-chips">' +
         (tag ? '<span class="tracker-chip reporting-tag">' + escapeHtml(tag) + '</span>' : '') + '</span></div>' +
       '<button type="button" class="card-what reporting-what" aria-expanded="false"><b>' + hl(head) + '</b>' +
         (rest ? '<span class="reporting-rest"> ' + hl(rest) + '</span>' : '') + '</button>' +
@@ -4958,7 +4972,8 @@ function renderFrontWho() {
 
 function renderFrontStatus(items) {
   const el = document.getElementById("front-status");
-  if (!headlinesStatusFilterOn()) {
+  // Hidden on Uncurated reporting (Joe, 2026-12-04): statuses are curated only.
+  if (!headlinesStatusFilterOn() || headlinesFeed === "reporting") {
     el.hidden = true;
     el.innerHTML = "";
     return;
@@ -5105,6 +5120,7 @@ function renderHeadlinesControls() {
     headlinesSubFilter = "";
   }
   document.getElementById("reporting-category-note").hidden = !isReporting;
+  document.getElementById("reporting-feed-label").hidden = !isReporting;
 
   // Status dropdown: the curated tab's third control, once every visible
   // curated tracker carries status_stage.
@@ -11312,7 +11328,19 @@ document.getElementById("back-to-top-btn").addEventListener("click", () => {
 function setTopBarCompact(y) {
   const bar = document.getElementById("top-bar");
   if (bar) bar.classList.toggle("scrolled", y > 40);
+  setTopBarHeightVar();
 }
+
+// --top-bar-h: the sticky top bar's live height (fractional, border box), so
+// the pinned Reporting labels sit flush under it in both its states.
+function setTopBarHeightVar() {
+  const bar = document.getElementById("top-bar");
+  if (bar) document.documentElement.style.setProperty("--top-bar-h", bar.getBoundingClientRect().height + "px");
+}
+
+// Also on resize (the bar wraps on narrow screens) and once at load.
+window.addEventListener("resize", setTopBarHeightVar, { passive: true });
+setTopBarHeightVar();
 
 // Sticky-bar compact state and the floating ↑ button's visibility, both
 // from scroll position (rAF-throttled; passive listener).
