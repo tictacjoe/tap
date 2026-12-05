@@ -1553,7 +1553,7 @@ test("prosecution shows the real Violation Type alone when offense_category is c
 test("prosecution shows the Concern Type, with its caveat, when offense_category is Other/Unclassified but a concern matched", () => {
   const entry = { offense_category: "Other/Unclassified", concern_type: "Press Freedom / Newsgathering Interference", status_category: "x", incident_summary: "x", status: "x" };
   const html = buildDetailHtml(entry, { kind: "prosecution" });
-  assert(html.includes('<div class="field-label">Violation/Concern Type</div><div class="field-value">Press Freedom / Newsgathering Interference <em>(not flagged as a possible legal violation)</em></div>'));
+  assert(html.includes('<div class="field-label">Violation/Concern Type</div><div class="field-value">Press Freedom / Newsgathering Interference <em>(no legal claim)</em></div>'));
   assert.equal((html.match(/field-label">Violation\/Concern Type</g) || []).length, 1);
 });
 
@@ -1619,7 +1619,7 @@ test("prosecution row mode shows the concern caveat", () => {
     status_category: "x", incident_summary: "x", status: "x", glance: validGlanceForDetail(),
   };
   const html = buildDetailHtml(entry, { kind: "prosecution", glanceEnabled: true }, undefined, undefined, { row: true });
-  assert(html.includes('Press Freedom / Newsgathering Interference <em>(not flagged as a possible legal violation)</em>'));
+  assert(html.includes('Press Freedom / Newsgathering Interference <em>(no legal claim)</em>'));
 });
 
 test("non-prosecution row mode has no Violation/Concern Type card", () => {
@@ -1641,7 +1641,7 @@ test("violationConcernTipSuffix", () => {
   const cla = { kind: "prosecution" };
   assert.equal(violationConcernTipSuffix({ offense_category: "Fraud" }, cla), " · Violation/Concern Type: Fraud");
   const concern = { offense_category: "Other/Unclassified", concern_type: "Press Freedom / Newsgathering Interference" };
-  assert.equal(violationConcernTipSuffix(concern, cla), " · Violation/Concern Type: Press Freedom / Newsgathering Interference (not flagged as a possible legal violation)");
+  assert.equal(violationConcernTipSuffix(concern, cla), " · Violation/Concern Type: Press Freedom / Newsgathering Interference (no legal claim)");
   assert.equal(violationConcernTipSuffix({ offense_category: "Fraud" }, { kind: "deregulation" }), "");
   assert.equal(violationConcernTipSuffix({}, cla), "");
   assert.equal(violationConcernTipSuffix({ offense_category: "Other/Unclassified", concern_type: "Other/Unclassified" }, cla), "");

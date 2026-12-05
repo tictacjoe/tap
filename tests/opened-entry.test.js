@@ -133,7 +133,7 @@ test("At issue: Cabinet-Level only, full text, between Harms and Status", () => 
 test("At issue: a concern carries the caveat; no type leaves the line out", () => {
   const c = { ...FULL, offense_category: "Other/Unclassified", concern_type: "Conflict of interest \u2014 long story" };
   assert.match(buildOpenedTopHtml(c, CLA_CFG, hl, ""),
-    /<b>At issue:<\/b> Conflict of interest \u2014 long story <em>\(not flagged as a possible legal violation\)<\/em>/);
+    /<b>At issue:<\/b> Conflict of interest \u2014 long story <em>\(finding issued; no violation listed\)<\/em>/);
   assert.doesNotMatch(buildOpenedTopHtml({ ...FULL, offense_category: "Uncategorized" }, CLA_CFG, hl, ""), /At issue/);
 });
 
@@ -145,5 +145,5 @@ test("At issue (all trackers): opened joins all laws; unknown key shown raw; dra
     /<b>At issue:<\/b> Possible legal violation: First Amendment retaliation \+ Administrative Procedure Act \+ zz-unknown<\/div>/);
   const e = { ...FULL, at_issue: "Family conflict of interest" };
   assert.match(buildOpenedTopHtml(e, CFG, hl, "", { laws: {}, entries: {} }),
-    /<b>At issue:<\/b> Family conflict of interest <em>\(not flagged as a possible legal violation\)<\/em><\/div>/);
+    /<b>At issue:<\/b> Family conflict of interest <em>\(finding issued; no violation listed\)<\/em><\/div>/);
 });

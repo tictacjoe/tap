@@ -105,7 +105,7 @@ test("At issue: Cabinet-Level only, short form, between Harms and Status", () =>
   const order = ["<b>Harms:</b>", "<b>At issue:</b>", "<b>Status:</b>"].map(s => html.indexOf(s));
   assert.deepEqual(order, order.slice().sort((a, b) => a - b));
   const dash = { ...FULL, offense_category: "Other/Unclassified", concern_type: "Nepotism \u2014 hired a relative" };
-  assert.match(buildCardHeadHtml(dash, cla, "updated", hl, TODAY), /<b>At issue:<\/b> Nepotism <em>\(not flagged as a possible legal violation\)<\/em><\/div>/);
+  assert.match(buildCardHeadHtml(dash, cla, "updated", hl, TODAY), /<b>At issue:<\/b> Nepotism <em>\(finding issued; no violation listed\)<\/em><\/div>/);
   assert.doesNotMatch(buildCardHeadHtml(e, CFG, "updated", hl, TODAY), /At issue/);
   assert.doesNotMatch(buildCardHeadHtml(FULL, cla, "updated", hl, TODAY), /At issue/);
 });
@@ -132,7 +132,7 @@ test("At issue (all trackers): flagged laws, first plus +N more", () => {
 test("At issue (all trackers): drafted line with the caveat; law wins; empty list is unflagged", () => {
   const e = { ...FULL, at_issue: "Family conflict of interest" };
   assert.equal(issue(buildCardHeadHtml(e, CFG, "updated", hl, TODAY, { laws: {}, entries: {} })),
-    "<b>At issue:</b> Family conflict of interest <em>(not flagged as a possible legal violation)</em>");
+    "<b>At issue:</b> Family conflict of interest <em>(finding issued; no violation listed)</em>");
   assert.match(issue(buildCardHeadHtml(e, CFG, "updated", hl, TODAY, ILL)), /Possible legal violation/);
   assert.doesNotMatch(buildCardHeadHtml(e, CFG, "updated", hl, TODAY, ILL), /Family conflict/);
   assert.match(issue(buildCardHeadHtml(e, CFG, "updated", hl, TODAY, { laws: {}, entries: { g1: [] } })), /Family conflict/);
@@ -168,7 +168,7 @@ test("the status title survives the sort highlight and hideChip", () => {
 });
 
 // Court outcome (2026-12-04 spec): on a Court ruled card with no flagged law,
-// the court's outcome replaces the "not flagged" caveat.
+// the court's outcome replaces the stage caveat.
 test("At issue: court_outcome replaces the caveat only on Court ruled, unflagged cards", () => {
   const e = { ...FULL, at_issue: "Labor board left without a quorum", status_stage: "Court ruled", court_outcome: "upheld" };
   const none = { laws: {}, entries: {} };
@@ -178,9 +178,8 @@ test("At issue: court_outcome replaces the caveat only on Court ruled, unflagged
     ["mixed", "courts split on whether it was legal"], ["rejected", "a court rejected the attempt"]]) {
     assert.match(issue(buildCardHeadHtml({ ...e, court_outcome: v }, CFG, "updated", hl, TODAY, none)), new RegExp("<em>\\(" + phrase + "\\)</em>$"));
   }
-  const generic = /<em>\(not flagged as a possible legal violation\)<\/em>$/;
-  assert.match(issue(buildCardHeadHtml({ ...e, status_stage: "In court" }, CFG, "updated", hl, TODAY, none)), generic);
-  assert.match(issue(buildCardHeadHtml({ ...e, court_outcome: "against" }, CFG, "updated", hl, TODAY, none)), generic);
+  assert.match(issue(buildCardHeadHtml({ ...e, status_stage: "In court" }, CFG, "updated", hl, TODAY, none)), /<em>\(in court; no violation listed\)<\/em>$/);
+  assert.match(issue(buildCardHeadHtml({ ...e, court_outcome: "against" }, CFG, "updated", hl, TODAY, none)), /<em>\(court ruled; no violation listed\)<\/em>$/);
   const flagged = issue(buildCardHeadHtml(e, CFG, "updated", hl, TODAY, ILL));
   assert.match(flagged, /Possible legal violation/);
   assert.doesNotMatch(flagged, /<em>\(/);

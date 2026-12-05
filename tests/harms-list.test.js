@@ -318,7 +318,7 @@ test("cards mode shows Who, Harms, At issue and Status in tracker-card order", (
   e.at_issue = "Detention conditions";
   const html = api.buildHarmsListHtml({ govservices: { kind: "govservices", idField: "id", glanceEnabled: true, data: [e] } }, ABBR, null, true);
   assert(html.includes('<div class="card-line card-resp"><b>Who:</b> Kristi Noem, Tom Homan</div>'));
-  assert(html.includes('<div class="card-line card-issue"><b>At issue:</b> Detention conditions <em>(not flagged as a possible legal violation)</em></div>'));
+  assert(html.includes('<div class="card-line card-issue"><b>At issue:</b> Detention conditions <em>(in court; no violation listed)</em></div>'));
   assert.match(html, /<div class="card-line card-status"><b>Status:<\/b> <span class="card-status-term" title="In court: [^"]+">In court<\/span><\/div>/);
   const order = ["card-resp", "card-harm", "card-issue", "card-status"].map(c => html.indexOf(c));
   assert(order.every(i => i !== -1));

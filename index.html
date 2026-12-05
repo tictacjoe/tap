@@ -7189,18 +7189,64 @@ function violationConcernValue(entry) {
   return { text: isRealViolation ? entry.offense_category : isRealConcern ? entry.concern_type : "", isConcern: isRealConcern };
 }
 
-// The concern caveat, one wording everywhere the site marks a concern (Joe
-// 2026-12-03: "legal" keeps it from reading as "nothing wrong here"). Since
-// 2026-12-04 it describes TAP's own Possible Illegality screen, not anyone
-// else's claims: "no legal violation alleged" was false next to "Court ruled"
-// where plaintiffs alleged one, or a court found one TAP chose not to list.
-const NO_LEGAL_VIOLATION = "not flagged as a possible legal violation";
+// Legal status (2026-12-05 spec, docs/superpowers/specs in tap-data): each law
+// filed in Possible Illegality carries a `legal_status`, how far the claim has
+// got. Always "legal status", never bare "status" (`status`/`status_stage` already
+// mean the entry's stage). Strongest first; a law with no value yet ranks last
+// and keeps today's plain wording.
+const LEGAL_STATUS_LABELS = {
+  found: "Violation found",
+  likely: "Court found likely violation",
+  alleged: "Violation alleged",
+  possible: "Possible violation",
+};
+const LEGAL_STATUS_FALLBACK_LABEL = "Possible legal violation";
+const LEGAL_STATUS_ORDER = ["found", "likely", "alleged", "possible"];
+// v: one filed violation object ({law, legal_status?, ...}).
+function legalStatusLabel(v) {
+  const s = v && v.legal_status;
+  return typeof s === "string" && Object.prototype.hasOwnProperty.call(LEGAL_STATUS_LABELS, s)
+    ? LEGAL_STATUS_LABELS[s] : LEGAL_STATUS_FALLBACK_LABEL;
+}
+// Stable (Array.prototype.sort is stable), copy-only; unknown/missing sorts last.
+function sortByLegalStatus(list) {
+  const rank = v => {
+    const i = LEGAL_STATUS_ORDER.indexOf(v && v.legal_status);
+    return i === -1 ? LEGAL_STATUS_ORDER.length : i;
+  };
+  return (list || []).slice().sort((a, b) => rank(a) - rank(b));
+}
+// The entry's filed laws as [{name, label}], strongest first; [] when none.
+// ill is {laws, entries} (ILLEGALITY_DATA); missing = none.
+function listedLaws(entry, cfg, ill) {
+  const found = ill && ill.entries && entry ? ill.entries[entry[(cfg && cfg.idField) || "id"]] : null;
+  if (!Array.isArray(found) || !found.length) return [];
+  const laws = ill.laws || {};
+  return sortByLegalStatus(found).map(v => ({
+    name: (laws[v.law] && laws[v.law].name) || v.law,
+    label: legalStatusLabel(v),
+  }));
+}
+
+// The no-law caveat, one wording everywhere the site marks an entry with no
+// filed law (Joe 2026-12-03: "legal" keeps it from reading as "nothing wrong
+// here"). Since 2026-12-05 it follows the entry's stage instead of one generic
+// phrase: "not flagged" was false next to a court ruling or a pending case.
+const STAGE_CAVEATS = {
+  "Unchallenged": "no legal claim",
+  "In court": "in court; no violation listed",
+  "Under investigation": "under investigation; no violation listed",
+  "Court ruled": "court ruled; no violation listed",
+  "Finding issued": "finding issued; no violation listed",
+  "Reversed or withdrawn": "reversed; no legal claim",
+};
+const NO_LEGAL_CLAIM = "no legal claim";
 
 // Court outcome (2026-12-04 spec, docs/superpowers/specs/2026-12-04-court-
 // outcome-design.md in tap-data): on a Court ruled entry the generic caveat
 // left readers asking how a court got involved, so the entry's
 // `court_outcome` names what the court did instead. Any other stage, or an
-// unknown value, keeps the generic caveat. A court finding of unlawfulness
+// unknown value, keeps the stage caveat. A court finding of unlawfulness
 // has no value: such an entry is listed in Possible Illegality instead.
 const COURT_OUTCOME_CAVEATS = {
   "upheld": "courts let it stand",
@@ -7208,11 +7254,13 @@ const COURT_OUTCOME_CAVEATS = {
   "mixed": "courts split on whether it was legal",
   "rejected": "a court rejected the attempt",
 };
-// Caveat text, no parentheses: the outcome phrase or NO_LEGAL_VIOLATION.
+// Caveat text, no parentheses: the outcome phrase, else the stage caveat.
 function concernCaveatText(entry) {
-  const o = entry && entry.status_stage === "Court ruled" &&
-    Object.prototype.hasOwnProperty.call(COURT_OUTCOME_CAVEATS, entry.court_outcome) ? entry.court_outcome : null;
-  return o ? COURT_OUTCOME_CAVEATS[o] : NO_LEGAL_VIOLATION;
+  const stage = entry && entry.status_stage;
+  if (stage === "Court ruled" && Object.prototype.hasOwnProperty.call(COURT_OUTCOME_CAVEATS, entry.court_outcome)) {
+    return COURT_OUTCOME_CAVEATS[entry.court_outcome];
+  }
+  return Object.prototype.hasOwnProperty.call(STAGE_CAVEATS, stage) ? STAGE_CAVEATS[stage] : NO_LEGAL_CLAIM;
 }
 function concernCaveatHtml(entry) {
   return ' <em>(' + concernCaveatText(entry) + ')</em>';
