@@ -401,3 +401,22 @@ test("marked text takes the law's label even when generic concern words also app
   // "retaliation against" would otherwise hit the personnel-action rule first.
   assert.equal(classifyConcernType(SCREENED + "Alleged Hatch Act violation, retaliation against staff"), "Hatch Act Concern");
 });
+
+// Task 6 follow-up: the 10 remaining laws among the screened-out entries, one label each.
+test("classifyConcernType labels the remaining screened-out law types", () => {
+  const cases = [
+    ["Potential Federal Advisory Committee Act (FACA, 5 U.S.C. App.) transparency violations", "Federal Advisory Committee Concern"],
+    ["Potential Establishment Clause Violation -- Government-Backed Religious Services", "Establishment Clause Concern"],
+    ["Potential Law of Armed Conflict Violation (Geneva Conventions Additional Protocol I)", "Law of Armed Conflict Concern"],
+    ["Withholding a Whistleblower Complaint -- statutory whistleblower-disclosure and congressional-notification obligations", "Whistleblower Protection Concern"],
+    ["Privacy Act Violation (5 U.S.C. § 552a) -- unauthorized disclosure of protected personal records", "Privacy Act Concern"],
+    ["False Statement to Congress (potential concern under 18 U.S.C. §1001)", "False Statements Concern"],
+    ["26 U.S.C. § 7217 -- federal law making it a felony to request an IRS audit", "Taxpayer Privacy Concern"],
+    ["circumventing 42 U.S.C. § 1975's requirement that the President designate the chair", "Civil Rights Commission Concern"],
+    ["Recalling commanders; raises Posse Comitatus Act Concerns", "Posse Comitatus Concern"],
+    ["Circumventing Senate Advice-and-Consent Review by Installing a Rejected Nominee", "Senate Confirmation Concern"],
+  ];
+  for (const [text, label] of cases) {
+    assert.equal(classifyConcernType(SCREENED + text), label, text);
+  }
+});
