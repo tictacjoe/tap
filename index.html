@@ -5475,8 +5475,18 @@ function normalizeCategory(raw) {
    the expanded detail view via offense_category_raw. Order matters:
    checked roughly in the sequence each concept tends to be the
    PRIMARY violation named in these entries; first match wins. */
+/* Marker for Cabinet-Level entries that name a law although TAP's own screen
+   found no possible illegality (added 2026-12-05, legal-status-at-issue).
+   Their offense_category starts with exactly this text; the site then shows
+   them as concerns, not violations. Must be the first rule of
+   classifyOffenseCategory, and classifyConcernType maps them by the law named.
+   The literal is repeated inside both functions because tests and tools
+   extract each function's source on its own (no shared constant in scope). */
 function classifyOffenseCategory(raw) {
   if (!raw) return "Uncategorized";
+  const CONCERN_NO_VIOLATION_PREFIX = "Concern, no violation listed: ";
+  // Marked entries are concerns whatever law they name (checked before every keyword rule).
+  if (raw.startsWith(CONCERN_NO_VIOLATION_PREFIX)) return "Other/Unclassified";
   const text = raw.toLowerCase();
 
   const rules = [
@@ -5592,7 +5602,43 @@ function classifyOffenseCategory(raw) {
    generic institutional-accountability catch-all runs last. */
 function classifyConcernType(raw) {
   if (!raw) return "Other/Unclassified";
+  const CONCERN_NO_VIOLATION_PREFIX = "Concern, no violation listed: ";
   const text = raw.toLowerCase();
+
+  // Marked entries (see the marker note above classifyOffenseCategory): map by the
+  // law the text names, in the same order classifyOffenseCategory tries these laws.
+  // KEEP IN SYNC with the matching keyword rules in classifyOffenseCategory above.
+  // Checked before the generic rules below so a stray "retaliation against" etc.
+  // cannot pull the entry to another label. A law with no rule here (e.g. FACA)
+  // falls through to the existing rules.
+  if (raw.startsWith(CONCERN_NO_VIOLATION_PREFIX)) {
+    const lawRules = [
+      [/vindictive|selective prosecution/, "Selective/Vindictive Prosecution Concern"],
+      [/hatch act/, "Hatch Act Concern"],
+      [/administrative procedure act|arbitrary and capricious/, "Administrative Procedure Concern"],
+      // "recusal" too: that is what classifyOffenseCategory counts as Conflict of Interest.
+      [/conflict of interest|recusal/, "Conflict of Interest / Undisclosed Ties (Non-Adjudicated)"],
+      [/first amendment/, "First Amendment Concern"],
+      [/federal records act/, "Federal Records Concern"],
+      [/emoluments clause/, "Emoluments Concern"],
+      [/war powers resolution/, "War Powers Concern"],
+      // Added 2026-12-05 so none of the 44 screened-out entries stays Other/Unclassified.
+      // Keywords copied from the classifyOffenseCategory rule for each law.
+      [/federal advisory committee act|\bfaca\b/, "Federal Advisory Committee Concern"],
+      [/establishment clause/, "Establishment Clause Concern"],
+      [/war crime|law of armed conflict|geneva convention|hors de combat/, "Law of Armed Conflict Concern"],
+      [/whistleblower protection act|whistleblower-disclosure and congressional-notification|intelligence community whistleblower/, "Whistleblower Protection Concern"],
+      [/privacy act|5\s*u\.?\s*s\.?\s*c\.?\s*§?\s*552a/, "Privacy Act Concern"],
+      [/18\s*u\.?\s*s\.?\s*c\.?\s*§?\s*1001|false statement to congress/, "False Statements Concern"],
+      [/26\s*u\.?\s*s\.?\s*c\.?\s*§?\s*7217/, "Taxpayer Privacy Concern"],
+      [/42\s*u\.?\s*s\.?\s*c\.?\s*§?\s*1975/, "Civil Rights Commission Concern"],
+      [/posse comitatus/, "Posse Comitatus Concern"],
+      [/circumvent(ing)? the senate confirmation|senate advice-and-consent review|circumventing senate/, "Senate Confirmation Concern"],
+    ];
+    for (const [pattern, label] of lawRules) {
+      if (pattern.test(text)) return label;
+    }
+  }
 
   const rules = [
     // Added 2026-11-23 (side queue, Rosen NSPM-7 entry): charges said to raise

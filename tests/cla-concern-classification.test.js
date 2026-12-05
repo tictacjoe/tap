@@ -357,3 +357,66 @@ test("foreign sovereign funds stewardship is a policy-dispute concern", () => {
   assert.equal(classifyOffenseCategory(t), "Other/Unclassified");
   assert.equal(classifyConcernType(t), "Executive Action With No Established Legal Violation (Policy Dispute)");
 });
+
+// 2026-12-05 (legal-status-at-issue, Task 6): 44 entries name a law although TAP's own screen
+// found no possible illegality. A later data task prefixes their offense_category with this
+// exact marker so the site shows them as concerns, not violations.
+const SCREENED = "Concern, no violation listed: ";
+
+test("the screened-out marker makes classifyOffenseCategory return Other/Unclassified (a concern)", () => {
+  assert.equal(classifyOffenseCategory(SCREENED + "Alleged Hatch Act violation (5 U.S.C. §7323(a)(1))"), "Other/Unclassified");
+  assert.equal(classifyOffenseCategory(SCREENED + "Bypassing the War Powers Resolution"), "Other/Unclassified");
+});
+
+test("without the marker, law-naming text still classifies as a violation type", () => {
+  assert.equal(classifyOffenseCategory("Alleged Hatch Act violation (5 U.S.C. §7323(a)(1))"), "Hatch Act Violation");
+  assert.equal(classifyOffenseCategory("Bypassing the War Powers Resolution"), "War Powers Resolution Violation");
+  // Unprefixed concern wording is untouched by the new rules.
+  assert.equal(classifyConcernType("Alleged Hatch Act violation (5 U.S.C. §7323(a)(1))"), "Other/Unclassified");
+});
+
+test("classifyConcernType maps a marked entry by the law it names", () => {
+  const cases = [
+    ["Alleged Hatch Act violation (5 U.S.C. §7323(a)(1))", "Hatch Act Concern"],
+    ["Vindictive/Selective Prosecution (violates Due Process)", "Selective/Vindictive Prosecution Concern"],
+    ["Bypassing the War Powers Resolution -- strikes", "War Powers Concern"],
+    ["Federal Records Act compliance -- Signal auto-delete", "Federal Records Concern"],
+    ["Conflict of Interest / Breach of Sworn Recusal Commitment", "Conflict of Interest / Undisclosed Ties (Non-Adjudicated)"],
+    ["Foreign Emoluments Clause (U.S. Const. art. I, sec. 9, cl. 8) -- accepting a gift", "Emoluments Concern"],
+    ["First Amendment Retaliation via Government Coercion of Private Actors", "First Amendment Concern"],
+    ["Administrative Procedure Act Violation -- rule issued without notice and comment", "Administrative Procedure Concern"],
+  ];
+  for (const [text, label] of cases) {
+    assert.equal(classifyOffenseCategory(SCREENED + text), "Other/Unclassified", text);
+    assert.equal(classifyConcernType(SCREENED + text), label, text);
+  }
+});
+
+test("a marked entry whose law has no new label falls back to the existing concern rules", () => {
+  // Names no law with a dedicated concern label; the existing "due process" rule applies.
+  assert.equal(classifyConcernType(SCREENED + "a due process problem"), "Due Process Concern");
+});
+
+test("marked text takes the law's label even when generic concern words also appear", () => {
+  // "retaliation against" would otherwise hit the personnel-action rule first.
+  assert.equal(classifyConcernType(SCREENED + "Alleged Hatch Act violation, retaliation against staff"), "Hatch Act Concern");
+});
+
+// Task 6 follow-up: the 10 remaining laws among the screened-out entries, one label each.
+test("classifyConcernType labels the remaining screened-out law types", () => {
+  const cases = [
+    ["Potential Federal Advisory Committee Act (FACA, 5 U.S.C. App.) transparency violations", "Federal Advisory Committee Concern"],
+    ["Potential Establishment Clause Violation -- Government-Backed Religious Services", "Establishment Clause Concern"],
+    ["Potential Law of Armed Conflict Violation (Geneva Conventions Additional Protocol I)", "Law of Armed Conflict Concern"],
+    ["Withholding a Whistleblower Complaint -- statutory whistleblower-disclosure and congressional-notification obligations", "Whistleblower Protection Concern"],
+    ["Privacy Act Violation (5 U.S.C. § 552a) -- unauthorized disclosure of protected personal records", "Privacy Act Concern"],
+    ["False Statement to Congress (potential concern under 18 U.S.C. §1001)", "False Statements Concern"],
+    ["26 U.S.C. § 7217 -- federal law making it a felony to request an IRS audit", "Taxpayer Privacy Concern"],
+    ["circumventing 42 U.S.C. § 1975's requirement that the President designate the chair", "Civil Rights Commission Concern"],
+    ["Recalling commanders; raises Posse Comitatus Act Concerns", "Posse Comitatus Concern"],
+    ["Circumventing Senate Advice-and-Consent Review by Installing a Rejected Nominee", "Senate Confirmation Concern"],
+  ];
+  for (const [text, label] of cases) {
+    assert.equal(classifyConcernType(SCREENED + text), label, text);
+  }
+});
