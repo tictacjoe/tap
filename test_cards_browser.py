@@ -689,7 +689,11 @@ def _tap_card(page, nth=5):
     card.scroll_into_view_if_needed()
     page.mouse.wheel(0, 120)
     page.wait_for_timeout(300)
-    card.locator(".card-head").click()
+    # Tap near the head's top-left (the date line), not its center: the
+    # center can land on a "Who:" official link, which navigates to
+    # #who/<name> instead of opening the card (side-batch-HW, 2026-12-05:
+    # the copyright card sorted first and its center hit "Todd Blanche").
+    card.locator(".card-head").click(position={"x": 8, "y": 8})
     page.wait_for_timeout(700)
     return card
 

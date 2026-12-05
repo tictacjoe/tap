@@ -1,6 +1,6 @@
 {
  "version": 1,
- "as_of": "2026-12-04",
+ "as_of": "2026-12-05",
  "checks": {
   "abrego-garcia-vindictive-prosecution-2025-2026": {
    "0": {
@@ -28013,13 +28013,29 @@
    },
    "5": {
     "state": "supports",
+    "why": "The order text grants summary judgment, declares Sections 2 and 3 void as ultra vires and a separation-of-powers violation, and states that no law delegates mail-in voting authority to USPS and that USPS lacks authority to promulgate binding mail-in voting regulations.",
+    "host": "oag.ca.gov",
+    "date": "2026-12-05",
+    "kind": "fact",
+    "archive": false
+   },
+   "6": {
+    "state": "partly",
+    "why": "The docket confirms final judgment (ECF 207) and the stay denial (ECF 208) on July 7, 1st Cir. No. 26-1774 for ECF 192, and a USCA order on July 25 (ECF 211); the July 1 filing date of the ECF 192 notice of appeal is not explicit in the provided text.",
+    "host": "courtlistener.com",
+    "date": "2026-12-05",
+    "kind": "fact",
+    "archive": false
+   },
+   "7": {
+    "state": "supports",
     "why": "Democracy Docket reports Sullivan's earlier-this-month ruling that the rule would violate the 2021 settlement, the Friday three-judge panel stay, its findings on ripeness and the settlement, the 'there can be no do over' quote, and that the ruling does not end the case or decide lawfulness.",
     "host": "democracydocket.com",
     "date": "2026-10-12",
     "kind": "fact",
     "archive": false
    },
-   "6": {
+   "8": {
     "state": "supports",
     "why": "The AP-based FOX 11 report states Talwani's Tuesday preliminary injunction for LWV, the quoted 'no authority to regulate elections' line, that administration lawyers had not defended constitutionality, and the 1st Circuit's late-July refusal to disturb her June ruling.",
     "host": "foxla.com",
@@ -28027,7 +28043,7 @@
     "kind": "fact",
     "archive": false
    },
-   "7": {
+   "9": {
     "state": "supports",
     "why": "NPR (Aug. 24, 2026) reports the stay of the June ruling covering 23 states plus D.C., that it did not weigh in on legality, the 'time will tell' language, and Jackson's 'blatantly unconstitutional Order' dissent; elsewhere it describes the June ruling's findings as claimed.",
     "host": "npr.org",
@@ -28035,7 +28051,7 @@
     "kind": "fact",
     "archive": false
    },
-   "8": {
+   "10": {
     "state": "supports",
     "why": "JURIST reports the Monday (Aug. 24) per curiam in No. 26A124 with the quoted 'internal directive' language, separate dissents by Sotomayor, Kagan and Jackson, the 1st Circuit's late-July stay denial, and Jackson's quoted sentence.",
     "host": "jurist.org",
@@ -28043,7 +28059,7 @@
     "kind": "fact",
     "archive": false
    },
-   "9": {
+   "11": {
     "state": "supports",
     "why": "Reuters (via Hawaii Tribune-Herald, Aug. 26) reports Talwani's Tuesday finding that USPS 'feigned compliance' by releasing its final rule Friday, her decision not to block it because USPS concedes it cannot implement while her injunction stands, and the rule's list and barcode requirements.",
     "host": "hawaiitribune-herald.com",
@@ -28051,7 +28067,7 @@
     "kind": "fact",
     "archive": false
    },
-   "10": {
+   "12": {
     "state": "supports",
     "why": "JURIST reports Talwani on Wednesday canceled her preliminary injunction after a DOJ reconsideration request following the Supreme Court ruling, reasoning USPS had not yet proposed or published its rule, and that the final rule took effect August 21 despite her injunction.",
     "host": "jurist.org",
@@ -28059,7 +28075,7 @@
     "kind": "fact",
     "archive": false
    },
-   "11": {
+   "13": {
     "state": "supports",
     "why": "Law Dork (Sept. 4, 2026) reports the Friday preliminary injunction replacing the Aug. 27 TRO issued the day USPS announced the rule in effect, carries both quoted passages, lists the blocked envelope, portal, enrollment and verification provisions elsewhere in the piece, and records DOJ's Sept. 6 Supreme Court application.",
     "host": "lawdork.com",
@@ -28067,7 +28083,7 @@
     "kind": "fact",
     "archive": false
    },
-   "12": {
+   "14": {
     "state": "supports",
     "why": "The States Newsroom story (Alaska Beacon, Sept. 7) quotes Sauer's 'only modest envelope-design and addressee-information requirements' and Steiner's Friday statement verbatim, including the 'manifest' language.",
     "host": "alaskabeacon.com",
@@ -28075,7 +28091,7 @@
     "kind": "fact",
     "archive": false
    },
-   "13": {
+   "15": {
     "state": "supports",
     "why": "The TNND story dated Monday, Sept. 14, 2026 reports Nichols' Sunday (Sept. 13) preliminary injunction against the rule and quotes the passage verbatim.",
     "host": "katv.com",
@@ -28083,7 +28099,7 @@
     "kind": "fact",
     "archive": false
    },
-   "14": {
+   "16": {
     "state": "supports",
     "why": "NPR (Sept. 14, 2026) reports the Court kept the Boston injunction, finding the administration unlikely to succeed, Kavanaugh's quoted concurrence, and Alito and Thomas dissenting; it also reports the no-evidence point and Trump's 'a big loss for Republicans' post.",
     "host": "npr.org",
@@ -28091,7 +28107,7 @@
     "kind": "fact",
     "archive": false
    },
-   "15": {
+   "17": {
     "state": "supports",
     "why": "NACo's Sept. 15 update records the denial in USPS v. California, No. 26A305, without a merits ruling and the quoted midterm language; the same page records the Aug. 21 final rule caveat and the Aug. 26 suit by 24 states and D.C.",
     "host": "naco.org",
@@ -28099,7 +28115,7 @@
     "kind": "fact",
     "archive": false
    },
-   "16": {
+   "18": {
     "state": "supports",
     "why": "NCSL's Sept. 15, 2026 explainer contains the June 25 and Aug. 11 statements verbatim and, elsewhere, the Aug. 24 6-3 hold that 'did not rule on the legality' and the Aug. 26 reversal of the nationwide injunction with a same-day new challenge.",
     "host": "ncsl.org",
@@ -28107,7 +28123,7 @@
     "kind": "fact",
     "archive": false
    },
-   "17": {
+   "19": {
     "state": "supports",
     "why": "Democracy Docket, after noting Nichols' Sept. 13 injunction, states no court order bars DHS from advancing Section 2, reports the Democrats' request to force DHS disclosure after learning of steps through public reporting, and carries the Elias/Democracy Docket disclosure.",
     "host": "democracydocket.com",
@@ -28115,7 +28131,7 @@
     "kind": "fact",
     "archive": false
    },
-   "18": {
+   "20": {
     "state": "supports",
     "why": "The October 1, 2026 order before Millett, Walker and Childs grants the motion to vacate and dismiss with the quoted mootness language, and is designated unpublished under Circuit Rule 36; dismissal as moot means the settlement question was not decided.",
     "host": "storage.courtlistener.com",
@@ -28123,7 +28139,7 @@
     "kind": "fact",
     "archive": false
    },
-   "19": {
+   "21": {
     "state": "supports",
     "why": "The docket shows Date Terminated Oct. 1, 2026, originating Date Order/Judgment July 1, 2026, a Jul 17, 2026 per curiam order granting the motion for stay before Judges Henderson, Walker and Garcia, the Aug 10, 2026 'MOTION [2187424] to vacate, to dismiss case filed by NAACP', and the quoted Oct 1 order before Judges Millett, Walker and Childs granting 'the motion to vacate and dismiss [2187424-2]'; every element matches.",
     "host": "courtlistener.com",
