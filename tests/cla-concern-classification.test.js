@@ -420,3 +420,15 @@ test("classifyConcernType labels the remaining screened-out law types", () => {
     assert.equal(classifyConcernType(SCREENED + text), label, text);
   }
 });
+
+// Final-review fix M2 (2026-12-05): a marked entry is a concern by definition, so it must
+// never end Other/Unclassified (no type shown, not counted as a concern). When neither a
+// law rule nor any generic concern rule matches, it gets the catch-all label.
+test("a marked entry matching no rule at all gets the catch-all concern label", () => {
+  assert.equal(classifyConcernType(SCREENED + "Alleged Antideficiency Act violation"), "Legal Concern (No Violation Listed)");
+  assert.equal(classifyOffenseCategory(SCREENED + "Alleged Antideficiency Act violation"), "Other/Unclassified");
+  // Generic rules still win over the catch-all (the earlier fallback test stays true).
+  assert.equal(classifyConcernType(SCREENED + "a due process problem"), "Due Process Concern");
+  // Unmarked text matching nothing is still Other/Unclassified.
+  assert.equal(classifyConcernType("Alleged Antideficiency Act violation"), "Other/Unclassified");
+});

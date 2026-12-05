@@ -2,7 +2,9 @@
 // cla_concern_ids.js <tap-data-root> [--unclassified]
 //
 // Prints a JSON array of Cabinet-Level (CLA) entry ids that the site shows as a
-// "concern" (not flagged as a possible legal violation). The "Possible Illegality" gate in
+// "concern": a Concern Type plus the stage-based caveat ("no legal claim", or e.g.
+// "in court; no violation listed"; 2026-12-05 wording, STAGE_CAVEATS in index.html),
+// never a violation type. The "Possible Illegality" gate in
 // tap-data must never list such an entry, and the classifier lives only in
 // index.html, so this script borrows it from there.
 //

@@ -43,3 +43,11 @@ test("CLI --unclassified prints the unclassified ids", () => {
   assert.deepEqual(JSON.parse(execFileSync("node", [script, root, "--unclassified"], { encoding: "utf8" })), ["c", "d"]);
   assert.deepEqual(JSON.parse(execFileSync("node", [script, root], { encoding: "utf8" })), ["b"]);
 });
+
+// Final-review fix M2 (2026-12-05): a marked entry naming a law with no rule is a
+// concern (catch-all label), never unclassified.
+test("a marked entry naming an unruled law counts as a concern, not unclassified", () => {
+  const rows = [{ id: "m", offense_category: "Concern, no violation listed: Alleged Antideficiency Act violation" }];
+  assert.deepEqual(concernIds(rows), ["m"]);
+  assert.deepEqual(unclassifiedIds(rows), []);
+});

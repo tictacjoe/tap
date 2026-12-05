@@ -5615,8 +5615,8 @@ function classifyConcernType(raw) {
   // law the text names, in the same order classifyOffenseCategory tries these laws.
   // KEEP IN SYNC with the matching keyword rules in classifyOffenseCategory above.
   // Checked before the generic rules below so a stray "retaliation against" etc.
-  // cannot pull the entry to another label. A law with no rule here (e.g. FACA)
-  // falls through to the existing rules.
+  // cannot pull the entry to another label. A law with no rule here falls
+  // through to the existing rules, then to the marked-entry catch-all at the end.
   if (raw.startsWith(CONCERN_NO_VIOLATION_PREFIX)) {
     const lawRules = [
       [/vindictive|selective prosecution/, "Selective/Vindictive Prosecution Concern"],
@@ -5750,6 +5750,13 @@ function classifyConcernType(raw) {
   for (const [pattern, label] of rules) {
     if (pattern.test(text)) return label;
   }
+  // Catch-all for marked entries (2026-12-05, final-review fix M2): a marked
+  // entry is a concern by definition, so it must never end Other/Unclassified
+  // (no type shown, not counted as a concern by tools/cla_concern_ids.js).
+  // It sits after the generic rules, not right after the law rules, so a
+  // marked entry whose law has no rule keeps the generic label it gets today
+  // (two real entries rely on that); only text no rule matches lands here.
+  if (raw.startsWith(CONCERN_NO_VIOLATION_PREFIX)) return "Legal Concern (No Violation Listed)";
   return "Other/Unclassified";
 }
 
@@ -6162,7 +6169,14 @@ function visibleSearchText(entry, cfg, opts) {
     (entry.sources || []).forEach(s => parts.push(s.name));
   } else if (cfg.kind === "prosecution") {
     parts.push(
-      entry.offense_category, entry.offense_category_raw, stageOrCategory(entry, cfg), entry.status,
+      // The screened-out marker ("Concern, no violation listed: ") is never shown,
+      // so it is stripped from this haystack copy (2026-12-05, final-review fix
+      // M3): otherwise "concern"/"listed" matched all marked entries invisibly.
+      // The literal is repeated here for the same reason as in the classifiers.
+      entry.offense_category,
+      typeof entry.offense_category_raw === "string" && entry.offense_category_raw.startsWith("Concern, no violation listed: ")
+        ? entry.offense_category_raw.slice("Concern, no violation listed: ".length) : entry.offense_category_raw,
+      stageOrCategory(entry, cfg), entry.status,
       entry.concern_type,
       entry.date_of_action, entry.last_verified,
       entry.section_summaries?.incident_summary, entry.section_summaries?.confidence_note,

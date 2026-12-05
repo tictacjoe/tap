@@ -143,3 +143,19 @@ test("visibleSearchText includes key_events[].text so rail-only terms match", ()
   assert.match(api.visibleSearchText(entry, cfg), /Quokka memo leaked/);
   assert.doesNotMatch(api.visibleSearchText({ official: "Jane" }, cfg), /Quokka/);
 });
+
+// Final-review fix M3 (2026-12-05): the screened-out marker is not visible text, so
+// "concern"/"listed" must not match all 44 marked entries invisibly. The law text after
+// the marker stays searchable, and the data itself is untouched.
+test("visibleSearchText strips the concern marker from offense_category_raw", () => {
+  const raw = "Concern, no violation listed: Hatch Act Violation (5 U.S.C. §7323)";
+  const entry = { official: "Jane Example", offense_category: "Other/Unclassified", offense_category_raw: raw, concern_type: "Hatch Act Concern" };
+  const hay = api.visibleSearchText(entry, { kind: "prosecution", titleField: "official" });
+  assert.ok(!hay.includes("Concern, no violation listed"), hay);
+  assert.ok(!/listed/i.test(hay), hay);
+  assert.ok(hay.includes("Hatch Act Violation (5 U.S.C. §7323)"), hay);
+  assert.equal(entry.offense_category_raw, raw);
+  // Unmarked raw text is kept whole.
+  const plain = api.visibleSearchText({ official: "J", offense_category_raw: "Listed under the Hatch Act" }, { kind: "prosecution", titleField: "official" });
+  assert.ok(plain.includes("Listed under the Hatch Act"), plain);
+});
