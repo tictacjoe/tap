@@ -460,6 +460,9 @@
     flex-shrink: 0;
   }
   .clear-search-btn:hover { color: var(--brass); }
+  /* Cards mode: nothing to clear while the box is empty, so the button gives
+     its room to the placeholder. */
+  .search-empty-clear:has(#global-search:placeholder-shown) .clear-search-btn { display: none; }
   .regex-error {
     max-width: 700px;
     margin: 0.5rem auto 0;
@@ -4728,7 +4731,9 @@ function headlinesStatusFilterOn() {
 
 /* The one function that switches the Records feed tab ("curated" or
    "reporting"). Resets the tracker filter, sort and paging, then redraws. */
-function setHeadlinesFeed(feed) {
+// opts.render false: reset state and controls but leave the view render to
+// the caller (setFrontStatus changes the filter next, then renders once).
+function setHeadlinesFeed(feed, opts) {
   headlinesFeed = feed === "reporting" ? "reporting" : "curated";
   headlinesTrackerFilter = "";
   headlinesSubFilter = "";
@@ -4736,7 +4741,7 @@ function setHeadlinesFeed(feed) {
   headlinesSortValue = "date-desc";
   headlinesRenderLimit = RENDER_STEP;
   renderHeadlinesControls();
-  renderHeadlinesView();
+  if (!opts || opts.render !== false) renderHeadlinesView();
 }
 
 /* appendOnly (set only by the "Load more" button) renders and
@@ -5017,7 +5022,7 @@ function renderFrontStatus(items) {
    Uncurated reporting. */
 function setFrontStatus(stage) {
   if (headlinesFeed !== "curated") {
-    setHeadlinesFeed("curated");
+    setHeadlinesFeed("curated", { render: false }); // rendered once, below
     if (CARDS_ON) renderTrackerMenu(); // the menu button was reading Uncurated reporting
   }
   headlinesStatusFilter = headlinesStatusFilter === stage ? "" : stage;
@@ -9229,6 +9234,14 @@ function renderTrackerMenu() {
     return lb;
   };
 
+  // A redraw while the list is open (Reporting arriving, say) keeps it open on
+  // the same option, and keeps focus in it if it was there.
+  const oldList = document.getElementById("tracker-menu-list");
+  const reopen = oldList && !oldList.hidden ? {
+    value: (document.getElementById(oldList.getAttribute("aria-activedescendant") || "") || {}).dataset?.value,
+    focused: wrap.contains(document.activeElement),
+  } : null;
+
   wrap.hidden = false;
   wrap.innerHTML = "";
   const btn = document.createElement("button");
@@ -9341,6 +9354,14 @@ function renderTrackerMenu() {
   list.addEventListener("focusout", (e) => {
     if (!wrap.contains(e.relatedTarget)) close(false);
   });
+
+  if (reopen) {
+    list.hidden = false;
+    btn.setAttribute("aria-expanded", "true");
+    const i = opts.findIndex(o => o.dataset.value === reopen.value);
+    setActive(i >= 0 ? i : (selectedIndex >= 0 ? selectedIndex : 0));
+    if (reopen.focused) list.focus({ preventScroll: true });
+  }
 }
 // One listener for the page's life (the menu itself is redrawn often): a
 // pointerdown outside #tracker-menu closes an open list. Cards mode only.
@@ -10621,16 +10642,18 @@ function renderGlobalResults(term, useRegex, useOneLiners, useImpactSort) {
 
   container.innerHTML = "";
 
-  // Cards: a name typed exactly offers its Who page above the results.
-  if (CARDS_ON) {
+  // Cards: a name typed exactly offers its Who page above the results. Not in
+  // regex mode: there the term is a pattern, not a name.
+  let whoGo = null;
+  if (CARDS_ON && !useRegex) {
     const who = whoExactMatch(term, curatedWhoIndex());
     if (who) {
-      const go = document.createElement("p");
-      go.className = "who-go";
-      go.innerHTML = '<a class="who-link" href="#' + WHO_VIEW + '/' + encodeURIComponent(who.slug) +
+      whoGo = document.createElement("p");
+      whoGo.className = "who-go";
+      whoGo.innerHTML = '<a class="who-link" href="#' + WHO_VIEW + '/' + encodeURIComponent(who.slug) +
         '" data-slug="' + escapeHtml(who.slug) + '">Go to ' + escapeHtml(who.display) + '\u2019s page</a>';
-      wireWhoLinks(go);
-      container.appendChild(go);
+      wireWhoLinks(whoGo);
+      container.appendChild(whoGo);
     }
   }
 
@@ -10644,6 +10667,7 @@ function renderGlobalResults(term, useRegex, useOneLiners, useImpactSort) {
       // Reporting not here yet: the shared helper returns the whole empty-state element
       // (loading or failed message), so insert it as-is. container was cleared above.
       container.innerHTML = reportingNotReadyHtml();
+      if (whoGo) container.prepend(whoGo); // innerHTML just replaced it
     }
     return;
   }
@@ -11354,7 +11378,16 @@ fetch("data/site_meta.json")
 // Front page lookup (cards redesign phase 4; ?cards=1 only): the search box
 // leads with names, and Records gets the lookup-block layout.
 if (CARDS_ON) {
-  document.getElementById("global-search").placeholder = "Search a person, agency or topic";
+  // A phone-width box shows ~20 monospace characters: a shorter placeholder
+  // there, so it isn't cut off mid-word (deferred minor, 2026-12-05).
+  const gs = document.getElementById("global-search");
+  const phoneMq = window.matchMedia("(max-width: 600px)");
+  const setSearchPlaceholder = () => {
+    gs.placeholder = phoneMq.matches ? "Name, agency or topic" : "Search a person, agency or topic";
+  };
+  setSearchPlaceholder();
+  phoneMq.addEventListener("change", setSearchPlaceholder);
+  document.getElementById("search-mode-box").classList.add("search-empty-clear");
   document.getElementById("search-mode-box").classList.add("search-large");
   // The two-column grid exists only for the Who rail.
   if (FRONT_WHO_ON) document.getElementById("headlines-wrap").classList.add("front-cards");

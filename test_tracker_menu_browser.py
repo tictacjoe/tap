@@ -808,3 +808,26 @@ def test_load_error_banner_wording(browser, site_url, query, tail):
     assert text.startswith("Could not load: tracker.json"), text
     assert text.endswith(tail), text
     context.close()
+
+
+def test_menu_stays_open_across_redraw(browser, site_url):
+    """A redraw (Reporting arriving, any renderDispatch) while the list is
+    open keeps it open, on the same active option, with focus in it."""
+    page, errors = _page(browser, site_url)
+    page.click("#tracker-menu-btn")
+    page.keyboard.press("ArrowDown")
+    page.keyboard.press("ArrowDown")
+    want = page.get_attribute("#tracker-menu-list", "aria-activedescendant")
+    page.evaluate("renderTrackerMenu()")
+    assert page.locator("#tracker-menu-list").is_visible()
+    assert page.get_attribute("#tracker-menu-btn", "aria-expanded") == "true"
+    assert page.get_attribute("#tracker-menu-list", "aria-activedescendant") == want
+    assert page.evaluate("document.activeElement.id") == "tracker-menu-list"
+    # Still works after the redraw: Enter chooses that option.
+    page.keyboard.press("Enter")
+    assert page.locator("#tracker-menu-list").is_hidden()
+    # A closed list stays closed through a redraw.
+    page.evaluate("renderTrackerMenu()")
+    assert page.locator("#tracker-menu-list").is_hidden()
+    assert errors == []
+    page.context.close()

@@ -538,8 +538,75 @@ def test_front_page_order_on_phone(browser, site_url):
     ys = page.evaluate("""['#global-search', '#front-who', '#front-status', '#headlines-view .entry-cardmode']
       .map(s => document.querySelector(s).getBoundingClientRect().top)""")
     assert ys == sorted(ys) and len(set(ys)) == 4, ys
-    assert page.get_attribute("#global-search", "placeholder") == "Search a person, agency or topic"
+    # Phone width: the short placeholder (deferred minor 2026-12-05).
+    assert page.get_attribute("#global-search", "placeholder") == "Name, agency or topic"
     assert "search-large" in page.get_attribute("#search-mode-box", "class")
+    page.context.close()
+
+
+# The search placeholder is shown whole (not cut off mid-word) from a 360px
+# phone up; the clear button is hidden while the box is empty to make room.
+_PLACEHOLDER_FIT = """() => {
+  const i = document.getElementById('global-search'), cs = getComputedStyle(i);
+  const ctx = document.createElement('canvas').getContext('2d');
+  ctx.font = cs.fontSize + ' ' + cs.fontFamily;
+  return { text: ctx.measureText(i.placeholder).width,
+           box: i.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+           clear: getComputedStyle(document.getElementById('global-search-clear-btn')).display };
+}"""
+
+
+@pytest.mark.parametrize("width", [360, 390, 600, 601, 1280])
+def test_search_placeholder_fits(browser, site_url, width):
+    page = _page(browser, viewport={"width": width, "height": 800})
+    _load(page, site_url)
+    fit = page.evaluate(_PLACEHOLDER_FIT)
+    assert fit["text"] <= fit["box"], fit
+    assert fit["clear"] == "none"
+    page.fill("#global-search", "EPA")
+    assert page.locator("#global-search-clear-btn").is_visible()
+    page.context.close()
+
+
+def test_status_tap_from_uncurated_renders_once(browser, site_url):
+    page = _front(browser, site_url)
+    page.click("#tracker-menu-btn")
+    page.click('.tracker-menu-opt[data-value="tracker"]')
+    page.wait_for_function("headlinesFeed === 'reporting'")
+    # The status block is hidden on Uncurated; tap the handler as its button does.
+    n = page.evaluate("""() => { let n = 0; const real = renderHeadlinesView;
+      renderHeadlinesView = (...a) => { n++; return real(...a); };
+      try { setFrontStatus(%r); } finally { renderHeadlinesView = real; }
+      return n; }""" % FRONT_STAGE)
+    assert n == 1
+    assert page.evaluate("[headlinesFeed, headlinesStatusFilter]") == ["curated", FRONT_STAGE]
+    assert _btn_reads(page) == "All trackers"
+    page.context.close()
+
+
+def _btn_reads(page):
+    return page.locator("#tracker-menu-btn").inner_text().strip()
+
+
+@pytest.mark.parametrize("width", [901, 1000, 1100])
+def test_who_rail_narrow_desktop(browser, site_url, width):
+    """901-1100px: the rail sits left of the cards with nothing overflowing,
+    and stays put (sticky) while the Records column scrolls."""
+    page = _front(browser, site_url, viewport={"width": width, "height": 700})
+    page.wait_for_selector("#headlines-view .entry-cardmode")
+    rail = page.locator("#front-who").bounding_box()
+    card = page.locator("#headlines-view .entry-cardmode").first.bounding_box()
+    assert rail["width"] > 100 and rail["x"] + rail["width"] <= card["x"], (rail, card)
+    assert card["x"] + card["width"] <= width
+    assert page.evaluate("document.documentElement.scrollWidth") <= width
+    assert page.evaluate("getComputedStyle(document.getElementById('front-who')).position") == "sticky"
+    # Scroll so the rail's top has passed the viewport top: sticky holds it at its offset.
+    top0 = page.evaluate("document.getElementById('front-who').getBoundingClientRect().top + scrollY")
+    page.evaluate("window.scrollTo(0, %d)" % (top0 + 400))
+    assert _settled_scroll_y(page) > top0
+    stuck = page.evaluate("""() => { const f = document.getElementById('front-who');
+      return [f.getBoundingClientRect().top, parseFloat(getComputedStyle(f).top) || 0]; }""")
+    assert abs(stuck[0] - stuck[1]) < 2, stuck
     page.context.close()
 
 
@@ -730,6 +797,40 @@ def test_search_exact_name_offers_page_link(browser, site_url):
     page.wait_for_selector("#entries p.who-go", timeout=15000)
     assert page.input_value("#global-search") == "Pete Hegseth"
     assert page.locator("#entries .who-page").count() == 0
+    page.context.close()
+
+
+def test_who_go_not_in_regex_mode(browser, site_url):
+    page = _page(browser)
+    _load(page, site_url)
+    page.click("#search-advanced-btn")
+    page.check("#global-regex")
+    page.fill("#global-search", "Pete Hegseth")
+    page.wait_for_selector("#entries .search-group", timeout=60000)
+    assert page.locator("#entries p.who-go").count() == 0
+    page.uncheck("#global-regex")
+    page.wait_for_selector("#entries p.who-go a.who-link", timeout=15000)
+    page.context.close()
+
+
+def test_who_go_kept_while_reporting_loads(browser, site_url):
+    """Zero matches before Reporting arrives: the not-ready message replaces
+    the results, but the Who link stays above it."""
+    page = _page(browser)
+    _load(page, site_url)
+    # A real search first, so the full entries it waits for are in.
+    page.fill("#global-search", "Pete Hegseth")
+    page.wait_for_selector("#entries p.who-go", timeout=60000)
+    out = page.evaluate("""() => { const real = reportingLoaded; reportingLoaded = false;
+      try {
+        // Force zero matches for an exact name: no curated entry passes.
+        const realMatch = matchesTerm; matchesTerm = () => false;
+        try { renderGlobalResults('Pete Hegseth', false, false, false); }
+        finally { matchesTerm = realMatch; }
+      } finally { reportingLoaded = real; }
+      const c = document.getElementById('entries');
+      return [!!c.querySelector('p.who-go a.who-link'), c.firstElementChild && c.firstElementChild.className]; }""")
+    assert out == [True, "who-go"], out
     page.context.close()
 
 
