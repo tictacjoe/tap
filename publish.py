@@ -219,7 +219,7 @@ def publish_json_entries(source_dir: Path, dest_file: Path, excluded_ids: set,
 
 
 def publish_tracker(source_file: Path, dest_file: Path, dry_run: bool = False,
-                    categories_file: Path = None) -> int:
+                    categories_file: Path = None, needs_category=None) -> int:
     """tracker is already a single combined posts.json -- copied whole,
     no per-entry exclude list applied (it's a scraped archive, not
     individually-authored research claims).
@@ -234,7 +234,12 @@ def publish_tracker(source_file: Path, dest_file: Path, dry_run: bool = False,
     holds TAP-assigned categories for items the newsletter left without one;
     each listed id gets that category. Ids no longer in posts.json are
     ignored; a missing file changes nothing. (Spec tap-data
-    docs/superpowers/specs/2026-12-04-reporting-uncategorized-design.md.)"""
+    docs/superpowers/specs/2026-12-04-reporting-uncategorized-design.md.)
+
+    needs_category (tap-data tracker/reporting_categories.py's function, via
+    load_needs_category): when given, a sidecar value is applied only to an
+    entry that has no recognized newsletter category, so the newsletter's own
+    category is never overridden (e.g. after a parser fix restores one)."""
     if not source_file.exists():
         print(f"    WARNING: {source_file} not found, skipping tracker")
         return 0
@@ -247,7 +252,7 @@ def publish_tracker(source_file: Path, dest_file: Path, dry_run: bool = False,
     for post in data:
         post.pop("unlabeled_sections", None)
         for entry in post.get("entries") or []:
-            if entry.get("id") in assigned:
+            if entry.get("id") in assigned and (needs_category is None or needs_category(entry)):
                 entry["category"] = assigned[entry["id"]]
     if not dry_run:
         dest_file.parent.mkdir(parents=True, exist_ok=True)
@@ -255,6 +260,16 @@ def publish_tracker(source_file: Path, dest_file: Path, dry_run: bool = False,
             json.dump(data, fh, indent=2, ensure_ascii=False)
             fh.write("\n")
     return len(data)
+
+
+def load_needs_category(working: Path):
+    """needs_category from the working repo's tracker/reporting_categories.py,
+    the same import pattern as load_glance_checker below."""
+    tracker_dir = str(working / "tracker")
+    if tracker_dir not in sys.path:
+        sys.path.insert(0, tracker_dir)
+    from reporting_categories import needs_category
+    return needs_category
 
 
 def load_glance_checker(working: Path):
@@ -779,7 +794,8 @@ def main():
     print("=== tracker ===")
     tracker_src = working / "tracker" / "output" / "posts.json"
     count = publish_tracker(tracker_src, site / "data" / "tracker.json", dry_run=args.dry_run,
-                            categories_file=working / "tracker" / "reporting_categories.json")
+                            categories_file=working / "tracker" / "reporting_categories.json",
+                            needs_category=load_needs_category(working))
     print(f"  {count} posts published (no per-entry exclude list applied)")
     print()
 
