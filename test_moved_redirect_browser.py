@@ -14,9 +14,9 @@ sync_api = pytest.importorskip("playwright.sync_api")
 
 SITE_DIR = pathlib.Path(__file__).parent
 
-# loadAllData() reports failed loads in a .regex-error banner it prepends to
-# <main> (the static #regex-error element is the search box's, not this one).
-LOAD_ERROR_BANNER = "main > .regex-error:not(#regex-error)"
+# loadAllData() reports failed loads in a .load-error-banner placed just
+# above <main> (the static #regex-error element is the search box's).
+LOAD_ERROR_BANNER = ".load-error-banner"
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):
@@ -105,7 +105,7 @@ def test_missing_moved_ids_file_is_harmless(browser, site_url):
     page.wait_for_timeout(1500)
     assert page.evaluate("JSON.stringify(MOVED_IDS)") == "{}"
     assert page.locator(LOAD_ERROR_BANNER).count() == 0
-    assert "Could not load" not in page.locator("main").inner_text()
+    assert "Could not load" not in page.locator("body").inner_text()
     assert errors == []
 
 

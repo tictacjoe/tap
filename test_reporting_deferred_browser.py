@@ -107,7 +107,9 @@ def test_a_failed_reporting_file_leaves_curated_working(browser, site_url):
     page.goto(f"{site_url}/index.html", wait_until="domcontentloaded")
     page.wait_for_function("curatedLoaded === true", timeout=60000)
     page.wait_for_function("reportingFailed === true", timeout=60000)
-    banner = page.locator("main .regex-error").first.inner_text()
+    # Visible on the Records front page (it used to sit in the hidden <main>).
+    page.locator(".load-error-banner").first.wait_for(state="visible")
+    banner = page.locator(".load-error-banner").first.inner_text()
     assert "Could not load: tracker.json (HTTP 404)" in banner
     assert "Other databases are unaffected." in banner
     assert page.locator("#headlines-view .headline-row").count() > 0

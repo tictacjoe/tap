@@ -11740,16 +11740,19 @@ suggestSubmitBtn.addEventListener("click", () => {
   }, 900);
 });
 
-// Shows the "Could not load" banner at the top of <main>. Shared by loadAllData (curated
+// Shows the "Could not load" banner just above <main>. Shared by loadAllData (curated
 // files) and ensureReporting (tracker.json), so a failure reads the same either way.
 function showLoadErrors(names) {
   const banner = document.createElement("div");
-  banner.className = "regex-error";
+  banner.className = "regex-error load-error-banner";
   banner.style.margin = "0 auto 1rem";
   banner.style.maxWidth = "880px";
   banner.style.textAlign = "left";
   banner.textContent = "Could not load: " + names.join(", ") + (CARDS_ON ? ". Other trackers are unaffected." : ". Other databases are unaffected.");
-  document.querySelector("main").prepend(banner);
+  // Before <main>, not inside it: the Records front page (where every visit
+  // starts) hides <main> and shows #headlines-wrap, so a banner inside
+  // <main> was never seen there (found 2026-12-05).
+  document.querySelector("main").before(banner);
   console.warn("Data load errors:", names);
 }
 

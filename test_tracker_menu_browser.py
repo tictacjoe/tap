@@ -328,7 +328,9 @@ def test_select_database_tab_reporting_opens_its_card_view(browser, site_url):
 
 def test_records_no_duplicates(browser, site_url):
     """Records has no pill, feed tabs, tracker or status dropdown in cards
-    mode: the tracker menu and the six status buttons replace them."""
+    mode: the tracker menu and the six status buttons replace them. A status
+    button filters (a second tap clears it), and the buttons come back on
+    returning from Uncurated reporting to All trackers."""
     page, errors = _page(browser, site_url)
     gone = ["#records-tab-row button", "#feed-tab-curated", "#feed-tab-reporting",
             "#headlines-tracker-filter", "#headlines-status-filter"]
@@ -337,6 +339,14 @@ def test_records_no_duplicates(browser, site_url):
             assert not page.locator(sel).nth(i).is_visible(), sel
     assert page.locator(".front-status-btn").count() == 6
     assert page.locator(".front-status-btn").first.is_visible()
+    first = page.locator(".front-status-btn").first
+    stage = first.get_attribute("data-stage")
+    first.click()
+    page.wait_for_function("(s) => headlinesStatusFilter === s", arg=stage)
+    assert page.get_attribute(f'.front-status-btn[data-stage="{stage}"]', "aria-pressed") == "true"
+    page.click(f'.front-status-btn[data-stage="{stage}"]')
+    page.wait_for_function("headlinesStatusFilter === ''")
+    assert page.get_attribute(f'.front-status-btn[data-stage="{stage}"]', "aria-pressed") == "false"
 
     _pick(page, "tracker")
     assert page.evaluate("[activeTracker, headlinesFeed]") == ["headlines", "reporting"]
@@ -398,8 +408,15 @@ def test_single_tracker_no_chip(browser, site_url):
     _pick(page, "deregulation")
     assert page.evaluate("cardSort.key") == "updated"
     _pick(page, "all")
+    assert page.locator(".entry-cardmode .card-chip:visible").count() > 0
+    # Back into a tracker from All: chip and Tracker pill go again.
+    _pick(page, "prosecution")
+    assert page.locator(".entry-cardmode").count() > 0
+    assert page.locator(".entry-cardmode .card-chip:visible").count() == 0
+    assert page.locator('.card-sort[data-sort="tracker"]:visible').count() == 0
+    _pick(page, "all")
     page.fill("#global-search", "EPA")
-    page.wait_for_timeout(800)
+    page.wait_for_function("document.getElementById('count').textContent.includes('\"EPA\"')")
     assert page.locator(".entry-cardmode .card-chip:visible").count() > 0
     assert errors == []
     page.context.close()
@@ -630,3 +647,164 @@ def test_old_layout_front_status_no_menu(browser, site_url):
     assert page.locator("#tracker-menu-btn").count() == 0
     assert errors == []
     page.context.close()
+
+
+# --- Deferred coverage (2026-12-05, deferred-minors T2/T4/T7) ---
+
+def test_menu_space_and_arrow_up(browser, site_url):
+    """ArrowUp on the closed button opens the list on the current choice;
+    ArrowUp moves up and stops at the top; Space chooses."""
+    page, errors = _page(browser, site_url)
+    second = page.evaluate("visibleTrackerKeys(TRACKERS).filter(k => k !== 'tracker')[1]")
+    page.focus("#tracker-menu-btn")
+    page.keyboard.press("ArrowUp")
+    assert page.get_attribute("#tracker-menu-btn", "aria-expanded") == "true"
+    assert page.get_attribute("#tracker-menu-list", "aria-activedescendant") == "tracker-menu-opt-all"
+    page.keyboard.press("ArrowUp")  # already at the top
+    assert page.get_attribute("#tracker-menu-list", "aria-activedescendant") == "tracker-menu-opt-all"
+    for _ in range(3):
+        page.keyboard.press("ArrowDown")
+    page.keyboard.press("ArrowUp")
+    assert page.get_attribute("#tracker-menu-list", "aria-activedescendant") == f"tracker-menu-opt-{second}"
+    page.keyboard.press(" ")
+    page.wait_for_function("(k) => activeTracker === k", arg=second)
+    assert not page.locator("#tracker-menu-list").is_visible()
+    assert page.evaluate("document.activeElement.id") == "tracker-menu-btn"
+    # Space on the closed button opens the list too (native button click).
+    page.keyboard.press(" ")
+    assert page.locator("#tracker-menu-list").is_visible()
+    assert page.get_attribute("#tracker-menu-list", "aria-activedescendant") == f"tracker-menu-opt-{second}"
+    assert errors == []
+    page.context.close()
+
+
+def test_menu_phone_tap(browser, site_url):
+    """A real touch tap opens the list and a tap on a choice lands."""
+    page, errors = _page(browser, site_url, viewport={"width": 390, "height": 800},
+                         device_scale_factor=3, is_mobile=True, has_touch=True)
+    page.tap("#tracker-menu-btn")
+    assert page.locator("#tracker-menu-list").is_visible()
+    page.tap('.tracker-menu-opt[data-value="harms"]')
+    page.wait_for_selector("#entries h2.harms-title")
+    assert _btn_text(page).startswith("Harms (all trackers)")
+    # A tap outside an open list closes it (top corner: the list covers
+    # the content just below the button).
+    page.tap("#tracker-menu-btn")
+    assert page.locator("#tracker-menu-list").is_visible()
+    page.evaluate("window.scrollTo(0, 0)")
+    page.touchscreen.tap(5, 5)
+    assert not page.locator("#tracker-menu-list").is_visible()
+    assert errors == []
+    page.context.close()
+
+
+def test_reporting_deep_link_selects_reporting(browser, site_url):
+    """#tracker/<id> lands on the Reporting tracker; the menu reads
+    Uncurated reporting with that choice selected."""
+    page, errors = _page(browser, site_url)
+    page.wait_for_function("reportingLoaded === true", timeout=60000)
+    item = page.evaluate("TRACKERS.tracker.data[0].id")
+    page.context.close()
+    page, errors = _page(browser, site_url, hash_=f"#tracker/{item}")
+    page.wait_for_function("activeTracker === 'tracker' && reportingLoaded === true", timeout=60000)
+    assert page.get_attribute("#tracker-menu-btn", "data-value") == "tracker"
+    assert page.get_attribute('.tracker-menu-opt[data-value="tracker"]', "aria-selected") == "true"
+    assert _btn_text(page) == page.evaluate("reportingOptionText()")
+    assert errors == []
+    page.context.close()
+
+
+def test_menu_button_label_updates_when_reporting_arrives(browser, site_url):
+    """On Uncurated reporting while its file loads, the button's own label
+    (not only the list option) gains the count once the file arrives. (The
+    Reporting view then redraws, menu included, so the button element is
+    not kept; open-list-closes-on-redraw is its own deferred item.)"""
+    context = browser.new_context(viewport={"width": 1440, "height": 1000})
+    page = context.new_page()
+    held = []
+    page.route("**/data/tracker.json", lambda route: held.append(route))
+    page.goto(site_url + "/index.html?cards=1", wait_until="load")
+    page.wait_for_function("curatedLoaded === true", timeout=60000)
+    _pick(page, "tracker")
+    assert page.get_attribute("#tracker-menu-btn", "data-value") == "tracker"
+    loading = _btn_text(page)
+    assert loading == page.evaluate("reportingOptionText()")
+    assert not re.search(r"\(\d+\)", loading)
+    for _ in range(100):  # ~10s
+        if held:
+            break
+        page.wait_for_timeout(100)
+    assert held, "data/tracker.json was never requested within ~10s"
+    while held:
+        held.pop(0).continue_()
+    page.wait_for_function("reportingLoaded === true", timeout=60000)
+    page.wait_for_function("/\\(\\d+\\)/.test(document.getElementById('tracker-menu-current').textContent)")
+    assert _btn_text(page) == page.evaluate("reportingOptionText()")
+    assert page.get_attribute("#tracker-menu-btn", "data-value") == "tracker"
+    context.close()
+
+
+def test_home_link_keyboard(browser, site_url):
+    """Enter on the focused TAP title link goes home without leaving the page."""
+    page, errors = _page(browser, site_url)
+    _pick(page, "deregulation")
+    page.fill("#global-search", "EPA")
+    page.wait_for_function("document.getElementById('count').textContent.includes('\"EPA\"')")
+    page.evaluate("window.__samePage = true")
+    page.focus("#home-link")
+    page.keyboard.press("Enter")
+    page.wait_for_function("activeTracker === 'headlines'")
+    assert page.input_value("#global-search") == ""
+    assert _btn_text(page).startswith("All trackers")
+    assert page.evaluate("window.__samePage") is True  # no reload
+    assert page.url.endswith("?cards=1")
+    assert errors == []
+    page.context.close()
+
+
+def test_tour_titles_and_teardown(browser, site_url):
+    """Cards mode: the tour's search and filter steps say tracker, not
+    database; Escape ends the tour and its teardown goes home via #home-link."""
+    page, errors = _page(browser, site_url)
+    page.evaluate("TapDemoTour.start(1)")
+    assert page.locator("#demo-card").is_visible()
+    assert page.locator("#demo-title").inner_text() == "Real-Time Cross-Tracker Search"
+    page.wait_for_function("document.getElementById('global-search').value === 'EPA'")
+    page.evaluate("TapDemoTour.start(3)")
+    assert page.locator("#demo-title").inner_text() == "Filter & Sort Any Tracker"
+    page.wait_for_function("activeTracker === 'deregulation'")
+    page.wait_for_timeout(900)  # let the step's own timed filter/sort steps finish
+    page.keyboard.press("Escape")
+    page.wait_for_function("activeTracker === 'headlines'")
+    assert not page.locator("#demo-card").is_visible()
+    assert page.input_value("#global-search") == ""
+    assert _btn_text(page).startswith("All trackers")
+    assert page.url.endswith("?cards=1")
+    assert errors == []
+    page.context.close()
+
+
+def test_tour_titles_old_layout(browser, site_url):
+    page, errors = _page(browser, site_url, query="")
+    page.evaluate("TapDemoTour.start(1)")
+    assert page.locator("#demo-title").inner_text() == "Real-Time Cross-Database Search"
+    page.wait_for_function("document.getElementById('global-search').value === 'EPA'")
+    page.evaluate("TapDemoTour.stop()")
+    assert errors == []
+    page.context.close()
+
+
+@pytest.mark.parametrize("query,tail", [("?cards=1", "Other trackers are unaffected."),
+                                        ("", "Other databases are unaffected.")])
+def test_load_error_banner_wording(browser, site_url, query, tail):
+    context = browser.new_context(viewport={"width": 1440, "height": 1000})
+    page = context.new_page()
+    page.route("**/data/tracker.json", lambda route: route.fulfill(status=404, body=""))
+    page.goto(site_url + "/index.html" + query, wait_until="load")
+    # Seen on the Records front page, where every visit starts.
+    banner = page.locator(".load-error-banner", has_text="Could not load")
+    banner.wait_for(state="visible", timeout=60000)
+    text = banner.inner_text()
+    assert text.startswith("Could not load: tracker.json"), text
+    assert text.endswith(tail), text
+    context.close()

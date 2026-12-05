@@ -355,6 +355,13 @@ _CARDS = "?cards=1"
 _CAP = "parseFloat(getComputedStyle(document.documentElement).fontSize) * 46 + 1"
 
 
+def _open_cards_view(page):
+    """Cards mode has no visible #tabs: open the view through the tracker menu."""
+    page.click("#tracker-menu-btn")
+    page.click('.tracker-menu-opt[data-value="illegality"]')
+    page.wait_for_selector(".ill-view")
+
+
 def _select_sort(page, value):
     page.select_option("#ill-sort", value)
     page.wait_for_timeout(200)
@@ -362,7 +369,7 @@ def _select_sort(page, value):
 
 def test_cards_mode_shows_cards_and_sort_dropdown(browser, site_url):
     page, errors = _goto(browser, site_url, query=_CARDS)
-    _open_view(page)
+    _open_cards_view(page)
     assert page.locator(".ill-card").count() == 3
     assert page.locator(".ill-head").count() == 0
     assert page.locator("#ill-sort").is_visible()
@@ -382,7 +389,7 @@ def test_cards_mode_shows_cards_and_sort_dropdown(browser, site_url):
 
 def test_cards_mode_sort_dropdown_reorders(browser, site_url):
     page, errors = _goto(browser, site_url, query=_CARDS)
-    _open_view(page)
+    _open_cards_view(page)
     _select_sort(page, "law")
     # Administrative Procedure Act, Bribery, Impoundment Control Act.
     assert _row_ids(page) == [PROS["id"], GSR["id"], DEREG["id"]]
@@ -391,7 +398,7 @@ def test_cards_mode_sort_dropdown_reorders(browser, site_url):
 
 def test_cards_mode_toggle_survives_rerender(browser, site_url):
     page, errors = _goto(browser, site_url, query=_CARDS)
-    _open_view(page)
+    _open_cards_view(page)
     card = f'.ill-card:has(.ill-entry-link[data-id="{DEREG["id"]}"])'
     page.locator(f"{card} .ill-toggle-card").click()
     assert page.locator(f"{card} .ill-toggle-card").inner_text() == "\u25BE Hide laws"
@@ -412,7 +419,7 @@ def test_cards_mode_toggle_survives_rerender(browser, site_url):
 
 def test_cards_mode_headline_opens_entry(browser, site_url):
     page, errors = _goto(browser, site_url, query=_CARDS)
-    _open_view(page)
+    _open_cards_view(page)
     page.locator(f'.ill-card .card-what[data-id="{PROS["id"]}"]').click()
     page.wait_for_timeout(300)
     assert page.evaluate("activeTracker") == "prosecution"
@@ -421,7 +428,7 @@ def test_cards_mode_headline_opens_entry(browser, site_url):
 
 def test_cards_mode_fits_phone(browser, site_url):
     page, errors = _goto(browser, site_url, viewport={"width": 360, "height": 780}, query=_CARDS)
-    _open_view(page)
+    _open_cards_view(page)
     assert page.locator(".ill-card").count() == 3
     assert page.evaluate("[window.innerWidth, document.documentElement.scrollWidth]") == [360, 360]
     assert errors == []
@@ -442,7 +449,7 @@ def test_cards_mode_small_text_meets_contrast(browser, site_url):
     two = json.loads(json.dumps(SMALL))
     two["entries"][PROS["id"]].append(_violation("bribery", "Other Agency", "Second law."))
     page, errors = _goto(browser, site_url, data=two, query=_CARDS)
-    _open_view(page)
+    _open_cards_view(page)
     assert page.evaluate(_CONTRAST, ".ill-more") >= 4.5
     assert page.evaluate(_CONTRAST, ".ill-toggle-card") >= 4.5
     assert errors == []
@@ -451,7 +458,7 @@ def test_cards_mode_small_text_meets_contrast(browser, site_url):
 def test_cards_mode_hover_keeps_border(browser, site_url):
     # Like Harms and tracker cards: hovering a card leaves its outline alone.
     page, errors = _goto(browser, site_url, query=_CARDS)
-    _open_view(page)
+    _open_cards_view(page)
     card = page.locator(".ill-card").first
     before = card.evaluate("c => getComputedStyle(c).borderTopColor")
     card.locator(".card-line").first.hover()
