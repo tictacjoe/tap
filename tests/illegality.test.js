@@ -12,7 +12,7 @@ function extractFunction(source, name) {
 }
 
 const source = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-const combined = ["escape-html", "highlight-matches", "matches-term", "visible-tracker-keys", "tracker-colors", "harms-list", "illegality-view"]
+const combined = ["escape-html", "highlight-matches", "matches-term", "visible-tracker-keys", "tracker-colors", "harms-list", "violation-concern-value", "illegality-view"]
   .map(n => extractFunction(source, n)).join("\n");
 const api = (0, eval)(`${combined}
 ({ buildIllegalityRows, actionSortDate, sortIllegalityRows, filterIllegalityRows, illegalityCounts,
@@ -69,7 +69,8 @@ test("row fields", () => {
   assert.equal(r.status, "Unchallenged");
   assert.equal(r.actionDate, "2025-03-01");
   assert.equal(r.updated, "2026-01-01");
-  assert.deepEqual(r.violations[0], { law: "bribery", name: "Bribery", cite: "18 U.S.C. 201", label: "criminal", who: "Sec. X", why: "Because." });
+  assert.deepEqual(r.violations[0], { law: "bribery", name: "Bribery", cite: "18 U.S.C. 201", label: "criminal", who: "Sec. X", why: "Because.",
+    legalStatus: undefined, statusLabel: "Possible legal violation" });
 });
 
 test("actionSortDate", () => {
@@ -347,7 +348,7 @@ test("minor 6: screen-reader field names on the line", () => {
   const rows = rowsFor({ g1: [V("bribery", "Sec. X")] });
   const html = api.buildIllegalityResultsHtml(rows, api.illegalityCounts(rows), {});
   assert.match(html, /class="ill-c-status ill-status"><span class="ill-sr">Status: <\/span>/);
-  assert.match(html, /class="ill-c-law"[^>]*><span class="ill-sr">Law: <\/span>Bribery/);
+  assert.match(html, /class="ill-c-law"[^>]*><span class="ill-sr">Law: <\/span>Possible legal violation: Bribery/);
   assert.match(html, /class="ill-c-who"[^>]*><span class="ill-sr">Who: <\/span>Sec\. X/);
   assert.match(source, /\.ill-sr \{[^}]*clip/);
 });
@@ -381,7 +382,7 @@ test("cards results: Law, Who and Status lines with +N more", () => {
   const rows = rowsFor({ g1: [V("bribery", "Agency A"), V("ica", "Agency B")] });
   const html = api.buildIllegalityResultsHtml(rows, api.illegalityCounts(rows), {}, SORT, new Set(), true);
   // Values sit in a span whose title lists every distinct value (hover).
-  assert.match(html, /<b>Law:<\/b> <span title="Bribery; Impoundment Control Act">Bribery<\/span>/);
+  assert.match(html, /<b>Law:<\/b> <span title="Bribery; Impoundment Control Act">Possible legal violation: Bribery<\/span>/);
   assert.match(html, /<b>Who:<\/b> <span title="Agency A; Agency B">Agency A<\/span>/);
   assert.equal(html.split(" +1 more").length - 1, 2);
   assert.ok(html.includes("<b>Status:</b> Unchallenged"));
@@ -427,4 +428,53 @@ test("cards toggle names its entry for screen readers", () => {
   const rows = rowsFor({ g2: [V("ica")] });
   const html = api.buildIllegalityResultsHtml(rows, api.illegalityCounts(rows), {}, SORT, new Set(), true);
   assert.match(html, /class="ill-toggle ill-toggle-card"[^>]*aria-label="Show laws for: Alpha"/);
+});
+
+// Legal status at issue (2026-12-05): each filed law carries legal_status.
+const VS = (law, legal_status) => ({ law, who: "Agency", why: "Why.", legal_status });
+const STATUS_ENTRIES = { g1: [VS("apa", "possible"), VS("ica", "likely")] };
+
+test("legal status: violations sort strongest first and carry legalStatus", () => {
+  const r = rowsFor(STATUS_ENTRIES)[0];
+  assert.equal(r.violations[0].name, "Impoundment Control Act");
+  assert.equal(r.violations[0].legalStatus, "likely");
+  assert.equal(r.violations[1].legalStatus, "possible");
+  // A law with no legal_status yet has an undefined legalStatus and ranks last.
+  const m = rowsFor({ g1: [V("apa"), VS("ica", "alleged")] })[0];
+  assert.equal(m.violations[0].law, "ica");
+  assert.equal(m.violations[1].legalStatus, undefined);
+});
+
+test("legal status: Law column leads with the labelled strongest law; plain name stays in c.law", () => {
+  const r = rowsFor(STATUS_ENTRIES)[0];
+  const c = api.illegalityLineCells(r);
+  assert.equal(c.law, "Impoundment Control Act");
+  assert.equal(c.lawLabel, "Court found likely violation");
+  const html = api.buildIllegalityResultsHtml([r], api.illegalityCounts([r]), {}, { key: "status", dir: "asc" }, new Set(), false);
+  assert.match(html, /Court found likely violation: Impoundment Control Act \+1/);
+  // The details panel labels every law.
+  assert.ok(html.includes("Possible violation: Administrative Procedure Act"));
+  assert.ok(html.includes("Court found likely violation: Impoundment Control Act<"));
+});
+
+test("legal status: missing legal_status renders Possible legal violation, escaped", () => {
+  const t = trackers();
+  const rows = api.buildIllegalityRows(t, { laws: { x: { name: "A <b> & B", label: "civil" } }, entries: { g1: [{ law: "x" }] } });
+  const html = api.buildIllegalityResultsHtml(rows, api.illegalityCounts(rows), {}, { key: "status", dir: "asc" }, new Set(), true);
+  assert.ok(html.includes("Possible legal violation: A &lt;b&gt; &amp; B"));
+});
+
+test("legal status: Law filter still matches plain law keys; Status options unchanged", () => {
+  const rows = rowsFor(STATUS_ENTRIES);
+  assert.equal(api.filterIllegalityRows(rows, { law: "apa" }).length, 1);
+  const html = api.buildIllegalityHtml(rows, api.illegalityCounts(rows), { screened: 1, total: 2 }, {}, {});
+  const sel = html.match(/<select id="ill-status">.*?<\/select>/)[0];
+  assert.equal(sel.match(/<option /g).length, 1 + 6); // All statuses + the six stages
+  assert.ok(!/likely|alleged|Violation found/.test(sel));
+});
+
+test("legal status: note text", () => {
+  const html = api.buildIllegalityHtml([], api.illegalityCounts([]), { screened: 0, total: 0 }, {}, {});
+  assert.ok(html.includes('<p class="ill-note">An entry that cites both kinds of law counts in each split but once in the total. Each law is marked found, likely, alleged or possible.</p>'));
+  assert.ok(html.includes("Possible illegality (all trackers)"));
 });

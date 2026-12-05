@@ -4133,10 +4133,13 @@ function buildOpenedIllegalityCardHtml(id, data, hl) {
   const list = data && data.entries && data.entries[id];
   if (!list || !list.length) return "";
   const laws = data.laws || {};
-  const items = list.map(v => {
+  // Strongest legal status first (2026-12-05); each law named by its status,
+  // "Court found likely violation: <law>"; no legal_status yet reads
+  // "Possible legal violation: <law>". The card title stays "Possible illegality".
+  const items = sortByLegalStatus(list).map(v => {
     const law = laws[v.law] || {};
     const label = ILLEGALITY_LABEL_TEXT[law.label] || "";
-    return '<li><b>' + hl(law.name || v.law) + '</b>' +
+    return '<li><b>' + escapeHtml(legalStatusLabel(v)) + ': ' + hl(law.name || v.law) + '</b>' +
       (law.cite ? ' (' + hl(law.cite) + ')' : '') +
       (label ? ' <span class="ill-label">' + escapeHtml(label) + '</span>' : '') +
       (v.who ? '<p>' + hl(v.who) + '</p>' : '') +
@@ -7855,9 +7858,12 @@ function buildIllegalityRows(trackers, data) {
     const e = hit.entry;
     const glance = e.glance || {};
     const harm = glance.harm || {};
-    const violations = list.map(v => {
+    // Strongest legal status first (2026-12-05), so the Law column and "+N more"
+    // lead with the strongest law. legalStatus is undefined until backfilled.
+    const violations = sortByLegalStatus(list).map(v => {
       const law = laws[v.law] || {};
-      return { law: v.law, name: law.name || v.law, cite: law.cite, label: law.label, who: v.who, why: v.why };
+      return { law: v.law, name: law.name || v.law, cite: law.cite, label: law.label, who: v.who, why: v.why,
+        legalStatus: v.legal_status, statusLabel: legalStatusLabel(v) };
     });
     const labels = Array.from(new Set(violations.map(v => v.label).filter(Boolean))).sort();
     rows.push({
@@ -7978,7 +7984,7 @@ function buildIllegalityHtml(rows, counts, progress, abbr, controls) {
   let html = '<section class="ill-view' + (c.cards ? ' ill-view-cards' : '') + '"><h2 class="ill-title">Possible illegality (all trackers)</h2>' +
     '<p class="ill-progress">Reviewed so far: ' + p.screened + ' of ' + p.total + ' entries</p>' +
     '<p class="ill-counts">' + counts.total + (counts.total === 1 ? ' entry' : ' entries') + ' · ' + counts.criminal + ' criminal · ' + counts.civil + ' civil/constitutional · ' + (counts.unchallenged || 0) + ' unchallenged</p>' +
-    '<p class="ill-note">An entry that cites both kinds of law counts in each split but once in the total. These are possible violations, not findings.</p>' +
+    '<p class="ill-note">An entry that cites both kinds of law counts in each split but once in the total. Each law is marked found, likely, alleged or possible.</p>' +
     '<div class="ill-controls">' +
     select("ill-label", "Label", "All labels", [["criminal", ILLEGALITY_LABEL_TEXT.criminal], ["civil", ILLEGALITY_LABEL_TEXT.civil]], c.label) +
     select("ill-status", "Status", "All statuses", ILLEGALITY_STATUS_ORDER.map(s => [s, s]), c.status) +
@@ -8011,7 +8017,8 @@ function illegalityLineCells(row) {
   const who = first.who || whos[0] || "";
   return {
     labels: ["criminal", "civil"].filter(l => (row.labels || []).includes(l)),
-    law: first.name || "", lawMore: Math.max(0, distinct(vs.map(v => v.law)).length - 1), lawTitle: names.join("; "),
+    // law stays the plain name (sorts/filters); lawLabel is its legal-status label.
+    law: first.name || "", lawLabel: first.name ? (first.statusLabel || legalStatusLabel(first)) : "", lawMore: Math.max(0, distinct(vs.map(v => v.law)).length - 1), lawTitle: names.join("; "),
     who, whoMore: whos.filter(w => w !== who).length, whoTitle: whos.join("; "),
   };
 }
@@ -8045,14 +8052,14 @@ function buildIllegalityResultsHtml(rows, counts, abbr, sort, open, cards = fals
     const chip = trackerChipHtml(r.key);
     const line = (label, html) => html ? '<div class="card-line"><b>' + label + ':</b> ' + html + '</div>' : '';
     const moreText = n => (n ? '<span class="ill-more"> +' + n + ' more</span>' : '');
-    const laws = r.violations.map(v => '<div class="ill-law">' + (v.label ? tag(v.label, false) + ' ' : '') + escapeHtml(v.name) + (v.cite ? ' (' + escapeHtml(v.cite) + ')' : '') +
+    const laws = r.violations.map(v => '<div class="ill-law">' + (v.label ? tag(v.label, false) + ' ' : '') + escapeHtml(v.statusLabel || legalStatusLabel(v)) + ': ' + escapeHtml(v.name) + (v.cite ? ' (' + escapeHtml(v.cite) + ')' : '') +
       '<div class="ill-who">Who: ' + escapeHtml(v.who || "") + '</div><div class="ill-why">Why: ' + escapeHtml(v.why || "") + '</div></div>').join("");
     return '<li class="ill-row entry curated-card view-card ill-card" data-tracker-key="' + escapeHtml(r.key) + '" style="--trk:var(--trk-' + escapeHtml(r.key) + ')">' +
       '<div class="card-top"><span class="ill-c-label">' + c.labels.map(l => tag(l, true)).join(" ") + '</span>' +
       (chip ? '<span class="card-chip">' + chip + '</span>' : '') + '</div>' +
       '<a href="#' + encodeURIComponent(r.key) + '/' + encodeURIComponent(r.id) +
       '" class="ill-entry-link card-what" data-tracker-key="' + escapeHtml(r.key) + '" data-id="' + escapeHtml(r.id) + '">' + escapeHtml(r.what) + '</a>' +
-      line("Law", c.law && '<span title="' + escapeHtml(c.lawTitle) + '">' + escapeHtml(c.law) + '</span>' + moreText(c.lawMore)) +
+      line("Law", c.law && '<span title="' + escapeHtml(c.lawTitle) + '">' + escapeHtml(c.lawLabel + ': ' + c.law) + '</span>' + moreText(c.lawMore)) +
       line("Who", c.who && '<span title="' + escapeHtml(c.whoTitle) + '">' + escapeHtml(c.who) + '</span>' + moreText(c.whoMore)) +
       line("Status", r.status && escapeHtml(r.status)) +
       '<button type="button" class="ill-toggle ill-toggle-card" aria-expanded="' + isOpen(r.id) + '" aria-controls="' + did + '" aria-label="Show laws for: ' + escapeHtml(r.what) + '">' +
@@ -8068,7 +8075,7 @@ function buildIllegalityResultsHtml(rows, counts, abbr, sort, open, cards = fals
   return head + '<ul class="ill-rows">' + rows.map(r => {
     const c = illegalityLineCells(r);
     const did = 'ill-d-' + escapeHtml(r.id);
-    const laws = r.violations.map(v => '<div class="ill-law">' + (v.label ? tag(v.label, false) + ' ' : '') + escapeHtml(v.name) + (v.cite ? ' (' + escapeHtml(v.cite) + ')' : '') +
+    const laws = r.violations.map(v => '<div class="ill-law">' + (v.label ? tag(v.label, false) + ' ' : '') + escapeHtml(v.statusLabel || legalStatusLabel(v)) + ': ' + escapeHtml(v.name) + (v.cite ? ' (' + escapeHtml(v.cite) + ')' : '') +
       '<div class="ill-who">Who: ' + escapeHtml(v.who || "") + '</div><div class="ill-why">Why: ' + escapeHtml(v.why || "") + '</div></div>').join("");
     return '<li class="ill-row" data-tracker-key="' + escapeHtml(r.key) + '"><div class="ill-line">' +
       '<button type="button" class="ill-toggle" aria-expanded="' + isOpen(r.id) + '" aria-controls="' + did + '" aria-label="Show laws for: ' + escapeHtml(r.what) + '">' + (isOpen(r.id) ? '▾' : '▸') + '</button>' +
@@ -8076,7 +8083,7 @@ function buildIllegalityResultsHtml(rows, counts, abbr, sort, open, cards = fals
       '<span class="ill-c-status ill-status">' + sr("Status") + escapeHtml(r.status || "") + '</span>' +
       '<a href="#' + encodeURIComponent(r.key) + '/' + encodeURIComponent(r.id) +
       '" class="ill-entry-link ill-what" data-tracker-key="' + escapeHtml(r.key) + '" data-id="' + escapeHtml(r.id) + '" title="' + escapeHtml(r.what) + '">' + escapeHtml(r.what) + '</a>' +
-      '<span class="ill-c-law" title="' + escapeHtml(c.lawTitle) + '">' + sr("Law") + escapeHtml(c.law) + more(c.lawMore) + '</span>' +
+      '<span class="ill-c-law" title="' + escapeHtml(c.lawTitle) + '">' + sr("Law") + (c.law ? escapeHtml(c.lawLabel + ': ' + c.law) : '') + more(c.lawMore) + '</span>' +
       '<span class="ill-c-who" title="' + escapeHtml(c.whoTitle) + '">' + sr("Who") + escapeHtml(c.who) + more(c.whoMore) + '</span>' +
       '</div><div class="ill-details" id="' + did + '"' + (isOpen(r.id) ? '' : ' hidden') + '>' +
       '<span class="ill-tracker">' + escapeHtml((abbr && abbr[r.key]) || r.key) + '</span>' + laws + '</div></li>';

@@ -175,3 +175,12 @@ test("At issue: opened, no-law entries take the stage caveat; hl marks survive i
   const mark = t => escapeHtml(t).replace("Due", "<mark>Due</mark>");
   assert.match(buildOpenedTopHtml(FULL, CFG, mark, "", LS_ILL), /<mark>Due<\/mark> Process Clause/);
 });
+
+test("illegality card: labelled by legal status, strongest first", () => {
+  const data = { laws: { a: { name: "A", label: "civil" }, b: { name: "B", label: "civil" } },
+    entries: { x: [{ law: "a", legal_status: "possible" }, { law: "b", legal_status: "likely" }, { law: "a" }] } };
+  const html = buildOpenedIllegalityCardHtml("x", data, hl);
+  assert.match(html, /<ul><li><b>Court found likely violation: B<\/b>/);
+  assert.ok(html.indexOf("Possible violation: A") < html.indexOf("Possible legal violation: A"));
+  assert.match(html, /Possible illegality<\/div>/);
+});
