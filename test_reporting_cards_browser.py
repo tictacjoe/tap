@@ -230,3 +230,28 @@ def test_reporting_search_heading_is_pinned(browser, site_url):
     page.wait_for_timeout(2500)
     heading = page.locator(REPORTING_GROUP + " > .search-group-heading")
     assert heading.evaluate("el => getComputedStyle(el).position") == "sticky"
+
+
+# Category labels preview switch (Joe, 2026-12-05): &tags=0 with ?cards=1
+# hides the card labels, the category dropdown and the "Loosely
+# categorized" note, on the feed and in search. Without it they show.
+def test_tags_off_hides_labels_dropdown_and_note(browser, site_url):
+    page = _reporting(browser, site_url, "?cards=1&tags=0")
+    assert page.locator("#headlines-view .reporting-card").count() > 0
+    assert page.locator("#headlines-view .reporting-tag").count() > 0  # still in the markup
+    assert not page.locator("#headlines-view .reporting-tag").first.is_visible()
+    assert not page.locator("#headlines-subfilter").is_visible()
+    assert not page.locator("#reporting-category-note").is_visible()
+    page.close()
+    page = _search(browser, site_url, "Hadrian", query="?cards=1&tags=0")
+    tags = page.locator(REPORTING_GROUP + " .reporting-tag")
+    assert tags.count() == 0 or not tags.first.is_visible()
+    page.close()
+
+
+def test_tags_on_by_default(browser, site_url):
+    page = _reporting(browser, site_url, "?cards=1")
+    assert page.locator("#headlines-view .reporting-tag").first.is_visible()
+    assert page.locator("#headlines-subfilter").is_visible()
+    assert page.locator("#reporting-category-note").is_visible()
+    page.close()

@@ -2144,6 +2144,7 @@
      under the date on narrow phones (2026-12-04, more-tags spec). */
   .reporting-card .card-top { flex-wrap: wrap; row-gap: 0.25rem; }
   .reporting-chips { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.35rem; margin-left: auto; }
+  html.tags-off .reporting-tag { display: none; }
   .reporting-tag { background: transparent; color: var(--ink-soft); border: 1px solid var(--rule); font-size: 0.72rem; white-space: nowrap; }
   /* Pinned Reporting context (Joe, 2026-12-04): replaces the per-card
      "Reporting" chip. Sticks just under the sticky .top-bar. */
@@ -2955,6 +2956,12 @@ if (CARDS_ON) document.documentElement.classList.add("cards-mode");
 // return later). &frontwho=1 (with ?cards=1) still shows it, for previews
 // and tests. The Who pages, card name links and search link stay on.
 const FRONT_WHO_ON = CARDS_ON && new URLSearchParams(location.search).get("frontwho") === "1";
+// Reporting category labels preview switch (Joe, 2026-12-05, trying the
+// site without them): &tags=0 (with ?cards=1) hides the card labels (CSS,
+// html.tags-off), the category dropdown and the "Loosely categorized" note.
+// Categories are still assigned in the data. Remove once Joe decides.
+const REPORTING_TAGS_OFF = CARDS_ON && new URLSearchParams(location.search).get("tags") === "0";
+if (REPORTING_TAGS_OFF) document.documentElement.classList.add("tags-off");
 let cardSort = { key: "updated", dir: "desc" };
 
 /* default-group-mode:start */
@@ -5133,7 +5140,7 @@ function renderHeadlinesControls() {
   // Reporting has loaded (onReportingLoaded re-runs this); hidden on the
   // curated feed. The note under the controls says they are loose ("Loosely categorized, to help browsing.").
   const subSel = document.getElementById("headlines-subfilter");
-  const subOpts = isReporting && reportingLoaded
+  const subOpts = isReporting && reportingLoaded && !REPORTING_TAGS_OFF
     ? reportingCategoryOptions(TRACKERS.tracker.data.map(e => e.category).filter(Boolean))
     : [];
   if (subOpts.length) {
@@ -5147,7 +5154,7 @@ function renderHeadlinesControls() {
     subSel.innerHTML = "";
     headlinesSubFilter = "";
   }
-  document.getElementById("reporting-category-note").hidden = !isReporting;
+  document.getElementById("reporting-category-note").hidden = !isReporting || REPORTING_TAGS_OFF;
   document.getElementById("reporting-feed-label").hidden = !isReporting;
 
   // Status dropdown: the curated tab's third control, once every visible
@@ -9470,6 +9477,7 @@ function renderFilterOptions(cfg) {
   const sel = document.getElementById("filter");
   const field = effectiveFilterField(cfg);
   if (!field) { sel.style.display = "none"; return; }
+  if (cfg.kind === "tracker" && REPORTING_TAGS_OFF) { sel.style.display = "none"; filterValue = ""; return; }
   sel.style.display = "";
   if (field === "status_stage") {
     sel.innerHTML = statusStageOptionsHtml("all " + pluralize(cfg.filterLabel));
