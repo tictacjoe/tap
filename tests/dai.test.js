@@ -63,14 +63,17 @@ test("buildDaiPeopleHtml shows the three groups, links each name to its first so
   assert.match(html, /<a href="https:\/\/b\.example\/2" target="_blank" rel="noopener">Person Fixture<\/a>/);
   assert.match(html, /fired the shots/);
   assert.match(html, /a bystander/);
-  assert.match(html, /Legal status \(not a finding\)/);
+  // Final-review fix I3 (2026-12-05): DAI's prose legal_status is court
+  // proceedings, not the per-law legal status, so its label says "Legal proceedings".
+  assert.match(html, /Legal proceedings \(not a finding\)/);
+  assert.doesNotMatch(html, /Legal status/);
 });
 
 test("buildDaiPeopleHtml omits empty groups and an empty legal status", () => {
   const e = { people: { officials: [], agents: [], affected: [] }, legal_status: "" };
   const html = fns.buildDaiPeopleHtml(e, hl);
-  assert.doesNotMatch(html, />Officials<|>Agents<|>Affected<|Legal status/);
-  assert.doesNotMatch(fns.buildDaiPeopleHtml({}, hl), /Legal status/);
+  assert.doesNotMatch(html, />Officials<|>Agents<|>Affected<|Legal status|Legal proceedings/);
+  assert.doesNotMatch(fns.buildDaiPeopleHtml({}, hl), /Legal status|Legal proceedings/);
 });
 
 test("buildDaiPeopleHtml never links a non-http source", () => {

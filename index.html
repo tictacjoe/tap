@@ -3456,7 +3456,10 @@ function buildDaiPeopleHtml(entry, hl) {
     group("Affected", people.affected, p => p.description) +
     (people.unnamed_affected ? (people.affected && people.affected.length ? '' : '<div class="field-label">Affected</div>') +
       '<div class="field-value"><em>' + hl(people.unnamed_affected) + '</em></div>' : '') +
-    (entry.legal_status ? '<div class="field-label">Legal status (not a finding)</div><div class="field-value">' + hl(entry.legal_status) + '</div>' : '');
+    // Label "Legal proceedings" (2026-12-05, final-review fix I3): this prose field
+    // (court proceedings) shares its name with the per-law legal status in
+    // Possible Illegality but is unrelated; the data field keeps its name.
+    (entry.legal_status ? '<div class="field-label">Legal proceedings (not a finding)</div><div class="field-value">' + hl(entry.legal_status) + '</div>' : '');
   return body ? '<div class="field-group entry-aside-card">' + body + '</div>' : '';
 }
 /* build-dai-people-html:end */
@@ -7144,11 +7147,16 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
   // Broader Pattern; the swap only still applies to the remaining
   // skim-line-less migrated entries.
   // 2026-11-21 (Joe): the "Violation Type (in full)" card and, on merged
-  // (narrative_combined) entries, the skim-only Status card are gone. No
-  // entry carries offense_category_raw, so the first only repeated the
-  // header's Violation/Concern Type line word for word; the second repeated
-  // status text already merged into What happened. The history above is
-  // kept for context.
+  // (narrative_combined) entries, the skim-only Status card are gone. The
+  // first only restated the header's Violation/Concern Type line in its raw
+  // source form; the second repeated status text already merged into What
+  // happened. The history above is kept for context.
+  // Corrected 2026-12-05 (final-review fix C1): this comment used to say no
+  // entry carries offense_category_raw. Every Cabinet-Level entry does --
+  // classifyClaEntry sets it on load to the source offense_category text,
+  // including the "Concern, no violation listed: " marker on screened-out
+  // entries -- which is why it must not be shown or spoken. Listen's matching
+  // "Violation Type, in full" section went the same day (buildListenScript).
   // Anticipated Defense and TAP's Rebuttal share one field-group (2026-09-22,
   // Joe's call: "put them into a single box so they stay together despite
   // how the layout is configured") -- distributeEntryCards() moves each
@@ -8296,7 +8304,11 @@ function buildListenScript(entry, cfg, ill) {
     }
     if (!entry.narrative_combined) sections.push(section("Status", timelineSpeech(entry, "status")));
     sections.push(section("Broader Pattern", say(entry.cause)));
-    sections.push(section("Violation Type, in full", say(entry.offense_category_raw || entry.offense_category)));
+    // 2026-12-05 (final-review fix C1): no "Violation Type, in full" section. It
+    // spoke offense_category_raw, so a screened-out entry read out its concern
+    // marker plus a law-violation name next to the no-violation caveat, and a
+    // listed entry heard its raw type right after the legal-status label. This
+    // mirrors the 2026-11-21 removal of the visual "Violation Type (in full)" card.
     sections.push(section("Anticipated Defense", say(entry.rebuttal_anticipated)));
     sections.push(section("Tap's Rebuttal", say(entry.comeback)));
   } else {
@@ -8310,7 +8322,10 @@ function buildListenScript(entry, cfg, ill) {
       if (cfg.trackerKey === "trumpfamily") sections.push(section("Family ties", trumpFamilySpeech(entry)));
       if (cfg.trackerKey === "dai") {
         sections.push(section("People", daiPeopleSpeech(entry)));
-        sections.push(section("Legal status, not a finding", say(entry.legal_status)));
+        // "Legal proceedings" (2026-12-05, final-review fix I3): DAI's prose
+        // legal_status field is about court proceedings, unrelated to the
+        // per-law legal status in Possible Illegality, so it no longer says "Legal status".
+        sections.push(section("Legal proceedings, not a finding", say(entry.legal_status)));
       }
       sections.push(section(L.institution || "Institution", listenSentence(say(entry.institution))));
       sections.push(section(L.proponent || "Primary proponent", proponent(entry.primary_proponent)));

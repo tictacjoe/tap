@@ -103,7 +103,7 @@ test("splitForSpeech keeps chunks under maxLen and loses no words", () => {
 test("quick listen then cue then full, CLA glance entry", () => {
   const script = buildListenScript(claEntry(), claCfg);
   assert.deepEqual(script.map(s => s.label), ["At a glance", "What happened", "Status", "Full entry", "What happened", "Status",
-    "Broader Pattern", "Violation Type, in full", "Anticipated Defense", "Tap's Rebuttal", "How solid is this?"]);
+    "Broader Pattern", "Anticipated Defense", "Tap's Rebuttal", "How solid is this?"]);
   assert.equal(script[0].text, "Cabinet-Level Accountability. Date of action: February 2026. Pam Bondi: fired prosecutors. Harm to: career staff. Harm status: documented. Violation or concern type: Abuse of power. Status stage: Alleged.");
   assert.equal(script[1].text, "What happened. S1");
   assert.equal(script[3].text, "Here's the full entry.");
@@ -177,7 +177,7 @@ test("DAI uses human_toll summary, people and legal status", () => {
   const labels = script.map(s => s.label);
   assert.equal(script[2].text, "Human toll. H1");
   assert.deepEqual(labels.slice(labels.indexOf("Full entry") + 1), ["What happened", "Status", "Human toll", "People",
-    "Legal status, not a finding", "Agencies", "Lead official", "How solid is this?"]);
+    "Legal proceedings, not a finding", "Agencies", "Lead official", "How solid is this?"]);
   assert.equal(script[labels.indexOf("People")].text, "People. Officials: Tom Homan, border czar. Affected: Ana Diaz, farmworker.");
 });
 
@@ -254,4 +254,33 @@ test("Cabinet-Level listed in Possible Illegality: Listen says the legal status,
     Object.assign({ idField: "id" }, claCfg), ill);
   assert.match(script[0].text, /Violation or concern type: Violation alleged: Hatch Act\. Status stage: Alleged\.$/);
   assert.ok(!script[0].text.includes("Hatch Act Violation"));
+});
+
+// Final-review fix C1 (2026-12-05): the "Violation Type, in full" Listen section is
+// gone (the visual card went 2026-11-21). It spoke offense_category_raw, which for a
+// screened-out entry starts with the concern marker and names a law, and for a
+// listed entry repeated the raw type right after the legal-status label.
+const scriptText = (script) => script.filter(Boolean).map(s => s.label + " " + s.text).join("\n");
+
+test("concern-marked Cabinet-Level entry: Listen never says the marker or the raw law-violation type", () => {
+  // Shape after classifyClaEntry on load: offense_category is the classified value,
+  // offense_category_raw keeps the source text (marker included).
+  const raw = "Concern, no violation listed: Hatch Act Violation (5 U.S.C. §7323(a)(1)) by a senior official";
+  const entry = claEntry({ offense_category: "Other/Unclassified", offense_category_raw: raw, concern_type: "Hatch Act Concern" });
+  for (const cfg of [claCfg, Object.assign({}, claCfg, { glanceEnabled: false })]) {
+    const all = scriptText(buildListenScript(entry, cfg));
+    assert.ok(!all.includes("Concern, no violation listed"), all);
+    assert.ok(!all.includes("Hatch Act Violation"), all);
+    assert.ok(all.includes("Hatch Act Concern, no legal claim"), all);
+  }
+});
+
+test("listed Cabinet-Level entry: Listen speaks the legal-status label, never the raw type anywhere", () => {
+  const ill = { laws: { "hatch-act": { name: "Hatch Act" } }, entries: { e1: [{ law: "hatch-act", legal_status: "alleged" }] } };
+  const entry = claEntry({ id: "e1", offense_category: "Hatch Act Violation",
+    offense_category_raw: "Hatch Act Violation (5 U.S.C. §7323) by a senior official" });
+  const all = scriptText(buildListenScript(entry, Object.assign({ idField: "id" }, claCfg), ill));
+  assert.ok(!all.includes("Concern, no violation listed"), all);
+  assert.ok(!all.includes("Hatch Act Violation"), all);
+  assert.ok(all.includes("Violation alleged: Hatch Act"), all);
 });
