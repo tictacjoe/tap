@@ -46,3 +46,10 @@ test("whoExactMatch is case-insensitive, trimmed and exact", () => {
   assert.equal(whoExactMatch("noem", idx), null);
   assert.equal(whoExactMatch("", idx), null);
 });
+
+// Reporting search covers every source of a multi-source item (2026-12-04).
+test("visibleSearchText includes every Reporting source name", () => {
+  const text = visibleSearchText({ date: "2026-12-01", what_happened: "X.", source_name: "AP",
+    source_names: ["AP", "Reuters"] }, { kind: "tracker" });
+  assert(text.includes("Reuters"));
+});

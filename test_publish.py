@@ -629,6 +629,24 @@ def test_publish_tracker_missing_sidecar_unchanged(tmp_path):
     publish_tracker(source, dest, categories_file=tmp_path / "missing.json")
     assert json.loads(dest.read_text()) == posts
 
+
+def test_publish_tracker_never_overrides_newsletter_category(tmp_path):
+    source, _ = _tracker_src(tmp_path)
+    side = tmp_path / "reporting_categories.json"
+    side.write_text(json.dumps({"id1": "Corruption", "id2": "Corruption"}))
+    dest = tmp_path / "tracker.json"
+    publish_tracker(source, dest, categories_file=side,
+                    needs_category=lambda e: not e.get("category"))
+    entries = json.loads(dest.read_text())[0]["entries"]
+    assert entries[0]["category"] == "Corruption"
+    assert entries[1]["category"] == "Resistance"
+
+
+def test_load_needs_category_reads_working_repo():
+    from publish import load_needs_category
+    fn = load_needs_category(Path(__file__).resolve().parent.parent / "tap-data")
+    assert fn({"category": None}) and not fn({"category": "Corruption"})
+
 # --- Slim per-tracker index files (lazy-load phase 3b) ---
 _INDEX_FILES = ["prosecution.json", "deregulation.json", "government-services.json",
                 "trumpfamily.json", "dai.json"]

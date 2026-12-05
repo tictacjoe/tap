@@ -40,6 +40,7 @@ const buildDetailHtmlFunctionSource = extractFunction(source, "build-detail-html
 // up, so 26 of these tests were failing with ReferenceErrors before any
 // layout work started.
 const safeHrefFunctionSource = extractFunction(source, "safe-href");
+const reportingSourcesSource = extractFunction(source, "reporting-sources");
 // Pull quotes are switched off on the site (SHOW_PULL_QUOTES = false,
 // 2026-11-19). The layout and quote-mark tests below exercise the quotes
 // themselves, so they run with the switch on; the off state has its own test.
@@ -91,7 +92,7 @@ const combined = escapeHtmlFunctionSource + "\n" + summaryLineFunctionSource + "
   triageFormConfigSource + "\n" + buildTriageButtonHtmlSource + "\n" + "function isOwnerDevice() { return false; }" + "\n" +
   formatKeyEventDateSource + "\n" + keyEventsRailSource + "\n" + fullStoryDisclosureSource + "\n" +
   updateTimelineFunctionSource + "\n" + buildConfidenceNoteHtmlFunctionSource + "\n" +
-  safeHrefFunctionSource + "\n" + buildPullQuoteHtmlFunctionSource + "\n" + buildEntryColsHtmlFunctionSource + "\n" +
+  safeHrefFunctionSource + "\n" + reportingSourcesSource + "\n" + buildPullQuoteHtmlFunctionSource + "\n" + buildEntryColsHtmlFunctionSource + "\n" +
   buildFiguresHtmlStubSource + "\n" + evidenceDrawerFunctionSource + "\n" + glanceHeadFunctionSource + "\n" +
   principalRepeatSource + "\n" + buildSourcesCardHtmlFunctionSource + "\n" + relatedTrackerFieldToKeySource + "\n" + trackersStubSource + "\n" +
   buildDetailHtmlFunctionSource;
@@ -2170,4 +2171,19 @@ test("Cabinet-Level concern: court_outcome replaces the caveat on Court ruled", 
   assert(html.includes("Press Freedom / Newsgathering Interference <em>(a court struck down the protection)</em>"));
   assert.equal(violationConcernTipSuffix(entry, { kind: "prosecution" }),
     " · Violation/Concern Type: Press Freedom / Newsgathering Interference (a court struck down the protection)");
+});
+
+// Multi-source Reporting items list every source in the opened view (2026-12-04).
+test("tracker (Reporting) opened view links every source, labelled Sources", () => {
+  const entry = { what_happened: "X.", source_name: "AP", source_url: "https://ap.example/1",
+    source_names: ["AP", "Reuters"], source_urls: ["https://ap.example/1", "https://reuters.example/2"] };
+  const html = buildDetailHtml(entry, { kind: "tracker" }, "", false);
+  assert(html.includes('<div class="field-label">Sources</div>'));
+  assert(html.includes('href="https://reuters.example/2"') && html.includes(">Reuters</a>"));
+});
+
+test("tracker (Reporting) source with no usable URL is plain text", () => {
+  const entry = { what_happened: "X.", source_names: ["AP", "Memo"], source_urls: ["https://ap.example/1", null] };
+  const html = buildDetailHtml(entry, { kind: "tracker" }, "", false);
+  assert(html.includes("<li>Memo</li>"));
 });

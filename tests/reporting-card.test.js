@@ -16,9 +16,9 @@ function region(name) {
   return source.slice(s + a.length, e);
 }
 
-const { splitFirstSentence, reportingSourceLabel, reportingDateLabel, reportingCategoryTag, buildReportingCardHtml, escapeHtml, REPORTING_EXCLUDED_CATEGORIES, reportingFilterLabel } = (0, eval)(
+const { splitFirstSentence, reportingSourceLabel, reportingDateLabel, reportingCategoryTag, buildReportingCardHtml, escapeHtml, REPORTING_EXCLUDED_CATEGORIES, reportingFilterLabel, reportingCategoryOptions } = (0, eval)(
   "const location = { href: \"https://example.org/\" };\n" + ["escape-html", "safe-href", "card-sorts", "triage-form-config", "build-triage-button-html", "reporting-card"].map(region).join("\n") +
-  "\n({ splitFirstSentence, reportingSourceLabel, reportingDateLabel, reportingCategoryTag, buildReportingCardHtml, escapeHtml, REPORTING_EXCLUDED_CATEGORIES, reportingFilterLabel });"
+  "\n({ splitFirstSentence, reportingSourceLabel, reportingDateLabel, reportingCategoryTag, buildReportingCardHtml, escapeHtml, REPORTING_EXCLUDED_CATEGORIES, reportingFilterLabel, reportingCategoryOptions });"
 );
 
 const TODAY = 20261204;
@@ -51,7 +51,9 @@ test("card: top line, chip, bold head then rest, closed by default", () => {
   const html = buildReportingCardHtml(E, "2026-12-03", hl, TODAY);
   assert.match(html, /data-entry-id="r1"/);
   assert.match(html, /class="card-date">Dec 3 · Axios</);
-  assert.match(html, /class="tracker-chip reporting-chip">Reporting</);
+  // No "Reporting" chip (Joe, 2026-12-04): the pinned feed label and the
+  // search group heading say where you are.
+  assert.doesNotMatch(html, /reporting-chip"|>Reporting</);
   assert.match(html, /aria-expanded="false"><b>A b\.<\/b><span class="reporting-rest"> C d\.<\/span><\/button>/);
   assert.match(html, /class="reporting-open" hidden/);
   // No hover tooltip on the card itself (Copy link's own title is fine).
@@ -197,7 +199,7 @@ test("category tags use set B names and fold strays", () => {
 
 test("card top line shows the category tag after the Reporting chip", () => {
   const html = buildReportingCardHtml({ ...E, category: "Resistance" }, "2026-12-03", hl, TODAY);
-  assert.match(html, /<span class="reporting-chips"><span class="tracker-chip reporting-chip">Reporting<\/span><span class="tracker-chip reporting-tag">Courts, States and Protest<\/span><\/span><\/div>/);
+  assert.match(html, /<span class="reporting-chips"><span class="tracker-chip reporting-tag">Courts, States and Protest<\/span><\/span><\/div>/);
   assert.doesNotMatch(buildReportingCardHtml({ ...E, category: "Uncategorized" }, "2026-12-03", hl, TODAY), /reporting-tag/);
   assert.doesNotMatch(buildReportingCardHtml(E, "2026-12-03", hl, TODAY), /reporting-tag/);
 });
@@ -228,4 +230,22 @@ test("excluded Reporting categories no longer include Uncategorized", () => {
 test("reportingFilterLabel uses the tag name, else the value", () => {
   assert.equal(reportingFilterLabel("Media Suppression"), "Pressure on Press and Speech");
   assert.equal(reportingFilterLabel("Propaganda"), "Propaganda");
+});
+
+// Reporting category dropdowns back on (Joe, 2026-12-04): options in the
+// given order, labelled with tag names, Uncategorized last when present.
+test("reportingCategoryOptions orders, labels and appends Uncategorized", () => {
+  const opts = reportingCategoryOptions(["Uncategorized", "Media Suppression", "Corruption", "Corruption"],
+    ["Corruption", "Media Suppression", "Resistance"]);
+  assert.deepEqual(opts, [
+    { value: "Corruption", label: "Corruption" },
+    { value: "Media Suppression", label: "Pressure on Press and Speech" },
+    { value: "Uncategorized", label: "Uncategorized" },
+  ]);
+});
+
+test("Reporting tracker config filters by category again", () => {
+  const block = source.match(/  tracker: \{[\s\S]*?kind: "tracker"/)[0];
+  assert.match(block, /filterField: "category"/);
+  assert.match(block, /filterLabel: "category"/);
 });

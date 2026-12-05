@@ -33,6 +33,8 @@ const names = [
   "adapt-dai-entry",
   "adapt-prosecution-entry",
   "adapt-communitytopic-entry",
+  "safe-href",              // reportingSources links only http(s) URLs
+  "reporting-sources",      // every source of a multi-source Reporting item (2026-12-04)
   "adapt-reporting-entry",
 ];
 const combined = names.map(n => extractFunction(source, n)).join("\n");
@@ -41,6 +43,7 @@ const exposeNames = [
   "adaptDeregulationEntry", "adaptGovServicesEntry", "adaptTrumpFamilyEntry", "adaptDaiEntry", "adaptProsecutionEntry",
   "adaptCommunityTopicEntry", "adaptReportingEntry",
 ];
+globalThis.location = globalThis.location || { href: "https://example.test/" };
 const fns = (0, eval)(`${combined}\n({ ${exposeNames.join(", ")} });`);
 
 test("combineTierText joins only non-empty parts with a space", () => {
@@ -443,4 +446,17 @@ test("rowOnly adapters keep every row field and skip tiers and sources", () => {
     assert.equal(row.trail.confidenceNote, null, key);
     assert.ok(full.tiers.length === 3 && full.trail.sources.length > 0, key + " full call unchanged");
   }
+});
+
+// Multi-source Reporting items list every source in the trail (2026-12-04).
+test("adaptReportingEntry trail lists every source of a multi-source item", () => {
+  const item = fns.adaptReportingEntry({ what_happened: "X.", source_name: "AP", source_url: "https://ap.example/1",
+    source_names: ["AP", "Reuters"], source_urls: ["https://ap.example/1", "https://reuters.example/2"] });
+  assert.deepEqual(item.trail.sources.map(s => s.name), ["AP", "Reuters"]);
+  assert.equal(item.trail.sources[1].url, "https://reuters.example/2");
+});
+
+test("adaptReportingEntry trail keeps a single source", () => {
+  const item = fns.adaptReportingEntry({ what_happened: "X.", source_name: "AP", source_url: "https://ap.example/1" });
+  assert.deepEqual(item.trail.sources, [{ name: "AP", url: "https://ap.example/1" }]);
 });

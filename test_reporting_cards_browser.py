@@ -174,3 +174,58 @@ def test_search_group_old_layout_unchanged(browser, site_url):
     assert page.locator(REPORTING_GROUP + " .headline-entry").count() > 0
     assert page.locator(REPORTING_GROUP + " .reporting-card").count() == 0
     page.close()
+
+
+# Reporting category dropdown back on (Joe, 2026-12-04): the Records
+# Reporting feed shows a category filter labelled with the tag names.
+@pytest.mark.parametrize("query", ["?cards=1", ""])
+def test_reporting_feed_has_category_filter(browser, site_url, query):
+    page = _reporting(browser, site_url, query)
+    sub = page.locator("#headlines-subfilter")
+    assert sub.is_visible()
+    labels = sub.locator("option").all_inner_texts()
+    assert "Pressure on Press and Speech" in labels
+    assert "Media Suppression" not in labels
+    before = page.evaluate("document.getElementById('headlines-count').textContent")
+    sub.select_option("Corruption")
+    page.wait_for_timeout(500)
+    after = page.evaluate("document.getElementById('headlines-count').textContent")
+    assert before != after
+    if query:
+        tags = page.locator("#headlines-view .reporting-tag").all_inner_texts()
+        assert tags and set(tags) == {"Corruption"}
+
+
+# Note by the Uncurated reporting feed (Joe, 2026-12-04): where categories come from.
+def test_reporting_feed_shows_category_note(browser, site_url):
+    page = _reporting(browser, site_url, "")
+    note = page.locator("#reporting-category-note")
+    assert note.is_visible()
+    assert note.inner_text().strip() == "Loosely categorized, to help browsing."
+    page.locator("#feed-tab-curated").click()
+    page.wait_for_timeout(300)
+    assert not note.is_visible()
+
+
+# Reporting context without a per-card chip (Joe, 2026-12-04, option 2):
+# the feed has a pinned "Uncurated reporting" label, the search group heading
+# is pinned, and "Browse by status" (curated only) is hidden on the feed.
+def test_reporting_feed_label_stays_pinned_and_status_hidden(browser, site_url):
+    page = _reporting(browser, site_url, "?cards=1", width=390)
+    label = page.locator("#reporting-feed-label")
+    assert label.is_visible() and label.inner_text().strip().lower() == "uncurated reporting"
+    assert not page.locator("#front-status").is_visible()
+    page.mouse.wheel(0, 4000)
+    page.wait_for_timeout(500)
+    box = label.bounding_box()
+    assert box and 0 <= box["y"] < 120
+    page.locator("#feed-tab-curated").click() if page.locator("#feed-tab-curated").is_visible() else None
+
+
+def test_reporting_search_heading_is_pinned(browser, site_url):
+    page = _reporting(browser, site_url, "?cards=1")
+    page.fill("#global-search", "tariffs")
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(2500)
+    heading = page.locator(REPORTING_GROUP + " > .search-group-heading")
+    assert heading.evaluate("el => getComputedStyle(el).position") == "sticky"
