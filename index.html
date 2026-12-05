@@ -7863,7 +7863,7 @@ function buildIllegalityRows(trackers, data) {
     const violations = sortByLegalStatus(list).map(v => {
       const law = laws[v.law] || {};
       return { law: v.law, name: law.name || v.law, cite: law.cite, label: law.label, who: v.who, why: v.why,
-        legalStatus: v.legal_status, statusLabel: legalStatusLabel(v) };
+        legalStatus: v.legal_status, legalLabel: legalStatusLabel(v) };
     });
     const labels = Array.from(new Set(violations.map(v => v.label).filter(Boolean))).sort();
     rows.push({
@@ -8018,7 +8018,7 @@ function illegalityLineCells(row) {
   return {
     labels: ["criminal", "civil"].filter(l => (row.labels || []).includes(l)),
     // law stays the plain name (sorts/filters); lawLabel is its legal-status label.
-    law: first.name || "", lawLabel: first.name ? (first.statusLabel || legalStatusLabel(first)) : "", lawMore: Math.max(0, distinct(vs.map(v => v.law)).length - 1), lawTitle: names.join("; "),
+    law: first.name || "", lawLabel: first.name ? (first.legalLabel || legalStatusLabel(first)) : "", lawMore: Math.max(0, distinct(vs.map(v => v.law)).length - 1), lawTitle: names.join("; "),
     who, whoMore: whos.filter(w => w !== who).length, whoTitle: whos.join("; "),
   };
 }
@@ -8052,7 +8052,7 @@ function buildIllegalityResultsHtml(rows, counts, abbr, sort, open, cards = fals
     const chip = trackerChipHtml(r.key);
     const line = (label, html) => html ? '<div class="card-line"><b>' + label + ':</b> ' + html + '</div>' : '';
     const moreText = n => (n ? '<span class="ill-more"> +' + n + ' more</span>' : '');
-    const laws = r.violations.map(v => '<div class="ill-law">' + (v.label ? tag(v.label, false) + ' ' : '') + escapeHtml(v.statusLabel || legalStatusLabel(v)) + ': ' + escapeHtml(v.name) + (v.cite ? ' (' + escapeHtml(v.cite) + ')' : '') +
+    const laws = r.violations.map(v => '<div class="ill-law">' + (v.label ? tag(v.label, false) + ' ' : '') + escapeHtml(v.legalLabel || legalStatusLabel(v)) + ': ' + escapeHtml(v.name) + (v.cite ? ' (' + escapeHtml(v.cite) + ')' : '') +
       '<div class="ill-who">Who: ' + escapeHtml(v.who || "") + '</div><div class="ill-why">Why: ' + escapeHtml(v.why || "") + '</div></div>').join("");
     return '<li class="ill-row entry curated-card view-card ill-card" data-tracker-key="' + escapeHtml(r.key) + '" style="--trk:var(--trk-' + escapeHtml(r.key) + ')">' +
       '<div class="card-top"><span class="ill-c-label">' + c.labels.map(l => tag(l, true)).join(" ") + '</span>' +
@@ -8075,7 +8075,7 @@ function buildIllegalityResultsHtml(rows, counts, abbr, sort, open, cards = fals
   return head + '<ul class="ill-rows">' + rows.map(r => {
     const c = illegalityLineCells(r);
     const did = 'ill-d-' + escapeHtml(r.id);
-    const laws = r.violations.map(v => '<div class="ill-law">' + (v.label ? tag(v.label, false) + ' ' : '') + escapeHtml(v.statusLabel || legalStatusLabel(v)) + ': ' + escapeHtml(v.name) + (v.cite ? ' (' + escapeHtml(v.cite) + ')' : '') +
+    const laws = r.violations.map(v => '<div class="ill-law">' + (v.label ? tag(v.label, false) + ' ' : '') + escapeHtml(v.legalLabel || legalStatusLabel(v)) + ': ' + escapeHtml(v.name) + (v.cite ? ' (' + escapeHtml(v.cite) + ')' : '') +
       '<div class="ill-who">Who: ' + escapeHtml(v.who || "") + '</div><div class="ill-why">Why: ' + escapeHtml(v.why || "") + '</div></div>').join("");
     return '<li class="ill-row" data-tracker-key="' + escapeHtml(r.key) + '"><div class="ill-line">' +
       '<button type="button" class="ill-toggle" aria-expanded="' + isOpen(r.id) + '" aria-controls="' + did + '" aria-label="Show laws for: ' + escapeHtml(r.what) + '">' + (isOpen(r.id) ? '▾' : '▸') + '</button>' +

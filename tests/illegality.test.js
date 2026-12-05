@@ -70,7 +70,7 @@ test("row fields", () => {
   assert.equal(r.actionDate, "2025-03-01");
   assert.equal(r.updated, "2026-01-01");
   assert.deepEqual(r.violations[0], { law: "bribery", name: "Bribery", cite: "18 U.S.C. 201", label: "criminal", who: "Sec. X", why: "Because.",
-    legalStatus: undefined, statusLabel: "Possible legal violation" });
+    legalStatus: undefined, legalLabel: "Possible legal violation" });
 });
 
 test("actionSortDate", () => {
