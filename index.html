@@ -4379,10 +4379,12 @@ function effectiveFilterField(cfg) {
   return cfg.filterField;
 }
 
-/* Show or hide one status-key container. */
-function updateStatusKey(id, show) {
-  const el = document.getElementById(id);
+/* Show or hide one status-key container, given its id or the element
+   itself (the Who page and search results build theirs in place). */
+function updateStatusKey(idOrEl, show) {
+  const el = typeof idOrEl === "string" ? document.getElementById(idOrEl) : idOrEl;
   if (!el) return;
+  const id = el.id;
   if (CARDS_ON) {
     // Cards mode: the key sits behind a "What do the statuses mean?" link
     // just above it. Each view starts folded; the open state is not kept.
@@ -10514,6 +10516,15 @@ function renderSearchMatches(section, matches, term, useRegex, useOneLiners) {
    sort bar, then one card per match with the term highlighted, whether or
    not 1-liners is on. A sort click redraws the whole search. */
 function renderSearchCards(section, matches, term, useRegex) {
+  // The cards' Status text defines itself only on hover, so the key link
+  // comes along (T6 deferred minor, 2026-12-04).
+  if (matches.length) {
+    const key = document.createElement("div");
+    key.className = "status-key";
+    key.id = "status-key-search";
+    section.appendChild(key);
+    updateStatusKey(key, true);
+  }
   section.appendChild(buildCardSortBar(renderDispatch));
   matches.forEach(m => {
     section.appendChild(buildEntryCard(m.entry, m.cfg, "", m.sourceLabel, term, useRegex, { card: true }));
@@ -11010,8 +11021,14 @@ function renderWhoView() {
   if (whoState.status && !pairs.some(p => p.entry.status_stage === whoState.status)) whoState.status = "";
   el.innerHTML = '<div class="who-view who-page" data-slug="' + escapeHtml(whoState.slug) + '">' +
     '<div class="who-head">' + whoHeaderHtml(item, whoRole(whoState.slug)) + '</div>' +
-    '<div class="who-status-slot"></div></div>';
+    '<div class="who-status-slot"></div>' +
+    // Wrapped: the desktop column rule centers each .who-page child, and a
+    // bare toggle button would shrink to fit and sit mid-column.
+    '<div class="who-status-key"><div class="status-key" id="status-key-who" hidden></div></div></div>';
   const page = el.querySelector(".who-page");
+  // Under the status buttons: what each status means (T6 deferred minor,
+  // 2026-12-04). Outside the slot, so a status pick leaves it as it was.
+  updateStatusKey("status-key-who", true);
   page.appendChild(buildCardSortBar(() => renderWhoView()));
   const list = document.createElement("div");
   list.className = "who-cards";

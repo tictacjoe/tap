@@ -435,6 +435,27 @@ def test_status_key_folded(browser, site_url):
     page.context.close()
 
 
+def test_status_key_on_who_page_and_search(browser, site_url):
+    """Cards on a Who person page and in search results carry status terms
+    too, so the key link is there as well: a status's title-only definition
+    is not reachable by touch or keyboard (deferred minor T6, 2026-12-04)."""
+    page, errors = _page(browser, site_url, hash_="#who/kristi-noem")
+    page.wait_for_selector(".who-page .entry-cardmode")
+    _check_key_folded(page, "status-key-who")
+    assert page.locator(".status-key-toggle:visible").count() == 1
+    # A status button redraws the cards; the key link stays, folded.
+    page.click(".who-status-btn >> nth=1")
+    _check_key_folded(page, "status-key-who")
+    page.context.close()
+    page, errors2 = _page(browser, site_url)
+    page.fill("#global-search", "EPA")
+    page.wait_for_selector(".entry-cardmode .card-status-term")
+    _check_key_folded(page, "status-key-search")
+    assert page.locator(".status-key-toggle:visible").count() == 1
+    assert errors + errors2 == []
+    page.context.close()
+
+
 def test_card_status_has_definition_title(browser, site_url):
     """A card's Status text carries 'name: definition' as its title."""
     page, errors = _page(browser, site_url)
