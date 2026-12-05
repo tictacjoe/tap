@@ -3742,48 +3742,52 @@ function reportingDateLabel(iso, todayNum) {
   return String(Math.floor(todayNum / 10000)) === d[1] ? md : md + ", " + d[1];
 }
 
-/* Category tag (Joe, 2026-12-04, spec 2026-12-04-reporting-more-tags-design.md):
-   the newsletter's category, renamed to a short plain-language tag (set B).
-   Strays fold into the nearest of the ten; no category, "Uncategorized",
-   catch-alls (Other..., Announcement, Supreme Court, Disinformation,
-   Propaganda) and any unknown label get no tag. Keys are lower-cased.
+/* Category tag: one of five neutral subject labels (Joe, 2026-12-05, spec
+   2026-12-05-reporting-five-labels-design.md; replaced the nine set-B tags
+   of 2026-12-04, which named a judgment). Every newsletter category folds
+   into one label. No category, "Uncategorized", the catch-alls (Other...,
+   Announcement) and any unknown label get no tag. Keys are lower-cased.
    Cards are fed after ensureReporting() has run normalizeCategory(), so
    the table also holds the canonical names ("Human & Civil Rights"...);
    the raw labels stay so the lookup works on unnormalized data too. */
+const REPORTING_GROUP_ORDER = ["Agencies and Economy", "Rights and Justice", "Power and Ethics", "Checks and Balances", "Foreign Affairs and Security"];
 const REPORTING_CATEGORY_TAGS = new Map([
-  ["human and civil rights abuses", "Rights and Liberties"],
-  ["human & civil rights", "Rights and Liberties"],
-  ["government services disruption", "Cuts to Services"],
-  ["media suppression", "Pressure on Press and Speech"],
-  ["imperial & geopolitical", "Foreign Affairs and Military"],
-  ["far-right & russian influence", "Extremist and Russian Ties"],
-  ["economic downturn", "Economy and Prices"],
-  ["government services disruption and collapse", "Cuts to Services"],
-  ["government collapse", "Cuts to Services"],
-  ["pentagon plans mass firings of civilian workforce", "Cuts to Services"],
-  ["weaponization of institutions", "Targeting Opponents"],
-  ["media suppression and authoritarian tactics", "Pressure on Press and Speech"],
-  ["corruption", "Corruption"],
-  ["power consolidation", "Expanding Presidential Power"],
-  ["imperial and geopolitical", "Foreign Affairs and Military"],
-  ["imperial", "Foreign Affairs and Military"],
-  ["imperial watch and geopolitical", "Foreign Affairs and Military"],
-  ["geopolitical chaos", "Foreign Affairs and Military"],
-  ["resistance", "Courts, States and Protest"],
-  ["resilience and resistance", "Courts, States and Protest"],
-  ["far-right and russian influence", "Extremist and Russian Ties"],
-  ["white supremacist", "Extremist and Russian Ties"],
-  ["trump economic downturn", "Economy and Prices"],
+  ["human and civil rights abuses", "Rights and Justice"],
+  ["human & civil rights", "Rights and Justice"],
+  ["weaponization of institutions", "Rights and Justice"],
+  ["government services disruption", "Agencies and Economy"],
+  ["government services disruption and collapse", "Agencies and Economy"],
+  ["government collapse", "Agencies and Economy"],
+  ["pentagon plans mass firings of civilian workforce", "Agencies and Economy"],
+  ["economic downturn", "Agencies and Economy"],
+  ["trump economic downturn", "Agencies and Economy"],
+  ["power consolidation", "Power and Ethics"],
+  ["corruption", "Power and Ethics"],
+  ["media suppression", "Checks and Balances"],
+  ["media suppression and authoritarian tactics", "Checks and Balances"],
+  ["disinformation", "Checks and Balances"],
+  ["propaganda", "Checks and Balances"],
+  ["resistance", "Checks and Balances"],
+  ["resilience and resistance", "Checks and Balances"],
+  ["supreme court", "Checks and Balances"],
+  ["imperial & geopolitical", "Foreign Affairs and Security"],
+  ["imperial and geopolitical", "Foreign Affairs and Security"],
+  ["imperial", "Foreign Affairs and Security"],
+  ["imperial watch and geopolitical", "Foreign Affairs and Security"],
+  ["geopolitical chaos", "Foreign Affairs and Security"],
+  ["far-right & russian influence", "Foreign Affairs and Security"],
+  ["far-right and russian influence", "Foreign Affairs and Security"],
+  ["white supremacist", "Foreign Affairs and Security"],
 ]);
 function reportingCategoryTag(category) {
   return REPORTING_CATEGORY_TAGS.get(String(category || "").trim().toLowerCase()) || "";
 }
 
-/* Reporting filter dropdown label: the set-B tag name when there is one
-   (value unchanged), else the category itself (Propaganda...). Spec
-   2026-12-04-reporting-uncategorized-design.md item 3. */
-function reportingFilterLabel(value) {
-  return reportingCategoryTag(value) || value;
+/* Reporting filter value (2026-12-05): the item's label, else
+   "Uncategorized" (no category, or one with no label). Both Reporting
+   category dropdowns filter on this. */
+function reportingFilterGroup(category) {
+  return reportingCategoryTag(category) || "Uncategorized";
 }
 
 /* Categories removed from Reporting everywhere (browsing, search, global
@@ -3791,14 +3795,14 @@ function reportingFilterLabel(value) {
    2026-12-04-reporting-uncategorized-design.md item 1). */
 const REPORTING_EXCLUDED_CATEGORIES = new Set(["Announcement", "White Supremacist", "Other"]);
 
-/* Reporting category dropdown options (both dropdowns back on, Joe
-   2026-12-04): the categories present, in the given curated order, then
-   "Uncategorized" last if any item has it; labelled with the tag names. */
-function reportingCategoryOptions(categories, order) {
-  const present = new Set(categories);
-  const values = order.filter(c => present.has(c));
+/* Reporting category dropdown options (2026-12-05): the labels present, in
+   REPORTING_GROUP_ORDER, then "Uncategorized" last if any category has no
+   label. Value and label are the same text. */
+function reportingCategoryOptions(categories) {
+  const present = new Set(categories.map(reportingFilterGroup));
+  const values = REPORTING_GROUP_ORDER.filter(g => present.has(g));
   if (present.has("Uncategorized")) values.push("Uncategorized");
-  return values.map(v => ({ value: v, label: reportingFilterLabel(v) }));
+  return values.map(v => ({ value: v, label: v }));
 }
 
 function buildReportingCardHtml(entry, displayDate, hl, todayNum, isOwner) {
@@ -4811,7 +4815,7 @@ function renderHeadlinesView(appendOnly) {
   // Claim-checks never appear in either feed.
   if (headlinesFeed === "reporting") {
     items = items.filter(i => i.tracker === "tracker");
-    if (headlinesSubFilter) items = items.filter(i => (i.category || "Uncategorized") === headlinesSubFilter);
+    if (headlinesSubFilter) items = items.filter(i => reportingFilterGroup(i.category) === headlinesSubFilter);
   } else {
     items = items.filter(i => curatedKeys.includes(i.tracker));
     if (headlinesTrackerFilter) {
@@ -5130,7 +5134,7 @@ function renderHeadlinesControls() {
   // curated feed. The note under the controls says they are loose ("Loosely categorized, to help browsing.").
   const subSel = document.getElementById("headlines-subfilter");
   const subOpts = isReporting && reportingLoaded
-    ? reportingCategoryOptions(TRACKERS.tracker.data.map(e => e.category).filter(Boolean), CANONICAL_CATEGORY_ORDER)
+    ? reportingCategoryOptions(TRACKERS.tracker.data.map(e => e.category).filter(Boolean))
     : [];
   if (subOpts.length) {
     subSel.style.display = "";
@@ -5433,12 +5437,6 @@ const CATEGORY_CANONICAL_MAP = {
   "other things to keep an eye on": "Other",
 };
 
-const CANONICAL_CATEGORY_ORDER = [
-  "Corruption", "Power Consolidation", "Weaponization of Institutions",
-  "Media Suppression", "Human & Civil Rights", "Government Services Disruption",
-  "Imperial & Geopolitical", "Far-Right & Russian Influence", "Economic Downturn",
-  "Resistance", "Propaganda", "Disinformation", "Supreme Court"
-];
 
 /* Normalizes one raw scraped category value. Handles known scraper
    bugs defensively (in addition to being fixed at the source in
@@ -9480,15 +9478,15 @@ function renderFilterOptions(cfg) {
   }
   let values;
   if (cfg.kind === "tracker") {
-    // Curated, fixed order -- not derived from raw data, since raw
-    // category values have format drift and occasional scraper bugs.
-    // Only show categories that actually have at least one entry.
-    values = reportingCategoryOptions(cfg.data.map(e => e[cfg.filterField]).filter(Boolean), CANONICAL_CATEGORY_ORDER).map(o => o.value);
+    // The five neutral labels in fixed order (2026-12-05), only those with
+    // at least one entry; a value from before the change falls back to all.
+    values = reportingCategoryOptions(cfg.data.map(e => e[cfg.filterField]).filter(Boolean)).map(o => o.value);
+    if (filterValue && !values.includes(filterValue)) filterValue = "";
   } else {
     values = [...new Set(cfg.data.map(e => filterBaseValue(e[cfg.filterField])).filter(Boolean))].sort();
   }
   sel.innerHTML = '<option value="">all ' + pluralize(cfg.filterLabel) + '</option>' +
-    values.map(v => '<option value="' + escapeHtml(v) + '">' + escapeHtml(cfg.kind === "govservices" ? govservicesDomainLabel(v) : cfg.kind === "communitytopics" ? verdictLabel(v) : cfg.kind === "tracker" ? reportingFilterLabel(v) : v) + '</option>').join("");
+    values.map(v => '<option value="' + escapeHtml(v) + '">' + escapeHtml(cfg.kind === "govservices" ? govservicesDomainLabel(v) : cfg.kind === "communitytopics" ? verdictLabel(v) : v) + '</option>').join("");
   sel.value = filterValue;
 }
 
@@ -9810,7 +9808,9 @@ function renderEntries() {
     // the tab for seconds on a slow machine every time Records opened an
     // entry (2026-11-01).
     const matchesSearch = !searchTerm || matchesTerm(visibleSearchText(e, cfg), searchTerm, false);
-    const matchesFilter = !filterValue || filterBaseValue(e[effectiveFilterField(cfg)]) === filterValue;
+    const matchesFilter = !filterValue || (cfg.kind === "tracker"
+      ? reportingFilterGroup(e.category) === filterValue
+      : filterBaseValue(e[effectiveFilterField(cfg)]) === filterValue);
     const matchesStatus = !statusStageFilter || e.status_stage === statusStageFilter;
     return matchesSearch && matchesFilter && matchesStatus;
   });

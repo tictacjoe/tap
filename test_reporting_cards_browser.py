@@ -177,23 +177,24 @@ def test_search_group_old_layout_unchanged(browser, site_url):
 
 
 # Reporting category dropdown back on (Joe, 2026-12-04): the Records
-# Reporting feed shows a category filter labelled with the tag names.
+# Reporting feed shows a category filter of the five neutral labels (2026-12-05).
 @pytest.mark.parametrize("query", ["?cards=1", ""])
 def test_reporting_feed_has_category_filter(browser, site_url, query):
     page = _reporting(browser, site_url, query)
     sub = page.locator("#headlines-subfilter")
     assert sub.is_visible()
     labels = sub.locator("option").all_inner_texts()
-    assert "Pressure on Press and Speech" in labels
-    assert "Media Suppression" not in labels
+    assert labels[1:6] == ["Agencies and Economy", "Rights and Justice", "Power and Ethics",
+                           "Checks and Balances", "Foreign Affairs and Security"]
+    assert "Pressure on Press and Speech" not in labels and "Media Suppression" not in labels
     before = page.evaluate("document.getElementById('headlines-count').textContent")
-    sub.select_option("Corruption")
+    sub.select_option("Power and Ethics")
     page.wait_for_timeout(500)
     after = page.evaluate("document.getElementById('headlines-count').textContent")
     assert before != after
     if query:
         tags = page.locator("#headlines-view .reporting-tag").all_inner_texts()
-        assert tags and set(tags) == {"Corruption"}
+        assert tags and set(tags) == {"Power and Ethics"}
 
 
 # Note by the Uncurated reporting feed (Joe, 2026-12-04): where categories come from.
