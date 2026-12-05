@@ -201,7 +201,7 @@ def test_reporting_feed_shows_category_note(browser, site_url):
     page = _reporting(browser, site_url, "")
     note = page.locator("#reporting-category-note")
     assert note.is_visible()
-    assert "TAP assigned" in note.inner_text()
+    assert note.inner_text().strip() == "Loosely categorized, to help browsing."
     page.locator("#feed-tab-curated").click()
     page.wait_for_timeout(300)
     assert not note.is_visible()

@@ -2707,7 +2707,7 @@
     <select id="headlines-status-filter" aria-label="Filter by status" style="display:none"></select>
   </div>
   <div class="status-key" id="status-key-records" hidden></div>
-  <div class="result-count reporting-category-note" id="reporting-category-note" hidden>Categories come from the source newsletter. Where it gave none, TAP assigned one.</div>
+  <div class="result-count reporting-category-note" id="reporting-category-note" hidden>Loosely categorized, to help browsing.</div>
   <div class="result-count" id="headlines-count"></div>
   <div id="headlines-view"></div>
   <div id="headlines-load-more-row" class="headlines-load-more-row" style="display:none">
@@ -5103,7 +5103,7 @@ function renderHeadlinesControls() {
   // Category filter on the Uncurated reporting feed (off 2026-09-17, back
   // on by Joe 2026-12-04), labelled with the tag names. Shown once
   // Reporting has loaded (onReportingLoaded re-runs this); hidden on the
-  // curated feed. The note under the controls says where categories come from.
+  // curated feed. The note under the controls says they are loose ("Loosely categorized, to help browsing.").
   const subSel = document.getElementById("headlines-subfilter");
   const subOpts = isReporting && reportingLoaded
     ? reportingCategoryOptions(TRACKERS.tracker.data.map(e => e.category).filter(Boolean), CANONICAL_CATEGORY_ORDER)
