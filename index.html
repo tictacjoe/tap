@@ -3535,7 +3535,7 @@ function adaptReportingEntry(entry) {
     headlineOverridden: !!override.headline,
     tiers: [brief, medium, full],
     trail: {
-      sources: entry.source_name ? [{ name: entry.source_name, url: entry.source_url || null }] : [],
+      sources: reportingSources(entry),  // every source (2026-12-04)
       confidenceNote: null,
       lastVerified: null,
       dateAdded: null,
@@ -3697,6 +3697,10 @@ function splitFirstSentence(text) {
   return [t, ""];
 }
 
+/* reporting-sources:start */
+/* Every source of a Reporting item as [{name, url}] (url null unless http(s)).
+   Own region (2026-12-04) so the card, the opened view and the headline
+   adapter share it; nested inside reporting-card. Needs safeHref. */
 function reportingSources(entry) {
   const multi = Array.isArray(entry.source_names) && entry.source_names.length > 0;
   const names = multi ? entry.source_names : (entry.source_name ? [entry.source_name] : []);
@@ -3707,6 +3711,7 @@ function reportingSources(entry) {
     return { name, url: href === "#" ? null : href };
   });
 }
+/* reporting-sources:end */
 
 function reportingSourceLabel(entry) {
   const s = reportingSources(entry || {});
@@ -6072,6 +6077,8 @@ function visibleSearchText(entry, cfg, opts) {
     }
   } else if (cfg.kind === "tracker") {
     parts.push(entry.date, entry.what_happened, entry.source_name);
+    // Every source of a multi-source item is searchable (2026-12-04).
+    (entry.source_names || []).forEach(n => parts.push(n));
   } else if (cfg.kind === "communitytopics") {
     parts.push(
       verdictLabel(entry.verdict), entry.summary, entry.submitted_claim, entry.date_submitted
@@ -6756,6 +6763,13 @@ function buildEvidenceDrawerHtml(entry, cfg, hl, opts) {
    so there's exactly one place that knows how to render each
    tracker kind's fields, not two drifting copies. */
 /* build-detail-html:start */
+/* Reporting opened view's source list: every source (2026-12-04), linked
+   when it has an http(s) URL, plain text otherwise. */
+function buildReportingSourcesListHtml(sources, hl) {
+  if (!sources.length) return '<div class="field-label">Source</div><div class="field-value" style="color:var(--ink-faint);font-style:italic;">not cited in original post</div>';
+  return '<div class="field-label">' + (sources.length > 1 ? "Sources" : "Source") + '</div><ul class="exhibit-list">' +
+    sources.map(s => '<li>' + (s.url ? '<a href="' + escapeHtml(s.url) + '" target="_blank" rel="noopener">' + hl(s.name) + '</a>' : hl(s.name)) + '</li>').join("") + '</ul>';
+}
 // opts (optional): { row: true } when the caller is a row-list card, which
 // draws no glance head (audit 5.1, 2026-11-30). Other callers pass nothing.
 function buildDetailHtml(entry, cfg, term, useRegex, opts) {
@@ -6865,7 +6879,7 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
   }
   if (cfg.kind === "tracker") {
     return '<div class="field-label">What happened</div><div class="field-value">' + hl(entry.what_happened) + '</div>' +
-      (entry.source_name ? '<div class="field-label">Source</div><ul class="exhibit-list"><li><a href="' + escapeHtml(safeHref(entry.source_url)) + '" target="_blank" rel="noopener">' + hl(entry.source_name) + '</a></li></ul>' : '<div class="field-label">Source</div><div class="field-value" style="color:var(--ink-faint);font-style:italic;">not cited in original post</div>') +
+      buildReportingSourcesListHtml(reportingSources(entry), hl) +
       buildTriageButtonHtml(entry, isOwnerDevice());
   }
   if (cfg.kind === "govservices") {
