@@ -5543,7 +5543,7 @@ function classifyOffenseCategory(raw) {
     // tests/cla-concern-classification.test.js). Appended last, so they only see
     // text every rule above missed. Each entry's own text alleges a violation --
     // a court finding, formal bar charges, a named statute it "would conflict
-    // with" -- so a concern type (shown as "not flagged as a possible legal violation")
+    // with" -- so a concern type (shown with the stage caveat, e.g. "no legal claim")
     // would contradict it. "held to violate" restores the Kennedy Center
     // entry's old label after its text was reworded.
     [/held to violate a federal court injunction/, "Federal Court Order Defiance"],
@@ -6865,7 +6865,7 @@ function buildEvidenceDrawerHtml(entry, cfg, hl, opts) {
 
 /* One card, not two: shows the real Violation Type when classifyOffenseCategory matched
    a statute/doctrine, else the Concern Type when classifyConcernType matched a pattern
-   (with the same "not flagged as a possible legal violation" caveat as before), else no card
+   (with the stage caveat from concernCaveatHtml, e.g. "no legal claim"), else no card
    at all (2026-11-30; was a plain "Other/Unclassified" until then). Replaces the old always-shown "Violation Type" card
    plus a second "Accountability Concern Type" card that only appeared for concern matches --
    that pairing showed "Violation Type: Other/Unclassified" right next to the concern label,
@@ -7315,29 +7315,34 @@ function concernCaveatHtml(entry) {
 // Cards "At issue" line. short=true is the unopened card head, short=false
 // the opened top block; hl escapes text. ill is the Possible Illegality data
 // ({laws, entries}; callers pass ILLEGALITY_DATA, missing = none).
-// - Cabinet-Level (F22, Joe 2026-12-03): its Violation/Concern Type; short
-//   keeps the part before the first " -- " / " \u2014 "; a concern gets the
-//   caveat in both views.
-// - CDR/GSR/TFS/DAI (2026-12-03 spec): a flagged law wins ("Possible legal
-//   violation: <law>", short = first law + " +N more", opened = all joined
-//   " + "), else the drafted `at_issue` + caveat (same both views).
+// Legal status per law (2026-12-05): for Cabinet-Level, CDR, GSR (and TFS/DAI,
+// which use the govservices kind), an entry with filed laws shows each as
+// "<legal status label>: <law>" (Violation found / Court found likely violation /
+// Violation alleged / Possible violation; a law with no legal_status yet shows
+// today's "Possible legal violation"), strongest first. short = the strongest
+// law + " +N more"; opened = every law joined " + ". This wins over everything
+// else, including a Cabinet-Level entry's offense_category text.
+// No filed law:
+// - Cabinet-Level: its Violation/Concern Type; short keeps the part before the
+//   first " -- " / " \u2014 "; a concern gets the stage caveat (concernCaveatHtml).
+// - CDR/GSR/TFS/DAI: the drafted `at_issue` + the stage caveat (same both views).
 // - Any other tracker, or nothing to show: "".
 function atIssueHtml(entry, cfg, hl, short, ill) {
   if (!cfg) return "";
-  if (cfg.kind === "prosecution") {
+  const isPros = cfg.kind === "prosecution";
+  if (!isPros && cfg.kind !== "deregulation" && cfg.kind !== "govservices") return "";
+  const laws = listedLaws(entry, cfg, ill);
+  if (laws.length) {
+    const item = l => l.label + ': ' + hl(l.name);
+    return short
+      ? item(laws[0]) + (laws.length > 1 ? ' +' + (laws.length - 1) + ' more' : '')
+      : laws.map(item).join(' + ');
+  }
+  if (isPros) {
     const v = violationConcernValue(entry);
     if (!v.text) return "";
     const text = short ? v.text.split(/ -- | \u2014 /)[0] : v.text;
     return hl(text) + (v.isConcern ? concernCaveatHtml(entry) : '');
-  }
-  if (cfg.kind !== "deregulation" && cfg.kind !== "govservices") return "";
-  const laws = (ill && ill.laws) || {};
-  const found = ill && ill.entries ? ill.entries[entry[cfg.idField || "id"]] : null;
-  if (Array.isArray(found) && found.length) {
-    const names = found.map(v => (laws[v.law] && laws[v.law].name) || v.law);
-    return 'Possible legal violation: ' + (short
-      ? hl(names[0]) + (names.length > 1 ? ' +' + (names.length - 1) + ' more' : '')
-      : names.map(n => hl(n)).join(' + '));
   }
   if (typeof entry.at_issue === "string" && entry.at_issue.trim()) {
     return hl(entry.at_issue) + concernCaveatHtml(entry);

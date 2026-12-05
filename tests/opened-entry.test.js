@@ -142,8 +142,36 @@ test("At issue (all trackers): opened joins all laws; unknown key shown raw; dra
   const ill = { laws: { apa: { name: "Administrative Procedure Act" }, fa: { name: "First Amendment retaliation" } },
                 entries: { [FULL.id]: [{ law: "fa" }, { law: "apa" }, { law: "zz-unknown" }] } };
   assert.match(buildOpenedTopHtml(FULL, CFG, hl, "", ill),
-    /<b>At issue:<\/b> Possible legal violation: First Amendment retaliation \+ Administrative Procedure Act \+ zz-unknown<\/div>/);
+    /<b>At issue:<\/b> Possible legal violation: First Amendment retaliation \+ Possible legal violation: Administrative Procedure Act \+ Possible legal violation: zz-unknown<\/div>/);
   const e = { ...FULL, at_issue: "Family conflict of interest" };
   assert.match(buildOpenedTopHtml(e, CFG, hl, "", { laws: {}, entries: {} }),
     /<b>At issue:<\/b> Family conflict of interest <em>\(finding issued; no violation listed\)<\/em><\/div>/);
+});
+
+// Legal status per law (2026-12-05 spec): opened joins "label: law" items strongest first.
+const LS_ILL = {
+  laws: { apa: { name: "Administrative Procedure Act" }, dp: { name: "Due Process Clause" } },
+  entries: { [FULL.id]: [{ law: "apa", legal_status: "possible" }, { law: "dp", legal_status: "found" }] },
+};
+test("At issue: opened shows each law with its legal status, strongest first", () => {
+  assert.match(buildOpenedTopHtml(FULL, CFG, hl, "", LS_ILL),
+    /<b>At issue:<\/b> Violation found: Due Process Clause \+ Possible violation: Administrative Procedure Act<\/div>/);
+});
+test("At issue: opened, a law without legal_status keeps the plain wording", () => {
+  const ill = { laws: LS_ILL.laws, entries: { [FULL.id]: [{ law: "dp", legal_status: "alleged" }, { law: "apa" }] } };
+  assert.match(buildOpenedTopHtml(FULL, CFG, hl, "", ill),
+    /<b>At issue:<\/b> Violation alleged: Due Process Clause \+ Possible legal violation: Administrative Procedure Act<\/div>/);
+});
+test("At issue: opened, a Cabinet-Level entry listed in Possible Illegality shows laws, not offense_category", () => {
+  const e = { ...FULL, id: "c1", offense_category: "Hatch Act -- used the office" };
+  const ill = { laws: LS_ILL.laws, entries: { c1: [{ law: "dp", legal_status: "likely" }] } };
+  const html = buildOpenedTopHtml(e, CLA_CFG, hl, "", ill);
+  assert.match(html, /<b>At issue:<\/b> Court found likely violation: Due Process Clause<\/div>/);
+  assert.doesNotMatch(html, /Hatch Act/);
+});
+test("At issue: opened, no-law entries take the stage caveat; hl marks survive in law names", () => {
+  const e = { ...FULL, at_issue: "Detention conditions", status_stage: "Unchallenged" };
+  assert.match(buildOpenedTopHtml(e, CFG, hl, ""), /<b>At issue:<\/b> Detention conditions <em>\(no legal claim\)<\/em>/);
+  const mark = t => escapeHtml(t).replace("Due", "<mark>Due</mark>");
+  assert.match(buildOpenedTopHtml(FULL, CFG, mark, "", LS_ILL), /<mark>Due<\/mark> Process Clause/);
 });

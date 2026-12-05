@@ -1546,7 +1546,8 @@ test("prosecution shows the real Violation Type alone when offense_category is c
   const entry = { offense_category: "War Powers Resolution Violation", concern_type: null, status_category: "x", incident_summary: "x", status: "x" };
   const html = buildDetailHtml(entry, { kind: "prosecution" });
   assert(html.includes('<div class="field-label">Violation/Concern Type</div><div class="field-value">War Powers Resolution Violation</div>'));
-  assert(!html.includes("not flagged as a possible legal violation"));
+  // A classified violation carries no caveat (the stage caveat is concern-only).
+  assert(!html.includes("<em>("));
   assert.equal((html.match(/field-label">Violation\/Concern Type</g) || []).length, 1, "only one Violation/Concern card, not two");
 });
 

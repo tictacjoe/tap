@@ -184,3 +184,37 @@ test("At issue: court_outcome replaces the caveat only on Court ruled, unflagged
   assert.match(flagged, /Possible legal violation/);
   assert.doesNotMatch(flagged, /<em>\(/);
 });
+
+// Legal status per law (2026-12-05 spec): short form = strongest law's label + "+N more".
+const LS_ILL = {
+  laws: { apa: { name: "Administrative Procedure Act" }, dp: { name: "Due Process Clause" } },
+  entries: { g1: [{ law: "apa", legal_status: "possible" }, { law: "dp", legal_status: "found" }] },
+};
+test("At issue: short form leads with the strongest legal status", () => {
+  assert.equal(issue(buildCardHeadHtml(FULL, CFG, "updated", hl, TODAY, LS_ILL)),
+    "<b>At issue:</b> Violation found: Due Process Clause +1 more");
+  const one = { laws: LS_ILL.laws, entries: { g1: [{ law: "apa", legal_status: "alleged" }] } };
+  assert.equal(issue(buildCardHeadHtml(FULL, CFG, "updated", hl, TODAY, one)),
+    "<b>At issue:</b> Violation alleged: Administrative Procedure Act");
+  const half = { laws: LS_ILL.laws, entries: { g1: [{ law: "apa" }] } };
+  assert.equal(issue(buildCardHeadHtml(FULL, CFG, "updated", hl, TODAY, half)),
+    "<b>At issue:</b> Possible legal violation: Administrative Procedure Act");
+});
+test("At issue: Cabinet-Level entry listed in Possible Illegality shows its law, not offense_category", () => {
+  const cla = { kind: "prosecution", glanceEnabled: true, titleField: "title" };
+  const e = { ...FULL, offense_category: "Hatch Act -- used the office" };
+  const html = buildCardHeadHtml(e, cla, "updated", hl, TODAY, LS_ILL);
+  assert.equal(issue(html), "<b>At issue:</b> Violation found: Due Process Clause +1 more");
+  assert.doesNotMatch(html, /Hatch Act/);
+});
+test("At issue: stage caveats on no-law cards (In court concern, Unchallenged drafted line)", () => {
+  const cla = { kind: "prosecution", glanceEnabled: true, titleField: "title" };
+  const c = { ...FULL, status_stage: "In court", offense_category: "Other/Unclassified", concern_type: "Nepotism" };
+  assert.equal(issue(buildCardHeadHtml(c, cla, "updated", hl, TODAY)), "<b>At issue:</b> Nepotism <em>(in court; no violation listed)</em>");
+  const u = { ...FULL, status_stage: "Unchallenged", at_issue: "Barracks" };
+  assert.equal(issue(buildCardHeadHtml(u, CFG, "updated", hl, TODAY)), "<b>At issue:</b> Barracks <em>(no legal claim)</em>");
+});
+test("At issue: hl highlighting reaches the law name", () => {
+  const mark = t => escapeHtml(t).replace("Due", "<mark>Due</mark>");
+  assert.match(buildCardHeadHtml(FULL, CFG, "updated", mark, TODAY, LS_ILL), /<mark>Due<\/mark> Process Clause/);
+});
