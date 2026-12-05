@@ -1630,6 +1630,8 @@ test("non-prosecution row mode has no Violation/Concern Type card", () => {
 
 // Row tooltip suffix (audit 5.1, 2026-11-30): CLA only.
 const violationConcernTipSuffix = (0, eval)(`${combined}\nviolationConcernTipSuffix;`);
+const buildViolationConcernCardHtml = (0, eval)(`${combined}\nbuildViolationConcernCardHtml;`);
+const hlPlainForCard = (t) => String(t || "");
 test("prosecution draws no Violation/Concern Type card when the entry has no type (row mode or glance off)", () => {
   const entry = { status_category: "x", incident_summary: "x", status: "x", glance: validGlanceForDetail() };
   const rowHtml = buildDetailHtml(entry, { kind: "prosecution", glanceEnabled: true }, undefined, undefined, { row: true });
@@ -2187,4 +2189,23 @@ test("tracker (Reporting) source with no usable URL is plain text", () => {
   const entry = { what_happened: "X.", source_names: ["AP", "Memo"], source_urls: ["https://ap.example/1", null] };
   const html = buildDetailHtml(entry, { kind: "tracker" }, "", false);
   assert(html.includes("<li>Memo</li>"));
+});
+
+// Legal status (2026-12-05, Task 4): side card and row tooltip for a Cabinet-Level
+// entry listed in Possible Illegality use the law-based labels, never the raw type.
+test("Cabinet-Level listed in Possible Illegality: side card and tip show legal-status labels, not the raw Violation Type", () => {
+  const entry = { id: "e1", offense_category: "Hatch Act Violation by a senior official", status_category: "x", incident_summary: "x", status: "x" };
+  const ill = { laws: { "hatch-act": { name: "Hatch Act" }, "ethics": { name: "Ethics Act" } },
+    entries: { e1: [{ law: "ethics", legal_status: "possible" }, { law: "hatch-act", legal_status: "alleged" }] } };
+  const cla = { kind: "prosecution", idField: "id" };
+  const card = buildViolationConcernCardHtml(entry, hlPlainForCard, "", ill);
+  assert(card.includes("Violation alleged: Hatch Act + Possible violation: Ethics Act"), card);
+  assert(!card.includes("Hatch Act Violation"));
+  const tip = violationConcernTipSuffix(entry, cla, ill);
+  assert.equal(tip, " · Violation/Concern Type: Violation alleged: Hatch Act; Possible violation: Ethics Act");
+  // Same entry through the detail view (row mode shows the card) with opts.ill.
+  const html = buildDetailHtml(entry, cla, undefined, undefined, { row: true, ill });
+  assert(html.includes("Violation alleged: Hatch Act") && !html.includes("Hatch Act Violation"));
+  // ill omitted: unchanged.
+  assert(buildViolationConcernCardHtml(entry, hlPlainForCard, "").includes("Hatch Act Violation by a senior official"));
 });

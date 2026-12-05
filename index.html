@@ -7197,7 +7197,7 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
   const rowCaller = !!(opts && opts.row);
   const asideHtml =
     // Cards mode: no box; the opened top block's At issue line carries it (F22).
-    (cardsMode || (glanceShowing && !rowCaller) ? '' : buildViolationConcernCardHtml(entry, hl, "")) +
+    (cardsMode || (glanceShowing && !rowCaller) ? '' : buildViolationConcernCardHtml(entry, hl, "", opts && opts.ill)) +
     // Computed "Status Stage" card until the pill replaces it (spec 5.6).
     (glanceShowing || cfg.statusStageLive ? '' : '<div class="field-group entry-aside-card"><div class="field-label">Status Stage</div><div class="field-value">' + hl(entry.status_category) + '</div></div>');
   // collapsible=true here only (Joe's call, 2026-09-22): Deregulation and
@@ -7223,7 +7223,12 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
 // the entry's Violation/Concern Type value, and whether it's the concern (not a
 // violation) case. Its own marker region (rather than just living inside
 // build-detail-html) because buildGlanceHeadHtml, in a different region, needs it too.
-function violationConcernValue(entry) {
+// Legal status (2026-12-05): ill is {laws, entries} (ILLEGALITY_DATA). When the
+// entry is listed in Possible Illegality, `laws` is [{name, label}] strongest first
+// and every caller shows "label: name" items INSTEAD of `text`, so a listed entry
+// never shows its raw Violation Type bare (e.g. "Hatch Act Violation"). Omitted ill
+// = laws [] = exactly the old behaviour. Cabinet-Level only, whose idField is "id".
+function violationConcernValue(entry, ill) {
   // "Uncategorized" is classifyOffenseCategory()'s answer for a missing
   // offense_category: no more a violation than Other/Unclassified (2026-11-30).
   const isRealViolation = entry.offense_category && entry.offense_category !== "Other/Unclassified" &&
@@ -7232,7 +7237,8 @@ function violationConcernValue(entry) {
   // Neither matched: no type at all (""), so every caller drops it rather than
   // showing a bare "Other/Unclassified" that reads like a classified violation
   // (2026-11-30, Joe's call; was shown plainly since 2026-09-21).
-  return { text: isRealViolation ? entry.offense_category : isRealConcern ? entry.concern_type : "", isConcern: isRealConcern };
+  return { text: isRealViolation ? entry.offense_category : isRealConcern ? entry.concern_type : "", isConcern: isRealConcern,
+    laws: listedLaws(entry, { idField: "id" }, ill) };
 }
 
 // Legal status (2026-12-05 spec, docs/superpowers/specs in tap-data): each law
@@ -7352,8 +7358,10 @@ function atIssueHtml(entry, cfg, hl, short, ill) {
 
 // label: the card's title ("" for the default). Cards mode drew it as "At
 // issue" (F21) until F22 moved that into the opened top block's line.
-function buildViolationConcernCardHtml(entry, hl, label) {
-  const v = violationConcernValue(entry);
+function buildViolationConcernCardHtml(entry, hl, label, ill) {
+  const v = violationConcernValue(entry, ill);
+  // Listed in Possible Illegality (2026-12-05): law-based labels, no raw type, no caveat.
+  if (v.laws.length) return '<div class="field-group entry-aside-card"><div class="field-label">' + (label || "Violation/Concern Type") + '</div><div class="field-value">' + v.laws.map(l => l.label + ': ' + hl(l.name)).join(' + ') + '</div></div>';
   // No type at all: no card, rather than an empty one (audit 5.1 follow-up, 2026-11-30).
   if (!v.text) return '';
   const caveat = v.isConcern ? concernCaveatHtml(entry) : '';
@@ -7362,9 +7370,11 @@ function buildViolationConcernCardHtml(entry, hl, label) {
 
 // Row list hover tooltip suffix (audit 5.1, 2026-11-30): Cabinet-Level only,
 // plain text (the caller escapes the whole tooltip). "" when there's no type.
-function violationConcernTipSuffix(entry, cfg) {
+function violationConcernTipSuffix(entry, cfg, ill) {
   if (!cfg || cfg.kind !== "prosecution") return "";
-  const v = violationConcernValue(entry);
+  const v = violationConcernValue(entry, ill);
+  // Plain text, so items join with "; " (2026-12-05).
+  if (v.laws.length) return " · Violation/Concern Type: " + v.laws.map(l => l.label + ": " + l.name).join("; ");
   if (!v.text) return "";
   return " · Violation/Concern Type: " + v.text + (v.isConcern ? " (" + concernCaveatText(entry) + ")" : "");
 }
@@ -7560,9 +7570,11 @@ function buildGlanceHeadHtml(entry, cfg, opts) {
   // violationConcernValue lives in its own marker region (violation-concern-value)
   // specifically so this region can pull it in independently.
   const claExtraHtml = cfg.kind !== "prosecution" ? "" : (() => {
-    const v = violationConcernValue(entry);
+    const v = violationConcernValue(entry, opts.ill);
     const caveat = v.isConcern ? concernCaveatHtml(entry) : '';
-    return (v.text ? '<span class="glance-harm-item"><span class="glance-harm-label">Violation/Concern Type:</span> ' + hl(v.text) + caveat + '</span>' : '') +
+    // Listed in Possible Illegality (2026-12-05): law-based labels replace the raw type.
+    const typeHtml = v.laws.length ? v.laws.map(l => l.label + ': ' + hl(l.name)).join(' + ') : hl(v.text) + caveat;
+    return (v.text || v.laws.length ? '<span class="glance-harm-item"><span class="glance-harm-label">Violation/Concern Type:</span> ' + typeHtml + '</span>' : '') +
       // Computed "Status Stage" text until the pill replaces it (spec 5.6).
       (cfg.statusStageLive ? '' : '<span class="glance-harm-item"><span class="glance-harm-label">Status Stage:</span> ' + hl(entry.status_category) + '</span>');
   })();
@@ -8208,7 +8220,7 @@ function timelineSpeech(entry, field) {
   return raw.map(speakableText).filter(Boolean);
 }
 
-function buildListenScript(entry, cfg) {
+function buildListenScript(entry, cfg, ill) {
   const ss = entry.section_summaries || {};
   const L = cfg.fieldLabels || {};
   const say = speakableText;
@@ -8227,8 +8239,10 @@ function buildListenScript(entry, cfg) {
   };
   const isCla = cfg.kind === "prosecution";
   const glance = glanceActive(entry, cfg);
-  const v = isCla ? violationConcernValue(entry) : null;
-  const vText = v && v.text ? say(v.text) + (v.isConcern ? ", " + concernCaveatText(entry) : "") : "";
+  const v = isCla ? violationConcernValue(entry, ill) : null;
+  // Listed in Possible Illegality (2026-12-05): speak the legal-status labels, "; "-joined.
+  const vText = v && v.laws.length ? v.laws.map(l => say(l.label + ": " + l.name)).join("; ")
+    : v && v.text ? say(v.text) + (v.isConcern ? ", " + concernCaveatText(entry) : "") : "";
 
   // Quick listen, part 1: tracker, when it happened, then who did what.
   let intro = listenSentence(cfg.label);
@@ -8591,8 +8605,11 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
                (entry.submitted_claim ? '<span>“' + hl(truncate(entry.submitted_claim, 100)) + '”</span>' : '') +
                '<span>' + hl(truncate(entry.summary || "", 100)) + '</span>';
   } else {
-    const vcText = violationConcernValue(entry).text;
-    metaHtml += (vcText ? '<span class="meta-field"><span class="meta-field-label">Violation/Concern Type</span><span class="meta-field-value">' + hl(vcText) + '</span></span>' : '') +
+    const vcv = violationConcernValue(entry, ILLEGALITY_DATA);
+    const vcText = vcv.laws.length ? "" : vcv.text;
+    const vcLawsHtml = vcv.laws.map(l => l.label + ': ' + hl(l.name)).join(' + ');
+    metaHtml += (vcLawsHtml ? '<span class="meta-field"><span class="meta-field-label">Violation/Concern Type</span><span class="meta-field-value">' + vcLawsHtml + '</span></span>' : '') +
+               (vcText ? '<span class="meta-field"><span class="meta-field-label">Violation/Concern Type</span><span class="meta-field-value">' + hl(vcText) + '</span></span>' : '') +
                // Computed "Status Stage" text until the pill replaces it (spec 5.6).
                (cfg.statusStageLive ? '' : '<span class="meta-field"><span class="meta-field-label">Status Stage</span><span class="meta-field-value">' + hl(entry.status_category) + '</span></span>') +
                (entry.date_of_action ? '<span>' + hl(entry.date_of_action) + '</span>' : '') +
@@ -8620,6 +8637,7 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
     hideWho: !!(cardOpts && cardOpts.hideWho),
     chipHtml: cardChipHtml + cardPillHtml,
     metaHtml: glanceMetaHtml(entry, cfg, sourceLabel, hl),
+    ill: ILLEGALITY_DATA,
   });
   // Card list (cards redesign phase 2, ?cards=1): the head is
   // buildCardHeadHtml(); opening works as in row mode below (detail built
@@ -8682,7 +8700,7 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
     const harm = g ? g.harm.who : "";
     const updated = entry.last_substantive_update || entry.last_verified || "";
     const pill = entryStatusPillHtml(cardTrackerKey, entry.status_stage, true);
-    const tip = (who ? who + " — " : "") + what + (harm ? " (Harm to: " + harm + ")" : "") + violationConcernTipSuffix(entry, cfg);
+    const tip = (who ? who + " — " : "") + what + (harm ? " (Harm to: " + harm + ")" : "") + violationConcernTipSuffix(entry, cfg, ILLEGALITY_DATA);
     const rowHead =
       '<div class="entry-head entry-row" title="' + escapeHtml(tip) + '">' +
         '<span class="entry-row-date">' + escapeHtml(updated) + '</span>' +
@@ -8714,7 +8732,7 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
       html: () =>
         '<div class="entry-row-tools">' + shareBtnHtml + listenBtnHtml + '</div>' +
         (g ? glanceDetailTitleHtml(entry, cfg, hl) : "") +
-        buildDetailHtml(entry, cfg, term, useRegex, { row: true }),
+        buildDetailHtml(entry, cfg, term, useRegex, { row: true, ill: ILLEGALITY_DATA }),
     });
     const head = div.querySelector(".entry-head");
     head.addEventListener("click", () => {
@@ -8746,7 +8764,7 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
     entry, cfg, term, useRegex, trackerKey: cardTrackerKey,
     html: () =>
       (glanceHead ? glanceDetailTitleHtml(entry, cfg, hl) : "") +
-      buildDetailHtml(entry, cfg, term, useRegex),
+      buildDetailHtml(entry, cfg, term, useRegex, { ill: ILLEGALITY_DATA }),
   });
 
   const cardHead = div.querySelector(".entry-head");
@@ -9113,7 +9131,7 @@ function wireListenButtons(container, entry, cfg) {
       const key = cfg.trackerKey || cfg.kind;
       const start = () => {
         const title = glanceActive(entry, cfg) ? entry.glance.what : entry[cfg.titleField];
-        player.start(btn.dataset.listenKey, stripProcessLabels(title || ""), buildListenScript(entry, cfg));
+        player.start(btn.dataset.listenKey, stripProcessLabels(title || ""), buildListenScript(entry, cfg, ILLEGALITY_DATA));
       };
       // Full entries in: start inside the tap, as before. Otherwise the
       // script is built from the full entry once ensureFullEntries settles.
@@ -10642,7 +10660,7 @@ function renderSearchMatches(section, matches, term, useRegex, useOneLiners) {
       entry: m.entry, cfg: m.cfg, term, useRegex, trackerKey: m.cfg.trackerKey || m.cfg.kind,
       html: () =>
         glanceDetailTitleHtml(m.entry, m.cfg, (t) => highlightMatches(t || "", term, useRegex)) +
-        buildDetailHtml(m.entry, m.cfg, term, useRegex),
+        buildDetailHtml(m.entry, m.cfg, term, useRegex, { ill: ILLEGALITY_DATA }),
     });
 
     row.addEventListener("click", () => {

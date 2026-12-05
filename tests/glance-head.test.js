@@ -212,3 +212,17 @@ test("glanceDetailTitleHtml puts the original title back as the Details heading"
   );
   assert.equal(api.glanceDetailTitleHtml(entry, cfgOff, hlPlain), "");
 });
+
+// Legal status (2026-12-05, Task 4): a Cabinet-Level entry listed in Possible
+// Illegality never shows its raw Violation Type bare; the glance harm line shows
+// the law-based labels instead.
+test("Cabinet-Level listed in Possible Illegality: glance harm line shows legal-status labels, not the raw Violation Type", () => {
+  const entry = { id: "e1", glance: validGlance(), offense_category: "Hatch Act Violation by a senior official", status_category: "Investigation" };
+  const ill = { laws: { "hatch-act": { name: "Hatch Act" } }, entries: { e1: [{ law: "hatch-act", legal_status: "alleged" }] } };
+  const html = api.buildGlanceHeadHtml(entry, cfgOn, { hl: hlPlain, hideWho: true, ill });
+  assert.ok(html.includes(">Violation/Concern Type:</span> Violation alleged: Hatch Act"));
+  assert.ok(!html.includes("Hatch Act Violation"));
+  // Without ill the surface behaves exactly as before.
+  const old = api.buildGlanceHeadHtml(entry, cfgOn, { hl: hlPlain, hideWho: true });
+  assert.ok(old.includes("Hatch Act Violation by a senior official"));
+});
