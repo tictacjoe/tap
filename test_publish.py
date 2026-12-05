@@ -478,7 +478,8 @@ def _illegality_tree(tmp_path, entry_ids, filed=None, laws=None, screened=""):
     for fid, law in (filed or {}).items():
         (d / "entries" / f"{fid}.json").write_text(json.dumps({
             "id": fid, "reviewed": "2026-11-19", "source_version": "2026-11-19",
-            "violations": [{"law": law, "who": "Someone", "why": "Because."}]}))
+            "violations": [{"law": law, "who": "Someone", "why": "Because.",
+                            "legal_status": "possible"}]}))
     return w, s
 
 
@@ -552,7 +553,8 @@ def _cla_filed_tree(tmp_path):
     cla.mkdir(parents=True)
     (cla / "c.json").write_text(json.dumps({"id": "c"}))
     _write_ill(w, "c", {"id": "c", "reviewed": "2026-11-19", "source_version": "2026-11-19",
-                        "violations": [{"law": "fraud", "who": "Someone", "why": "Because."}]})
+                        "violations": [{"law": "fraud", "who": "Someone", "why": "Because.",
+                                         "legal_status": "possible"}]})
     return w, s
 
 
