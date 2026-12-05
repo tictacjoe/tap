@@ -4388,8 +4388,10 @@ function updateStatusKey(idOrEl, show) {
   if (CARDS_ON) {
     // Cards mode: the key sits behind a "What do the statuses mean?" link
     // just above it. Each view starts folded; the open state is not kept.
-    let toggle = el.previousElementSibling;
-    if (!toggle || !toggle.classList.contains("status-key-toggle")) toggle = null;
+    // Its toggle is the sibling button naming it in aria-controls (found
+    // by name, not position, so a sibling inserted between them is fine).
+    let toggle = (el.parentElement && [...el.parentElement.children].find(c =>
+      c.classList.contains("status-key-toggle") && c.getAttribute("aria-controls") === id)) || null;
     if (!show) {
       if (toggle) toggle.remove();
       el.hidden = true;
@@ -4702,6 +4704,21 @@ function headlinesCuratedKeys() {
   return visibleTrackerKeys(TRACKERS).filter(k => k !== "tracker" && k !== "communitytopics");
 }
 
+/* buildWhoIndex over the curated trackers, built once and reused until a
+   tracker's data array is replaced (every load and full-entry merge assigns
+   a new array) or the visible trackers change. Search calls this on every
+   keystroke in cards mode. */
+let whoIndexCache = null;
+function curatedWhoIndex() {
+  const keys = headlinesCuratedKeys();
+  const datas = keys.map(k => TRACKERS[k].data);
+  const c = whoIndexCache;
+  if (c && c.keys.length === keys.length &&
+      c.keys.every((k, i) => k === keys[i] && c.datas[i] === datas[i])) return c.idx;
+  whoIndexCache = { keys, datas, idx: buildWhoIndex(TRACKERS, keys) };
+  return whoIndexCache.idx;
+}
+
 /* The TAP entries tab's status dropdown shows once every visible curated
    tracker carries status_stage (spec 5.6); until then it stays hidden. */
 function headlinesStatusFilterOn() {
@@ -4945,7 +4962,7 @@ function renderFrontWho() {
     return;
   }
   const side = whoState.side === "agencies" ? "agencies" : "people";
-  const idx = buildWhoIndex(TRACKERS, headlinesCuratedKeys());
+  const idx = curatedWhoIndex();
   const sideBtn = (key, label) => '<button type="button" class="who-side" data-side="' + key +
     '" aria-pressed="' + (side === key) + '">' + label + '</button>';
   el.innerHTML = '<h2 class="front-title">Who\'s responsible</h2>' +
@@ -5094,7 +5111,7 @@ function renderHeadlinesControls() {
   if (CARDS_ON || !headlinesCuratedKeys().includes(headlinesTrackerFilter)) headlinesTrackerFilter = "";
   // Option names match the tracker chips (HEADLINE_TRACKER_MEDIUM), so the
   // filter reads the same as the rows it filters (Joe, 2026-11-15).
-  trackerSel.innerHTML = '<option value="">All trackers</option>' +
+  if (!CARDS_ON) trackerSel.innerHTML = '<option value="">All trackers</option>' +
     headlinesCuratedKeys().map(key => '<option value="' + key + '">' + escapeHtml(HEADLINE_TRACKER_MEDIUM[key] || TRACKERS[key].label) + '</option>').join("") +
     // Not row filters: these open the Harms and Possible Illegality views
     // (Joe, 2026-11-19; see the change handler below).
@@ -9661,6 +9678,7 @@ function sortGroupsByStatusRank(groupEntries) {
    order is whatever renderEntries() already sorted `entries` into,
    untouched. */
 function renderGroupedEntries(entries, cfg, container, keyFn, sortGroups, cardOpts) {
+  const single = isSingleTrackerList(); // once, not per grouped card
   const groups = new Map();
   // keyFn may return one key or an array (familyGroupKeys: an entry with
   // several family members appears under each of them).
@@ -9714,7 +9732,7 @@ function renderGroupedEntries(entries, cfg, container, keyFn, sortGroups, cardOp
     groupEntries.forEach(entry => {
       // Curated trackers list rows inside groups too (2026-11-22).
       const opts = !ROW_ADAPTERS[cfg.trackerKey || cfg.kind] ? cardOpts
-        : { ...(cardOpts || {}), ...(CARDS_ON ? { card: true, hideChip: isSingleTrackerList() } : { row: true }) };
+        : { ...(cardOpts || {}), ...(CARDS_ON ? { card: true, hideChip: single } : { row: true }) };
       body.appendChild(buildEntryCard(entry, cfg, null, null, searchTerm, false, opts));
     });
     container.appendChild(div);
@@ -9730,8 +9748,10 @@ function isSingleTrackerList() {
 function renderEntries() {
   dropCardFullscreen();
   const cfg = TRACKERS[activeTracker];
+  const single = isSingleTrackerList(); // read once: it checks the search box
   // Tracker sort has no pill inside one tracker: fall back to the default.
-  if (cardsOnFor(cfg) && isSingleTrackerList() && cardSort.key === "tracker") cardSort = { key: "updated", dir: "desc" };
+  // (This also covers a snapshot restore that brings back key "tracker".)
+  if (cardsOnFor(cfg) && single && cardSort.key === "tracker") cardSort = { key: "updated", dir: "desc" };
   const container = document.getElementById("entries");
   const countEl = document.getElementById("count");
   updateStatusKey("status-key-tab", !!cfg.statusStageLive);
@@ -9886,9 +9906,9 @@ function renderEntries() {
 
   container.innerHTML = "";
   if (cardsOnFor(cfg)) {
-    container.appendChild(buildCardSortBar(renderEntries, { omit: isSingleTrackerList() ? ["tracker"] : [] }));
+    container.appendChild(buildCardSortBar(renderEntries, { omit: single ? ["tracker"] : [] }));
     toRender.forEach(entry => {
-      container.appendChild(buildEntryCard(entry, cfg, "", null, searchTerm, false, { card: true, hideChip: isSingleTrackerList() }));
+      container.appendChild(buildEntryCard(entry, cfg, "", null, searchTerm, false, { card: true, hideChip: single }));
     });
     return;
   }
@@ -10603,7 +10623,7 @@ function renderGlobalResults(term, useRegex, useOneLiners, useImpactSort) {
 
   // Cards: a name typed exactly offers its Who page above the results.
   if (CARDS_ON) {
-    const who = whoExactMatch(term, buildWhoIndex(TRACKERS, headlinesCuratedKeys()));
+    const who = whoExactMatch(term, curatedWhoIndex());
     if (who) {
       const go = document.createElement("p");
       go.className = "who-go";
@@ -10985,7 +11005,7 @@ function whoLeaveState() {
 function renderWhoView() {
   const el = document.getElementById("entries");
   const keys = headlinesCuratedKeys();
-  const idx = buildWhoIndex(TRACKERS, keys);
+  const idx = curatedWhoIndex();
   if (!whoState.slug) {
     // The full index sorts A to Z by sort key (the default, for lookup) or
     // by entry count (Joe 2026-12-02). buildWhoIndex already returns each
@@ -11075,7 +11095,7 @@ function refreshWhoRole() {
   if (activeTracker !== WHO_VIEW || !whoState.slug || !whoRole(whoState.slug)) return;
   const head = document.querySelector("#entries .who-page .who-head");
   if (!head || head.querySelector(".who-role")) return;
-  const item = buildWhoIndex(TRACKERS, headlinesCuratedKeys()).bySlug[whoState.slug];
+  const item = curatedWhoIndex().bySlug[whoState.slug];
   if (item) head.innerHTML = whoHeaderHtml(item, whoRole(whoState.slug));
 }
 
