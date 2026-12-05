@@ -16,9 +16,9 @@ function region(name) {
   return source.slice(s + a.length, e);
 }
 
-const { splitFirstSentence, reportingSourceLabel, reportingDateLabel, reportingCategoryTag, buildReportingCardHtml, escapeHtml, REPORTING_EXCLUDED_CATEGORIES, reportingFilterLabel } = (0, eval)(
+const { splitFirstSentence, reportingSourceLabel, reportingDateLabel, reportingCategoryTag, buildReportingCardHtml, escapeHtml, REPORTING_EXCLUDED_CATEGORIES, reportingFilterLabel, reportingCategoryOptions } = (0, eval)(
   "const location = { href: \"https://example.org/\" };\n" + ["escape-html", "safe-href", "card-sorts", "triage-form-config", "build-triage-button-html", "reporting-card"].map(region).join("\n") +
-  "\n({ splitFirstSentence, reportingSourceLabel, reportingDateLabel, reportingCategoryTag, buildReportingCardHtml, escapeHtml, REPORTING_EXCLUDED_CATEGORIES, reportingFilterLabel });"
+  "\n({ splitFirstSentence, reportingSourceLabel, reportingDateLabel, reportingCategoryTag, buildReportingCardHtml, escapeHtml, REPORTING_EXCLUDED_CATEGORIES, reportingFilterLabel, reportingCategoryOptions });"
 );
 
 const TODAY = 20261204;
@@ -228,4 +228,22 @@ test("excluded Reporting categories no longer include Uncategorized", () => {
 test("reportingFilterLabel uses the tag name, else the value", () => {
   assert.equal(reportingFilterLabel("Media Suppression"), "Pressure on Press and Speech");
   assert.equal(reportingFilterLabel("Propaganda"), "Propaganda");
+});
+
+// Reporting category dropdowns back on (Joe, 2026-12-04): options in the
+// given order, labelled with tag names, Uncategorized last when present.
+test("reportingCategoryOptions orders, labels and appends Uncategorized", () => {
+  const opts = reportingCategoryOptions(["Uncategorized", "Media Suppression", "Corruption", "Corruption"],
+    ["Corruption", "Media Suppression", "Resistance"]);
+  assert.deepEqual(opts, [
+    { value: "Corruption", label: "Corruption" },
+    { value: "Media Suppression", label: "Pressure on Press and Speech" },
+    { value: "Uncategorized", label: "Uncategorized" },
+  ]);
+});
+
+test("Reporting tracker config filters by category again", () => {
+  const block = source.match(/  tracker: \{[\s\S]*?kind: "tracker"/)[0];
+  assert.match(block, /filterField: "category"/);
+  assert.match(block, /filterLabel: "category"/);
 });

@@ -2691,10 +2691,11 @@
   <div class="controls" id="headlines-controls">
     <select id="headlines-sort"></select>
     <select id="headlines-tracker-filter"></select>
-    <select id="headlines-subfilter"></select>
+    <select id="headlines-subfilter" aria-label="Filter by category"></select>
     <select id="headlines-status-filter" aria-label="Filter by status" style="display:none"></select>
   </div>
   <div class="status-key" id="status-key-records" hidden></div>
+  <div class="result-count reporting-category-note" id="reporting-category-note" hidden>Categories come from the source newsletter. Where it gave none, TAP assigned one.</div>
   <div class="result-count" id="headlines-count"></div>
   <div id="headlines-view"></div>
   <div id="headlines-load-more-row" class="headlines-load-more-row" style="display:none">
@@ -2832,8 +2833,9 @@ const TRACKERS = {
     idField: "id",
     dateField: "date",
     dateAddedField: null,
-    filterField: null,
-    filterLabel: null,
+    // Category filter back on (Joe, 2026-12-04; off since 2026-07-08).
+    filterField: "category",
+    filterLabel: "category",
     statusField: null,
     kind: "tracker",
   },
@@ -3773,6 +3775,16 @@ function reportingFilterLabel(value) {
    search). "Uncategorized" is shown since 2026-12-04 (spec
    2026-12-04-reporting-uncategorized-design.md item 1). */
 const REPORTING_EXCLUDED_CATEGORIES = new Set(["Announcement", "White Supremacist", "Other"]);
+
+/* Reporting category dropdown options (both dropdowns back on, Joe
+   2026-12-04): the categories present, in the given curated order, then
+   "Uncategorized" last if any item has it; labelled with the tag names. */
+function reportingCategoryOptions(categories, order) {
+  const present = new Set(categories);
+  const values = order.filter(c => present.has(c));
+  if (present.has("Uncategorized")) values.push("Uncategorized");
+  return values.map(v => ({ value: v, label: reportingFilterLabel(v) }));
+}
 
 function buildReportingCardHtml(entry, displayDate, hl, todayNum, isOwner) {
   const what = entry.what_happened || "";
@@ -4761,6 +4773,7 @@ function renderHeadlinesView(appendOnly) {
   // Claim-checks never appear in either feed.
   if (headlinesFeed === "reporting") {
     items = items.filter(i => i.tracker === "tracker");
+    if (headlinesSubFilter) items = items.filter(i => (i.category || "Uncategorized") === headlinesSubFilter);
   } else {
     items = items.filter(i => curatedKeys.includes(i.tracker));
     if (headlinesTrackerFilter) {
@@ -5072,18 +5085,26 @@ function renderHeadlinesControls() {
     '<option value="' + ILLEGALITY_VIEW + '">Possible illegality (all trackers) \u2192</option>';
   trackerSel.value = headlinesTrackerFilter;
 
-  // The Records category subfilter (Corruption, Disinformation, etc., for
-  // the Reporting database specifically) is turned off in the UI by
-  // request -- may be re-added later. The mapping it was built on
-  // (normalizeCategory(), CATEGORY_CANONICAL_MAP, CANONICAL_CATEGORY_ORDER
-  // above, and each Reporting item's .category field) is untouched and
-  // still runs on every entry; re-adding this dropdown just means
-  // restoring the block this comment replaced (see git history), no need
-  // to redo any of that mapping work.
+  // Category filter on the Uncurated reporting feed (off 2026-09-17, back
+  // on by Joe 2026-12-04), labelled with the tag names. Shown once
+  // Reporting has loaded (onReportingLoaded re-runs this); hidden on the
+  // curated feed. The note under the controls says where categories come from.
   const subSel = document.getElementById("headlines-subfilter");
-  subSel.style.display = "none";
-  subSel.innerHTML = "";
-  headlinesSubFilter = "";
+  const subOpts = isReporting && reportingLoaded
+    ? reportingCategoryOptions(TRACKERS.tracker.data.map(e => e.category).filter(Boolean), CANONICAL_CATEGORY_ORDER)
+    : [];
+  if (subOpts.length) {
+    subSel.style.display = "";
+    subSel.innerHTML = '<option value="">All categories</option>' +
+      subOpts.map(o => '<option value="' + escapeHtml(o.value) + '">' + escapeHtml(o.label) + '</option>').join("");
+    if (!subOpts.some(o => o.value === headlinesSubFilter)) headlinesSubFilter = "";
+    subSel.value = headlinesSubFilter;
+  } else {
+    subSel.style.display = "none";
+    subSel.innerHTML = "";
+    headlinesSubFilter = "";
+  }
+  document.getElementById("reporting-category-note").hidden = !isReporting;
 
   // Status dropdown: the curated tab's third control, once every visible
   // curated tracker carries status_stage.
@@ -9406,8 +9427,7 @@ function renderFilterOptions(cfg) {
     // Curated, fixed order -- not derived from raw data, since raw
     // category values have format drift and occasional scraper bugs.
     // Only show categories that actually have at least one entry.
-    const present = new Set(cfg.data.map(e => e[cfg.filterField]).filter(Boolean));
-    values = CANONICAL_CATEGORY_ORDER.filter(c => present.has(c));
+    values = reportingCategoryOptions(cfg.data.map(e => e[cfg.filterField]).filter(Boolean), CANONICAL_CATEGORY_ORDER).map(o => o.value);
   } else {
     values = [...new Set(cfg.data.map(e => filterBaseValue(e[cfg.filterField])).filter(Boolean))].sort();
   }
@@ -11688,6 +11708,8 @@ function onReportingLoaded() {
   }
   const feedTab = document.getElementById("feed-tab-reporting");
   feedTab.textContent = withLoadCount("Uncurated reporting", reportingLoaded ? reportingFeedCount() : null, reportingFailed);
+  // The Records category filter needs the loaded items for its options.
+  if (headlinesFeed === "reporting") renderHeadlinesControls();
   if (!reportingViewActive()) return;
   if (document.getElementById("global-search").value.trim() !== "" && applyReportingArrivalToSearch()) return;
   renderDispatch();
