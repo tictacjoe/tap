@@ -7290,6 +7290,19 @@ function listedLaws(entry, cfg, ill) {
     label: legalStatusLabel(v),
   }));
 }
+// "label: law" items (2026-12-05, final-review fix M1): every surface that shows
+// listed laws builds them here, so the wording cannot drift between surfaces.
+// HTML form: hl escapes/highlights the law name (the label is our own fixed
+// text); sep defaults to the " + " every visual surface uses.
+function lawLabelsHtml(laws, hl, sep) {
+  return (laws || []).map(l => l.label + ': ' + hl(l.name)).join(sep === undefined ? ' + ' : sep);
+}
+// Plain-text form (row tooltip, Listen): items join with "; ". each, if given,
+// transforms every "label: law" item first (Listen passes speakableText).
+function lawLabelsText(laws, each) {
+  const f = each || (t => t);
+  return (laws || []).map(l => f(l.label + ": " + l.name)).join("; ");
+}
 
 // The no-law caveat, one wording everywhere the site marks an entry with no
 // filed law (Joe 2026-12-03: "legal" keeps it from reading as "nothing wrong
@@ -7350,10 +7363,9 @@ function atIssueHtml(entry, cfg, hl, short, ill) {
   if (!isPros && cfg.kind !== "deregulation" && cfg.kind !== "govservices") return "";
   const laws = listedLaws(entry, cfg, ill);
   if (laws.length) {
-    const item = l => l.label + ': ' + hl(l.name);
     return short
-      ? item(laws[0]) + (laws.length > 1 ? ' +' + (laws.length - 1) + ' more' : '')
-      : laws.map(item).join(' + ');
+      ? lawLabelsHtml(laws.slice(0, 1), hl) + (laws.length > 1 ? ' +' + (laws.length - 1) + ' more' : '')
+      : lawLabelsHtml(laws, hl);
   }
   if (isPros) {
     const v = violationConcernValue(entry);
@@ -7372,7 +7384,7 @@ function atIssueHtml(entry, cfg, hl, short, ill) {
 function buildViolationConcernCardHtml(entry, hl, label, ill) {
   const v = violationConcernValue(entry, ill);
   // Listed in Possible Illegality (2026-12-05): law-based labels, no raw type, no caveat.
-  if (v.laws.length) return '<div class="field-group entry-aside-card"><div class="field-label">' + (label || "Violation/Concern Type") + '</div><div class="field-value">' + v.laws.map(l => l.label + ': ' + hl(l.name)).join(' + ') + '</div></div>';
+  if (v.laws.length) return '<div class="field-group entry-aside-card"><div class="field-label">' + (label || "Violation/Concern Type") + '</div><div class="field-value">' + lawLabelsHtml(v.laws, hl) + '</div></div>';
   // No type at all: no card, rather than an empty one (audit 5.1 follow-up, 2026-11-30).
   if (!v.text) return '';
   const caveat = v.isConcern ? concernCaveatHtml(entry) : '';
@@ -7385,7 +7397,7 @@ function violationConcernTipSuffix(entry, cfg, ill) {
   if (!cfg || cfg.kind !== "prosecution") return "";
   const v = violationConcernValue(entry, ill);
   // Plain text, so items join with "; " (2026-12-05).
-  if (v.laws.length) return " · Violation/Concern Type: " + v.laws.map(l => l.label + ": " + l.name).join("; ");
+  if (v.laws.length) return " · Violation/Concern Type: " + lawLabelsText(v.laws);
   if (!v.text) return "";
   return " · Violation/Concern Type: " + v.text + (v.isConcern ? " (" + concernCaveatText(entry) + ")" : "");
 }
@@ -7584,7 +7596,7 @@ function buildGlanceHeadHtml(entry, cfg, opts) {
     const v = violationConcernValue(entry, opts.ill);
     const caveat = v.isConcern ? concernCaveatHtml(entry) : '';
     // Listed in Possible Illegality (2026-12-05): law-based labels replace the raw type.
-    const typeHtml = v.laws.length ? v.laws.map(l => l.label + ': ' + hl(l.name)).join(' + ') : hl(v.text) + caveat;
+    const typeHtml = v.laws.length ? lawLabelsHtml(v.laws, hl) : hl(v.text) + caveat;
     return (v.text || v.laws.length ? '<span class="glance-harm-item"><span class="glance-harm-label">Violation/Concern Type:</span> ' + typeHtml + '</span>' : '') +
       // Computed "Status Stage" text until the pill replaces it (spec 5.6).
       (cfg.statusStageLive ? '' : '<span class="glance-harm-item"><span class="glance-harm-label">Status Stage:</span> ' + hl(entry.status_category) + '</span>');
@@ -8256,7 +8268,7 @@ function buildListenScript(entry, cfg, ill) {
   const glance = glanceActive(entry, cfg);
   const v = isCla ? violationConcernValue(entry, ill) : null;
   // Listed in Possible Illegality (2026-12-05): speak the legal-status labels, "; "-joined.
-  const vText = v && v.laws.length ? v.laws.map(l => say(l.label + ": " + l.name)).join("; ")
+  const vText = v && v.laws.length ? lawLabelsText(v.laws, say)
     : v && v.text ? say(v.text) + (v.isConcern ? ", " + concernCaveatText(entry) : "") : "";
 
   // Quick listen, part 1: tracker, when it happened, then who did what.
@@ -8628,10 +8640,10 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
                '<span>' + hl(truncate(entry.summary || "", 100)) + '</span>';
   } else {
     const vcv = violationConcernValue(entry, ILLEGALITY_DATA);
-    const vcText = vcv.laws.length ? "" : vcv.text;
-    const vcLawsHtml = vcv.laws.map(l => l.label + ': ' + hl(l.name)).join(' + ');
-    metaHtml += (vcLawsHtml ? '<span class="meta-field"><span class="meta-field-label">Violation/Concern Type</span><span class="meta-field-value">' + vcLawsHtml + '</span></span>' : '') +
-               (vcText ? '<span class="meta-field"><span class="meta-field-label">Violation/Concern Type</span><span class="meta-field-value">' + hl(vcText) + '</span></span>' : '') +
+    // One Violation/Concern Type span (2026-12-05, final-review fix M1): listed
+    // laws as "label: law" items, else the plain type; none when both are empty.
+    const vcHtml = vcv.laws.length ? lawLabelsHtml(vcv.laws, hl) : (vcv.text ? hl(vcv.text) : "");
+    metaHtml += (vcHtml ? '<span class="meta-field"><span class="meta-field-label">Violation/Concern Type</span><span class="meta-field-value">' + vcHtml + '</span></span>' : '') +
                // Computed "Status Stage" text until the pill replaces it (spec 5.6).
                (cfg.statusStageLive ? '' : '<span class="meta-field"><span class="meta-field-label">Status Stage</span><span class="meta-field-value">' + hl(entry.status_category) + '</span></span>') +
                (entry.date_of_action ? '<span>' + hl(entry.date_of_action) + '</span>' : '') +

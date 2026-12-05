@@ -12,9 +12,9 @@ function region(name) {
   if (s === -1 || e === -1) throw new Error(`Markers for ${name} not found in index.html`);
   return source.slice(s + a.length, e);
 }
-const { concernCaveatText, concernCaveatHtml, legalStatusLabel, sortByLegalStatus, listedLaws } = (0, eval)(
+const { concernCaveatText, concernCaveatHtml, legalStatusLabel, sortByLegalStatus, listedLaws, lawLabelsHtml, lawLabelsText } = (0, eval)(
   region("violation-concern-value") +
-  "\n({ concernCaveatText, concernCaveatHtml, legalStatusLabel, sortByLegalStatus, listedLaws });"
+  "\n({ concernCaveatText, concernCaveatHtml, legalStatusLabel, sortByLegalStatus, listedLaws, lawLabelsHtml, lawLabelsText });"
 );
 
 test("no-law caveat follows the entry's stage", () => {
@@ -56,4 +56,15 @@ test("listedLaws returns names and labels, strongest first", () => {
   assert.equal(got[0].label, "Violation found");
   assert.deepEqual(listedLaws({ id: "y" }, { idField: "id" }, ill), []);
   assert.deepEqual(listedLaws({ id: "x" }, {}, null), []);
+});
+
+// Final-review fix M1 (2026-12-05): one helper per form for the "label: law" join.
+test("lawLabelsHtml / lawLabelsText join label: law items", () => {
+  const laws = [{ label: "Violation found", name: "A<b>" }, { label: "Possible violation", name: "B" }];
+  const hl = t => String(t).replace(/</g, "&lt;");
+  assert.equal(lawLabelsHtml(laws, hl), "Violation found: A&lt;b> + Possible violation: B");
+  assert.equal(lawLabelsHtml(laws.slice(0, 1), hl), "Violation found: A&lt;b>");
+  assert.equal(lawLabelsHtml([], hl), "");
+  assert.equal(lawLabelsText(laws), "Violation found: A<b>; Possible violation: B");
+  assert.equal(lawLabelsText(laws, t => t.toUpperCase()), "VIOLATION FOUND: A<B>; POSSIBLE VIOLATION: B");
 });
