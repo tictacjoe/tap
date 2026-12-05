@@ -16,9 +16,9 @@ function region(name) {
   return source.slice(s + a.length, e);
 }
 
-const { splitFirstSentence, reportingSourceLabel, reportingDateLabel, reportingCategoryTag, buildReportingCardHtml, escapeHtml } = (0, eval)(
+const { splitFirstSentence, reportingSourceLabel, reportingDateLabel, reportingCategoryTag, buildReportingCardHtml, escapeHtml, REPORTING_EXCLUDED_CATEGORIES, reportingFilterLabel } = (0, eval)(
   "const location = { href: \"https://example.org/\" };\n" + ["escape-html", "safe-href", "card-sorts", "triage-form-config", "build-triage-button-html", "reporting-card"].map(region).join("\n") +
-  "\n({ splitFirstSentence, reportingSourceLabel, reportingDateLabel, reportingCategoryTag, buildReportingCardHtml, escapeHtml });"
+  "\n({ splitFirstSentence, reportingSourceLabel, reportingDateLabel, reportingCategoryTag, buildReportingCardHtml, escapeHtml, REPORTING_EXCLUDED_CATEGORIES, reportingFilterLabel });"
 );
 
 const TODAY = 20261204;
@@ -216,4 +216,16 @@ test("category tags also read the site's canonical names (normalizeCategory outp
     "Corruption": "Corruption",
   };
   for (const [k, v] of Object.entries(want)) assert.equal(reportingCategoryTag(k), v, k);
+});
+
+// Uncategorized items shown, filter labels use tag names
+// (spec 2026-12-04-reporting-uncategorized-design.md items 1 and 3).
+
+test("excluded Reporting categories no longer include Uncategorized", () => {
+  assert.deepEqual([...REPORTING_EXCLUDED_CATEGORIES].sort(), ["Announcement", "Other", "White Supremacist"]);
+});
+
+test("reportingFilterLabel uses the tag name, else the value", () => {
+  assert.equal(reportingFilterLabel("Media Suppression"), "Pressure on Press and Speech");
+  assert.equal(reportingFilterLabel("Propaganda"), "Propaganda");
 });

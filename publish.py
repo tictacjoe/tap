@@ -218,7 +218,8 @@ def publish_json_entries(source_dir: Path, dest_file: Path, excluded_ids: set,
     return included, excluded_count
 
 
-def publish_tracker(source_file: Path, dest_file: Path, dry_run: bool = False) -> int:
+def publish_tracker(source_file: Path, dest_file: Path, dry_run: bool = False,
+                    categories_file: Path = None) -> int:
     """tracker is already a single combined posts.json -- copied whole,
     no per-entry exclude list applied (it's a scraped archive, not
     individually-authored research claims).
@@ -227,14 +228,27 @@ def publish_tracker(source_file: Path, dest_file: Path, dry_run: bool = False) -
     leftover unmatched text). Nothing public reads it -- not index.html's
     flattenTrackerPosts(), not the TAP MCP connector -- and it was ~25% of
     the file's gzipped size. tap-data's posts.json keeps it. (Lazy-load
-    spec phase 1, tap-data docs/superpowers/specs/2026-11-23-site-lazy-load-design.md.)"""
+    spec phase 1, tap-data docs/superpowers/specs/2026-11-23-site-lazy-load-design.md.)
+
+    categories_file (tap-data tracker/reporting_categories.json, {id: category})
+    holds TAP-assigned categories for items the newsletter left without one;
+    each listed id gets that category. Ids no longer in posts.json are
+    ignored; a missing file changes nothing. (Spec tap-data
+    docs/superpowers/specs/2026-12-04-reporting-uncategorized-design.md.)"""
     if not source_file.exists():
         print(f"    WARNING: {source_file} not found, skipping tracker")
         return 0
     with open(source_file) as fh:
         data = json.load(fh)
+    assigned = {}
+    if categories_file is not None and Path(categories_file).exists():
+        with open(categories_file) as fh:
+            assigned = json.load(fh)
     for post in data:
         post.pop("unlabeled_sections", None)
+        for entry in post.get("entries") or []:
+            if entry.get("id") in assigned:
+                entry["category"] = assigned[entry["id"]]
     if not dry_run:
         dest_file.parent.mkdir(parents=True, exist_ok=True)
         with open(dest_file, "w") as fh:
@@ -764,7 +778,8 @@ def main():
     # --- tracker ---
     print("=== tracker ===")
     tracker_src = working / "tracker" / "output" / "posts.json"
-    count = publish_tracker(tracker_src, site / "data" / "tracker.json", dry_run=args.dry_run)
+    count = publish_tracker(tracker_src, site / "data" / "tracker.json", dry_run=args.dry_run,
+                            categories_file=working / "tracker" / "reporting_categories.json")
     print(f"  {count} posts published (no per-entry exclude list applied)")
     print()
 

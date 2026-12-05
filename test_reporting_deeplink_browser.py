@@ -73,13 +73,19 @@ def _ids(page):
 
 
 def _hidden_category_id():
-    """An id whose category the site removes from Reporting (no category at all -> Uncategorized)."""
+    """An id whose category the site removes from Reporting. Since 2026-12-04
+    Uncategorized items are shown (spec tap-data
+    docs/superpowers/specs/2026-12-04-reporting-uncategorized-design.md);
+    the removed ones are Announcement, White Supremacist and Other (raw
+    labels per CATEGORY_CANONICAL_MAP in index.html)."""
+    removed = {"announcement", "white supremacist", "other", "other alarming",
+               "other things to keep an eye on"}
     posts = json.loads((SITE_DIR / "data" / "tracker.json").read_text())
     for post in posts:
         for entry in post.get("entries") or []:
-            if not entry.get("category") and not post.get("category") and entry.get("id"):
+            if (entry.get("category") or "").strip().lower() in removed and entry.get("id"):
                 return entry["id"]
-    pytest.skip("no uncategorised Reporting item in the published data")
+    pytest.skip("no removed-category Reporting item in the published data")
 
 
 def test_a_recent_reporting_link_opens_and_highlights_its_card(browser, site_url):

@@ -599,6 +599,36 @@ def test_publish_tracker_drops_unlabeled_sections_and_keeps_everything_else(tmp_
     assert published[1] == bare
 
 
+
+# --- Reporting: TAP-assigned categories from the sidecar (tap-data
+# docs/superpowers/specs/2026-12-04-reporting-uncategorized-design.md).
+def _tracker_src(tmp_path):
+    posts = [{"date": "2026-12-01", "entries": [
+        {"id": "id1", "category": None, "what_happened": "A."},
+        {"id": "id2", "category": "Resistance", "what_happened": "B."},
+    ]}]
+    source = tmp_path / "posts.json"
+    source.write_text(json.dumps(posts))
+    return source, posts
+
+
+def test_publish_tracker_sidecar_sets_category(tmp_path):
+    source, _ = _tracker_src(tmp_path)
+    side = tmp_path / "reporting_categories.json"
+    side.write_text(json.dumps({"id1": "Corruption", "gone": "Resistance"}))
+    dest = tmp_path / "tracker.json"
+    publish_tracker(source, dest, categories_file=side)
+    entries = json.loads(dest.read_text())[0]["entries"]
+    assert entries[0]["category"] == "Corruption"
+    assert entries[1]["category"] == "Resistance"
+
+
+def test_publish_tracker_missing_sidecar_unchanged(tmp_path):
+    source, posts = _tracker_src(tmp_path)
+    dest = tmp_path / "tracker.json"
+    publish_tracker(source, dest, categories_file=tmp_path / "missing.json")
+    assert json.loads(dest.read_text()) == posts
+
 # --- Slim per-tracker index files (lazy-load phase 3b) ---
 _INDEX_FILES = ["prosecution.json", "deregulation.json", "government-services.json",
                 "trumpfamily.json", "dai.json"]
