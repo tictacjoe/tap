@@ -10897,9 +10897,13 @@ function whoRole(slug) {
   return (n && typeof n.role === "string") ? n.role : "";
 }
 
-// The Who page on screen as a history state (Back lands here).
+// The Who page on screen as a history state (Back lands here). side and
+// order are the index's People/Agencies and sort, kept per step so the
+// front Who block (which shares whoState.side) can't change a step already
+// left (deferred minor, 2026-12-05).
 function whoCurrentState() {
-  return { type: "who", slug: whoState.slug, status: whoState.status, scrollY: window.scrollY };
+  return { type: "who", slug: whoState.slug, status: whoState.status,
+           side: whoState.side, order: whoState.order, scrollY: window.scrollY };
 }
 
 /* Where Back from a Who page opened by a link should land: the global
@@ -11000,6 +11004,7 @@ function renderWhoView() {
     const wireSwitch = (cls, attr, apply) => el.querySelectorAll("button." + cls).forEach(btn =>
       btn.addEventListener("click", () => {
         apply(btn.dataset[attr]);
+        history.replaceState(whoCurrentState(), "", location.href);
         renderWhoView();
         const again = el.querySelector("button." + cls + "[data-" + attr + '="' + btn.dataset[attr] + '"]');
         if (again) again.focus();
@@ -11029,11 +11034,19 @@ function renderWhoView() {
   // Under the status buttons: what each status means (T6 deferred minor,
   // 2026-12-04). Outside the slot, so a status pick leaves it as it was.
   updateStatusKey("status-key-who", true);
-  page.appendChild(buildCardSortBar(() => renderWhoView()));
   const list = document.createElement("div");
   list.className = "who-cards";
-  page.appendChild(list);
   const slot = page.querySelector(".who-status-slot");
+  // A sort change swaps in a fresh bar (its pressed button and arrow) and
+  // redraws the cards only: the header, the status pick and an open status
+  // key stay as they were (deferred minor, 2026-12-05; it used to rebuild
+  // the whole page). buildCardSortBar refocuses the new bar's button.
+  const sortBar = () => buildCardSortBar(() => {
+    page.querySelector(".card-sort-bar").replaceWith(sortBar());
+    renderWhoCards(pairs, slot, list);
+  });
+  page.appendChild(sortBar());
+  page.appendChild(list);
   // Status buttons re-render only themselves and the cards; the choice is
   // kept in the history step so Back restores it.
   slot.addEventListener("click", (e) => {
@@ -11559,7 +11572,10 @@ window.addEventListener("popstate", (e) => {
   } else if (e.state.type === "who") {
     // Back (or Forward) to a Who page or the index (whoLinkHistory, or the
     // stamp a link on a Who page left): its status filter and scroll.
-    whoState = { slug: e.state.slug || "", status: e.state.status || "", side: whoState.side, order: whoState.order };
+    // Steps saved before side/order were kept fall back to the current ones.
+    whoState = { slug: e.state.slug || "", status: e.state.status || "",
+                 side: e.state.side === "agencies" || e.state.side === "people" ? e.state.side : whoState.side,
+                 order: e.state.order === "count" || e.state.order === "az" ? e.state.order : whoState.order };
     activeTracker = WHO_VIEW;
     document.getElementById("global-search").value = "";
     renderDispatch();
