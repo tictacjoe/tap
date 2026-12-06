@@ -66,7 +66,7 @@ def page(browser):
 
 
 def _boot(page, site_url):
-    page.goto(site_url + "/index.html")
+    page.goto(site_url + "/index.html?cards=0")
     page.wait_for_function("curatedLoaded === true", timeout=60000)
 
 
@@ -233,7 +233,7 @@ def test_card_opened_early_fills_after_load(page, site_url):
 def test_deep_link_before_full_load(page, site_url):
     eid = json.loads((SITE_DIR / "data" / "index" / "deregulation.json").read_text())[5]["id"]
     release = delayed_full(page)
-    page.goto(site_url + f"/index.html#deregulation/{eid}")
+    page.goto(site_url + f"/index.html?cards=0#deregulation/{eid}")
     page.wait_for_function("curatedLoaded === true", timeout=60000)
     sel = f'#entries .entry[data-entry-id="{eid}"]'
     page.wait_for_selector(sel)
@@ -313,7 +313,7 @@ def test_global_search_matches_full_page(page, browser, site_url):
     delayed_n = page.evaluate("lastGlobalRender.curatedN")
 
     ref = browser.new_context().new_page()
-    ref.goto(site_url + "/index.html", wait_until="networkidle")
+    ref.goto(site_url + "/index.html?cards=0", wait_until="networkidle")
     ref.wait_for_function("fullEntriesLoaded.dai === true && fullEntriesLoaded.prosecution === true", timeout=60000)
     ref.fill("#global-search", word)
     ref.wait_for_function("lastGlobalRender && lastGlobalRender.curatedN > 0", timeout=60000)

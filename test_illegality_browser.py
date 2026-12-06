@@ -94,7 +94,7 @@ def browser():
         instance.close()
 
 
-def _goto(browser, site_url, fragment="", data=SMALL, viewport=None, query=""):
+def _goto(browser, site_url, fragment="", data=SMALL, viewport=None, query="?cards=0"):
     """Open the page with `data` served as data/illegality.json (None = 404).
     Collects uncaught page errors AND console errors."""
     if viewport:  # phone: real mobile emulation, as in test_mobile_overflow.py
@@ -481,10 +481,10 @@ _KEY = """() => {
 }"""
 
 
-@pytest.mark.parametrize("query", ["", _CARDS])
+@pytest.mark.parametrize("query", ["?cards=0", _CARDS])
 def test_label_key_shows(browser, site_url, query):
     page, errors = _goto(browser, site_url, query=query)
-    if query:
+    if query == _CARDS:
         _open_cards_view(page)
     else:
         _open_view(page)

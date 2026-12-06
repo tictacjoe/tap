@@ -119,7 +119,7 @@ def _open(browser, site_url, inject=(), width=1280):
     # Baseline: no curated file has status_stage, except the injected ones.
     strip_status_stage(page, [f for f in CURATED_FILES if f not in inject])
     inject_status_stage(page, inject)
-    page.goto(site_url + "/index.html", wait_until="networkidle")
+    page.goto(site_url + "/index.html?cards=0", wait_until="networkidle")
     page.wait_for_timeout(800)
     return page
 

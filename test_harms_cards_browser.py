@@ -77,7 +77,7 @@ def test_harms_cards_under_flag(browser, site_url):
 
 
 def test_harms_rows_without_flag(browser, site_url):
-    page, errors = _harms(browser, site_url, query="")
+    page, errors = _harms(browser, site_url, query="?cards=0")
     assert page.locator(".harm-row").count() > 0
     assert page.locator(".harm-card").count() == 0
     page.context.close()
@@ -164,7 +164,7 @@ def _first_kind(page):
 
 
 def test_kind_filter_narrows_and_keeps_focus(browser, site_url):
-    page, errors = _harms(browser, site_url, query="")
+    page, errors = _harms(browser, site_url, query="?cards=0")
     before = page.locator(".harm-entry-link").count()
     k = _first_kind(page)
     page.focus("#harms-kind")
@@ -179,7 +179,7 @@ def test_kind_filter_narrows_and_keeps_focus(browser, site_url):
 
 
 def test_kind_filter_survives_back(browser, site_url):
-    page, errors = _harms(browser, site_url, query="")
+    page, errors = _harms(browser, site_url, query="?cards=0")
     k = _first_kind(page)
     page.select_option("#harms-kind", k)
     page.wait_for_timeout(300)
@@ -194,7 +194,7 @@ def test_kind_filter_survives_back(browser, site_url):
 
 
 def test_kind_filter_resets_on_fresh_open(browser, site_url):
-    page, errors = _harms(browser, site_url, query="")
+    page, errors = _harms(browser, site_url, query="?cards=0")
     k = _first_kind(page)
     page.select_option("#harms-kind", k)
     page.wait_for_timeout(300)

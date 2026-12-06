@@ -498,7 +498,7 @@ def test_index_side_and_order_live_in_the_history_step(browser, site_url):
 
 def test_who_hash_ignored_without_flag(browser, site_url):
     page = _page(browser)
-    _load(page, site_url, query="", hash_="#who/kristi-noem")
+    _load(page, site_url, query="?cards=0", hash_="#who/kristi-noem")
     assert page.evaluate("activeTracker") == "headlines"
     assert page.locator(".who-page").count() == 0
     assert page.locator("#headlines-wrap").is_visible()
@@ -751,7 +751,7 @@ def test_front_who_block_off_by_default(browser, site_url):
 
 def test_no_front_blocks_without_flag(browser, site_url):
     page = _page(browser)
-    _load(page, site_url, query="")
+    _load(page, site_url, query="?cards=0")
     assert page.locator("#headlines-wrap").is_visible()
     assert not page.locator("#front-who").is_visible()
     assert page.locator("#front-status").count() == 0
@@ -836,7 +836,7 @@ def test_search_finds_entry_by_responsible_only(browser, site_url):
     page.context.close()
     # Without the flag the same search does not return that entry.
     page = _page(browser)
-    _load(page, site_url, query="")
+    _load(page, site_url, query="?cards=0")
     page.fill("#global-search", pick["term"])
     page.wait_for_function("document.querySelector('#count') && document.querySelector('#count').textContent !== ''", timeout=60000)
     assert page.locator('#entries [data-entry-id="%s"]' % pick["id"]).count() == 0

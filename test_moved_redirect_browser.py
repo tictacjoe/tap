@@ -49,7 +49,7 @@ def _goto(browser, site_url, fragment):
     page = browser.new_context(viewport={"width": 1280, "height": 900}).new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(f"{site_url}/index.html" + (f"#{fragment}" if fragment else ""), wait_until="networkidle")
+    page.goto(f"{site_url}/index.html?cards=0" + (f"#{fragment}" if fragment else ""), wait_until="networkidle")
     page.wait_for_timeout(1500)
     return page, errors
 
@@ -101,7 +101,7 @@ def test_missing_moved_ids_file_is_harmless(browser, site_url):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.route("**/data/moved-ids.json", lambda route: route.fulfill(status=404, body=""))
-    page.goto(f"{site_url}/index.html", wait_until="networkidle")
+    page.goto(f"{site_url}/index.html?cards=0", wait_until="networkidle")
     page.wait_for_timeout(1500)
     assert page.evaluate("JSON.stringify(MOVED_IDS)") == "{}"
     assert page.locator(LOAD_ERROR_BANNER).count() == 0

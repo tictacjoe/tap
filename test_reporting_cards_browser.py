@@ -135,7 +135,7 @@ def test_load_more_appends_cards_and_keeps_open_ones_open(browser, site_url):
 
 
 def test_old_layout_unchanged_without_cards(browser, site_url):
-    page = _reporting(browser, site_url, query="")
+    page = _reporting(browser, site_url, query="?cards=0")
     assert page.locator("#headlines-view .headline-entry").count() > 0
     assert page.locator(".reporting-card").count() == 0
     page.close()
@@ -170,7 +170,7 @@ def test_search_terms_are_highlighted_in_reporting_cards(browser, site_url):
 
 
 def test_search_group_old_layout_unchanged(browser, site_url):
-    page = _search(browser, site_url, "Hadrian", query="")
+    page = _search(browser, site_url, "Hadrian", query="?cards=0")
     assert page.locator(REPORTING_GROUP + " .headline-entry").count() > 0
     assert page.locator(REPORTING_GROUP + " .reporting-card").count() == 0
     page.close()
@@ -178,7 +178,7 @@ def test_search_group_old_layout_unchanged(browser, site_url):
 
 # Reporting category dropdown back on (Joe, 2026-12-04): the Records
 # Reporting feed shows a category filter of the five neutral labels (2026-12-05).
-@pytest.mark.parametrize("query", ["?cards=1", ""])
+@pytest.mark.parametrize("query", ["?cards=1", "?cards=0"])
 def test_reporting_feed_has_category_filter(browser, site_url, query):
     page = _reporting(browser, site_url, query)
     sub = page.locator("#headlines-subfilter")
@@ -192,7 +192,7 @@ def test_reporting_feed_has_category_filter(browser, site_url, query):
     page.wait_for_timeout(500)
     after = page.evaluate("document.getElementById('headlines-count').textContent")
     assert before != after
-    if query:
+    if query == "?cards=1":
         tags = page.locator("#headlines-view .reporting-tag").all_inner_texts()
         assert tags and set(tags) == {"Power and Ethics"}
 

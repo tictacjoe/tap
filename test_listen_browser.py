@@ -84,7 +84,7 @@ def _open(browser, site_url, view="prosecution", speech=True, viewport=None, lis
     page = context.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(site_url + "/index.html", wait_until="networkidle")
+    page.goto(site_url + "/index.html?cards=0", wait_until="networkidle")
     page.wait_for_timeout(1200)
     page.evaluate(_SELECT_VIEW, view)
     page.wait_for_timeout(900)

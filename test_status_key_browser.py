@@ -45,7 +45,7 @@ def browser():
 def _open(browser, site_url, width=1280):
     context = browser.new_context(viewport={"width": width, "height": 900})
     page = context.new_page()
-    page.goto(site_url + "/index.html", wait_until="networkidle")
+    page.goto(site_url + "/index.html?cards=0", wait_until="networkidle")
     page.wait_for_timeout(800)
     return page
 

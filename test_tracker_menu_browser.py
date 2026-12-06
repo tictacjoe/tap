@@ -300,7 +300,7 @@ def test_menu_phone(browser, site_url):
 
 
 def test_old_layout_keeps_select(browser, site_url):
-    page, errors = _page(browser, site_url, query="")
+    page, errors = _page(browser, site_url, query="?cards=0")
     assert page.evaluate("document.getElementById('tabs').tagName") == "SELECT"
     assert page.locator("#tabs option").first.text_content() == "— choose a database —"
     assert not page.locator("#tracker-menu").is_visible()
@@ -385,7 +385,7 @@ def test_title_goes_home(browser, site_url):
     assert errors == []
     page.context.close()
 
-    page, errors = _page(browser, site_url, query="")
+    page, errors = _page(browser, site_url, query="?cards=0")
     assert page.locator("#start-over-btn").is_visible()
     assert page.locator("#home-link").count() == 0
     assert errors == []
@@ -776,7 +776,7 @@ def test_tour_titles_and_teardown(browser, site_url):
 
 
 def test_tour_titles_old_layout(browser, site_url):
-    page, errors = _page(browser, site_url, query="")
+    page, errors = _page(browser, site_url, query="?cards=0")
     page.evaluate("TapDemoTour.start(1)")
     assert page.locator("#demo-title").inner_text() == "Real-Time Cross-Database Search"
     page.wait_for_function("document.getElementById('global-search').value === 'EPA'")
@@ -786,7 +786,7 @@ def test_tour_titles_old_layout(browser, site_url):
 
 
 @pytest.mark.parametrize("query,tail", [("?cards=1", "Other trackers are unaffected."),
-                                        ("", "Other databases are unaffected.")])
+                                        ("?cards=0", "Other databases are unaffected.")])
 def test_load_error_banner_wording(browser, site_url, query, tail):
     context = browser.new_context(viewport={"width": 1440, "height": 1000})
     page = context.new_page()

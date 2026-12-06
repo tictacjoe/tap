@@ -53,7 +53,7 @@ def test_claim_checks_default_order_is_newest_first(browser, site_url):
     entries = json.loads((SITE_DIR / "data" / "community-topics.json").read_text(encoding="utf-8"))
     by_id = {e["id"]: e for e in entries}
     page = browser.new_page(viewport={"width": 1280, "height": 900})
-    page.goto(site_url + "/index.html", wait_until="networkidle")
+    page.goto(site_url + "/index.html?cards=0", wait_until="networkidle")
     page.wait_for_timeout(1200)
     page.evaluate(_SELECT_VIEW, "communitytopics")
     page.wait_for_timeout(900)

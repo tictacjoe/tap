@@ -51,7 +51,7 @@ def _open(browser, site_url, meta=None):
             "**/data/site_meta.json",
             lambda r: r.fulfill(status=200, content_type="application/json", body=meta),
         )
-    page.goto(site_url + "/index.html", wait_until="networkidle")
+    page.goto(site_url + "/index.html?cards=0", wait_until="networkidle")
     page.wait_for_timeout(800)
     return page
 
@@ -116,7 +116,7 @@ def test_subscribe_link_points_at_feed_and_fits_on_phone(browser, site_url):
     # Phone: every top-bar item stays inside the 390px screen.
     ctx = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
     phone = ctx.new_page()
-    phone.goto(site_url + "/index.html", wait_until="networkidle")
+    phone.goto(site_url + "/index.html?cards=0", wait_until="networkidle")
     phone.wait_for_timeout(800)
     assert phone.locator("#top-bar-subscribe").is_visible()
     widest = phone.evaluate("""() => Math.max(...[...document.querySelectorAll('#top-bar *')]

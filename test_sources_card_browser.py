@@ -98,7 +98,7 @@ def _placement(browser, site_url, tracker, entry_id, width):
     page = context.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(f"{site_url}/index.html#{tracker}/{entry_id}", wait_until="networkidle")
+    page.goto(f"{site_url}/index.html?cards=0#{tracker}/{entry_id}", wait_until="networkidle")
     page.wait_for_timeout(1500)
     result = page.evaluate(_PLACEMENT, entry_id)
     context.close()

@@ -261,7 +261,7 @@ def test_desktop_opened_card_fits(browser, site_url):
 
 
 def test_old_layout_without_the_flag(browser, site_url):
-    page = _open_tab(browser, site_url, query="")
+    page = _open_tab(browser, site_url, query="?cards=0")
     assert page.locator("#entries .entry-cardmode").count() == 0
     assert page.locator("#entries .card-sort-bar").count() == 0
     assert page.locator("#entries .entry-row-header").count() == 1
@@ -375,7 +375,7 @@ def test_card_sort_survives_tab_switch_and_query(browser, site_url):
 
 
 def test_old_records_without_the_flag(browser, site_url):
-    page = _open_records(browser, site_url, query="")
+    page = _open_records(browser, site_url, query="?cards=0")
     assert page.locator("#headlines-view .entry-cardmode").count() == 0
     assert page.locator("#headlines-view .headline-entry").count() > 0
     page.context.close()
@@ -434,7 +434,7 @@ def test_search_claimchecks_and_reporting_groups_get_no_curated_cards(browser, s
 
 
 def test_search_without_the_flag_keeps_old_results(browser, site_url):
-    page = _open_records(browser, site_url, query="")
+    page = _open_records(browser, site_url, query="?cards=0")
     page.fill("#global-search", "Noem")
     page.wait_for_timeout(2500)
     assert page.locator("#entries .entry-cardmode").count() == 0
@@ -630,7 +630,7 @@ def test_lazy_detail_is_folded_too(browser, site_url):
 
 
 def test_old_layout_detail_unchanged(browser, site_url):
-    page = _open_tab(browser, site_url, query="")
+    page = _open_tab(browser, site_url, query="?cards=0")
     heads = page.locator("#entries .entry .entry-head")
     inside = None
     for i in range(min(heads.count(), 30)):
@@ -856,7 +856,7 @@ def test_desktop_stays_in_place(browser, site_url):
 
 
 def test_old_layout_phone_stays_in_place(browser, site_url):
-    page = _phone_tab(browser, site_url, query="")
+    page = _phone_tab(browser, site_url, query="?cards=0")
     page.locator("#entries .entry .entry-head").first.click()
     page.wait_for_timeout(500)
     assert page.locator("#entries .entry.open").count() == 1
@@ -982,7 +982,7 @@ def test_phone_back_from_a_related_link_reopens_the_entry_full_screen(browser, s
 
 
 def test_related_link_without_the_flag_adds_no_step(browser, site_url):
-    page = _open_tab(browser, site_url, query="")
+    page = _open_tab(browser, site_url, query="?cards=0")
     page.evaluate("ensureFullEntries('govservices')")
     page.wait_for_timeout(800)
     n = page.evaluate("history.length")
@@ -1256,7 +1256,7 @@ def test_confidence_note_shows_nothing_when_closed(browser, site_url):
 # --- Final review fixes (desktop 46rem column) ------------------------------
 
 def test_records_without_the_flag_keeps_full_width(browser, site_url):
-    page = _open_records(browser, site_url, query="")
+    page = _open_records(browser, site_url, query="?cards=0")
     got = page.evaluate("""() => ({
       w: document.querySelector('#headlines-view').getBoundingClientRect().width,
       cap: parseFloat(getComputedStyle(document.documentElement).fontSize) * 46 })""")

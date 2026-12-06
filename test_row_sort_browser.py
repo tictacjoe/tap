@@ -56,7 +56,7 @@ def browser():
 
 def _open(browser, site_url, key="govservices"):
     page = browser.new_page(viewport={"width": 1440, "height": 900})
-    page.goto(site_url + "/index.html", wait_until="networkidle")
+    page.goto(site_url + "/index.html?cards=0", wait_until="networkidle")
     page.wait_for_timeout(1200)
     page.evaluate(f"goToTrackerHome('{key}')")
     page.wait_for_timeout(800)

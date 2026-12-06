@@ -49,7 +49,7 @@ def page(site_url):
         except Exception as exc:  # Chromium not installed
             pytest.skip(f"Chromium unavailable: {exc}")
         pg = b.new_page()
-        pg.goto(site_url + "/index.html")
+        pg.goto(site_url + "/index.html?cards=0")
         pg.wait_for_function("reportingLoaded === true", timeout=60000)
         pg.evaluate(_COUNT_CALLS)
         yield pg

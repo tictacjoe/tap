@@ -49,7 +49,7 @@ def _goto(browser, site_url, fragment):
     page = browser.new_context(viewport={"width": 1280, "height": 900}).new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(f"{site_url}/index.html" + (f"#{fragment}" if fragment else ""), wait_until="networkidle")
+    page.goto(f"{site_url}/index.html?cards=0" + (f"#{fragment}" if fragment else ""), wait_until="networkidle")
     page.wait_for_timeout(1500)
     return page, errors
 

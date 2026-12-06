@@ -82,14 +82,14 @@ def _open_page(browser, site_url, context_args=None, block_checks=False, as_ship
         # The drawer is switched off in the shipped page: serve a copy with the prosecution flag on.
         assert FLAG_OFF in shipped, "the prosecution drawer flag line changed; update this test"
         flipped = shipped.replace(FLAG_OFF, FLAG_ON, 1)
-        page.route("**/index.html", lambda route: route.fulfill(body=flipped, content_type="text/html"))
+        page.route("**/index.html*", lambda route: route.fulfill(body=flipped, content_type="text/html"))
     requests = []
     page.on("request", lambda r: requests.append(r.url) if "claim-checks.json" in r.url else None)
     if block_checks:
         page.route("**/data/claim-checks.json", lambda route: route.abort())
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(site_url + "/index.html", wait_until="networkidle")
+    page.goto(site_url + "/index.html?cards=0", wait_until="networkidle")
     page.wait_for_timeout(1200)
     page.evaluate(_SELECT_VIEW, "prosecution")
     page.wait_for_timeout(900)

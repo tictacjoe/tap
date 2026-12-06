@@ -60,7 +60,7 @@ def page(browser, site_url):
     ctx = browser.new_context()
     ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=site_url)
     pg = ctx.new_page()
-    pg.goto(site_url + "/index.html")
+    pg.goto(site_url + "/index.html?cards=0")
     pg.wait_for_function("curatedLoaded === true", timeout=60000)
     yield pg
     ctx.close()

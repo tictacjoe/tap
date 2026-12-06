@@ -103,7 +103,7 @@ def _open(browser, site_url, tab, entry_id, real_url, viewport=None, color_schem
     page.route("**/data/" + file_name, lambda r: _inject(r, entry_id, _events(real_url)))
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(site_url + "/index.html", wait_until="networkidle")
+    page.goto(site_url + "/index.html?cards=0", wait_until="networkidle")
     page.wait_for_timeout(1200)
     page.evaluate(_SELECT_VIEW, tab)
     page.wait_for_timeout(900)

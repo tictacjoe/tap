@@ -62,7 +62,7 @@ def browser():
 
 def _open(browser, site_url, width=1280, wait_loaded=True):
     page = browser.new_page(viewport={"width": width, "height": 900})
-    page.goto(site_url + "/index.html", wait_until="domcontentloaded")
+    page.goto(site_url + "/index.html?cards=0", wait_until="domcontentloaded")
     if wait_loaded:
         page.wait_for_function("curatedLoaded === true", timeout=60000)
     return page
@@ -162,7 +162,7 @@ def test_titles_fill_after_load(site_url, browser):
     held = []
     # The boot reads the slim index (data/index/<file>), so that is the file held.
     page.route("**/data/index/deregulation.json", lambda r: held.append(r))
-    page.goto(site_url + "/index.html", wait_until="domcontentloaded")
+    page.goto(site_url + "/index.html?cards=0", wait_until="domcontentloaded")
     page.wait_for_selector("#browse-chips .browse-chip", state="attached", timeout=10000)
     during = page.locator(".browse-chip[data-tracker]").evaluate_all("els => els.map(e => e.title)")
     assert during and all(not re.search(r"\d", t) for t in during), during
@@ -246,7 +246,7 @@ def test_failed_tracker_shows_no_zero(site_url, browser):
     page = browser.new_page(viewport={"width": 1280, "height": 900})
     page.route("**/data/index/deregulation.json", lambda r: r.abort())
     page.route("**/data/deregulation.json", lambda r: r.abort())
-    page.goto(site_url + "/index.html", wait_until="domcontentloaded")
+    page.goto(site_url + "/index.html?cards=0", wait_until="domcontentloaded")
     page.wait_for_function("curatedLoaded === true", timeout=60000)
     row = page.locator('.browse-chip[data-tracker="deregulation"]')
     assert row.locator(".browse-count").count() == 0

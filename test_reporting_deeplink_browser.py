@@ -48,7 +48,7 @@ def _goto(browser, site_url, fragment):
     page = browser.new_context(viewport={"width": 1280, "height": 900}).new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(f"{site_url}/index.html" + (f"#{fragment}" if fragment else ""), wait_until="networkidle")
+    page.goto(f"{site_url}/index.html?cards=0" + (f"#{fragment}" if fragment else ""), wait_until="networkidle")
     page.wait_for_timeout(1500)
     return page, errors
 
@@ -60,7 +60,7 @@ def _goto_highlighted(browser, site_url, tracker, item):
     page = browser.new_context(viewport={"width": 1280, "height": 900}).new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(f"{site_url}/index.html#{tracker}/{item}")
+    page.goto(f"{site_url}/index.html?cards=0#{tracker}/{item}")
     page.wait_for_selector(f'.entry.deep-linked[data-entry-id="{item}"]', timeout=15000)
     return page, errors
 
@@ -92,7 +92,7 @@ def _goto_with_hidden_item(browser, site_url, fragment):
     page = context.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(f"{site_url}/index.html#{fragment}", wait_until="networkidle")
+    page.goto(f"{site_url}/index.html?cards=0#{fragment}", wait_until="networkidle")
     page.wait_for_timeout(1500)
     return page, errors
 
@@ -141,7 +141,7 @@ def test_curated_links_still_open_and_now_highlight(browser, site_url):
     page = browser.new_context(viewport={"width": 1280, "height": 900}).new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(f"{site_url}/index.html#prosecution/{CURATED_ID}", wait_until="domcontentloaded")
+    page.goto(f"{site_url}/index.html?cards=0#prosecution/{CURATED_ID}", wait_until="domcontentloaded")
     page.wait_for_function("curatedLoaded === true", timeout=60000)
     card = page.locator(f'.entry[data-entry-id="{CURATED_ID}"]')
     assert "open" in card.get_attribute("class") and "deep-linked" in card.get_attribute("class")
@@ -244,11 +244,11 @@ def _goto_with_triage(browser, site_url, configured):
         assert COMMITTED_TRIAGE in body
         replacement = DUMMY_TRIAGE if configured else EMPTY_TRIAGE
         route.fulfill(body=body.replace(COMMITTED_TRIAGE, replacement), content_type="text/html")
-    context.route("**/index.html", fulfil)
+    context.route("**/index.html*", fulfil)
     # Don't let the dummy form submission leave the machine.
     context.route("https://example.invalid/**", lambda r: r.fulfill(status=200, body="ok"))
     page = context.new_page()
-    page.goto(f"{site_url}/index.html#tracker/x", wait_until="networkidle")
+    page.goto(f"{site_url}/index.html?cards=0#tracker/x", wait_until="networkidle")
     page.wait_for_timeout(1500)
     return page
 

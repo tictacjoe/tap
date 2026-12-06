@@ -65,7 +65,7 @@ def test_curated_records_render_while_reporting_is_held(browser, site_url):
     page, errors = _new_page(browser)
     held = []
     page.route("**/data/tracker.json", lambda r: held.append(r))
-    page.goto(f"{site_url}/index.html", wait_until="domcontentloaded")
+    page.goto(f"{site_url}/index.html?cards=0", wait_until="domcontentloaded")
     page.wait_for_function("curatedLoaded === true", timeout=60000)
     assert page.evaluate("reportingLoaded") is False
     assert page.locator("#headlines-view .headline-row").count() > 0
@@ -87,7 +87,7 @@ def test_reporting_is_requested_only_after_curated_data(browser, site_url):
     page.route("**/data/tracker.json", lambda r: held.append(r))
     # The boot reads the slim index (data/index/<file>), so that is the file held.
     page.route("**/data/index/prosecution.json", lambda r: held_p.append(r))
-    page.goto(f"{site_url}/index.html", wait_until="domcontentloaded")
+    page.goto(f"{site_url}/index.html?cards=0", wait_until="domcontentloaded")
     page.wait_for_timeout(1500)
     assert held == []  # curated is still incomplete, so Reporting has not been asked for
     assert held_p
@@ -104,7 +104,7 @@ def test_reporting_is_requested_only_after_curated_data(browser, site_url):
 def test_a_failed_reporting_file_leaves_curated_working(browser, site_url):
     page, _ = _new_page(browser)
     page.route("**/data/tracker.json", lambda r: r.fulfill(status=404, body=""))
-    page.goto(f"{site_url}/index.html", wait_until="domcontentloaded")
+    page.goto(f"{site_url}/index.html?cards=0", wait_until="domcontentloaded")
     page.wait_for_function("curatedLoaded === true", timeout=60000)
     page.wait_for_function("reportingFailed === true", timeout=60000)
     # Visible on the Records front page (it used to sit in the hidden <main>).
@@ -122,7 +122,7 @@ def _open_held(browser, site_url, fragment=""):
     page, errors = _new_page(browser)
     held = []
     page.route("**/data/tracker.json", lambda r: held.append(r))
-    page.goto(f"{site_url}/index.html" + (f"#{fragment}" if fragment else ""), wait_until="domcontentloaded")
+    page.goto(f"{site_url}/index.html?cards=0" + (f"#{fragment}" if fragment else ""), wait_until="domcontentloaded")
     page.wait_for_function("curatedLoaded === true", timeout=60000)
     return page, held, errors
 
@@ -166,7 +166,7 @@ def test_reporting_tab_opened_early_shows_loading_then_cards(browser, site_url):
 def test_reporting_deep_link_before_load_opens_the_card(browser, site_url):
     # Learn a drawn id from an unheld page, as test_reporting_deeplink_browser._ids() does.
     probe, _ = _new_page(browser)
-    probe.goto(f"{site_url}/index.html#tracker/x", wait_until="domcontentloaded")
+    probe.goto(f"{site_url}/index.html?cards=0#tracker/x", wait_until="domcontentloaded")
     probe.wait_for_function("reportingLoaded === true", timeout=60000)
     probe.wait_for_selector("#entries .entry[data-entry-id]", timeout=30000)
     rid = probe.evaluate("document.querySelector('#entries .entry[data-entry-id]').dataset.entryId")
@@ -197,7 +197,7 @@ def test_reporting_arrival_keeps_an_open_curated_card(browser, site_url):
 def test_reporting_failure_shows_a_note_not_a_spinner(browser, site_url):
     page, _ = _new_page(browser)
     page.route("**/data/tracker.json", lambda r: r.fulfill(status=404, body=""))
-    page.goto(f"{site_url}/index.html", wait_until="domcontentloaded")
+    page.goto(f"{site_url}/index.html?cards=0", wait_until="domcontentloaded")
     page.wait_for_function("reportingFailed === true", timeout=60000)
     page.evaluate("selectDatabaseTab('tracker')")
     assert "Reporting couldn't be loaded." in page.locator("#entries").inner_text()
