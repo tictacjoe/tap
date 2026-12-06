@@ -55,6 +55,11 @@
     --brass: #96762C;
     --brass-light: #EFE7D2;
     --highlight: #F2D98D;
+    /* "Back to event" return link (2026-12-06, Joe): a muted slate-teal so
+       the way back reads apart from the brass used for ordinary links and
+       disclosure arrows, without borrowing any tracker identity color. */
+    --return-link: #2C6577;
+    --return-link-bg: #E1ECEE;
     /* Brighter, more saturated than --flag/--verified on purpose --
        those are tuned for small checkmark/contested-tag accents, not
        for standing out against a paragraph of bold ink-colored figure
@@ -1531,10 +1536,13 @@
   /* "↑ Back to event" after a key-event jump (2026-12-03). */
   .exhibit-list li.key-event-back-item { list-style: none; }
   .key-event-back {
-    border: 0; background: none; padding: 0.15rem 0; cursor: pointer;
-    font: inherit; font-size: 0.85rem; color: var(--brass); text-decoration: underline;
+    border: 0; background: none; padding: 0.15rem 0.35rem; margin-left: -0.35rem; cursor: pointer;
+    font: inherit; font-size: 0.85rem; font-weight: 600; color: var(--return-link);
+    text-decoration: underline; text-underline-offset: 2px;
+    border-radius: 3px; transition: background-color 0.15s ease;
   }
-  .key-event-back:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  .key-event-back:hover { background: var(--return-link-bg); }
+  .key-event-back:focus-visible { outline: 2px solid var(--return-link); outline-offset: 2px; }
   @media (max-width: 600px) {
     .key-event-back { min-height: 44px; }
   }
