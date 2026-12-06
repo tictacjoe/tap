@@ -12,9 +12,9 @@ function region(name) {
   if (s === -1 || e === -1) throw new Error(`Markers for ${name} not found in index.html`);
   return source.slice(s + a.length, e);
 }
-const { concernCaveatText, concernCaveatHtml, legalStatusLabel, sortByLegalStatus, listedLaws, lawLabelsHtml, lawLabelsText } = (0, eval)(
+const { concernCaveatText, concernCaveatHtml, legalStatusLabel, sortByLegalStatus, listedLaws, lawLabelsHtml, lawLabelsText, stageQualifierText, entryStageQualifierHtml } = (0, eval)(
   region("violation-concern-value") +
-  "\n({ concernCaveatText, concernCaveatHtml, legalStatusLabel, sortByLegalStatus, listedLaws, lawLabelsHtml, lawLabelsText });"
+  "\n({ concernCaveatText, concernCaveatHtml, legalStatusLabel, sortByLegalStatus, listedLaws, lawLabelsHtml, lawLabelsText, stageQualifierText, entryStageQualifierHtml });"
 );
 
 test("no-law caveat follows the entry's stage", () => {
@@ -67,4 +67,33 @@ test("lawLabelsHtml / lawLabelsText join label: law items", () => {
   assert.equal(lawLabelsHtml([], hl), "");
   assert.equal(lawLabelsText(laws), "Violation found: A<b>; Possible violation: B");
   assert.equal(lawLabelsText(laws, t => t.toUpperCase()), "VIOLATION FOUND: A<B>; POSSIBLE VIOLATION: B");
+});
+
+// Status qualifier (2026-12-06): "Violation alleged" (or found) next to
+// "No formal challenge yet" read as a contradiction. Both are right by their
+// own rules (a referral is an allegation but not a formal challenge; a ruling
+// on a related action leaves the tracked action unchallenged), so only an
+// Unchallenged stage with an alleged-or-stronger law gets a qualifier.
+test("stageQualifierText: Unchallenged + strongest law alleged/likely/found", () => {
+  assert.equal(stageQualifierText("Unchallenged", ["alleged"]), "allegation raised; no court case or official probe");
+  assert.equal(stageQualifierText("Unchallenged", ["possible", "found"]), "the ruling covered an earlier or related action");
+  assert.equal(stageQualifierText("Unchallenged", ["likely"]), "the ruling covered an earlier or related action");
+  assert.equal(stageQualifierText("Unchallenged", ["possible"]), "");
+  assert.equal(stageQualifierText("Unchallenged", []), "");
+  assert.equal(stageQualifierText("Unchallenged", undefined), "");
+  assert.equal(stageQualifierText("In court", ["alleged"]), "");
+  assert.equal(stageQualifierText("Court ruled", ["found"]), "");
+});
+
+test("entryStageQualifierHtml reads the entry's filed laws; At issue trackers only", () => {
+  const ill = { laws: {}, entries: { e1: [{ law: "x", legal_status: "alleged" }] } };
+  const e = { id: "e1", status_stage: "Unchallenged" };
+  const want = ' <em class="status-qualifier">(allegation raised; no court case or official probe)</em>';
+  assert.equal(entryStageQualifierHtml(e, { kind: "prosecution" }, ill), want);
+  assert.equal(entryStageQualifierHtml(e, { kind: "deregulation" }, ill), want);
+  assert.equal(entryStageQualifierHtml(e, { kind: "govservices" }, ill), want);
+  assert.equal(entryStageQualifierHtml(e, { kind: "community" }, ill), "");
+  assert.equal(entryStageQualifierHtml(e, null, ill), "");
+  assert.equal(entryStageQualifierHtml(e, { kind: "prosecution" }, null), "");
+  assert.equal(entryStageQualifierHtml({ ...e, status_stage: "In court" }, { kind: "prosecution" }, ill), "");
 });

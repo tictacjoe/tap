@@ -184,3 +184,10 @@ test("illegality card: labelled by legal status, strongest first", () => {
   assert.ok(html.indexOf("Possible violation: A") < html.indexOf("Possible legal violation: A"));
   assert.match(html, /Possible illegality<\/div>/);
 });
+
+test("Status: opened, Unchallenged with a found law gets the qualifier", () => {
+  const e = { ...FULL, status_stage: "Unchallenged" };
+  const ill = { laws: { x: { name: "NEPA" } }, entries: { [FULL.id]: [{ law: "x", legal_status: "found" }] } };
+  assert.match(buildOpenedTopHtml(e, CFG, hl, "", ill),
+    /<b>Status:<\/b> No formal challenge yet <em class="status-qualifier">\(the ruling covered an earlier or related action\)<\/em><\/div>/);
+});

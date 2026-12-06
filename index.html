@@ -4073,7 +4073,7 @@ function buildCardHeadHtml(entry, cfg, sortKey, hl, todayNum, ill, opts) {
       line("card-resp", "Who", resp && mark(sortKey === "responsible", hl(resp))) +
       line("card-harm", "Harms", harm && hl(harm)) +
       line("card-issue", "At issue", atIssueHtml(entry, cfg, hl, true, ill)) +
-      line("card-status", "Status", status && statusTermHtml(status, sortKey === "status" ? mark : null)) +
+      line("card-status", "Status", status && statusTermHtml(status, sortKey === "status" ? mark : null) + entryStageQualifierHtml(entry, cfg, ill)) +
     '</div>';
 }
 /* card-head:end */
@@ -4119,7 +4119,7 @@ function buildOpenedTopHtml(entry, cfg, hl, summaryHtml, ill) {
     line("opened-who", "Who", openedDecisionMakersHtml(entry, hl)) +
     line("opened-harm", "Harms", harm) +
     line("opened-issue", "At issue", atIssueHtml(entry, cfg, hl, false, ill)) +
-    line("opened-status", "Status", status && escapeHtml(stageLabel(status))) +
+    line("opened-status", "Status", status && escapeHtml(stageLabel(status)) + entryStageQualifierHtml(entry, cfg, ill)) +
     (summaryHtml || '') +
   '</div>';
 }
@@ -7305,6 +7305,40 @@ function concernCaveatHtml(entry) {
   return ' <em>(' + concernCaveatText(entry) + ')</em>';
 }
 
+// Status qualifier (2026-12-06, Joe picked the display fix): "Violation
+// alleged: <law>" next to "Status: No formal challenge yet" read as a
+// contradiction (RFK Samoa card). Both are right by their own rules: a
+// referral or request letter is an allegation (legal-status spec) but not a
+// formal challenge (tap-status-stage-brief.md edge rules), and a ruling on a
+// related or earlier action leaves the tracked action unchallenged. So an
+// Unchallenged entry whose strongest filed law is alleged or stronger gets a
+// short qualifier after its Status text. Display only; data unchanged.
+const RULING_ELSEWHERE = "the ruling covered an earlier or related action";
+const STAGE_QUALIFIERS = {
+  found: RULING_ELSEWHERE,
+  likely: RULING_ELSEWHERE,
+  alleged: "allegation raised; no court case or official probe",
+};
+// stage: a status_stage value; legalStatuses: the filed laws' legal_status values.
+function stageQualifierText(stage, legalStatuses) {
+  if (stage !== "Unchallenged" || !Array.isArray(legalStatuses)) return "";
+  const strongest = LEGAL_STATUS_ORDER.find(s => legalStatuses.includes(s));
+  return (strongest && STAGE_QUALIFIERS[strongest]) || "";
+}
+// The qualifier as HTML (" <em ...>(...)</em>") for an entry, or "". Only the
+// trackers that draw an At issue line (atIssueHtml), so the qualifier never
+// explains a line the reader cannot see. ill as in listedLaws.
+function entryStageQualifierHtml(entry, cfg, ill) {
+  if (!cfg || !entry || !["prosecution", "deregulation", "govservices"].includes(cfg.kind)) return "";
+  const found = ill && ill.entries ? ill.entries[entry[cfg.idField || "id"]] : null;
+  return stageQualifierHtml(entry.status_stage, Array.isArray(found) ? found.map(v => v && v.legal_status) : []);
+}
+// HTML form of stageQualifierText: " <em class=...>(text)</em>", or "".
+function stageQualifierHtml(stage, legalStatuses) {
+  const text = stageQualifierText(stage, legalStatuses);
+  return text ? ' <em class="status-qualifier">(' + text + ')</em>' : '';
+}
+
 // Cards "At issue" line. short=true is the unopened card head, short=false
 // the opened top block; hl escapes text. ill is the Possible Illegality data
 // ({laws, entries}; callers pass ILLEGALITY_DATA, missing = none).
@@ -7722,7 +7756,7 @@ function buildHarmsListHtml(trackers, abbr, names, cards = false, ill = null) {
       cardLine("card-resp", "Who", resp && escapeHtml(resp)) +
       cardLine("card-harm", "Harms", escapeHtml(r.who)) +
       cardLine("card-issue", "At issue", atIssueHtml(r.entry, r.cfg, escapeHtml, true, ill)) +
-      cardLine("card-status", "Status", status && statusTermHtml(status)) +
+      cardLine("card-status", "Status", status && statusTermHtml(status) + entryStageQualifierHtml(r.entry, r.cfg, ill)) +
       '</div>';
   }).join("") + '</div>';
   const listHtml = cards ? cardsHtml : linesHtml;
@@ -8046,7 +8080,7 @@ function buildIllegalityResultsHtml(rows, counts, abbr, sort, open, cards = fals
       '" class="ill-entry-link card-what" data-tracker-key="' + escapeHtml(r.key) + '" data-id="' + escapeHtml(r.id) + '">' + escapeHtml(r.what) + '</a>' +
       line("Law", c.law && '<span title="' + escapeHtml(c.lawTitle) + '">' + escapeHtml(c.lawLabel + ': ' + c.law) + '</span>' + moreText(c.lawMore)) +
       line("Who", c.who && '<span title="' + escapeHtml(c.whoTitle) + '">' + escapeHtml(c.who) + '</span>' + moreText(c.whoMore)) +
-      line("Status", r.status && escapeHtml(stageLabel(r.status))) +
+      line("Status", r.status && escapeHtml(stageLabel(r.status)) + stageQualifierHtml(r.status, r.violations.map(v => v.legalStatus))) +
       '<button type="button" class="ill-toggle ill-toggle-card" aria-expanded="' + isOpen(r.id) + '" aria-controls="' + did + '" aria-label="Show laws for: ' + escapeHtml(r.what) + '">' +
       (isOpen(r.id) ? '\u25BE Hide laws' : '\u25B8 Show laws') + '</button>' +
       '<div class="ill-details" id="' + did + '"' + (isOpen(r.id) ? '' : ' hidden') + '>' + laws + '</div></li>';

@@ -218,3 +218,11 @@ test("At issue: hl highlighting reaches the law name", () => {
   const mark = t => escapeHtml(t).replace("Due", "<mark>Due</mark>");
   assert.match(buildCardHeadHtml(FULL, CFG, "updated", mark, TODAY, LS_ILL), /<mark>Due<\/mark> Process Clause/);
 });
+
+test("Status: Unchallenged with an alleged law gets the qualifier", () => {
+  const e = { ...FULL, status_stage: "Unchallenged" };
+  const ill = { laws: { x: { name: "False statements" } }, entries: { [FULL.id]: [{ law: "x", legal_status: "alleged" }] } };
+  assert.match(buildCardHeadHtml(e, CFG, "updated", hl, TODAY, ill),
+    /<b>Status:<\/b> <span class="card-status-term"[^>]*>No formal challenge yet<\/span> <em class="status-qualifier">\(allegation raised; no court case or official probe\)<\/em><\/div>/);
+  assert.doesNotMatch(buildCardHeadHtml(e, CFG, "updated", hl, TODAY), /status-qualifier/);
+});
