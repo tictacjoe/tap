@@ -284,3 +284,23 @@ test("listed Cabinet-Level entry: Listen speaks the legal-status label, never th
   assert.ok(!all.includes("Hatch Act Violation"), all);
   assert.ok(all.includes("Violation alleged: Hatch Act"), all);
 });
+
+// Status qualifier (2026-12-06): Cabinet-Level Listen speaks the laws, so an
+// Unchallenged entry with an alleged law hears the same qualifier the card shows.
+test("CLA Listen: Unchallenged + alleged law speaks the Status qualifier", () => {
+  const texts = (script) => script.filter(Boolean).map(x => x.text).join("\n");
+  const e = claEntry({ id: "c1", status_stage: "Unchallenged" });
+  const ill = { laws: { fs: { name: "False statements" } }, entries: { c1: [{ law: "fs", legal_status: "alleged" }] } };
+  const live = Object.assign({}, claCfg, { statusStageLive: true });
+  const t = texts(buildListenScript(e, live, ill));
+  assert.ok(t.includes("Status stage: No formal challenge yet, allegation raised; no court case or official probe."), t);
+  const noGlance = texts(buildListenScript(e, Object.assign({}, live, { glanceEnabled: false }), ill));
+  assert.ok(noGlance.includes("Status stage. No formal challenge yet, allegation raised; no court case or official probe."), noGlance);
+  // Not live: the computed category is spoken, never the qualifier.
+  assert.ok(!texts(buildListenScript(e, claCfg, ill)).includes("allegation raised"));
+  // GSR/DAI Listen does not speak laws, so no qualifier there.
+  const gsr = { id: "g1", title: "T", status_stage: "Unchallenged",
+    glance: { who: "S", what: "did", harm: { kind: "rights", who: "p", certainty: "documented" } } };
+  const gill = { laws: ill.laws, entries: { g1: [{ law: "fs", legal_status: "alleged" }] } };
+  assert.ok(!texts(buildListenScript(gsr, Object.assign({}, daiCfg, { statusStageLive: true }), gill)).includes("allegation raised"));
+});

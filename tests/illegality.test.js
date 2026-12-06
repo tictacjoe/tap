@@ -490,3 +490,15 @@ test("controls: tracker-style row -- search first, bare dropdowns named by aria-
   assert.match(row, /<select id="ill-sort-more" aria-label="More sorts">/);
   assert.ok(!/<label/.test(row), "no visible captions");
 });
+
+// Status qualifier (2026-12-06): the rows view's Status column carries the
+// same qualifier as the cards (as a title + screen-reader text) when an Unchallenged row's strongest law is
+// alleged or stronger; a possible-only row has none.
+test("rows view: Unchallenged + alleged law gets the Status qualifier", () => {
+  const rows = rowsFor({ g1: [{ law: "bribery", who: "A", why: "W", legal_status: "alleged" }], g2: [V("ica")] });
+  const html = api.buildIllegalityResultsHtml(rows, api.illegalityCounts(rows), {});
+  // One ellipsized line: the qualifier is the hover title and screen-reader text only.
+  assert.match(html, /class="ill-c-status ill-status" title="No formal challenge yet \(allegation raised; no court case or official probe\)"><span class="ill-sr">Status: <\/span>No formal challenge yet<span class="ill-sr"> \(allegation raised; no court case or official probe\)<\/span><\/span>/);
+  assert.equal((html.match(/allegation raised/g) || []).length, 2);
+  assert.doesNotMatch(html, /status-qualifier/);
+});
