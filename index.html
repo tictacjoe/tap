@@ -9337,7 +9337,14 @@ function reportingOptionText() {
 // choice. reportingText comes from reportingOptionText() so loading/failed
 // wording stays in one place.
 function trackerMenuItems(trackers, reportingText) {
-  const items = [{ value: ALL_TRACKERS_VIEW, label: "All trackers", swatch: null }];
+  // Harms and Possible illegality sit above the trackers, set off by a divider
+  // (Joe, 2026-12-06); a second divider sets Reporting off below them.
+  const items = [
+    { value: HARMS_VIEW, label: "Harms (all trackers)", swatch: "var(--ink)" },
+    { value: ILLEGALITY_VIEW, label: "Possible illegality (all trackers)", swatch: "var(--ink)" },
+    { divider: true },
+    { value: ALL_TRACKERS_VIEW, label: "All trackers", swatch: null },
+  ];
   const keys = visibleTrackerKeys(trackers);
   keys.filter(k => k !== "tracker").forEach(k => items.push({
     value: k,
@@ -9345,10 +9352,10 @@ function trackerMenuItems(trackers, reportingText) {
     label: withLoadCount(trackers[k].label, trackers[k].data.length, trackers[k].loadFailed),
     swatch: "var(--trk-" + k + ")",
   }));
-  items.push({ divider: true });
-  items.push({ value: HARMS_VIEW, label: "Harms (all trackers)", swatch: "var(--ink)" });
-  items.push({ value: ILLEGALITY_VIEW, label: "Possible illegality (all trackers)", swatch: "var(--ink)" });
-  if (keys.includes("tracker")) items.push({ value: "tracker", label: reportingText, swatch: "var(--ink-faint)" });
+  if (keys.includes("tracker")) {
+    items.push({ divider: true });
+    items.push({ value: "tracker", label: reportingText, swatch: "var(--ink-faint)" });
+  }
   return items;
 }
 
@@ -9565,9 +9572,8 @@ function renderTabs() {
   const allOpt = document.createElement("option");
   allOpt.value = ALL_TRACKERS_VIEW;
   allOpt.textContent = "All trackers";
-  select.appendChild(allOpt);
-  // The Harms view (2026-11-16; "Harms by first principle" since 2026-11-19): a cross-tracker view, not a database, listed
-  // after the curated trackers and before Reporting (see harms-list block).
+  // The Harms view (2026-11-16; "Harms by first principle" since 2026-11-19): a cross-tracker view, not a database,
+  // listed first, above All trackers and the trackers (Joe, 2026-12-06; see harms-list block).
   const harmsOpt = document.createElement("option");
   harmsOpt.value = HARMS_VIEW;
   harmsOpt.textContent = "Harms (all trackers)"; // names its cross-tracker scope (Joe, 2026-11-19); the view heading keeps the full name
@@ -9578,8 +9584,10 @@ function renderTabs() {
   illOpt.value = ILLEGALITY_VIEW;
   illOpt.textContent = "Possible illegality (all trackers)"; // names its cross-tracker scope (Joe, 2026-11-19)
   illOpt.selected = activeTracker === ILLEGALITY_VIEW;
+  select.appendChild(harmsOpt);
+  select.appendChild(illOpt);
+  select.appendChild(allOpt);
   visibleTrackerKeys(TRACKERS).forEach(key => {
-    if (key === "tracker") { select.appendChild(harmsOpt); select.appendChild(illOpt); }
     const opt = document.createElement("option");
     opt.value = key;
     // Reporting reads "Uncurated reporting" here to match its browse chip
@@ -9590,7 +9598,6 @@ function renderTabs() {
     opt.selected = key === activeTracker || (key === "tracker" && reportingFeedOn);
     select.appendChild(opt);
   });
-  if (!harmsOpt.parentNode) { select.appendChild(harmsOpt); select.appendChild(illOpt); }
   select.onchange = () => select.value === ALL_TRACKERS_VIEW ? showAllTrackers()
     : select.value === "tracker" ? showReportingFeed()
     : switchToTracker(select.value);
