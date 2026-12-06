@@ -2675,7 +2675,7 @@
     <input type="text" id="search" placeholder="Search entries...">
     <button id="search-clear-btn" class="clear-search-btn" type="button" title="Clear search text">✕</button>
     <select id="filter"></select>
-    <select id="status-filter" aria-label="Filter by status" style="display:none"></select>
+    <select id="status-filter" aria-label="Filter by where it stands" style="display:none"></select>
     <select id="sort-order"></select>
     <select id="group-mode"></select>
     <label class="regex-toggle" id="status-group-label" style="display:none"><input type="checkbox" id="status-group-toggle"> Group by status</label>
@@ -2697,7 +2697,7 @@
     <select id="headlines-sort"></select>
     <select id="headlines-tracker-filter"></select>
     <select id="headlines-subfilter" aria-label="Filter by category"></select>
-    <select id="headlines-status-filter" aria-label="Filter by status" style="display:none"></select>
+    <select id="headlines-status-filter" aria-label="Filter by where it stands" style="display:none"></select>
   </div>
   <div class="status-key" id="status-key-records" hidden></div>
   <div class="result-count reporting-category-note" id="reporting-category-note" hidden>Loosely categorized, to help browsing.</div>
@@ -4347,7 +4347,7 @@ function whoStatusButtonsHtml(counts, total, active) {
   const btn = (stage, label) =>
     '<button type="button" class="who-status-btn" data-stage="' + escapeHtml(stage) + '"' +
     (active === stage ? ' aria-pressed="true"' : ' aria-pressed="false"') + '>' + escapeHtml(label) + '</button>';
-  return '<div class="who-status" role="group" aria-label="Filter by status">' +
+  return '<div class="who-status" role="group" aria-label="Filter by where it stands">' +
     btn("", "All (" + total + ")") +
     counts.map(c => btn(c.stage, c.stage + " (" + c.count + ")")).join("") + '</div>';
 }
@@ -4395,7 +4395,7 @@ function updateStatusKey(idOrEl, show) {
   if (!el) return;
   const id = el.id;
   if (CARDS_ON) {
-    // Cards mode: the key sits behind a "What do the statuses mean?" link
+    // Cards mode: the key sits behind a 'What does "where it stands" mean?' link
     // just above it. Each view starts folded; the open state is not kept.
     // Its toggle is the sibling button naming it in aria-controls (found
     // by name, not position, so a sibling inserted between them is fine).
@@ -4411,7 +4411,7 @@ function updateStatusKey(idOrEl, show) {
       toggle = document.createElement("button");
       toggle.type = "button";
       toggle.className = "status-key-toggle";
-      toggle.textContent = "What do the statuses mean?";
+      toggle.textContent = 'What does "where it stands" mean?';
       toggle.setAttribute("aria-controls", id);
       toggle.setAttribute("aria-expanded", "false");
       toggle.addEventListener("click", () => {
@@ -5108,7 +5108,7 @@ function renderHeadlinesControls() {
   const showStatus = !isReporting && headlinesStatusFilterOn();
   statusSel.style.display = showStatus ? "" : "none";
   if (showStatus) {
-    statusSel.innerHTML = statusStageOptionsHtml("All statuses");
+    statusSel.innerHTML = statusStageOptionsHtml("Where it stands: all");
     statusSel.value = headlinesStatusFilter;
   } else {
     statusSel.innerHTML = "";
@@ -7963,7 +7963,7 @@ function buildIllegalityHtml(rows, counts, progress, abbr, controls) {
     '<div class="ill-controls">' +
     '<input type="search" id="ill-search" placeholder="Search these entries" aria-label="Search these entries" value="' + escapeHtml(c.term || "") + '">' +
     select("ill-label", "Label", "All labels", [["criminal", ILLEGALITY_LABEL_TEXT.criminal], ["civil", ILLEGALITY_LABEL_TEXT.civil]], c.label) +
-    select("ill-status", "Status", "All statuses", ILLEGALITY_STATUS_ORDER.map(s => [s, s]), c.status) +
+    select("ill-status", "Where it stands", "Where it stands: all", ILLEGALITY_STATUS_ORDER.map(s => [s, s]), c.status) +
     select("ill-tracker", "Tracker", "All trackers", c.trackers || [], c.tracker) +
     select("ill-law", "Law", "All laws", c.laws || [], c.law) +
     // Phone: every sort in one dropdown (the column header is hidden there).
@@ -9574,7 +9574,7 @@ function renderStatusFilter(cfg) {
   const show = !!cfg.statusStageLive && effectiveFilterField(cfg) !== "status_stage";
   sel.style.display = show ? "" : "none";
   if (!show) { sel.innerHTML = ""; statusStageFilter = ""; return; }
-  sel.innerHTML = statusStageOptionsHtml("All statuses");
+  sel.innerHTML = statusStageOptionsHtml("Where it stands: all");
   sel.value = statusStageFilter;
 }
 

@@ -327,34 +327,33 @@ def test_select_database_tab_reporting_opens_its_card_view(browser, site_url):
 
 
 def test_records_no_duplicates(browser, site_url):
-    """Records has no pill, feed tabs, tracker or status dropdown in cards
-    mode: the tracker menu and the six status buttons replace them. A status
-    button filters (a second tap clears it), and the buttons come back on
-    returning from Uncurated reporting to All trackers."""
+    """Records has no pill, feed tabs or tracker dropdown in cards mode: the
+    tracker menu replaces them. The status dropdown stays in the controls
+    row, as on the tracker tabs (front status pills removed, Joe 2026-12-06);
+    it filters, and comes back on returning from Uncurated reporting to All
+    trackers."""
     page, errors = _page(browser, site_url)
     gone = ["#records-tab-row button", "#feed-tab-curated", "#feed-tab-reporting",
-            "#headlines-tracker-filter", "#headlines-status-filter"]
+            "#headlines-tracker-filter"]
     for sel in gone:
         for i in range(page.locator(sel).count()):
             assert not page.locator(sel).nth(i).is_visible(), sel
-    assert page.locator(".front-status-btn").count() == 6
-    assert page.locator(".front-status-btn").first.is_visible()
-    first = page.locator(".front-status-btn").first
-    stage = first.get_attribute("data-stage")
-    first.click()
+    assert page.locator("#front-status").count() == 0
+    status = page.locator("#headlines-status-filter")
+    assert status.is_visible()
+    stage = page.evaluate("STATUS_STAGES[0].name")
+    status.select_option(stage)
     page.wait_for_function("(s) => headlinesStatusFilter === s", arg=stage)
-    assert page.get_attribute(f'.front-status-btn[data-stage="{stage}"]', "aria-pressed") == "true"
-    page.click(f'.front-status-btn[data-stage="{stage}"]')
+    status.select_option("")
     page.wait_for_function("headlinesStatusFilter === ''")
-    assert page.get_attribute(f'.front-status-btn[data-stage="{stage}"]', "aria-pressed") == "false"
 
     _pick(page, "tracker")
     assert page.evaluate("[activeTracker, headlinesFeed]") == ["headlines", "reporting"]
     assert page.locator("#headlines-view .entry-cardmode:not(.reporting-card)").count() == 0
     assert page.locator("#headlines-view").inner_text().strip() != ""
-    # Browse by status is hidden on Uncurated reporting (Joe, 2026-12-04):
+    # The status filter is hidden on Uncurated reporting (Joe, 2026-12-04):
     # statuses are curated only.
-    assert not page.locator("#front-status").is_visible()
+    assert not page.locator("#headlines-status-filter").is_visible()
     for sel in gone:
         for i in range(page.locator(sel).count()):
             assert not page.locator(sel).nth(i).is_visible(), sel
@@ -362,7 +361,7 @@ def test_records_no_duplicates(browser, site_url):
     _pick(page, "all")
     assert page.evaluate("[activeTracker, headlinesFeed]") == ["headlines", "curated"]
     assert page.locator("#headlines-view .entry-cardmode").count() > 0
-    assert page.locator(".front-status-btn").first.is_visible()
+    assert page.locator("#headlines-status-filter").is_visible()
     assert errors == []
     page.context.close()
 
@@ -428,7 +427,7 @@ def _check_key_folded(page, key_id):
     key = page.locator("#" + key_id)
     toggle = page.locator(f'.status-key-toggle[aria-controls="{key_id}"]')
     assert toggle.is_visible()
-    assert toggle.inner_text().strip() == "What do the statuses mean?"
+    assert toggle.inner_text().strip() == 'What does "where it stands" mean?'
     assert toggle.get_attribute("aria-expanded") == "false"
     assert not key.is_visible()
     toggle.click()
@@ -631,20 +630,6 @@ def test_home_link_modified_click(browser, site_url):
     page.click("#home-link")
     page.wait_for_timeout(300)
     assert page.evaluate("activeTracker") == "headlines"
-    assert errors == []
-    page.context.close()
-
-
-def test_old_layout_front_status_no_menu(browser, site_url):
-    """Old layout: a status button tapped on the Reporting feed does not
-    draw the cards-only tracker menu."""
-    page, errors = _page(browser, site_url, query="")
-    page.evaluate("""() => { activeTracker = "headlines"; setHeadlinesFeed("reporting"); renderDispatch();
-      setFrontStatus(STATUS_STAGES[0].name); }""")
-    page.wait_for_timeout(200)
-    assert page.evaluate("headlinesFeed") == "curated"
-    assert not page.locator("#tracker-menu").is_visible()
-    assert page.locator("#tracker-menu-btn").count() == 0
     assert errors == []
     page.context.close()
 

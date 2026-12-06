@@ -210,12 +210,12 @@ def test_reporting_feed_shows_category_note(browser, site_url):
 
 # Reporting context without a per-card chip (Joe, 2026-12-04, option 2):
 # the feed has a pinned "Uncurated reporting" label, the search group heading
-# is pinned, and "Browse by status" (curated only) is hidden on the feed.
+# is pinned, and the status filter (curated only) is hidden on the feed.
 def test_reporting_feed_label_stays_pinned_and_status_hidden(browser, site_url):
     page = _reporting(browser, site_url, "?cards=1", width=390)
     label = page.locator("#reporting-feed-label")
     assert label.is_visible() and label.inner_text().strip().lower() == "uncurated reporting"
-    assert not page.locator("#front-status").is_visible()
+    assert not page.locator("#headlines-status-filter").is_visible()
     page.mouse.wheel(0, 4000)
     page.wait_for_timeout(500)
     box = label.bounding_box()

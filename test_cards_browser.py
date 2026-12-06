@@ -315,11 +315,11 @@ def test_records_tracker_sort_groups_trackers_a_to_z(browser, site_url):
 
 def test_records_status_filter_still_filters_cards(browser, site_url):
     page = _open_records(browser, site_url)
-    # Cards mode drives the filter from the front status buttons.
-    btn = page.locator('#front-status .front-status-btn[data-stage="In court"]')
-    if btn.count() == 0:
+    # Cards mode: the controls-row status dropdown, as on the tracker tabs.
+    sel = page.locator("#headlines-status-filter")
+    if not sel.is_visible():
         pytest.skip("status filter not live")
-    btn.click()
+    sel.select_option("In court")
     page.wait_for_timeout(500)
     lines = page.locator("#headlines-view .entry-cardmode .card-status").all_inner_texts()
     assert lines and all(t.replace("Status:", "").strip() == "In court" for t in lines)

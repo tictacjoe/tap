@@ -232,7 +232,7 @@ def test_status_filters_when_every_tracker_has_field(browser, site_url):
     # Records feed: the third control appears, with all six stages.
     sel = page.locator("#headlines-status-filter")
     assert sel.is_visible()
-    assert _option_texts(page, "#headlines-status-filter") == ["All statuses"] + STAGES
+    assert _option_texts(page, "#headlines-status-filter") == ["Where it stands: all"] + STAGES
     before = page.locator("#headlines-view .headline-entry").count()
     assert before > 0
     assert page.locator("#headlines-view .headline-entry .status-pill").count() == before
@@ -247,7 +247,7 @@ def test_status_filters_when_every_tracker_has_field(browser, site_url):
     # domain one.
     _view(page, "deregulation")
     assert page.locator("#status-filter").is_visible()
-    assert _option_texts(page, "#status-filter") == ["All statuses"] + STAGES
+    assert _option_texts(page, "#status-filter") == ["Where it stands: all"] + STAGES
     n = page.locator("#entries .entry").count()
     assert n > 0
     assert page.locator("#entries .entry .status-pill").count() == n

@@ -281,7 +281,7 @@ def test_responsible_line_links_to_page_and_back_restores_records(browser, site_
     page = _page(browser)
     _load(page, site_url)
     page.wait_for_selector("#headlines-view .entry-cardmode")
-    page.click('#front-status .front-status-btn[data-stage="%s"]' % FRONT_STAGE)
+    page.select_option("#headlines-status-filter", FRONT_STAGE)
     page.wait_for_function("headlinesStatusFilter === %r" % FRONT_STAGE)
     page.wait_for_selector("#headlines-view .entry-cardmode .card-resp a.who-link")
     page.evaluate("""() => { window.__opens = 0; const o = openEntryCard;
@@ -522,10 +522,6 @@ def _front(browser, site_url, **ctx):
     return page
 
 
-def _front_status_count(page, stage):
-    return int(page.locator('#front-status .front-status-btn[data-stage="%s"] .front-status-count' % stage).inner_text())
-
-
 def _records_total(page):
     text = page.locator("#headlines-count").inner_text()
     m = re.search(r"of (\d+) records", text) or re.search(r"^(\d+) record", text)
@@ -535,7 +531,7 @@ def _records_total(page):
 def test_front_page_order_on_phone(browser, site_url):
     page = _front(browser, site_url, viewport={"width": 390, "height": 844})
     page.wait_for_selector("#headlines-view .entry-cardmode")
-    ys = page.evaluate("""['#global-search', '#front-who', '#front-status', '#headlines-view .entry-cardmode']
+    ys = page.evaluate("""['#global-search', '#front-who', '#headlines-status-filter', '#headlines-view .entry-cardmode']
       .map(s => document.querySelector(s).getBoundingClientRect().top)""")
     assert ys == sorted(ys) and len(set(ys)) == 4, ys
     # Phone width: the short placeholder (deferred minor 2026-12-05).
@@ -565,22 +561,6 @@ def test_search_placeholder_fits(browser, site_url, width):
     assert fit["clear"] == "none"
     page.fill("#global-search", "EPA")
     assert page.locator("#global-search-clear-btn").is_visible()
-    page.context.close()
-
-
-def test_status_tap_from_uncurated_renders_once(browser, site_url):
-    page = _front(browser, site_url)
-    page.click("#tracker-menu-btn")
-    page.click('.tracker-menu-opt[data-value="tracker"]')
-    page.wait_for_function("headlinesFeed === 'reporting'")
-    # The status block is hidden on Uncurated; tap the handler as its button does.
-    n = page.evaluate("""() => { let n = 0; const real = renderHeadlinesView;
-      renderHeadlinesView = (...a) => { n++; return real(...a); };
-      try { setFrontStatus(%r); } finally { renderHeadlinesView = real; }
-      return n; }""" % FRONT_STAGE)
-    assert n == 1
-    assert page.evaluate("[headlinesFeed, headlinesStatusFilter]") == ["curated", FRONT_STAGE]
-    assert _btn_reads(page) == "All trackers"
     page.context.close()
 
 
@@ -680,40 +660,35 @@ def test_front_who_sort_switch(browser, site_url):
     page.context.close()
 
 
-def test_status_button_sets_records_filter(browser, site_url):
+def test_status_dropdown_sets_records_filter(browser, site_url):
+    # Front status pills removed (Joe 2026-12-06): the controls-row dropdown,
+    # labelled "Where it stands", filters Records in cards mode.
     page = _front(browser, site_url)
-    assert page.locator("#front-status h2").inner_text() == "Browse by status"
-    assert page.locator('#front-status .front-status-btn[data-stage=""]').count() == 0
-    want = _front_status_count(page, FRONT_STAGE)
-    page.click('#front-status .front-status-btn[data-stage="%s"]' % FRONT_STAGE)
+    assert page.locator("#front-status").count() == 0
+    sel = page.locator("#headlines-status-filter")
+    assert sel.is_visible()
+    assert sel.locator("option").first.inner_text() == "Where it stands: all"
+    sel.select_option(FRONT_STAGE)
     page.wait_for_function("headlinesStatusFilter === %r" % FRONT_STAGE)
-    assert page.input_value("#headlines-status-filter") == FRONT_STAGE
-    btn = page.locator('#front-status .front-status-btn[data-stage="%s"]' % FRONT_STAGE)
-    assert btn.get_attribute("aria-pressed") == "true"
     lines = page.evaluate("[...document.querySelectorAll('#headlines-view .entry-cardmode .card-status')].map(e => e.textContent.replace('Status:', '').trim())")
     assert lines and all(t == FRONT_STAGE for t in lines), set(lines)
-    assert want == _records_total(page)
-    # A second tap clears the filter.
-    btn.click()
+    sel.select_option("")
     page.wait_for_function("headlinesStatusFilter === ''")
-    assert page.input_value("#headlines-status-filter") == ""
-    assert page.locator('#front-status .front-status-btn[aria-pressed="true"]').count() == 0
     page.context.close()
 
 
-def test_status_buttons_hidden_on_reporting_feed(browser, site_url):
-    # Browse by status is curated only (Joe, 2026-12-04): hidden on the
+def test_status_filter_hidden_on_reporting_feed(browser, site_url):
+    # The status filter is curated only (Joe, 2026-12-04): hidden on the
     # Uncurated reporting feed, back when the curated feed returns.
     page = _front(browser, site_url)
     page.click("#tracker-menu-btn")
     page.click('.tracker-menu-opt[data-value="tracker"]')
     page.wait_for_function("headlinesFeed === 'reporting'")
-    assert not page.locator("#front-status").is_visible()
-    assert page.locator("#front-status .front-status-btn").count() == 0
+    assert not page.locator("#headlines-status-filter").is_visible()
     page.click("#tracker-menu-btn")
     page.click('.tracker-menu-opt[data-value="all"]')
     page.wait_for_function("headlinesFeed === 'curated'")
-    assert page.locator('#front-status .front-status-btn[data-stage="%s"]' % FRONT_STAGE).is_visible()
+    assert page.locator("#headlines-status-filter").is_visible()
     page.context.close()
 
 
@@ -725,7 +700,9 @@ def test_status_counts_cover_all_curated_trackers(browser, site_url):
     want = page.evaluate("""buildHeadlineItems().filter(i => headlinesCuratedKeys().includes(i.tracker) &&
       extractFirstDate(i.date) >= 20250101 && i.statusStage === %r).length""" % FRONT_STAGE)
     assert want > 0
-    assert _front_status_count(page, FRONT_STAGE) == want
+    page.select_option("#headlines-status-filter", FRONT_STAGE)
+    page.wait_for_function("headlinesStatusFilter === %r" % FRONT_STAGE)
+    assert _records_total(page) == want
     assert page.locator("#front-who .who-btn").count() == 8
     page.context.close()
 
@@ -734,12 +711,12 @@ def test_front_page_fits_360px(browser, site_url):
     page = _front(browser, site_url, **_PHONE_360)
     fit = page.evaluate("""() => {
       const w = document.documentElement.clientWidth;
-      const counts = [...document.querySelectorAll('#front-who .who-count, #front-status .front-status-count')]
+      const counts = [...document.querySelectorAll('#front-who .who-count, #headlines-status-filter')]
         .map(e => e.getBoundingClientRect());
       return { scroll: document.documentElement.scrollWidth, n: counts.length,
                outside: counts.filter(r => r.left < 0 || r.right > w).length };
     }""")
-    assert fit["n"] > 8 and fit["scroll"] <= 360 and fit["outside"] == 0, fit
+    assert fit["n"] == 9 and fit["scroll"] <= 360 and fit["outside"] == 0, fit
     page.context.close()
 
 
@@ -757,10 +734,10 @@ def test_front_who_block_off_by_default(browser, site_url):
     # Joe 2026-12-03: the block is turned off on the cards front page for now.
     page = _page(browser, viewport={"width": 390, "height": 844})
     _load(page, site_url)
-    page.wait_for_selector("#front-status .front-status-btn")
+    page.wait_for_selector("#headlines-status-filter", state="visible")
     assert not page.locator("#front-who").is_visible()
     assert page.evaluate("document.getElementById('front-who').innerHTML.trim()") == ""
-    ys = page.evaluate("""['#global-search', '#front-status', '#headlines-view']
+    ys = page.evaluate("""['#global-search', '#headlines-status-filter', '#headlines-view']
       .map(s => document.querySelector(s).getBoundingClientRect().top)""")
     assert ys == sorted(ys) and len(set(ys)) == 3, ys
     # No empty left rail on desktop: the grid is only for the Who rail.
@@ -777,7 +754,7 @@ def test_no_front_blocks_without_flag(browser, site_url):
     _load(page, site_url, query="")
     assert page.locator("#headlines-wrap").is_visible()
     assert not page.locator("#front-who").is_visible()
-    assert not page.locator("#front-status").is_visible()
+    assert page.locator("#front-status").count() == 0
     assert page.evaluate("document.getElementById('front-who').innerHTML.trim()") == ""
     assert page.get_attribute("#global-search", "placeholder").startswith("Search everything")
     page.context.close()

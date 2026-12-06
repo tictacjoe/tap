@@ -469,7 +469,7 @@ test("legal status: Law filter still matches plain law keys; Status options unch
   assert.equal(api.filterIllegalityRows(rows, { law: "apa" }).length, 1);
   const html = api.buildIllegalityHtml(rows, api.illegalityCounts(rows), { screened: 1, total: 2 }, {}, {});
   const sel = html.match(/<select id="ill-status"[^>]*>.*?<\/select>/)[0];
-  assert.equal(sel.match(/<option /g).length, 1 + 6); // All statuses + the six stages
+  assert.equal(sel.match(/<option /g).length, 1 + 6); // Where it stands: all + the six stages
   assert.ok(!/likely|alleged|Violation found/.test(sel));
 });
 
@@ -484,7 +484,7 @@ test("controls: tracker-style row -- search first, bare dropdowns named by aria-
   const html = api.buildIllegalityHtml(rows, api.illegalityCounts(rows), { screened: 1, total: 9 }, {}, {});
   const row = html.match(/<div class="ill-controls">(.*?)<\/div>/)[0];
   assert.match(row, /^<div class="ill-controls"><input type="search" id="ill-search"/);
-  for (const [id, name] of [["ill-label", "label"], ["ill-status", "status"], ["ill-tracker", "tracker"], ["ill-law", "law"]]) {
+  for (const [id, name] of [["ill-label", "label"], ["ill-status", "where it stands"], ["ill-tracker", "tracker"], ["ill-law", "law"]]) {
     assert.match(row, new RegExp('<select id="' + id + '" aria-label="Filter by ' + name + '">'));
   }
   assert.match(row, /<select id="ill-sort-more" aria-label="More sorts">/);
