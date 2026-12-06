@@ -372,6 +372,10 @@ def test_cards_mode_shows_cards_and_sort_dropdown(browser, site_url):
     _open_cards_view(page)
     assert page.locator(".ill-card").count() == 3
     assert page.locator(".ill-head").count() == 0
+    # Every card's Law value is highlighted (Joe 2026-12-06).
+    assert page.locator(".ill-card .card-line mark.card-hl").count() == 3
+    bg = page.evaluate("getComputedStyle(document.querySelector('.ill-card mark.card-hl')).backgroundColor")
+    assert bg not in ("", "rgba(0, 0, 0, 0)", "transparent"), bg
     assert page.locator("#ill-sort").is_visible()
     assert page.locator("#ill-sort-more").is_hidden()
     got = page.evaluate("""() => {

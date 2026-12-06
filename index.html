@@ -8105,7 +8105,9 @@ function buildIllegalityResultsHtml(rows, counts, abbr, sort, open, cards = fals
       (chip ? '<span class="card-chip">' + chip + '</span>' : '') + '</div>' +
       '<a href="#' + encodeURIComponent(r.key) + '/' + encodeURIComponent(r.id) +
       '" class="ill-entry-link card-what" data-tracker-key="' + escapeHtml(r.key) + '" data-id="' + escapeHtml(r.id) + '">' + escapeHtml(r.what) + '</a>' +
-      line("Law", c.law && '<span title="' + escapeHtml(c.lawTitle) + '">' + escapeHtml(c.lawLabel + ': ' + c.law) + '</span>' + moreText(c.lawMore)) +
+      // The Law value is always highlighted, like the Harms cards' Harms
+      // line (mark.card-hl): laws are this view's point (Joe 2026-12-06).
+      line("Law", c.law && '<mark class="card-hl"><span title="' + escapeHtml(c.lawTitle) + '">' + escapeHtml(c.lawLabel + ': ' + c.law) + '</span></mark>' + moreText(c.lawMore)) +
       line("Who", c.who && '<span title="' + escapeHtml(c.whoTitle) + '">' + escapeHtml(c.who) + '</span>' + moreText(c.whoMore)) +
       line("Status", r.status && escapeHtml(stageLabel(r.status)) + stageQualifierHtml(r.status, r.violations.map(v => v.legalStatus))) +
       '<button type="button" class="ill-toggle ill-toggle-card" aria-expanded="' + isOpen(r.id) + '" aria-controls="' + did + '" aria-label="Show laws for: ' + escapeHtml(r.what) + '">' +

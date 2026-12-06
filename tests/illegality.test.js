@@ -382,7 +382,9 @@ test("cards results: Law, Who and Status lines with +N more", () => {
   const rows = rowsFor({ g1: [V("bribery", "Agency A"), V("ica", "Agency B")] });
   const html = api.buildIllegalityResultsHtml(rows, api.illegalityCounts(rows), {}, SORT, new Set(), true);
   // Values sit in a span whose title lists every distinct value (hover).
-  assert.match(html, /<b>Law:<\/b> <span title="Bribery; Impoundment Control Act">Possible legal violation: Bribery<\/span>/);
+  // The Law value is highlighted on every card (Joe 2026-12-06); +N more sits outside the mark.
+  assert.match(html, /<b>Law:<\/b> <mark class="card-hl"><span title="Bribery; Impoundment Control Act">Possible legal violation: Bribery<\/span><\/mark><span class="ill-more"> \+1 more/);
+  assert.equal(html.split('class="card-hl"').length - 1, 1); // Law only, not Who or Status
   assert.match(html, /<b>Who:<\/b> <span title="Agency A; Agency B">Agency A<\/span>/);
   assert.equal(html.split(" +1 more").length - 1, 2);
   assert.ok(html.includes("<b>Status:</b> No formal challenge yet"));
@@ -501,4 +503,9 @@ test("rows view: Unchallenged + alleged law gets the Status qualifier", () => {
   assert.match(html, /class="ill-c-status ill-status" title="No formal challenge yet \(allegation raised; no court case or official probe\)"><span class="ill-sr">Status: <\/span>No formal challenge yet<span class="ill-sr"> \(allegation raised; no court case or official probe\)<\/span><\/span>/);
   assert.equal((html.match(/allegation raised/g) || []).length, 2);
   assert.doesNotMatch(html, /status-qualifier/);
+});
+
+test("rows results (not cards) carry no Law highlight", () => {
+  const rows = rowsFor({ g1: [V("bribery")] });
+  assert.ok(!api.buildIllegalityResultsHtml(rows, api.illegalityCounts(rows), {}, SORT, new Set(), false).includes("card-hl"));
 });
