@@ -2279,6 +2279,8 @@
     cursor: pointer;
   }
   .card-sort[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  /* plain: a flex row at every width, never a column-header grid. */
+  .card-sort-bar.card-sort-bar-plain { display: flex; }
   @media (max-width: 380px) {
     .card-sort-bar { gap: 0.2rem; }
     .card-sort { font-size: 0.68rem; padding: 0.4rem 0.1rem; }
@@ -10262,34 +10264,42 @@ function compareCards(a, b) {
   return (rowSortKey(b.entry, b.cfg, "updated") || "").localeCompare(rowSortKey(a.entry, a.cfg, "updated") || "");
 }
 
-/* The card sort row (spec "Sorts"): five buttons in CARD_SORTS order; a
-   click on the active one flips its direction, any other starts at its
-   first direction. On desktop the bar shares the cards' grid, so the
-   buttons are the column headers, with a non-sorting "Entry" label. */
+/* The card sort row (spec "Sorts"): one button per key of opts.sorts
+   (default CARD_SORTS, in its order); a click on the active one flips its
+   direction, any other starts at its first direction. opts: sorts (key ->
+   {label, first}), get/set (read and write the sort state, default the
+   shared cardSort), omit (keys to skip), plain (a flex row at every width,
+   for views that are not tracker cards). */
 let lastCardSortBar = null;
 function buildCardSortBar(onChange, opts) {
-  const omit = (opts && opts.omit) || [];
+  const o = opts || {};
+  const sorts = o.sorts || CARD_SORTS;
+  const get = o.get || (() => cardSort);
+  const set = o.set || (s => { cardSort = s; });
+  const omit = o.omit || [];
   const bar = document.createElement("div");
   lastCardSortBar = bar;
-  bar.className = "card-sort-bar";
+  bar.className = "card-sort-bar" + (o.plain ? " card-sort-bar-plain" : "");
   bar.setAttribute("role", "group");
   bar.setAttribute("aria-label", "Sort entries");
-  bar.innerHTML = Object.keys(CARD_SORTS).filter(key => !omit.includes(key)).map(key => {
-    const on = key === cardSort.key;
-    const text = CARD_SORTS[key].label;
-    const arrow = on ? (cardSort.dir === "desc" ? " ▼" : " ▲") : "";
+  const cur = get();
+  bar.innerHTML = Object.keys(sorts).filter(key => !omit.includes(key)).map(key => {
+    const on = key === cur.key;
+    const text = sorts[key].label;
+    const arrow = on ? (cur.dir === "desc" ? " ▼" : " ▲") : "";
     return '<button type="button" class="card-sort" data-sort="' + key + '" aria-pressed="' + on + '"' +
-      ' aria-label="Sort by ' + text + (on ? ", sorted " + (cardSort.dir === "desc" ? "descending" : "ascending") : "") + '">' +
+      ' aria-label="Sort by ' + text + (on ? ", sorted " + (cur.dir === "desc" ? "descending" : "ascending") : "") + '">' +
       text + arrow + '</button>';
   }).join("");
   bar.addEventListener("click", (e) => {
     const btn = e.target.closest(".card-sort");
     if (!btn) return;
     const key = btn.dataset.sort;
-    cardSort = {
+    const now = get();
+    set({
       key,
-      dir: key === cardSort.key ? (cardSort.dir === "desc" ? "asc" : "desc") : CARD_SORTS[key].first,
-    };
+      dir: key === now.key ? (now.dir === "desc" ? "asc" : "desc") : sorts[key].first,
+    });
     onChange();
     // Keyboard users keep their place (the bar was redrawn). The newest bar
     // is the one onChange() just drew; a stale bar may still sit in a hidden
