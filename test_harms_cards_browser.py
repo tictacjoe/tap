@@ -212,5 +212,13 @@ def test_kind_filter_in_cards(browser, site_url):
     page.wait_for_timeout(300)
     kinds = page.evaluate(_ROW_KINDS, ".harm-card .harm-entry-link")
     assert kinds and set(kinds) == {k}
+    # Each card's Harms line value is highlighted (Joe 2026-12-06).
+    got = page.evaluate("""() => {
+      const marks = [...document.querySelectorAll('.harm-card .card-harm mark.card-hl')];
+      return { marks: marks.length, cards: document.querySelectorAll('.harm-card').length,
+               bg: marks.length ? getComputedStyle(marks[0]).backgroundColor : '' };
+    }""")
+    assert got["marks"] == got["cards"] == len(kinds), got
+    assert got["bg"] not in ("", "rgba(0, 0, 0, 0)", "transparent"), got
     assert errors == []
     page.context.close()

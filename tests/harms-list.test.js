@@ -399,3 +399,14 @@ test("kind filter: cards mode filters too", () => {
   assert(html.includes('data-id="m-one"'));
   ["r-one", "r-two", "p-one"].forEach(id => assert(!html.includes('data-id="' + id + '"'), id));
 });
+
+test("kind filter: cards mark the Harms line value when a kind is picked", () => {
+  const on = api.buildHarmsListHtml(kindData(), ABBR, null, true, null, "money");
+  assert(on.includes('<b>Harms:</b> <mark class="card-hl">Example detainees</mark>'));
+  const off = api.buildHarmsListHtml(kindData(), ABBR, null, true, null, "");
+  assert(!off.includes("card-hl"));
+  const bogus = api.buildHarmsListHtml(kindData(), ABBR, null, true, null, "bogus");
+  assert(!bogus.includes("card-hl"));
+  const rows = api.buildHarmsListHtml(kindData(), ABBR, null, false, null, "money");
+  assert(!rows.includes("card-hl"));
+});
