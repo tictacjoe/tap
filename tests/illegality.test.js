@@ -509,3 +509,15 @@ test("rows results (not cards) carry no Law highlight", () => {
   const rows = rowsFor({ g1: [V("bribery")] });
   assert.ok(!api.buildIllegalityResultsHtml(rows, api.illegalityCounts(rows), {}, SORT, new Set(), false).includes("card-hl"));
 });
+
+test("label key: explains Criminal and Civil/constitutional, between the note and the controls (Joe 2026-12-06)", () => {
+  const html = api.buildIllegalityHtml([], api.illegalityCounts([]), { screened: 0, total: 0 }, {}, {});
+  assert.ok(html.includes(
+    '<dl class="harms-key ill-key">' +
+    '<dt>Criminal</dt><dd>the law carries a criminal penalty: someone can be prosecuted</dd>' +
+    '<dt>Civil/constitutional</dt><dd>the law limits what the government may do; the remedy is a court order or an administrative penalty, not prosecution</dd>' +
+    '<dt>Either</dt><dd>describes the law, not the case: it does not mean anyone was charged or sued</dd>' +
+    '</dl>'));
+  assert.ok(html.indexOf('class="ill-note"') < html.indexOf('class="harms-key ill-key"'));
+  assert.ok(html.indexOf('class="harms-key ill-key"') < html.indexOf('<div class="ill-controls">'));
+});

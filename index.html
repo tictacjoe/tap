@@ -8031,6 +8031,14 @@ function buildIllegalityHtml(rows, counts, progress, abbr, controls) {
     '<p class="ill-progress">Reviewed so far: ' + p.screened + ' of ' + p.total + ' entries</p>' +
     '<p class="ill-counts">' + counts.total + (counts.total === 1 ? ' entry' : ' entries') + ' · ' + counts.criminal + ' criminal · ' + counts.civil + ' civil/constitutional · ' + (counts.unchallenged || 0) + ' with no formal challenge yet</p>' +
     '<p class="ill-note">An entry that cites both kinds of law counts in each split but once in the total. Each law is marked found, likely, alleged or possible.</p>' +
+    // Label key (Joe 2026-12-06), styled like the Harms certainty key. The
+    // label sits on the law (illegality/SCHEMA.md "laws.json"), so it says
+    // what kind of penalty the law carries, not what happened in the case.
+    '<dl class="harms-key ill-key">' + [
+      [ILLEGALITY_LABEL_TEXT.criminal, "the law carries a criminal penalty: someone can be prosecuted"],
+      [ILLEGALITY_LABEL_TEXT.civil, "the law limits what the government may do; the remedy is a court order or an administrative penalty, not prosecution"],
+      ["Either", "describes the law, not the case: it does not mean anyone was charged or sued"],
+    ].map(([t, d]) => '<dt>' + escapeHtml(t) + '</dt><dd>' + escapeHtml(d) + '</dd>').join("") + '</dl>' +
     '<div class="ill-controls">' +
     '<input type="search" id="ill-search" placeholder="Search these entries" aria-label="Search these entries" value="' + escapeHtml(c.term || "") + '">' +
     select("ill-label", "Label", "All labels", [["criminal", ILLEGALITY_LABEL_TEXT.criminal], ["civil", ILLEGALITY_LABEL_TEXT.civil]], c.label) +

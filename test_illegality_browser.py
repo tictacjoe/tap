@@ -469,3 +469,25 @@ def test_cards_mode_hover_keeps_border(browser, site_url):
     page.wait_for_timeout(100)
     assert card.evaluate("c => getComputedStyle(c).borderTopColor") == before
     assert errors == []
+
+
+# Label key (Joe 2026-12-06): explains Criminal vs Civil/constitutional,
+# laid out as the Harms certainty key's two-column grid, in both layouts.
+_KEY = """() => {
+  const k = document.querySelector('.ill-view .ill-key');
+  if (!k) return null;
+  return { display: getComputedStyle(k).display, dts: [...k.querySelectorAll('dt')].map(d => d.textContent),
+           visible: k.getBoundingClientRect().height > 0 };
+}"""
+
+
+@pytest.mark.parametrize("query", ["", _CARDS])
+def test_label_key_shows(browser, site_url, query):
+    page, errors = _goto(browser, site_url, query=query)
+    if query:
+        _open_cards_view(page)
+    else:
+        _open_view(page)
+    got = page.evaluate(_KEY)
+    assert got == {"display": "grid", "dts": ["Criminal", "Civil/constitutional", "Either"], "visible": True}, got
+    assert errors == []
