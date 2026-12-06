@@ -90,7 +90,7 @@ test("row pill falls back to the full name when a stage has no short word", () =
 
 test("every stage has a short word of 12 chars or fewer", () => {
   assert.deepEqual(STATUS_STAGES.map(s => s.short),
-    ["Reversed", "Ruled", "In court", "Finding", "Probe", "Stands"]);
+    ["Reversed", "Ruled", "In court", "Finding", "Probe", "None yet"]);
   STATUS_STAGES.forEach(s => {
     assert.equal(typeof s.short, "string");
     assert.ok(s.short.length > 0 && s.short.length <= 12, s.short);
@@ -102,7 +102,7 @@ test("every stage renders its own class and symbol", () => {
   STATUS_STAGES.forEach(s => {
     const html = statusPillHtml(s.name, false);
     assert.ok(html.includes('class="status-pill ' + s.cls + '"'), html);
-    assert.equal(visibleText(html), s.symbol + " " + s.name);
+    assert.equal(visibleText(html), s.symbol + " " + (s.label || s.name));
   });
 });
 
@@ -160,7 +160,7 @@ test("rows always build the responsive pill (no width check at build time)", () 
 test("status key carries full and short term per stage", () => {
   const html = statusKeyHtml();
   STATUS_STAGES.forEach(s => {
-    assert.ok(html.includes('<span class="status-key-full">' + s.name + '</span>'), s.name);
+    assert.ok(html.includes('<span class="status-key-full">' + (s.label || s.name) + '</span>'), s.name);
     assert.ok(html.includes('<span class="status-key-short">' + s.short + '</span>'), s.short);
   });
   assert.ok(html.endsWith('Each entry shows the first that applies, in this order.</span>'));

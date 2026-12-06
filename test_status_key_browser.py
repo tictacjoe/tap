@@ -51,7 +51,7 @@ def _open(browser, site_url, width=1280):
 
 
 STAGES = ["Reversed or withdrawn", "Court ruled", "In court",
-          "Finding issued", "Under investigation", "Unchallenged"]
+          "Finding issued", "Under investigation", "No formal challenge yet"]  # label of "Unchallenged"
 
 
 def test_records_key_lists_all_six_stages_with_definitions(browser, site_url):

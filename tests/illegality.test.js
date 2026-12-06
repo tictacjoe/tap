@@ -12,7 +12,7 @@ function extractFunction(source, name) {
 }
 
 const source = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-const combined = ["escape-html", "highlight-matches", "matches-term", "visible-tracker-keys", "tracker-colors", "harms-list", "violation-concern-value", "illegality-view"]
+const combined = ["escape-html", "highlight-matches", "matches-term", "visible-tracker-keys", "tracker-colors", "harms-list", "violation-concern-value", "status-stage", "illegality-view"]
   .map(n => extractFunction(source, n)).join("\n");
 const api = (0, eval)(`${combined}
 ({ buildIllegalityRows, actionSortDate, sortIllegalityRows, filterIllegalityRows, illegalityCounts,
@@ -176,7 +176,7 @@ test("html: row content, escaping, selected control values", () => {
   const html = api.buildIllegalityHtml(rows, counts, { screened: 1, total: 940 }, { govservices: "GSR" }, {
     label: "criminal", status: "", tracker: "govservices", law: "", sort: "who", term: "a\"b",
     laws: [["bribery", "Bribery"]], trackers: [["govservices", "GSR"]] });
-  assert.match(html, /1 (entry|entries) · 1 criminal · 0 civil\/constitutional · 1 unchallenged/);
+  assert.match(html, /1 (entry|entries) · 1 criminal · 0 civil\/constitutional · 1 with no formal challenge yet/);
   assert.match(html, /class="ill-results">/);  // no aria-live: re-renders would read the whole list (Joe, 2026-11-19)
   assert.match(html, /class="ill-entry-link"[^>]*data-tracker-key="govservices"[^>]*data-id="g1"|data-tracker-key="govservices"/);
   assert.match(html, /Bribery \(18 U\.S\.C\. 201\)/);
@@ -385,7 +385,7 @@ test("cards results: Law, Who and Status lines with +N more", () => {
   assert.match(html, /<b>Law:<\/b> <span title="Bribery; Impoundment Control Act">Possible legal violation: Bribery<\/span>/);
   assert.match(html, /<b>Who:<\/b> <span title="Agency A; Agency B">Agency A<\/span>/);
   assert.equal(html.split(" +1 more").length - 1, 2);
-  assert.ok(html.includes("<b>Status:</b> Unchallenged"));
+  assert.ok(html.includes("<b>Status:</b> No formal challenge yet"));
 });
 
 test("cards results: empty values are left out", () => {

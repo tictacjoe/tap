@@ -31,7 +31,7 @@ STAGES = [
     "In court",
     "Finding issued",
     "Under investigation",
-    "Unchallenged",
+    "No formal challenge yet",  # stored value "Unchallenged" (label, 2026-12-06)
 ]
 
 # The five curated tracker files with status_stage (tracker.json, the

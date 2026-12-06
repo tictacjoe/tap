@@ -1765,7 +1765,7 @@
      pill left-aligned inside, so every
      row's "confidence/sources" tag and headline start at the same x (2026-11-15). At
      phone width pills show a short word and the slot shrinks to fit it. */
-  .headline-row-status { flex-shrink: 0; min-width: 11.2rem; }
+  .headline-row-status { flex-shrink: 0; min-width: 12rem; } /* fits "○ No formal challenge yet" (2026-12-06) */
   @media (max-width: 600px) { .headline-row-status { min-width: 0; } }
   .headline-tier-text { display: none; margin: 0 0.8rem 0.6rem; }
   .headline-trail-panel { margin: 0.5rem 0.8rem 0.6rem; }
@@ -2093,7 +2093,7 @@
   .entry-row .status-pill { border: none; padding-left: 0; padding-right: 0; }
   /* Narrower status slot to match: the widest unboxed pill is ~128px. */
   @media (min-width: 601px) {
-    .entry-row .headline-row-status, .entry-row-header .headline-row-status { min-width: 10.2rem; }
+    .entry-row .headline-row-status, .entry-row-header .headline-row-status { min-width: 11rem; }
   }
   .entry-row-status-text { font-family: ui-monospace, monospace; font-size: 0.7rem; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 14rem; }
   .entry-row-sources-panel { margin: 0.2rem 0.8rem 0.6rem; }
@@ -3954,12 +3954,21 @@ const STATUS_STAGES = [
     def: "An inspector general, the GAO or another watchdog has published a finding." },
   { name: "Under investigation", symbol: "◔", cls: "s-inv", short: "Probe",
     def: "An inspector general, Congress, a prosecutor or a complaint is open, with no finding yet." },
-  { name: "Unchallenged", symbol: "○", cls: "s-none", short: "Stands",
-    def: "The action stands and no formal challenge has been found." },
+  // label: what readers see and hear (Joe 2026-12-06: "Unchallenged" and
+  // "Stands" read as exoneration); name stays the stored status_stage value.
+  { name: "Unchallenged", label: "No formal challenge yet", symbol: "○", cls: "s-none", short: "None yet",
+    def: "No lawsuit, watchdog finding, investigation or reversal has been found yet." },
 ];
 
 function statusStageInfo(stage) {
   return STATUS_STAGES.find(s => s.name === stage) || null;
+}
+
+/* The reader-facing name of a stage value; anything that is not a stage
+   (a Cabinet-Level status_category, "") comes back unchanged. */
+function stageLabel(stage) {
+  const s = statusStageInfo(stage);
+  return s ? (s.label || s.name) : stage;
 }
 
 /* Pill markup for one stage; "" for a missing or unknown stage, so an
@@ -3974,13 +3983,14 @@ function statusStageInfo(stage) {
 function statusPillHtml(stage, compact) {
   const s = statusStageInfo(stage);
   if (!s) return "";
+  const name = s.label || s.name;
   if (compact) {
-    return '<span class="status-pill ' + s.cls + ' compact" title="' + s.name + '">' +
-      '<span class="status-pill-full" aria-hidden="true">' + s.symbol + ' ' + s.name + '</span>' +
-      '<span class="status-pill-short" aria-hidden="true">' + (s.short || s.name) + '</span>' +
-      '<span class="sr-only">' + s.name + '</span></span>';
+    return '<span class="status-pill ' + s.cls + ' compact" title="' + name + '">' +
+      '<span class="status-pill-full" aria-hidden="true">' + s.symbol + ' ' + name + '</span>' +
+      '<span class="status-pill-short" aria-hidden="true">' + (s.short || name) + '</span>' +
+      '<span class="sr-only">' + name + '</span></span>';
   }
-  return '<span class="status-pill ' + s.cls + '">' + s.symbol + ' ' + s.name + '</span>';
+  return '<span class="status-pill ' + s.cls + '">' + s.symbol + ' ' + name + '</span>';
 }
 
 /* The staged-release gate: true only when every published entry of the
@@ -4009,7 +4019,7 @@ function statusKeyHtml() {
   return '<span class="status-key-label">Status key:</span> ' +
     STATUS_STAGES.map(s =>
       '<span class="status-key-item"><span class="status-key-name">' +
-      '<span class="status-key-full">' + s.name + '</span><span class="status-key-short">' + s.short + '</span>' +
+      '<span class="status-key-full">' + (s.label || s.name) + '</span><span class="status-key-short">' + s.short + '</span>' +
       '</span> - ' + s.def.charAt(0).toLowerCase() + s.def.slice(1, -1) + '</span>').join('') +
     '<span class="status-key-note">Each entry shows the first that applies, in this order.</span>';
 }
@@ -4020,8 +4030,8 @@ function statusKeyHtml() {
    STATUS_STAGES (the same definitions the status key uses). */
 function statusTermHtml(name, wrap) {
   const info = statusStageInfo(name);
-  const text = escapeHtml(name);
-  return '<span class="card-status-term" title="' + escapeHtml(info.name + ": " + info.def) + '">' +
+  const text = escapeHtml(stageLabel(name));
+  return '<span class="card-status-term" title="' + escapeHtml(stageLabel(name) + ": " + info.def) + '">' +
     (wrap ? wrap(true, text) : text) + '</span>';
 }
 
@@ -4109,7 +4119,7 @@ function buildOpenedTopHtml(entry, cfg, hl, summaryHtml, ill) {
     line("opened-who", "Who", openedDecisionMakersHtml(entry, hl)) +
     line("opened-harm", "Harms", harm) +
     line("opened-issue", "At issue", atIssueHtml(entry, cfg, hl, false, ill)) +
-    line("opened-status", "Status", status && escapeHtml(status)) +
+    line("opened-status", "Status", status && escapeHtml(stageLabel(status))) +
     (summaryHtml || '') +
   '</div>';
 }
@@ -4349,7 +4359,7 @@ function whoStatusButtonsHtml(counts, total, active) {
     (active === stage ? ' aria-pressed="true"' : ' aria-pressed="false"') + '>' + escapeHtml(label) + '</button>';
   return '<div class="who-status" role="group" aria-label="Filter by where it stands">' +
     btn("", "All (" + total + ")") +
-    counts.map(c => btn(c.stage, c.stage + " (" + c.count + ")")).join("") + '</div>';
+    counts.map(c => btn(c.stage, stageLabel(c.stage) + " (" + c.count + ")")).join("") + '</div>';
 }
 
 /* The one index item whose display equals `term` (trimmed, case-insensitive),
@@ -6017,7 +6027,7 @@ function oneLinerBase(entry, cfg) {
   }
   if (cfg.kind === "prosecution") {
     const tag = entry.contested ? " [CONTESTED]" : "";
-    return { line: entry.official + " \u2014 " + stageOrCategory(entry, cfg) + ": " + entry.offense_category + tag, figure: null };
+    return { line: entry.official + " \u2014 " + stageLabel(stageOrCategory(entry, cfg)) + ": " + entry.offense_category + tag, figure: null };
   }
   if (cfg.kind === "tracker") {
     return { line: (entry.date || "") + " " + truncate(entry.what_happened, 150), figure: null };
@@ -6092,7 +6102,7 @@ function visibleSearchText(entry, cfg, opts) {
   // Once a non-CLA tracker is live its status pill is visible, so the stage
   // is searchable; not live, the haystack is unchanged. (Cabinet-Level
   // swaps status_category for the stage via stageOrCategory below.)
-  if (cfg.kind !== "prosecution" && cfg.statusStageLive) parts.push(entry.status_stage);
+  if (cfg.kind !== "prosecution" && cfg.statusStageLive) parts.push(entry.status_stage, stageLabel(entry.status_stage));
   if (cfg.kind === "deregulation") {
     parts.push(
       entry.agency, entry.domain, entry.status, entry.date_of_action, entry.last_verified,
@@ -6115,7 +6125,7 @@ function visibleSearchText(entry, cfg, opts) {
       entry.offense_category,
       typeof entry.offense_category_raw === "string" && entry.offense_category_raw.startsWith("Concern, no violation listed: ")
         ? entry.offense_category_raw.slice("Concern, no violation listed: ".length) : entry.offense_category_raw,
-      stageOrCategory(entry, cfg), entry.status,
+      stageOrCategory(entry, cfg), stageLabel(stageOrCategory(entry, cfg)), entry.status,
       entry.concern_type,
       entry.date_of_action, entry.last_verified,
       entry.section_summaries?.incident_summary, entry.section_summaries?.confidence_note,
@@ -7958,12 +7968,12 @@ function buildIllegalityHtml(rows, counts, progress, abbr, controls) {
     opt("", all, cur) + options.map(o => opt(o[0], o[1], cur)).join("") + '</select>';
   let html = '<section class="ill-view' + (c.cards ? ' ill-view-cards' : '') + '"><h2 class="ill-title">Possible illegality (all trackers)</h2>' +
     '<p class="ill-progress">Reviewed so far: ' + p.screened + ' of ' + p.total + ' entries</p>' +
-    '<p class="ill-counts">' + counts.total + (counts.total === 1 ? ' entry' : ' entries') + ' · ' + counts.criminal + ' criminal · ' + counts.civil + ' civil/constitutional · ' + (counts.unchallenged || 0) + ' unchallenged</p>' +
+    '<p class="ill-counts">' + counts.total + (counts.total === 1 ? ' entry' : ' entries') + ' · ' + counts.criminal + ' criminal · ' + counts.civil + ' civil/constitutional · ' + (counts.unchallenged || 0) + ' with no formal challenge yet</p>' +
     '<p class="ill-note">An entry that cites both kinds of law counts in each split but once in the total. Each law is marked found, likely, alleged or possible.</p>' +
     '<div class="ill-controls">' +
     '<input type="search" id="ill-search" placeholder="Search these entries" aria-label="Search these entries" value="' + escapeHtml(c.term || "") + '">' +
     select("ill-label", "Label", "All labels", [["criminal", ILLEGALITY_LABEL_TEXT.criminal], ["civil", ILLEGALITY_LABEL_TEXT.civil]], c.label) +
-    select("ill-status", "Where it stands", "Where it stands: all", ILLEGALITY_STATUS_ORDER.map(s => [s, s]), c.status) +
+    select("ill-status", "Where it stands", "Where it stands: all", ILLEGALITY_STATUS_ORDER.map(s => [s, stageLabel(s)]), c.status) +
     select("ill-tracker", "Tracker", "All trackers", c.trackers || [], c.tracker) +
     select("ill-law", "Law", "All laws", c.laws || [], c.law) +
     // Phone: every sort in one dropdown (the column header is hidden there).
@@ -8036,7 +8046,7 @@ function buildIllegalityResultsHtml(rows, counts, abbr, sort, open, cards = fals
       '" class="ill-entry-link card-what" data-tracker-key="' + escapeHtml(r.key) + '" data-id="' + escapeHtml(r.id) + '">' + escapeHtml(r.what) + '</a>' +
       line("Law", c.law && '<span title="' + escapeHtml(c.lawTitle) + '">' + escapeHtml(c.lawLabel + ': ' + c.law) + '</span>' + moreText(c.lawMore)) +
       line("Who", c.who && '<span title="' + escapeHtml(c.whoTitle) + '">' + escapeHtml(c.who) + '</span>' + moreText(c.whoMore)) +
-      line("Status", r.status && escapeHtml(r.status)) +
+      line("Status", r.status && escapeHtml(stageLabel(r.status))) +
       '<button type="button" class="ill-toggle ill-toggle-card" aria-expanded="' + isOpen(r.id) + '" aria-controls="' + did + '" aria-label="Show laws for: ' + escapeHtml(r.what) + '">' +
       (isOpen(r.id) ? '\u25BE Hide laws' : '\u25B8 Show laws') + '</button>' +
       '<div class="ill-details" id="' + did + '"' + (isOpen(r.id) ? '' : ' hidden') + '>' + laws + '</div></li>';
@@ -8055,7 +8065,7 @@ function buildIllegalityResultsHtml(rows, counts, abbr, sort, open, cards = fals
     return '<li class="ill-row" data-tracker-key="' + escapeHtml(r.key) + '"><div class="ill-line">' +
       '<button type="button" class="ill-toggle" aria-expanded="' + isOpen(r.id) + '" aria-controls="' + did + '" aria-label="Show laws for: ' + escapeHtml(r.what) + '">' + (isOpen(r.id) ? '▾' : '▸') + '</button>' +
       '<span class="ill-c-label">' + c.labels.map(l => tag(l, true)).join(" ") + '</span>' +
-      '<span class="ill-c-status ill-status">' + sr("Status") + escapeHtml(r.status || "") + '</span>' +
+      '<span class="ill-c-status ill-status">' + sr("Status") + escapeHtml(stageLabel(r.status || "")) + '</span>' +
       '<a href="#' + encodeURIComponent(r.key) + '/' + encodeURIComponent(r.id) +
       '" class="ill-entry-link ill-what" data-tracker-key="' + escapeHtml(r.key) + '" data-id="' + escapeHtml(r.id) + '" title="' + escapeHtml(r.what) + '">' + escapeHtml(r.what) + '</a>' +
       '<span class="ill-c-law" title="' + escapeHtml(c.lawTitle) + '">' + sr("Law") + (c.law ? escapeHtml(c.lawLabel + ': ' + c.law) : '') + more(c.lawMore) + '</span>' +
@@ -8238,7 +8248,7 @@ function buildListenScript(entry, cfg, ill) {
     // they are TAP's allegation-vs-finding words, so they must be heard.
     if (isCla) {
       if (vText) intro += " Violation or concern type: " + listenSentence(vText);
-      if (stageOrCategory(entry, cfg)) intro += " Status stage: " + listenSentence(say(stageOrCategory(entry, cfg)));
+      if (stageOrCategory(entry, cfg)) intro += " Status stage: " + listenSentence(say(stageLabel(stageOrCategory(entry, cfg))));
     }
   } else if (entry[cfg.titleField]) {
     intro += " " + listenSentence(say(entry[cfg.titleField]));
@@ -8246,7 +8256,7 @@ function buildListenScript(entry, cfg, ill) {
   // Every other tracker shows the stage as a pill once it is live, so say
   // it too; before go-live nothing is spoken (as before).
   if (!isCla && cfg.statusStageLive && entry.status_stage) {
-    intro += " Status stage: " + listenSentence(say(entry.status_stage));
+    intro += " Status stage: " + listenSentence(say(stageLabel(entry.status_stage)));
   }
   const sections = [{ label: "At a glance", text: intro }];
 
@@ -8267,7 +8277,7 @@ function buildListenScript(entry, cfg, ill) {
       .concat(entry.narrative_combined ? timelineSpeech(entry, "status") : [])));
     if (!glance) {
       sections.push(section("Violation or concern type", listenSentence(vText)));
-      sections.push(section("Status stage", listenSentence(say(stageOrCategory(entry, cfg)))));
+      sections.push(section("Status stage", listenSentence(say(stageLabel(stageOrCategory(entry, cfg))))));
     }
     if (!entry.narrative_combined) sections.push(section("Status", timelineSpeech(entry, "status")));
     sections.push(section("Broader Pattern", say(entry.cause)));
@@ -9563,7 +9573,7 @@ function pluralize(word) {
    order, all always listed (not only the ones present). */
 function statusStageOptionsHtml(allLabel) {
   return '<option value="">' + allLabel + '</option>' +
-    STATUS_STAGES.map(s => '<option value="' + s.name + '">' + s.name + '</option>').join("");
+    STATUS_STAGES.map(s => '<option value="' + s.name + '">' + (s.label || s.name) + '</option>').join("");
 }
 
 /* #status-filter: shown on a curated tracker once all its entries carry
@@ -9847,7 +9857,7 @@ function renderGroupedEntries(entries, cfg, container, keyFn, sortGroups, cardOp
     div.innerHTML =
       '<div class="official-group-head">' +
         '<span class="official-group-caret">▶</span>' +
-        '<span class="official-group-name">' + escapeHtml(name) + '</span>' +
+        '<span class="official-group-name">' + escapeHtml(stageLabel(name)) + '</span>' +
         '<span class="official-group-count">' + groupEntries.length + (groupEntries.length === 1 ? ' entry' : ' entries') + (groupEntries.length ? '' : ' here') + '</span>' +
         alsoHtml +
       '</div>' +
