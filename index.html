@@ -637,10 +637,10 @@
   html.cards-mode #start-over-btn { display: none; }
   html.cards-mode #home-link { color: inherit; text-decoration: none; }
   /* Records in cards mode: the tracker menu replaces the feed tabs and the
-     tracker dropdown, and the front status buttons replace the status one. */
+     tracker dropdown. The status dropdown stays in the controls row, as on
+     the tracker tabs (Joe, 2026-12-06: no front status pills). */
   html.cards-mode .records-feed-tabs,
-  html.cards-mode #headlines-tracker-filter,
-  html.cards-mode #headlines-status-filter { display: none !important; }
+  html.cards-mode #headlines-tracker-filter { display: none !important; }
   .tracker-menu {
     position: relative;
     max-width: 700px; /* = .global-search-box */
@@ -2361,32 +2361,13 @@
   p.who-go { margin: 0 0 0.9rem; font-weight: 600; }
 
   /* Front page lookup blocks on Records (?cards=1): "Who's responsible"
-     and "Browse by status" above the feed tabs. On a phone they stack in
-     DOM order; above 900px #front-who is a sticky left rail beside the
+     above the feed tabs. On a phone it stacks in DOM order; above 900px #front-who is a sticky left rail beside the
      rest of Records. The rows end in a 1fr track so the rail (which spans
      them all) never stretches the auto rows the Records parts sit in. */
-  .front-who, .front-status { margin: 0 0 1rem; }
+  .front-who { margin: 0 0 1rem; }
   .front-title { font-size: 1.15rem; line-height: 1.25; margin: 0 0 0.3rem; color: var(--ink); }
   .front-who .who-sides { margin: 0.4rem 0 0.6rem; }
   a.who-see-all { display: inline-block; margin-top: 0.6rem; padding: 0.3rem 0; font-weight: 600; }
-  .front-status-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .front-status-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    font: inherit;
-    font-size: 0.85rem;
-    min-height: 36px;
-    padding: 0.35rem 0.8rem;
-    border: 1px solid var(--rule-strong);
-    border-radius: 999px;
-    background: var(--paper);
-    color: var(--ink);
-    cursor: pointer;
-  }
-  .front-status-count { color: var(--ink-soft); }
-  .front-status-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  .front-status-btn[aria-pressed="true"] .front-status-count { color: inherit; }
   /* Larger only where it fits: on a phone the box is already full width and
      a bigger monospace font cuts the placeholder off sooner. */
   @media (min-width: 601px) {
@@ -2707,7 +2688,6 @@
   <!-- Front page lookup blocks (cards redesign phase 4, ?cards=1 only):
        filled by renderFrontLookup(); hidden without the flag. -->
   <section id="front-who" class="front-who" hidden></section>
-  <section id="front-status" class="front-status" hidden></section>
   <div class="records-feed-tabs" role="tablist" aria-label="Records feed">
     <button type="button" role="tab" id="feed-tab-curated" aria-selected="true">TAP entries</button>
     <button type="button" role="tab" id="feed-tab-reporting" aria-selected="false">Uncurated reporting</button>
@@ -4758,7 +4738,7 @@ function headlinesStatusFilterOn() {
 /* The one function that switches the Records feed tab ("curated" or
    "reporting"). Resets the tracker filter, sort and paging, then redraws. */
 // opts.render false: reset state and controls but leave the view render to
-// the caller (setFrontStatus changes the filter next, then renders once).
+// the caller.
 function setHeadlinesFeed(feed, opts) {
   headlinesFeed = feed === "reporting" ? "reporting" : "curated";
   headlinesTrackerFilter = "";
@@ -4813,18 +4793,9 @@ function renderHeadlinesView(appendOnly) {
   updateStatusKey("status-key-records",
     headlinesFeed === "curated" && curatedKeys.some(k => TRACKERS[k] && TRACKERS[k].statusStageLive));
 
-  // Front page lookup blocks: the curated since-2025 base with the tracker
-  // filter applied (on the curated feed; the Reporting feed has none of
-  // its own here), taken before the status filter, so each status count
-  // equals what tapping it lists.
-  if (CARDS_ON && !appendOnly) {
-    let front = items.filter(i => curatedKeys.includes(i.tracker));
-    if (headlinesFeed === "curated" && headlinesTrackerFilter) {
-      front = front.filter(i => i.tracker === headlinesTrackerFilter);
-      if (headlinesSubFilter) front = front.filter(i => (i.category || "Uncategorized") === headlinesSubFilter);
-    }
-    renderFrontLookup(front);
-  }
+  // Front page lookup block ("Who's responsible"; counts all curated
+  // entries itself, so it takes no items).
+  if (CARDS_ON && !appendOnly) renderFrontLookup();
 
   // Reporting not here yet: say so instead of showing an empty "0 records" feed.
   if (headlinesFeed === "reporting" && !reportingLoaded) {
@@ -4972,12 +4943,10 @@ function renderHeadlinesCards(items, appendOnly, container, countEl) {
    whoState.side with the Who view), the top 8 names and "See all". Counted
    like the Who view (every curated entry, no since-2025 cut), so a
    button's count equals its page's "All" count; the tracker filter does
-   not narrow it. #front-status: "Browse by status", one button per stage
-   present in `items` (the Records base: curated, since Jan 2025, tracker
-   filter applied, before the status filter). Rebuilt on each full render. */
-function renderFrontLookup(items) {
+   not narrow it. Rebuilt on each full render. (The "Browse by status"
+   pills were removed 2026-12-06; status is the controls-row dropdown.) */
+function renderFrontLookup() {
   renderFrontWho();
-  renderFrontStatus(items);
 }
 
 /* The front block's own sort (separate from the full index, which starts
@@ -5018,45 +4987,6 @@ function renderFrontWho() {
   }));
   wireWhoLinks(el);
   el.hidden = false;
-}
-
-function renderFrontStatus(items) {
-  const el = document.getElementById("front-status");
-  // Hidden on Uncurated reporting (Joe, 2026-12-04): statuses are curated only.
-  if (!headlinesStatusFilterOn() || headlinesFeed === "reporting") {
-    el.hidden = true;
-    el.innerHTML = "";
-    return;
-  }
-  const counts = STATUS_STAGES.map(s => ({
-    stage: s.name,
-    count: items.filter(i => i.statusStage === s.name).length,
-  })).filter(c => c.count > 0);
-  const active = headlinesFeed === "curated" ? headlinesStatusFilter : "";
-  el.innerHTML = '<h2 class="front-title">Browse by status</h2>' +
-    '<div class="front-status-list" role="group" aria-label="Browse by status">' +
-    counts.map(c => '<button type="button" class="front-status-btn" data-stage="' + escapeHtml(c.stage) +
-      '" aria-pressed="' + (active === c.stage) + '"><span class="front-status-name">' + escapeHtml(c.stage) +
-      '</span><span class="front-status-count">' + c.count + '</span></button>').join("") + '</div>';
-  el.querySelectorAll("button.front-status-btn").forEach(btn =>
-    btn.addEventListener("click", () => setFrontStatus(btn.dataset.stage)));
-  el.hidden = false;
-}
-
-/* A status button: set the Records status filter (a second tap on the
-   active one clears it), switching to the curated feed first when on
-   Uncurated reporting. */
-function setFrontStatus(stage) {
-  if (headlinesFeed !== "curated") {
-    setHeadlinesFeed("curated", { render: false }); // rendered once, below
-    if (CARDS_ON) renderTrackerMenu(); // the menu button was reading Uncurated reporting
-  }
-  headlinesStatusFilter = headlinesStatusFilter === stage ? "" : stage;
-  document.getElementById("headlines-status-filter").value = headlinesStatusFilter;
-  headlinesRenderLimit = RENDER_STEP;
-  renderHeadlinesView();
-  const again = document.querySelector('#front-status .front-status-btn[data-stage="' + CSS.escape(stage) + '"]');
-  if (again) again.focus();
 }
 
 /* Records/Headlines has no URL or history footprint of its own -- every
