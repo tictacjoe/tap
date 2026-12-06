@@ -240,9 +240,9 @@ test("controls: full sort and More sorts dropdowns", () => {
   assert.match(html, /id="ill-sort"/);
   assert.match(html, /id="ill-sort-more"/);
   assert.match(html, /More sorts/);
-  assert.match(html, /id="ill-sort-more">[^]*<option value="harm" selected>/);
+  assert.match(html, /id="ill-sort-more"[^>]*>[^]*<option value="harm" selected>/);
   html = api.buildIllegalityHtml(rows, counts, { screened: 1, total: 9 }, {}, { sort: "who", dir: "desc" });
-  assert.match(html, /id="ill-sort-more"><option value="" selected>Column order/);
+  assert.match(html, /id="ill-sort-more"[^>]*><option value="" selected>Column order/);
   assert.match(html, /data-sort="who" aria-pressed="true"[^>]*>Who ▼</);
 });
 
@@ -468,7 +468,7 @@ test("legal status: Law filter still matches plain law keys; Status options unch
   const rows = rowsFor(STATUS_ENTRIES);
   assert.equal(api.filterIllegalityRows(rows, { law: "apa" }).length, 1);
   const html = api.buildIllegalityHtml(rows, api.illegalityCounts(rows), { screened: 1, total: 2 }, {}, {});
-  const sel = html.match(/<select id="ill-status">.*?<\/select>/)[0];
+  const sel = html.match(/<select id="ill-status"[^>]*>.*?<\/select>/)[0];
   assert.equal(sel.match(/<option /g).length, 1 + 6); // All statuses + the six stages
   assert.ok(!/likely|alleged|Violation found/.test(sel));
 });
@@ -477,4 +477,16 @@ test("legal status: note text", () => {
   const html = api.buildIllegalityHtml([], api.illegalityCounts([]), { screened: 0, total: 0 }, {}, {});
   assert.ok(html.includes('<p class="ill-note">An entry that cites both kinds of law counts in each split but once in the total. Each law is marked found, likely, alleged or possible.</p>'));
   assert.ok(html.includes("Possible illegality (all trackers)"));
+});
+
+test("controls: tracker-style row -- search first, bare dropdowns named by aria-label", () => {
+  const rows = rowsFor({ g1: [V("bribery")] });
+  const html = api.buildIllegalityHtml(rows, api.illegalityCounts(rows), { screened: 1, total: 9 }, {}, {});
+  const row = html.match(/<div class="ill-controls">(.*?)<\/div>/)[0];
+  assert.match(row, /^<div class="ill-controls"><input type="search" id="ill-search"/);
+  for (const [id, name] of [["ill-label", "label"], ["ill-status", "status"], ["ill-tracker", "tracker"], ["ill-law", "law"]]) {
+    assert.match(row, new RegExp('<select id="' + id + '" aria-label="Filter by ' + name + '">'));
+  }
+  assert.match(row, /<select id="ill-sort-more" aria-label="More sorts">/);
+  assert.ok(!/<label/.test(row), "no visible captions");
 });

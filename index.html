@@ -1077,17 +1077,18 @@
   .ill-progress, .ill-counts { margin: 0 0 0.3rem; color: var(--ink-soft); }
   .ill-counts { font-weight: 600; color: var(--ink); }
   .ill-note { margin: 0 0 1rem; font-size: 0.85rem; color: var(--ink-faint); }
-  .ill-controls { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; margin: 0 0 1.25rem; align-items: center; }
+  .ill-controls { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0 0 1.25rem; align-items: center; }
   .ill-control {
     font-family: ui-monospace, monospace; font-size: 0.75rem; color: var(--ink-soft);
     display: inline-flex; align-items: center; gap: 0.35rem; max-width: 100%;
   }
   .ill-controls select, .ill-controls input[type="search"] {
-    font-family: ui-monospace, monospace; font-size: 0.8rem; padding: 0.45rem 0.55rem;
+    font-family: ui-monospace, monospace; font-size: 0.8rem; padding: 0.55rem 0.6rem;
     border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink);
     border-radius: 3px; max-width: 100%; min-width: 0;
   }
-  .ill-controls input[type="search"] { font-family: Georgia, serif; font-size: 0.95rem; flex: 1 1 14rem; }
+  .ill-controls input[type="search"] { font-family: Georgia, serif; font-size: 0.95rem; padding: 0.55rem 0.8rem; flex: 1 1 200px; min-width: 200px; }
+  .ill-controls #ill-law { width: 14rem; }
   .ill-rows { list-style: none; margin: 0; padding: 0; }
   /* One-line rows (2026-11-19 one-liners spec): header and line share one
      grid -- toggle, Label, Status, Entry, Law, Who -- and every text cell
@@ -1127,7 +1128,7 @@
   .ill-who, .ill-why { color: var(--ink-soft); font-size: 0.85rem; margin-left: 0.2rem; }
   .ill-sort-full { display: none; }
   .ill-reverse {
-    font-family: ui-monospace, monospace; font-size: 0.75rem; padding: 0.45rem 0.55rem; cursor: pointer;
+    font-family: ui-monospace, monospace; font-size: 0.75rem; padding: 0.55rem 0.6rem; cursor: pointer;
     border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink-soft); border-radius: 3px;
   }
   .ill-reverse[aria-pressed="true"] { color: var(--ink); border-color: var(--brass); }
@@ -8021,24 +8022,26 @@ function buildIllegalityHtml(rows, counts, progress, abbr, controls) {
   const c = controls || {};
   const p = progress || { screened: 0, total: 0 };
   const opt = (value, text, cur) => '<option value="' + escapeHtml(value) + '"' + (String(cur || "") === String(value) ? " selected" : "") + '>' + escapeHtml(text) + '</option>';
-  const select = (id, label, all, options, cur) => '<label class="ill-control">' + escapeHtml(label) +
-    ' <select id="' + id + '">' + opt("", all, cur) + options.map(o => opt(o[0], o[1], cur)).join("") + '</select></label>';
+  // Bare dropdowns like the tracker tabs' row: the first option ("All
+  // laws") names the filter on screen; aria-label names it for readers.
+  const select = (id, label, all, options, cur) => '<select id="' + id + '" aria-label="Filter by ' + escapeHtml(label.toLowerCase()) + '">' +
+    opt("", all, cur) + options.map(o => opt(o[0], o[1], cur)).join("") + '</select>';
   let html = '<section class="ill-view' + (c.cards ? ' ill-view-cards' : '') + '"><h2 class="ill-title">Possible illegality (all trackers)</h2>' +
     '<p class="ill-progress">Reviewed so far: ' + p.screened + ' of ' + p.total + ' entries</p>' +
     '<p class="ill-counts">' + counts.total + (counts.total === 1 ? ' entry' : ' entries') + ' · ' + counts.criminal + ' criminal · ' + counts.civil + ' civil/constitutional · ' + (counts.unchallenged || 0) + ' unchallenged</p>' +
     '<p class="ill-note">An entry that cites both kinds of law counts in each split but once in the total. Each law is marked found, likely, alleged or possible.</p>' +
     '<div class="ill-controls">' +
+    '<input type="search" id="ill-search" placeholder="Search these entries" aria-label="Search these entries" value="' + escapeHtml(c.term || "") + '">' +
     select("ill-label", "Label", "All labels", [["criminal", ILLEGALITY_LABEL_TEXT.criminal], ["civil", ILLEGALITY_LABEL_TEXT.civil]], c.label) +
     select("ill-status", "Status", "All statuses", ILLEGALITY_STATUS_ORDER.map(s => [s, s]), c.status) +
     select("ill-tracker", "Tracker", "All trackers", c.trackers || [], c.tracker) +
     select("ill-law", "Law", "All laws", c.laws || [], c.law) +
     // Phone: every sort in one dropdown (the column header is hidden there).
     // Desktop: the header buttons sort by column; the rest are "More sorts".
-    '<span class="ill-control ill-sort-full"><label class="ill-control">Sort <select id="ill-sort">' + ILLEGALITY_SORTS.map(s => opt(s[0], s[1], c.sort || "status")).join("") + '</select></label>' +
+    '<span class="ill-control ill-sort-full"><select id="ill-sort" aria-label="Sort">' + ILLEGALITY_SORTS.map(s => opt(s[0], s[1], c.sort || "status")).join("") + '</select>' +
     '<button type="button" id="ill-reverse" class="ill-reverse" aria-pressed="' + (c.dir === "desc") + '">\u21C5 Reverse</button></span>' +
-    '<label class="ill-control ill-sort-more">More sorts <select id="ill-sort-more">' + opt("", "Column order", ILLEGALITY_MORE_SORTS.some(s => s[0] === c.sort) ? c.sort : "") +
-    ILLEGALITY_MORE_SORTS.map(s => opt(s[0], s[1], c.sort)).join("") + '</select></label>' +
-    '<input type="search" id="ill-search" placeholder="Search these entries" aria-label="Search these entries" value="' + escapeHtml(c.term || "") + '">' +
+    '<span class="ill-control ill-sort-more"><select id="ill-sort-more" aria-label="More sorts">' + opt("", "Column order", ILLEGALITY_MORE_SORTS.some(s => s[0] === c.sort) ? c.sort : "") +
+    ILLEGALITY_MORE_SORTS.map(s => opt(s[0], s[1], c.sort)).join("") + '</select></span>' +
     '</div>';
   // The results part sits in its own container so the page can replace just
   // it on a filter/sort/search change and leave the controls (and focus) be.
