@@ -89,3 +89,25 @@ def test_deep_link_opens_cards_entry(browser, site_url):
     assert _has_class(page, "cards-mode")
     assert errors == []
     page.context.close()
+
+
+_LEFT = "sel => { const el = [...document.querySelectorAll(sel)].find(e => e.offsetParent); return el ? el.getBoundingClientRect().left : null; }"
+
+
+def test_status_key_toggle_in_column(browser, site_url):
+    # 1440px desktop: the 'What does "where it stands" mean?' link lines up
+    # with the controls it explains, on a tracker tab and on Records (Review Focus 4).
+    page, errors = _open(browser, site_url, "")
+    page.evaluate("switchToTracker('dai')")
+    page.wait_for_timeout(800)
+    toggle, controls = page.evaluate(_LEFT, ".status-key-toggle"), page.evaluate(_LEFT, "#tab-controls")
+    assert toggle is not None and controls is not None
+    assert abs(toggle - controls) <= 2, (toggle, controls)
+
+    page.evaluate("showAllTrackers()")
+    page.wait_for_timeout(800)
+    toggle, status = page.evaluate(_LEFT, ".status-key-toggle"), page.evaluate(_LEFT, "#headlines-status-filter")
+    assert toggle is not None and status is not None
+    assert abs(toggle - status) <= 2, (toggle, status)
+    assert errors == []
+    page.context.close()

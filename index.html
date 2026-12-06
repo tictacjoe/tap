@@ -2297,6 +2297,7 @@
     html.cards-mode #entries .search-group,
     html.cards-mode #tab-controls,
     html.cards-mode #status-key-tab,
+    html.cards-mode main > .status-key-toggle,
     html.cards-mode #count,
     html.cards-mode #entries .harms-list,
     html.cards-mode #entries .ill-view,
@@ -2306,6 +2307,10 @@
       margin-left: auto;
       margin-right: auto;
     }
+    /* A block button shrinks to its text, so auto margins would center the
+       status-key link (tracker tab, Records, Who page): give it the
+       column's width, text at the left. */
+    html.cards-mode .status-key-toggle { width: 100%; text-align: left; }
   }
 
   /* Who view (cards redesign phase 4): #who is the full Who's responsible
