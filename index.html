@@ -7779,9 +7779,9 @@ function buildHarmsListHtml(trackers, abbr, names, cards = false, ill = null, ki
       '<a href="#' + encodeURIComponent(r.key) + '/' + encodeURIComponent(r.id) +
       '" class="harm-entry-link card-what" data-tracker-key="' + escapeHtml(r.key) + '" data-id="' + escapeHtml(r.id) + '">' + escapeHtml(r.what) + '</a>' +
       cardLine("card-resp", "Who", resp && escapeHtml(resp)) +
-      // With a kind picked, the Harms value is marked like the tracker
-      // cards' active-sort value (mark.card-hl; Joe 2026-12-06).
-      cardLine("card-harm", "Harms", activeKind ? '<mark class="card-hl">' + escapeHtml(r.who) + '</mark>' : escapeHtml(r.who)) +
+      // The Harms value is always marked, like the tracker cards' active-sort
+      // value (mark.card-hl): this view is about harms (Joe 2026-12-06).
+      cardLine("card-harm", "Harms", '<mark class="card-hl">' + escapeHtml(r.who) + '</mark>') +
       cardLine("card-issue", "At issue", atIssueHtml(r.entry, r.cfg, escapeHtml, true, ill)) +
       cardLine("card-status", "Status", status && statusTermHtml(status) + entryStageQualifierHtml(r.entry, r.cfg, ill)) +
       '</div>';

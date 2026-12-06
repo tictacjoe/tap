@@ -207,6 +207,8 @@ def test_kind_filter_resets_on_fresh_open(browser, site_url):
 
 def test_kind_filter_in_cards(browser, site_url):
     page, errors = _harms(browser, site_url, query="?cards=1")
+    # All kinds (the default) highlights every card's Harms line too.
+    assert page.locator(".harm-card .card-harm mark.card-hl").count() == page.locator(".harm-card").count() > 0
     k = _first_kind(page)
     page.select_option("#harms-kind", k)
     page.wait_for_timeout(300)

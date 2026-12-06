@@ -279,7 +279,7 @@ test("harmsHashReplacement does nothing until the data has loaded", () => {
 test("cards mode renders one card per harm", () => {
   const html = api.buildHarmsListHtml(trackersWith([entry("a", {}), entry("b", {})]), ABBR, null, true);
   assert.equal(html.split('class="entry curated-card view-card harm-card').length - 1, 2);
-  assert(html.includes("<b>Harms:</b> Example detainees"));
+  assert(html.includes('<b>Harms:</b> <mark class="card-hl">Example detainees</mark>'));
   assert(html.includes('class="harm-entry-link card-what"'));
   assert(!html.includes("harms-lines"));
   assert(!html.includes("harm-row-text"));
@@ -338,7 +338,7 @@ test("cards mode leaves out empty Who, At issue and Status lines", () => {
   assert(!html.includes("card-resp"));
   assert(!html.includes("card-issue"));
   assert(!html.includes("card-status"));
-  assert(html.includes("<b>Harms:</b> Example detainees"));
+  assert(html.includes('<b>Harms:</b> <mark class="card-hl">Example detainees</mark>'));
 });
 
 // Kind filter (2026-12-06, spec tap-data docs/superpowers/specs/2026-12-06-harms-kind-filter-design.md).
@@ -400,13 +400,12 @@ test("kind filter: cards mode filters too", () => {
   ["r-one", "r-two", "p-one"].forEach(id => assert(!html.includes('data-id="' + id + '"'), id));
 });
 
-test("kind filter: cards mark the Harms line value when a kind is picked", () => {
-  const on = api.buildHarmsListHtml(kindData(), ABBR, null, true, null, "money");
-  assert(on.includes('<b>Harms:</b> <mark class="card-hl">Example detainees</mark>'));
-  const off = api.buildHarmsListHtml(kindData(), ABBR, null, true, null, "");
-  assert(!off.includes("card-hl"));
-  const bogus = api.buildHarmsListHtml(kindData(), ABBR, null, true, null, "bogus");
-  assert(!bogus.includes("card-hl"));
+test("cards always mark the Harms line value, all kinds or one (Joe 2026-12-06)", () => {
+  const marked = '<b>Harms:</b> <mark class="card-hl">Example detainees</mark>';
+  const count = h => h.split(marked).length - 1;
+  assert.equal(count(api.buildHarmsListHtml(kindData(), ABBR, null, true, null, "money")), 1);
+  assert.equal(count(api.buildHarmsListHtml(kindData(), ABBR, null, true, null, "")), 4);
+  assert.equal(count(api.buildHarmsListHtml(kindData(), ABBR, null, true, null, "bogus")), 4);
   const rows = api.buildHarmsListHtml(kindData(), ABBR, null, false, null, "money");
   assert(!rows.includes("card-hl"));
 });
