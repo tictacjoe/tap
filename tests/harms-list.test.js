@@ -340,3 +340,62 @@ test("cards mode leaves out empty Who, At issue and Status lines", () => {
   assert(!html.includes("card-status"));
   assert(html.includes("<b>Harms:</b> Example detainees"));
 });
+
+// Kind filter (2026-12-06, spec tap-data docs/superpowers/specs/2026-12-06-harms-kind-filter-design.md).
+const kindData = () => trackersWith([
+  entry("r-one", { kind: "rights" }),
+  entry("r-two", { kind: "rights" }),
+  entry("m-one", { kind: "money" }),
+  entry("p-one", { kind: "physical" }),
+]);
+
+test("kind filter: options list kinds present with full counts", () => {
+  const html = api.buildHarmsListHtml(kindData(), ABBR, null);
+  assert(html.includes('<select id="harms-kind" aria-label="Filter by kind">'));
+  assert(html.includes('<option value="" selected>All kinds (4)</option>'));
+  assert(html.includes('<option value="physical">Physical / life (1)</option>'));
+  assert(html.includes('<option value="rights">Rights &amp; liberty (2)</option>'));
+  assert(html.includes('<option value="money">Money (1)</option>'));
+  assert(!html.includes('value="environment"'));
+  const p = html.indexOf('value="physical"'), r = html.indexOf('value="rights"'), m = html.indexOf('value="money"');
+  assert(p < r && r < m);
+  // The dropdown sits right after the certainty key.
+  assert(html.indexOf('</dl><div class="ill-controls harms-controls">') !== -1);
+});
+
+test("kind filter: shows only that kind, recounts, drops empty tiers", () => {
+  const html = api.buildHarmsListHtml(kindData(), ABBR, null, false, null, "money");
+  assert(html.includes('data-tier="3"'));
+  assert(!html.includes('data-tier="1"'));
+  assert(!html.includes('data-tier="other"'));
+  assert(/<p class="harms-total">1 harm[^s]/.test(html));
+  assert(html.includes('<option value="money" selected>'));
+  assert(html.includes('<option value="">All kinds (4)</option>'));
+  assert(html.includes('data-id="m-one"'));
+  assert(!html.includes('data-id="r-one"'));
+  assert(!html.includes('data-id="r-two"'));
+  assert(html.includes("Rights &amp; liberty (2)"));
+});
+
+test("kind filter: tier override kept", () => {
+  const html = api.buildHarmsListHtml(trackersWith([
+    entry("p-over", { kind: "physical", tier: 2 }),
+    entry("m-one", { kind: "money" }),
+  ]), ABBR, null, false, null, "physical");
+  assert(html.includes('data-tier="2"'));
+  assert(!html.includes('data-tier="1"'));
+  assert(!html.includes('data-tier="3"'));
+});
+
+test("kind filter: unknown kind shows all", () => {
+  const html = api.buildHarmsListHtml(kindData(), ABBR, null, false, null, "bogus");
+  ["r-one", "r-two", "m-one", "p-one"].forEach(id => assert(html.includes('data-id="' + id + '"'), id));
+  assert(html.includes('<option value="" selected>All kinds (4)</option>'));
+  assert(!html.includes('value="bogus"'));
+});
+
+test("kind filter: cards mode filters too", () => {
+  const html = api.buildHarmsListHtml(kindData(), ABBR, null, true, null, "money");
+  assert(html.includes('data-id="m-one"'));
+  ["r-one", "r-two", "p-one"].forEach(id => assert(!html.includes('data-id="' + id + '"'), id));
+});

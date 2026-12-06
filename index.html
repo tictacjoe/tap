@@ -1019,6 +1019,7 @@
   }
   .harms-key dt { font-weight: 600; }
   .harms-key dd { margin: 0; }
+  .harms-controls { margin: 0 0 1rem; }
   .harms-tier { margin: 0 0 1.5rem; }
   .harms-tier-label {
     font-family: ui-monospace, monospace;
@@ -7660,7 +7661,10 @@ function glanceDetailTitleHtml(entry, cfg, hl) {
    One line per curated entry whose Glance block shows on its own card
    (glanceActive). Reporting and Community Topics have no Glance block and
    are skipped, as are hidden trackers. Pure (no DOM), so
-   tests/harms-list.test.js can run it; renderDispatch() does the wiring. */
+   tests/harms-list.test.js can run it; renderDispatch() does the wiring.
+   Kind filter (2026-12-06, spec 2026-12-06-harms-kind-filter-design.md): a
+   "Filter by kind" dropdown under the key narrows the list to one kind;
+   option counts stay unfiltered, tiers and the total count shown rows. */
 const HARMS_EXCLUDED_KEYS = ["tracker", "communitytopics"];
 const HARM_TIER_LABELS = {
   1: "1. Life and health",
@@ -7701,8 +7705,21 @@ function collectHarms(trackers) {
    name (the tag's text on wider screens). Both passed in so this stays pure.
    ill: the Possible Illegality data for the cards' At issue line (callers
    pass ILLEGALITY_DATA; missing = no flagged laws). */
-function buildHarmsListHtml(trackers, abbr, names, cards = false, ill = null) {
-  const rows = collectHarms(trackers);
+function buildHarmsListHtml(trackers, abbr, names, cards = false, ill = null, kind = "") {
+  const allRows = collectHarms(trackers);
+  // Dropdown options: every kind present, in GLANCE_HARM_LABELS order, with
+  // its unfiltered count. A kind that isn't listed (stale state, bad input)
+  // falls back to all kinds rather than an empty page.
+  const kindCounts = Object.keys(GLANCE_HARM_LABELS)
+    .map(k => [k, allRows.filter(r => r.kind === k).length])
+    .filter(([, n]) => n > 0);
+  const activeKind = kindCounts.some(([k]) => k === kind) ? kind : "";
+  const rows = activeKind ? allRows.filter(r => r.kind === activeKind) : allRows;
+  const kindSelectHtml = '<div class="ill-controls harms-controls"><select id="harms-kind" aria-label="Filter by kind">' +
+    '<option value=""' + (activeKind ? '' : ' selected') + '>All kinds (' + allRows.length + ')</option>' +
+    kindCounts.map(([k, n]) => '<option value="' + k + '"' + (k === activeKind ? ' selected' : '') + '>' +
+      escapeHtml(GLANCE_HARM_LABELS[k]) + ' (' + n + ')</option>').join("") +
+    '</select></div>';
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const order = (a, b) =>
     GLANCE_CERTAINTIES.indexOf(a.certainty) - GLANCE_CERTAINTIES.indexOf(b.certainty) ||
@@ -7769,7 +7786,7 @@ function buildHarmsListHtml(trackers, abbr, names, cards = false, ill = null) {
     (parts.length ? ": " + parts.join(", ") : "") +
     (averted ? "; plus " + averted + " averted" : "") + '</p>' +
     '<dl class="harms-key">' + GLANCE_CERTAINTIES.map(c =>
-      '<dt>' + cap(c) + '</dt><dd>' + escapeHtml(HARM_CERTAINTY_KEY[c]) + '</dd>').join("") + '</dl>';
+      '<dt>' + cap(c) + '</dt><dd>' + escapeHtml(HARM_CERTAINTY_KEY[c]) + '</dd>').join("") + '</dl>' + kindSelectHtml;
   [1, 2, 3].forEach(tier => {
     const inTier = rows.filter(r => r.tier === tier);
     if (!inTier.length) return;
