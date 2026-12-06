@@ -239,7 +239,14 @@ def publish_tracker(source_file: Path, dest_file: Path, dry_run: bool = False,
     needs_category (tap-data tracker/reporting_categories.py's function, via
     load_needs_category): when given, a sidecar value is applied only to an
     entry that has no recognized newsletter category, so the newsletter's own
-    category is never overridden (e.g. after a parser fix restores one)."""
+    category is never overridden (e.g. after a parser fix restores one).
+
+    Entries carrying `duplicate_of` are left out: wtfjht's weekly "Last Week
+    in WTF" recaps rerun stories already published from its daily posts, and
+    tap-data's tracker/flag_wtfjht_recaps.py marks each rerun with its daily
+    twin's id (2026-12-06). A post whose entries were all reruns is left out
+    too, so no empty recap shell reaches the site. Returns the number of
+    posts written."""
     if not source_file.exists():
         print(f"    WARNING: {source_file} not found, skipping tracker")
         return 0
@@ -249,11 +256,19 @@ def publish_tracker(source_file: Path, dest_file: Path, dry_run: bool = False,
     if categories_file is not None and Path(categories_file).exists():
         with open(categories_file) as fh:
             assigned = json.load(fh)
+    kept_posts = []
     for post in data:
         post.pop("unlabeled_sections", None)
+        entries = post.get("entries") or []
+        if entries:
+            post["entries"] = [e for e in entries if not e.get("duplicate_of")]
+            if not post["entries"]:
+                continue  # every entry was a recap rerun
         for entry in post.get("entries") or []:
             if entry.get("id") in assigned and (needs_category is None or needs_category(entry)):
                 entry["category"] = assigned[entry["id"]]
+        kept_posts.append(post)
+    data = kept_posts
     if not dry_run:
         dest_file.parent.mkdir(parents=True, exist_ok=True)
         with open(dest_file, "w") as fh:

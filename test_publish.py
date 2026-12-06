@@ -1007,3 +1007,26 @@ def test_load_court_outcome_checker_uses_the_working_validator():
 def test_load_court_outcome_checker_without_the_module_gives_none(tmp_path):
     (tmp_path / "tracker").mkdir()
     assert load_court_outcome_checker(tmp_path) is None
+
+
+# --- Reporting: wtfjht weekly-recap reruns (2026-12-06). tap-data's
+# tracker/flag_wtfjht_recaps.py marks each one duplicate_of its daily twin;
+# the site shows only the twin, and a recap post left empty is dropped.
+def test_publish_tracker_drops_duplicate_of_entries_and_emptied_posts(tmp_path):
+    posts = [
+        {"date": "2026-10-02", "url": "https://w.example/2026/10/02/day-2082/",
+         "entries": [{"id": "d1", "what_happened": "A."}]},
+        {"date": "2026-10-03", "url": "https://w.example/2026/10/03/last-week-in-wtf/",
+         "entries": [{"id": "r1", "what_happened": "A.", "duplicate_of": "d1"}]},
+        {"date": "2026-10-04", "url": "https://o.example/p/mixed",
+         "entries": [{"id": "m1", "what_happened": "B."},
+                     {"id": "m2", "what_happened": "B.", "duplicate_of": "m1"}]},
+        {"date": "2026-10-05", "url": "https://o.example/p/empty", "entries": []},
+    ]
+    source = tmp_path / "posts.json"
+    source.write_text(json.dumps(posts))
+    dest = tmp_path / "tracker.json"
+    assert publish_tracker(source, dest) == 3
+    published = json.loads(dest.read_text())
+    # The recap post is gone; a post that never had entries is left alone.
+    assert [[e["id"] for e in p["entries"]] for p in published] == [["d1"], ["m1"], []]
