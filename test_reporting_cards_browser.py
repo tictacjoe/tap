@@ -199,7 +199,7 @@ def test_reporting_feed_has_category_filter(browser, site_url, query):
 
 # Note by the Uncurated reporting feed (Joe, 2026-12-04): where categories come from.
 def test_reporting_feed_shows_category_note(browser, site_url):
-    page = _reporting(browser, site_url, "")
+    page = _reporting(browser, site_url, "?cards=0")
     note = page.locator("#reporting-category-note")
     assert note.is_visible()
     assert note.inner_text().strip() == "Loosely categorized, to help browsing."

@@ -77,7 +77,7 @@ def phone_page(site_url, phone_browser):
         device_scale_factor=3, is_mobile=True, has_touch=True,
     )
     page = context.new_page()
-    page.goto(site_url, wait_until="networkidle")
+    page.goto(site_url + "?cards=0", wait_until="networkidle")
     page.wait_for_timeout(1500)  # let the tab select and first render settle
     yield page
     context.close()
@@ -157,7 +157,7 @@ def test_curated_feed_with_compact_pills_fits_the_phone(site_url, phone_browser)
     try:
         page = context.new_page()
         _inject_status_stage(page)
-        page.goto(site_url, wait_until="networkidle")
+        page.goto(site_url + "?cards=0", wait_until="networkidle")
         page.wait_for_timeout(1500)
 
         pills = page.eval_on_selector_all(
