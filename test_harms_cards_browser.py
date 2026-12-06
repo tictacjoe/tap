@@ -147,3 +147,70 @@ def test_harm_cards_show_tracker_card_lines(browser, site_url):
     assert got["ordered"], got
     assert errors == []
     page.context.close()
+
+
+# Kind filter (2026-12-06; spec tap-data/docs/superpowers/specs/
+# 2026-12-06-harms-kind-filter-design.md).
+_ROW_KINDS = """(sel) => [...document.querySelectorAll(sel)].map(a => {
+  const cfg = TRACKERS[a.dataset.trackerKey];
+  const e = cfg.data.find(x => String(x[cfg.idField]) === a.dataset.id);
+  return e.glance.harm.kind;
+})"""
+
+
+def _first_kind(page):
+    return page.evaluate(
+        "() => [...document.querySelectorAll('#harms-kind option')].map(o => o.value).find(v => v)")
+
+
+def test_kind_filter_narrows_and_keeps_focus(browser, site_url):
+    page, errors = _harms(browser, site_url, query="")
+    before = page.locator(".harm-entry-link").count()
+    k = _first_kind(page)
+    page.focus("#harms-kind")
+    page.select_option("#harms-kind", k)
+    page.wait_for_timeout(300)
+    kinds = page.evaluate(_ROW_KINDS, ".harm-entry-link")
+    assert kinds and set(kinds) == {k}
+    assert len(kinds) < before
+    assert page.evaluate("document.activeElement.id") == "harms-kind"
+    assert errors == []
+    page.context.close()
+
+
+def test_kind_filter_survives_back(browser, site_url):
+    page, errors = _harms(browser, site_url, query="")
+    k = _first_kind(page)
+    page.select_option("#harms-kind", k)
+    page.wait_for_timeout(300)
+    page.locator(".harm-entry-link").first.click()
+    page.wait_for_timeout(500)
+    page.go_back()
+    page.wait_for_timeout(800)
+    assert page.input_value("#harms-kind") == k
+    assert set(page.evaluate(_ROW_KINDS, ".harm-entry-link")) == {k}
+    assert errors == []
+    page.context.close()
+
+
+def test_kind_filter_resets_on_fresh_open(browser, site_url):
+    page, errors = _harms(browser, site_url, query="")
+    k = _first_kind(page)
+    page.select_option("#harms-kind", k)
+    page.wait_for_timeout(300)
+    page.evaluate("switchToTracker('harms')")
+    page.wait_for_timeout(300)
+    assert page.input_value("#harms-kind") == ""
+    assert errors == []
+    page.context.close()
+
+
+def test_kind_filter_in_cards(browser, site_url):
+    page, errors = _harms(browser, site_url, query="?cards=1")
+    k = _first_kind(page)
+    page.select_option("#harms-kind", k)
+    page.wait_for_timeout(300)
+    kinds = page.evaluate(_ROW_KINDS, ".harm-card .harm-entry-link")
+    assert kinds and set(kinds) == {k}
+    assert errors == []
+    page.context.close()

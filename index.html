@@ -3002,6 +3002,10 @@ function typedIllegalityData(d) {
 /* The view's control values. Module-level so they survive leaving the view
    and coming Back to it; not saved in the #illegality address (spec). */
 let illegalityState = { label: "", status: "", tracker: "", law: "", sort: "status", dir: "asc", term: "" };
+// Harms view's "Filter by kind" pick ("" = all kinds; spec 2026-12-06-harms-
+// kind-filter-design.md). Kept across entry-open + Back like illegalityState;
+// reset on a fresh open (switchToTracker) and by the home reset. Not in the URL.
+let harmsKind = "";
 // Ids of rows whose details are open; kept across result re-renders.
 let illegalityOpen = new Set();
 
@@ -9291,6 +9295,7 @@ function wireEvidenceDrawers(container, entry, cfg, term, useRegex) {
 // tour to drive the dropdown programmatically).
 function switchToTracker(key) {
   activeTracker = key;
+  if (key === HARMS_VIEW) harmsKind = "";
   filterValue = "";
   statusStageFilter = "";
   sortValue = "";
@@ -11392,7 +11397,16 @@ function renderDispatch() {
     countEl.style.display = "none";
     entriesEl.style.display = "";
     if (CARDS_ON) updateStatusKey("status-key-tab", false); // no tracker statuses key here
-    entriesEl.innerHTML = buildHarmsListHtml(TRACKERS, HEADLINE_TRACKER_ABBR, HEADLINE_TRACKER_MEDIUM, CARDS_ON, ILLEGALITY_DATA);
+    entriesEl.innerHTML = buildHarmsListHtml(TRACKERS, HEADLINE_TRACKER_ABBR, HEADLINE_TRACKER_MEDIUM, CARDS_ON, ILLEGALITY_DATA, harmsKind);
+    // Kind filter: re-render with the pick, then give focus back to the
+    // dropdown (the re-render replaced it), so keyboard users stay put.
+    const kindSel = entriesEl.querySelector("#harms-kind");
+    if (kindSel) kindSel.addEventListener("change", () => {
+      harmsKind = kindSel.value;
+      renderDispatch();
+      const again = document.getElementById("harms-kind");
+      if (again) again.focus();
+    });
     // Tracker tag buttons open that tracker's page; Back returns here at the
     // same scroll position (same history steps as a harm link, no entry id).
     entriesEl.querySelectorAll(".harm-tracker[data-goto-tracker]").forEach(btn => {
@@ -11886,6 +11900,7 @@ function startOver() {
   groupMode = "";
   statusGroupOn = false;
   illegalityState = { label: "", status: "", tracker: "", law: "", sort: "status", dir: "asc", term: "" };
+  harmsKind = "";
   illegalityOpen = new Set();
   renderDispatch(); // also redraws the tracker menu (renderTabs), reading "All trackers"
   window.scrollTo({ top: 0, behavior: "smooth" });
