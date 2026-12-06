@@ -626,7 +626,7 @@
   /* Tracker menu (nav cleanup, 2026-12-03; cards mode only): a button that
      shows the current choice with its tracker-colored swatch, opening a list
      of every choice (swatch, name, count). Replaces both the dropdown above
-     and the browse boxes (#browse-chips) under ?cards=1 -- a native <select>
+     and the browse boxes (#browse-chips) in cards mode -- a native <select>
      can't color its options on phones or in Safari. Same width as the search
      box, centered under it; the list drops below the button at the button's
      width and scrolls when taller than the screen. */
@@ -2686,7 +2686,7 @@
   <div id="entries"></div>
 </main>
 <div id="headlines-wrap" style="display:none">
-  <!-- Front page lookup blocks (cards redesign phase 4, ?cards=1 only):
+  <!-- Front page lookup blocks (cards redesign phase 4, cards mode only):
        filled by renderFrontLookup(); hidden without the flag. -->
   <section id="front-who" class="front-who" hidden></section>
   <div class="records-feed-tabs" role="tablist" aria-label="Records feed">
@@ -2935,22 +2935,37 @@ let filterValue = "";
 let statusStageFilter = "";
 let sortValue = "";
 
-/* Card layout preview switch (cards redesign, spec approach 1): the new
-   card list renders only with ?cards=1 in the URL until Joe cuts over.
+/* Card layout switch (cards redesign; cutover 2026-12-06): cards is the
+   default layout. ?cards=0 shows the old row layout until its code is
+   removed; ?cards=1 (old shared links) still means cards.
    cardSort is the one card sort shared by tracker tabs, Records and
    search (spec "Sorts": default Updated, newest first). */
-const CARDS_ON = new URLSearchParams(location.search).get("cards") === "1";
-// html.cards-mode lets CSS tell the flag apart (F16: the status key's full names).
+/* cards-flags:start */
+// The three URL switches, from location.search. Card-only previews
+// (frontWho, tagsOff) never apply in the old layout.
+// - frontWho: front-page "Who's responsible" block, off for now (Joe
+//   2026-12-03, may return later); &frontwho=1 shows it, for previews and
+//   tests. The Who pages, card name links and search link stay on.
+// - tagsOff: Reporting category labels preview (Joe, 2026-12-05, trying the
+//   site without them); &tags=0 hides the card labels (CSS, html.tags-off),
+//   the category dropdown and the "Loosely categorized" note. Categories are
+//   still assigned in the data. Remove once Joe decides.
+function cardsLayoutFlags(search) {
+  const params = new URLSearchParams(search);
+  const cards = params.get("cards") !== "0";
+  return {
+    cards,
+    frontWho: cards && params.get("frontwho") === "1",
+    tagsOff: cards && params.get("tags") === "0",
+  };
+}
+/* cards-flags:end */
+const LAYOUT_FLAGS = cardsLayoutFlags(location.search);
+const CARDS_ON = LAYOUT_FLAGS.cards;
+// html.cards-mode lets CSS tell the layouts apart (F16: the status key's full names).
 if (CARDS_ON) document.documentElement.classList.add("cards-mode");
-// Front-page "Who's responsible" block: off for now (Joe 2026-12-03, may
-// return later). &frontwho=1 (with ?cards=1) still shows it, for previews
-// and tests. The Who pages, card name links and search link stay on.
-const FRONT_WHO_ON = CARDS_ON && new URLSearchParams(location.search).get("frontwho") === "1";
-// Reporting category labels preview switch (Joe, 2026-12-05, trying the
-// site without them): &tags=0 (with ?cards=1) hides the card labels (CSS,
-// html.tags-off), the category dropdown and the "Loosely categorized" note.
-// Categories are still assigned in the data. Remove once Joe decides.
-const REPORTING_TAGS_OFF = CARDS_ON && new URLSearchParams(location.search).get("tags") === "0";
+const FRONT_WHO_ON = LAYOUT_FLAGS.frontWho;
+const REPORTING_TAGS_OFF = LAYOUT_FLAGS.tagsOff;
 if (REPORTING_TAGS_OFF) document.documentElement.classList.add("tags-off");
 let cardSort = { key: "updated", dir: "desc" };
 
@@ -4084,7 +4099,7 @@ function buildCardHeadHtml(entry, cfg, sortKey, hl, todayNum, ill, opts) {
 /* card-head:end */
 
 /* opened-entry:start */
-/* Opened-entry pieces (cards redesign phase 3, 2026-12-02; behind ?cards=1).
+/* Opened-entry pieces (cards redesign phase 3, 2026-12-02; cards mode).
    Pure HTML builders; hl escapes (and search-highlights) text. The top
    block (F5, reordered F22, Joe 2026-12-03): a Who line (the responsible
    names as Who links, then the Institution value unless it repeats them),
@@ -11603,7 +11618,7 @@ fetch("data/site_meta.json")
   })
   .catch(() => {});
 
-// Front page lookup (cards redesign phase 4; ?cards=1 only): the search box
+// Front page lookup (cards redesign phase 4; cards mode only): the search box
 // leads with names, and Records gets the lookup-block layout.
 if (CARDS_ON) {
   // A phone-width box shows ~20 monospace characters: a shorter placeholder
@@ -11621,7 +11636,7 @@ if (CARDS_ON) {
   if (FRONT_WHO_ON) document.getElementById("headlines-wrap").classList.add("front-cards");
 }
 
-// Who pages' role lines (cards redesign phase 4; ?cards=1 only). Same
+// Who pages' role lines (cards redesign phase 4; cards mode only). Same
 // non-blocking handling: any failure leaves RESPONSIBLE_NAMES {} and pages
 // simply show no role line.
 if (CARDS_ON) {
