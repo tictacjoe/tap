@@ -9691,6 +9691,67 @@ function statusStageOptionsHtml(allLabel) {
     STATUS_STAGES.map(s => '<option value="' + s.name + '">' + (s.label || s.name) + '</option>').join("");
 }
 
+/* filter-options:start */
+/* Shared dropdown option helpers. Every filter dropdown builds its <option>
+   list through filterOptionsHtml so the markup, escaping and selected-state
+   rules live in one place. */
+
+/* Plain-language meaning of each stage, shown after the short name in a
+   dropdown row. Unchallenged has no meaning (its name says it all). */
+const STAGE_MEANINGS = {
+  "Reversed or withdrawn": "undone or withdrawn",
+  "Court ruled": "a decision on the merits",
+  "In court": "lawsuit or appeal pending",
+  "Finding issued": "a watchdog has reported",
+  "Under investigation": "no finding yet",
+};
+
+/* Build the <option> list for a dropdown. The first row is the "all" row
+   (value ""), labelled allLabel with allCount. Each option row reads
+   "name: meaning (count)", or "name (count)" when it has no meaning.
+   current picks the selected row; "" selects the first row. Text and values
+   are escaped, so a name with < or & shows literally. */
+function filterOptionsHtml(allLabel, allCount, options, current) {
+  const allSelected = current === "" ? " selected" : "";
+  let html = '<option value=""' + allSelected + '>' +
+    escapeHtml(allLabel) + ' (' + allCount + ')</option>';
+  options.forEach(o => {
+    const sel = o.value === current ? " selected" : "";
+    const text = o.meaning ? o.name + ": " + o.meaning : o.name;
+    html += '<option value="' + escapeHtml(o.value) + '"' + sel + '>' +
+      escapeHtml(text) + ' (' + o.count + ')</option>';
+  });
+  return html;
+}
+
+/* The six stages as dropdown rows, in STATUS_STAGES order. name is the
+   short reader-facing name, value the stored status_stage value. A missing
+   count is 0. */
+function stageFilterOptions(counts) {
+  const SHORT = {
+    "Reversed or withdrawn": "Reversed",
+    "Court ruled": "Court ruled",
+    "In court": "In court",
+    "Finding issued": "Finding issued",
+    "Under investigation": "Under investigation",
+    "Unchallenged": "No formal challenge yet",
+  };
+  return STATUS_STAGES.map(s => {
+    const row = { value: s.name, name: SHORT[s.name], count: counts[s.name] || 0 };
+    if (STAGE_MEANINGS[s.name]) row.meaning = STAGE_MEANINGS[s.name];
+    return row;
+  });
+}
+
+/* A readable label for a slug value: "consumer_safety" becomes
+   "Consumer safety". A value with no underscore comes back unchanged. */
+function slugOptionLabel(value) {
+  if (value.indexOf("_") === -1) return value;
+  const spaced = value.replace(/_/g, " ");
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+/* filter-options:end */
+
 /* #status-filter: shown on a curated tracker once all its entries carry
    status_stage, unless the tracker's main filter already is status_stage
    (Cabinet-Level, see effectiveFilterField()). */
