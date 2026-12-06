@@ -145,12 +145,12 @@ def _row_ids(page):
     return page.eval_on_selector_all(".ill-entry-link", "els => els.map(a => a.dataset.id)")
 
 
-def test_option_follows_harms_and_shows_rows(browser, site_url):
+def test_option_precedes_harms_and_shows_rows(browser, site_url):
     page, errors = _goto(browser, site_url)
     values = page.eval_on_selector_all("#tabs option", "os => os.map(o => o.value)")
     texts = page.eval_on_selector_all("#tabs option", "os => os.map(o => o.textContent)")
     i = values.index("illegality")
-    assert values[i - 1] == "harms"
+    assert values[i + 1] == "harms"  # listed first, just above Harms (2026-12-06)
     assert texts[i] == "Possible illegality (all trackers)"
     _open_view(page)
     assert page.evaluate("activeTracker") == "illegality"

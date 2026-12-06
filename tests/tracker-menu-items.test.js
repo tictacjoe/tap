@@ -30,16 +30,16 @@ const t = {
   tracker: { label: "Reporting", data: [] },
 };
 
-test("choices in order, hidden tracker absent, Harms/Illegality above a divider", () => {
+test("choices in order, hidden tracker absent, Illegality/Harms above a divider", () => {
   const items = trackerMenuItems(t, "Uncurated reporting (0)");
-  assert.deepEqual(items.map(i => i.value), ["harms", "illegality", undefined, "all", "deregulation", undefined, "tracker"]);
+  assert.deepEqual(items.map(i => i.value), ["illegality", "harms", undefined, "all", "deregulation", undefined, "tracker"]);
   assert.equal(items[2].divider, true);
   assert.equal(items[5].divider, true);
 });
 
 test("no trailing divider when Reporting is hidden", () => {
   const items = trackerMenuItems({ deregulation: t.deregulation }, "RT");
-  assert.deepEqual(items.map(i => i.value), ["harms", "illegality", undefined, "all", "deregulation"]);
+  assert.deepEqual(items.map(i => i.value), ["illegality", "harms", undefined, "all", "deregulation"]);
 });
 
 test("labels and swatches", () => {

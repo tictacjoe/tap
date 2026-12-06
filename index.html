@@ -9337,11 +9337,11 @@ function reportingOptionText() {
 // choice. reportingText comes from reportingOptionText() so loading/failed
 // wording stays in one place.
 function trackerMenuItems(trackers, reportingText) {
-  // Harms and Possible illegality sit above the trackers, set off by a divider
+  // Possible illegality and Harms sit above the trackers, set off by a divider
   // (Joe, 2026-12-06); a second divider sets Reporting off below them.
   const items = [
-    { value: HARMS_VIEW, label: "Harms (all trackers)", swatch: "var(--ink)" },
     { value: ILLEGALITY_VIEW, label: "Possible illegality (all trackers)", swatch: "var(--ink)" },
+    { value: HARMS_VIEW, label: "Harms (all trackers)", swatch: "var(--ink)" },
     { divider: true },
     { value: ALL_TRACKERS_VIEW, label: "All trackers", swatch: null },
   ];
@@ -9578,14 +9578,14 @@ function renderTabs() {
   harmsOpt.value = HARMS_VIEW;
   harmsOpt.textContent = "Harms (all trackers)"; // names its cross-tracker scope (Joe, 2026-11-19); the view heading keeps the full name
   harmsOpt.selected = activeTracker === HARMS_VIEW;
-  // Possible Illegality (2026-11-19): the other cross-tracker view, always
-  // right after Harms (same visibility rule: always listed).
+  // Possible Illegality (2026-11-19): the other cross-tracker view, listed
+  // first, just above Harms (Joe, 2026-12-06; same visibility rule: always listed).
   const illOpt = document.createElement("option");
   illOpt.value = ILLEGALITY_VIEW;
   illOpt.textContent = "Possible illegality (all trackers)"; // names its cross-tracker scope (Joe, 2026-11-19)
   illOpt.selected = activeTracker === ILLEGALITY_VIEW;
-  select.appendChild(harmsOpt);
   select.appendChild(illOpt);
+  select.appendChild(harmsOpt);
   select.appendChild(allOpt);
   visibleTrackerKeys(TRACKERS).forEach(key => {
     const opt = document.createElement("option");

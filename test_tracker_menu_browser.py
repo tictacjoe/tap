@@ -115,8 +115,10 @@ def test_menu_swatches(browser, site_url):
     assert by_value["harms"]["swatch"] == ink
     assert by_value["illegality"]["swatch"] == ink
     assert by_value["tracker"]["swatch"] == page.evaluate(_COLOR_OF, "var(--ink-faint)")
-    assert page.locator(".tracker-menu-divider").count() == 1
-    assert by_value["harms"]["prevDivider"] is True
+    assert page.locator(".tracker-menu-divider").count() == 2
+    assert by_value["all"]["prevDivider"] is True
+    assert by_value["tracker"]["prevDivider"] is True
+    assert by_value["harms"]["prevDivider"] is False
     assert errors == []
     page.context.close()
 
@@ -537,7 +539,7 @@ def test_menu_open_activates_current(browser, site_url):
     page, errors2 = _page(browser, site_url, hash_="#who/kristi-noem")
     page.wait_for_selector("#entries .who-page h2.who-name", timeout=15000)
     page.click("#tracker-menu-btn")
-    assert page.get_attribute("#tracker-menu-list", "aria-activedescendant") == "tracker-menu-opt-all"
+    assert page.get_attribute("#tracker-menu-list", "aria-activedescendant") == "tracker-menu-opt-illegality"
     assert errors == [] and errors2 == []
     page.context.close()
 
@@ -645,9 +647,13 @@ def test_menu_space_and_arrow_up(browser, site_url):
     page.keyboard.press("ArrowUp")
     assert page.get_attribute("#tracker-menu-btn", "aria-expanded") == "true"
     assert page.get_attribute("#tracker-menu-list", "aria-activedescendant") == "tracker-menu-opt-all"
+    page.keyboard.press("ArrowUp")  # skips the divider
+    assert page.get_attribute("#tracker-menu-list", "aria-activedescendant") == "tracker-menu-opt-harms"
+    page.keyboard.press("ArrowUp")
+    assert page.get_attribute("#tracker-menu-list", "aria-activedescendant") == "tracker-menu-opt-illegality"
     page.keyboard.press("ArrowUp")  # already at the top
-    assert page.get_attribute("#tracker-menu-list", "aria-activedescendant") == "tracker-menu-opt-all"
-    for _ in range(3):
+    assert page.get_attribute("#tracker-menu-list", "aria-activedescendant") == "tracker-menu-opt-illegality"
+    for _ in range(5):
         page.keyboard.press("ArrowDown")
     page.keyboard.press("ArrowUp")
     assert page.get_attribute("#tracker-menu-list", "aria-activedescendant") == f"tracker-menu-opt-{second}"

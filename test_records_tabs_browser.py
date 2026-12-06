@@ -194,7 +194,7 @@ def test_all_trackers_option_in_database_dropdown(browser, site_url):
     page.wait_for_timeout(500)
     assert page.locator("#tabs").is_visible()
     options = page.eval_on_selector_all("#tabs option", "os => os.map(o => [o.value, o.textContent])")
-    assert options[1] == ["all", "All trackers"]
+    assert options[3] == ["all", "All trackers"]  # after Possible illegality and Harms (2026-12-06)
     page.select_option("#tabs", "all")
     page.wait_for_timeout(800)
     assert page.evaluate("activeTracker") == "headlines"
