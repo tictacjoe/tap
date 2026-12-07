@@ -184,6 +184,8 @@ def test_reporting_feed_has_category_filter(browser, site_url, query):
     sub = page.locator("#headlines-subfilter")
     assert sub.is_visible()
     labels = sub.locator("option").all_inner_texts()
+    if query == "?cards=1":  # cards: every option carries its count
+        labels = [l.rsplit(" (", 1)[0] for l in labels]
     assert labels[1:6] == ["Agencies and Economy", "Rights and Justice", "Power and Ethics",
                            "Checks and Balances", "Foreign Affairs and Security"]
     assert "Pressure on Press and Speech" not in labels and "Media Suppression" not in labels

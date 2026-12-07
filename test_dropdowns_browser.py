@@ -171,3 +171,102 @@ def test_old_layout_status_unchanged(browser, site_url):
     assert page.evaluate(_OPTS, "#status-filter")[0] == "Where it stands: all"
     assert errors == []
     page.context.close()
+
+
+# ---- Task 6: Reporting feed and User Topics sort buttons, option counts ----
+
+def _reporting_feed(browser, site_url, tail="?cards=1"):
+    page, errors = _open(browser, site_url, tail)
+    page.click("#tracker-menu-btn")
+    page.click('.tracker-menu-opt[data-value="tracker"]')
+    page.wait_for_function("reportingLoaded", timeout=60000)
+    page.wait_for_selector("#headlines-view .reporting-card")
+    return page, errors
+
+
+def _bar(page, scope):
+    """(label, pressed) for each sort button of the visible bar in scope."""
+    return page.evaluate("""scope => [...document.querySelectorAll(scope + ' .card-sort')]
+        .map(b => [b.dataset.sort, b.getAttribute('aria-pressed')])""", scope)
+
+
+def test_reporting_feed_sort_bar(browser, site_url):
+    page, errors = _reporting_feed(browser, site_url)
+    assert not page.locator("#headlines-sort").is_visible()
+    assert _bar(page, "#headlines-view") == [["date", "true"], ["alpha", "false"]]
+    assert page.locator("#headlines-view .card-sort").all_inner_texts() == ["Date ▼", "A-Z"]
+    ids = "() => [...document.querySelectorAll('#headlines-view .reporting-card')].map(c => c.dataset.entryId)"
+    newest = page.evaluate(ids)
+    page.click('#headlines-view .card-sort[data-sort="date"]')  # active: flips to oldest first
+    oldest = page.evaluate(ids)
+    assert oldest[0] != newest[0]
+    dates = page.evaluate("""ids => {
+        const t = todayDateNum();
+        const by = new Map(buildHeadlineItems().filter(i => i.tracker === 'tracker').map(i => [i.id, extractFirstDate(headlineSortDate(i, t))]));
+        return ids.map(i => by.get(i));
+    }""", oldest)
+    assert dates == sorted(dates)
+    page.click('#headlines-view .card-sort[data-sort="alpha"]')
+    heads = page.evaluate("() => [...document.querySelectorAll('#headlines-view .reporting-what b')].map(b => b.textContent)")
+    assert page.evaluate("h => h.every((x, i) => i === 0 || h[i - 1].localeCompare(x) <= 0)", heads)
+    assert _bar(page, "#headlines-view")[1] == ["alpha", "true"]
+    # A second click on A-Z reverses it.
+    page.click('#headlines-view .card-sort[data-sort="alpha"]')
+    assert page.evaluate("headlinesSortValue") == "alpha-desc"
+    assert errors == []
+    page.context.close()
+
+
+def test_reporting_category_options_counted(browser, site_url):
+    page, errors = _reporting_feed(browser, site_url)
+    texts = page.evaluate(_OPTS, "#headlines-subfilter")
+    assert texts[0].startswith("All categories (") and texts[0].endswith(")")
+    assert all(t.endswith(")") for t in texts)
+    total = _count(texts[0])
+    assert sum(_count(t) for t in texts[1:]) <= total
+    values = page.evaluate("() => [...document.querySelector('#headlines-subfilter').options].map(o => o.value)")
+    for value, text in list(zip(values, texts))[1:]:
+        page.select_option("#headlines-subfilter", value)
+        words = page.locator("#headlines-count").inner_text().split()
+        shown = int(words[words.index("of") + 1]) if "of" in words else int(words[0])
+        assert shown == _count(text), (value, text, shown)
+        assert page.input_value("#headlines-subfilter") == value
+    assert errors == []
+    page.context.close()
+
+
+def test_user_topics_sort_bar_and_verdicts(browser, site_url):
+    page, errors = _open(browser, site_url, "")
+    page.evaluate("switchToTracker('communitytopics')")
+    page.wait_for_selector("#entries .entry")
+    assert not page.locator("#sort-order").is_visible()
+    assert _bar(page, "#entries") == [["added", "true"], ["activity", "false"], ["verified", "false"],
+                                      ["impact", "false"], ["covered", "false"]]
+    texts = page.evaluate(_OPTS, "#filter")
+    assert texts[0].startswith("All verdicts (") and texts[0].endswith(")")
+    assert all(t.endswith(")") for t in texts)
+    assert all("_" not in t for t in texts), texts
+    assert _count(texts[0]) == _total(page)
+    # Clicking Added reverses to oldest first.
+    first = page.evaluate("() => document.querySelector('#entries .entry').dataset.entryId")
+    page.click('#entries .card-sort[data-sort="added"]')
+    assert page.evaluate("() => document.querySelector('#entries .entry').dataset.entryId") != first
+    page.click('#entries .card-sort[data-sort="covered"]')
+    assert _bar(page, "#entries")[4] == ["covered", "true"]
+    assert errors == []
+    page.context.close()
+
+
+def test_old_layout_reporting_and_topics_dropdowns(browser, site_url):
+    page, errors = _open(browser, site_url, "?cards=0")
+    page.evaluate("switchToTracker('communitytopics')")
+    page.wait_for_timeout(800)
+    assert page.locator("#sort-order").is_visible()
+    assert page.evaluate(_OPTS, "#filter")[0] == "all verdicts"
+    page.evaluate("switchToTracker('headlines')")
+    page.click("#feed-tab-reporting")
+    page.wait_for_function("reportingLoaded", timeout=60000)
+    assert page.locator("#headlines-sort").is_visible()
+    assert page.evaluate(_OPTS, "#headlines-subfilter")[0] == "All categories"
+    assert errors == []
+    page.context.close()

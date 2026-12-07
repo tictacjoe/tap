@@ -4834,6 +4834,18 @@ function renderHeadlinesView(appendOnly) {
   // Claim-checks never appear in either feed.
   if (headlinesFeed === "reporting") {
     items = items.filter(i => i.tracker === "tracker");
+    if (CARDS_ON) {
+      // Counts over the Reporting items before the category pick (no other
+      // filter applies here), so every category shows what picking it lists.
+      const subSel = document.getElementById("headlines-subfilter");
+      if (subSel.style.display !== "none") {
+        const counts = {};
+        items.forEach(i => { const g = reportingFilterGroup(i.category); counts[g] = (counts[g] || 0) + 1; });
+        subSel.innerHTML = filterOptionsHtml("All categories", items.length,
+          reportingSubOptions().map(o => ({ value: o.value, name: o.label, count: counts[o.value] || 0 })), headlinesSubFilter);
+        subSel.value = headlinesSubFilter;
+      }
+    }
     if (headlinesSubFilter) items = items.filter(i => reportingFilterGroup(i.category) === headlinesSubFilter);
   } else {
     items = items.filter(i => curatedKeys.includes(i.tracker));
@@ -4865,6 +4877,7 @@ function renderHeadlinesView(appendOnly) {
   items.sort((a, b) => {
     if (headlinesSortValue === "date-asc") return extractFirstDate(a.sortDate) - extractFirstDate(b.sortDate);
     if (headlinesSortValue === "alpha") return a.headline.localeCompare(b.headline);
+    if (headlinesSortValue === "alpha-desc") return b.headline.localeCompare(a.headline);
     // "Recently updated" sorts by last_substantive_update, not the event
     // date and not last_verified -- a substantively-updated entry (e.g. a
     // proposed rule that just finalized) can carry an old leading
@@ -4886,9 +4899,14 @@ function renderHeadlinesView(appendOnly) {
 
   showHeadlinesCount(countEl, toRender.length, items.length);
 
-  const alreadyRendered = appendOnly ? container.children.length : 0;
+  // Cards: the sort bar is a child too, so count the cards themselves.
+  const alreadyRendered = appendOnly
+    ? (CARDS_ON ? container.querySelectorAll(".reporting-card").length : container.children.length) : 0;
   const newlyRendered = toRender.slice(alreadyRendered);
-  if (!appendOnly) container.innerHTML = "";
+  if (!appendOnly) {
+    container.innerHTML = "";
+    if (CARDS_ON) container.appendChild(buildReportingSortBar());
+  }
   const frag = document.createDocumentFragment();
   // Grabs each row's own text span (a cheap, single-row-scoped
   // querySelector) as it's built, rather than querySelectorAll-ing the
@@ -5084,6 +5102,28 @@ function restoreHeadlinesSnapshot(snap) {
   requestAnimationFrame(() => { setTopBarCompact(snap.scrollY); window.scrollTo(0, snap.scrollY); });
 }
 
+/* The Reporting feed's category choices, in the fixed label order. */
+function reportingSubOptions() {
+  return reportingCategoryOptions(TRACKERS.tracker.data.map(e => e.category).filter(Boolean));
+}
+
+/* The Reporting feed's sort buttons (Task 6, dropdown consistency) over
+   headlinesSortValue: Date is date-desc / date-asc, A-Z is alpha /
+   alpha-desc. ("updated-desc" is not offered in cards mode; it reads as Date.) */
+const REPORTING_SORTS = {
+  date: { label: "Date", first: "desc" },
+  alpha: { label: "A-Z", first: "asc" },
+};
+function buildReportingSortBar() {
+  return buildCardSortBar(() => { headlinesRenderLimit = RENDER_STEP; renderHeadlinesView(); }, {
+    sorts: REPORTING_SORTS, plain: true,
+    get: () => headlinesSortValue.startsWith("alpha")
+      ? { key: "alpha", dir: headlinesSortValue === "alpha-desc" ? "desc" : "asc" }
+      : { key: "date", dir: headlinesSortValue === "date-asc" ? "asc" : "desc" },
+    set: v => { headlinesSortValue = v.key === "alpha" ? (v.dir === "desc" ? "alpha-desc" : "alpha") : (v.dir === "asc" ? "date-asc" : "date-desc"); },
+  });
+}
+
 function renderHeadlinesControls() {
   const sortSel = document.getElementById("headlines-sort");
   sortSel.innerHTML =
@@ -5092,8 +5132,8 @@ function renderHeadlinesControls() {
     '<option value="updated-desc">Recently updated first</option>' +
     '<option value="alpha">Alphabetical</option>';
   sortSel.value = headlinesSortValue;
-  // Card layout: the card sort bar replaces this dropdown on the curated feed.
-  sortSel.style.display = CARDS_ON && headlinesFeed === "curated" ? "none" : "";
+  // Card layout: a card sort bar replaces this dropdown on both feeds.
+  sortSel.style.display = CARDS_ON ? "none" : "";
 
   // Tab state: the selected tab, and the tracker filter (curated tab only,
   // listing visible curated trackers).
@@ -5119,13 +5159,14 @@ function renderHeadlinesControls() {
   // Reporting has loaded (onReportingLoaded re-runs this); hidden on the
   // curated feed. The note under the controls says they are loose ("Loosely categorized, to help browsing.").
   const subSel = document.getElementById("headlines-subfilter");
-  const subOpts = isReporting && reportingLoaded && !REPORTING_TAGS_OFF
-    ? reportingCategoryOptions(TRACKERS.tracker.data.map(e => e.category).filter(Boolean))
-    : [];
+  const subOpts = isReporting && reportingLoaded && !REPORTING_TAGS_OFF ? reportingSubOptions() : [];
   if (subOpts.length) {
     subSel.style.display = "";
-    subSel.innerHTML = '<option value="">All categories</option>' +
-      subOpts.map(o => '<option value="' + escapeHtml(o.value) + '">' + escapeHtml(o.label) + '</option>').join("");
+    // Cards: renderHeadlinesView fills in the counts straight after.
+    subSel.innerHTML = CARDS_ON
+      ? filterOptionsHtml("All categories", 0, subOpts.map(o => ({ value: o.value, name: o.label, count: 0 })), headlinesSubFilter)
+      : '<option value="">All categories</option>' +
+        subOpts.map(o => '<option value="' + escapeHtml(o.value) + '">' + escapeHtml(o.label) + '</option>').join("");
     if (!subOpts.some(o => o.value === headlinesSubFilter)) headlinesSubFilter = "";
     subSel.value = headlinesSubFilter;
   } else {
@@ -9927,7 +9968,7 @@ function trackerFacetCounts(cfg, field) {
 }
 
 function renderFilterOptions(cfg) {
-  const cards = cardsOnFor(cfg);
+  const cards = cardControlsFor(cfg);
   const sel = document.getElementById("filter");
   const field = effectiveFilterField(cfg);
   const facets = cards && field ? trackerFacetCounts(cfg, field) : null;
@@ -10030,7 +10071,7 @@ function renderSortToggle(cfg) {
   sel.innerHTML = options.map(([v, label]) => '<option value="' + v + '">' + label + '</option>').join("");
   sel.value = sortValue;
   // Card layout: the card sort bar replaces this dropdown on curated tabs.
-  sel.style.display = cardsOnFor(cfg) ? "none" : "";
+  sel.style.display = cardControlsFor(cfg) ? "none" : "";
 }
 
 /* "List by individual" only makes sense for Cabinet-Level Accountability
@@ -10276,7 +10317,7 @@ function renderEntries() {
   }
 
   // Cards: counts follow the search and the other pick, so rebuild the dropdowns.
-  if (cardsOnFor(cfg)) renderFilterOptions(cfg);
+  if (cardControlsFor(cfg)) renderFilterOptions(cfg);
   const pick = { term: searchTerm, filter: filterValue, status: statusStageFilter };
   const filtered = cfg.data.filter(e => trackerEntryMatches(e, cfg, pick));
 
@@ -10301,22 +10342,27 @@ function renderEntries() {
     }
     return activityKeys.get(e);
   };
+  // User Topics cards: the button's key runs the sort of that name below
+  // ("added" is the tracker's default newest-added order); a direction other
+  // than the key's first reverses the list afterwards.
+  const topicsCards = topicsCardsOn(cfg);
+  const effSort = topicsCards ? (topicsSort.key === "added" ? "" : topicsSort.key) : sortValue;
   if (cardsOnFor(cfg)) {
     filtered.sort((a, b) => compareRowSort(a, b, cfg, cardSort.key, cardSort.dir));
-  } else if (sortValue.startsWith("col-") && ROW_SORTS[sortValue.slice(4)]) {
-    const key = sortValue.slice(4);
+  } else if (effSort.startsWith("col-") && ROW_SORTS[effSort.slice(4)]) {
+    const key = effSort.slice(4);
     filtered.sort((a, b) => compareRowSort(a, b, cfg, key, rowSortDir));
-  } else if (sortValue === "added" && cfg.dateAddedField) {
+  } else if (effSort === "added" && cfg.dateAddedField) {
     filtered.sort((a, b) => (b[cfg.dateAddedField] || "").localeCompare(a[cfg.dateAddedField] || ""));
-  } else if (sortValue === "activity") {
+  } else if (effSort === "activity") {
     filtered.sort((a, b) => activityDate(b) - activityDate(a));
-  } else if (sortValue === "verified" && cfg.kind !== "tracker") {
+  } else if (effSort === "verified" && cfg.kind !== "tracker") {
     filtered.sort(compareByLastVerified);
-  } else if (sortValue === "impact") {
+  } else if (effSort === "impact") {
     filtered.sort((a, b) => impactScore(b, cfg) - impactScore(a, cfg));
-  } else if (sortValue === "covered") {
+  } else if (effSort === "covered") {
     filtered.sort((a, b) => coverageCount(b, cfg) - coverageCount(a, cfg));
-  } else if (sortValue === "alpha" && cfg.kind === "prosecution") {
+  } else if (effSort === "alpha" && cfg.kind === "prosecution") {
     filtered.sort(compareByCardTitle(cfg));
   } else if (cfg.kind === "govservices") {
     // Default ordering: Government Service Redirection is sorted
@@ -10340,6 +10386,7 @@ function renderEntries() {
     // active. No separate "top priorities" section needed.
     filtered.sort((a, b) => impactScore(b, cfg) - impactScore(a, cfg));
   }
+  if (topicsCards && topicsSort.dir !== TOPICS_SORTS[topicsSort.key].first) filtered.reverse();
 
   // Safety valve: even a successful search can still match thousands
   // of entries (e.g. a common word against 12,000+ News entries) --
@@ -10391,6 +10438,7 @@ function renderEntries() {
   }
 
   container.innerHTML = "";
+  if (topicsCards) container.appendChild(buildTopicsSortBar());
   if (cardsOnFor(cfg)) {
     container.appendChild(buildCardSortBar(renderEntries, { omit: single ? ["tracker"] : [] }));
     toRender.forEach(entry => {
@@ -10415,6 +10463,34 @@ function prependCardSortBar(cfg, container) {
    only; Reporting and Claim-checks keep their own lists. */
 function cardsOnFor(cfg) {
   return CARDS_ON && !!ROW_ADAPTERS[cfg.trackerKey || cfg.kind];
+}
+
+/* User Topics keeps its own card list but, in the card layout, takes the
+   sort buttons and counted dropdown options (Task 6, dropdown consistency). */
+function topicsCardsOn(cfg) {
+  return CARDS_ON && cfg.kind === "communitytopics";
+}
+
+/* Sort buttons and counted filter options apply: curated card views, and
+   User Topics. */
+function cardControlsFor(cfg) {
+  return cardsOnFor(cfg) || topicsCardsOn(cfg);
+}
+
+// User Topics' sort buttons; first = direction of a button's first click.
+// Each key runs today's sort of the same name; the Added button is the
+// default newest-added-first order. state: topicsSort.
+const TOPICS_SORTS = {
+  added: { label: "Added", first: "desc" },
+  activity: { label: "Activity", first: "desc" },
+  verified: { label: "Verified", first: "desc" },
+  impact: { label: "Impact", first: "desc" },
+  covered: { label: "Covered", first: "desc" },
+};
+let topicsSort = { key: "added", dir: "desc" };
+function buildTopicsSortBar() {
+  return buildCardSortBar(renderEntries, { sorts: TOPICS_SORTS, plain: true,
+    get: () => topicsSort, set: v => { topicsSort = v; } });
 }
 
 /* cardSort over {entry, cfg} pairs, for lists that mix trackers (Records,

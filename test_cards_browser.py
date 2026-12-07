@@ -353,13 +353,13 @@ def test_records_load_more_appends_cards(browser, site_url):
 
 def test_records_uncurated_feed_has_no_curated_cards(browser, site_url):
     # Reporting items are Reporting cards since 2026-12-04 (was: rows);
-    # still no curated cards and no sort bar in this feed.
+    # still no curated cards; the sort bar is the Reporting one (Date, A-Z).
     page = _open_records(browser, site_url)
     page.click("#tracker-menu-btn")
     page.click('.tracker-menu-opt[data-value="tracker"]')
     page.wait_for_timeout(2500)
     assert page.locator("#headlines-view .entry-cardmode:not(.reporting-card)").count() == 0
-    assert page.locator("#headlines-view .card-sort-bar").count() == 0
+    assert page.locator("#headlines-view .card-sort").all_inner_texts() == ["Date ▼", "A-Z"]
     page.context.close()
 
 
