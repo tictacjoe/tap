@@ -280,8 +280,8 @@ ORDER_CASES = {
 
 # True when the sort dropdown shares the last dropdown's row and comes after it.
 _SORT_LAST = """([sort, last]) => {
-    const s = document.querySelector(sort), l = document.querySelector(last);
-    return s.parentElement === l.parentElement && !!(l.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const s = document.querySelector(sort).closest('.dd-field'), l = document.querySelector(last).closest('.dd-field');
+    return !!s && !!l && s.parentElement === l.parentElement && !!(l.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING);
 }"""
 
 
@@ -319,23 +319,6 @@ _WIDTH = "sel => document.querySelector(sel).getBoundingClientRect().width"
 _ROW = "sel => document.querySelector(sel).parentElement.getBoundingClientRect()"
 
 
-def test_phone_rows(browser, site_url):
-    page, errors = _open_view(browser, site_url, "illegality", PHONE)
-    row = page.evaluate(_ROW, "#ill-status")
-    for sel in ("#ill-status", "#ill-label"):
-        assert abs(page.evaluate(_WIDTH, sel) - row["width"]) <= 2, (sel, row)
-    # Law takes a full row too; its short names (2026-12-06) all fit it.
-    assert abs(page.evaluate(_WIDTH, "#ill-law") - row["width"]) <= 2, row
-    assert page.evaluate(_WIDTH, "#ill-tracker") < row["width"]
-    assert errors == []
-    page.context.close()
-    page, errors = _open_view(browser, site_url, "harms", PHONE)
-    row = page.evaluate(_ROW, "#harms-certainty")
-    assert abs(page.evaluate(_WIDTH, "#harms-certainty") - row["width"]) <= 2, row
-    assert errors == []
-    page.context.close()
-
-
 _MEASURE = """sel => {
     const s = document.querySelector(sel);
     const cs = getComputedStyle(s);
@@ -346,12 +329,13 @@ _MEASURE = """sel => {
 }"""
 
 
+@pytest.mark.parametrize("ctx", [PHONE, DESKTOP], ids=["390", "1440"])
 @pytest.mark.parametrize("view", ["dai", "records", "harms", "illegality", "topics"])
-def test_no_closed_truncation(browser, site_url, view):
-    page, errors = _open_view(browser, site_url, view, PHONE)
+def test_no_closed_truncation(browser, site_url, view, ctx):
+    page, errors = _open_view(browser, site_url, view, ctx)
     # The sort dropdown has no id: it is named by its row (2026-12-06).
     ids = page.evaluate("""() => [...document.querySelectorAll('select')]
-        .filter(s => s.offsetParent !== null && (s.id || s.classList.contains('card-sort-select')) && !s.closest('#tracker-menu') && s.id !== 'tabs' && s.id !== 'global-search-scope')
+        .filter(s => s.offsetParent !== null && (s.id || s.classList.contains('card-sort-select') || s.closest('.dd-field')) && !s.closest('#tracker-menu') && s.id !== 'tabs' && s.id !== 'global-search-scope')
         .map(s => s.id ? '#' + s.id : '#' + s.parentElement.closest('[id]').id + ' .card-sort-select')""")
     assert any("card-sort-select" in i for i in ids), (view, ids)
     assert ids, view
@@ -509,5 +493,106 @@ def test_status_sort_words_match_order(browser, site_url):
     assert page.evaluate(stage_of_first) == page.evaluate(ranked)[0]
     page.select_option(sel, "status:desc")
     assert page.evaluate(stage_of_first) == page.evaluate(ranked)[-1]
+    assert errors == []
+    page.context.close()
+
+
+# ---- Dropdown polish (2026-12-07), Task 2: labeled fields, on state, one look, layout ----
+
+FIELDS = {"govservices": {"#filter": "Domain", "#tab-controls .card-sort-select": "Sort"},
+          "prosecution": {"#filter": "Where it stands", "#group-mode": "View"},
+          "dai": {"#filter": "Category", "#status-filter": "Where it stands", "#group-mode": "View"},
+          "communitytopics": {"#filter": "Verdict"}}
+_LABEL = "sel => { const f = document.querySelector(sel).closest('.dd-field'); return f && !f.hidden ? f.dataset.label : null; }"
+
+
+@pytest.mark.parametrize("key", list(FIELDS))
+def test_every_dropdown_has_a_label(browser, site_url, key):
+    page, errors = _open_view(browser, site_url, "topics" if key == "communitytopics" else key, DESKTOP)
+    for sel, label in FIELDS[key].items():
+        assert page.evaluate(_LABEL, sel) == label, (key, sel)
+    assert errors == []
+    page.context.close()
+
+
+def test_view_labels(browser, site_url):
+    for view, want in {"harms": {"#harms-kind": "Kind", "#harms-certainty": "Certainty"},
+                       "illegality": {"#ill-label": "Label", "#ill-status": "Where it stands", "#ill-tracker": "Tracker", "#ill-law": "Law"},
+                       "records": {"#headlines-status-filter": "Where it stands"}}.items():
+        page, errors = _open_view(browser, site_url, view, DESKTOP)
+        for sel, label in want.items():
+            assert page.evaluate(_LABEL, sel) == label, (view, sel)
+        assert errors == []
+        page.context.close()
+
+
+def test_active_filter_looks_on(browser, site_url):
+    page, errors = _tracker(browser, site_url, "govservices")
+    on = "sel => document.querySelector(sel).closest('.dd-field').classList.contains('dd-on')"
+    assert not page.evaluate(on, "#filter")
+    value = page.evaluate("() => [...document.querySelector('#filter').options].find(o => o.value && !o.disabled).value")
+    page.select_option("#filter", value)
+    assert page.evaluate(on, "#filter")
+    assert page.locator("#filter").evaluate("s => s.closest('.dd-field').querySelector('.dd-on-mark').offsetParent !== null")
+    page.select_option("#tab-controls .card-sort-select", "updated:asc")
+    assert not page.evaluate(on, "#tab-controls .card-sort-select")
+    assert errors == []
+    page.context.close()
+
+
+def test_field_label_follows_tracker(browser, site_url):
+    page, errors = _tracker(browser, site_url, "govservices")
+    value = page.evaluate("() => [...document.querySelector('#filter').options].find(o => o.value && !o.disabled).value")
+    page.select_option("#filter", value)
+    page.evaluate("switchToTracker('prosecution')")
+    page.wait_for_selector("#entries .entry-cardmode")
+    assert page.evaluate(_LABEL, "#filter") == "Where it stands"
+    on = page.evaluate("() => document.querySelector('#filter').closest('.dd-field').classList.contains('dd-on')")
+    assert on == (page.input_value("#filter") != "")
+    assert errors == []
+    page.context.close()
+
+
+def test_hidden_select_hides_field(browser, site_url):
+    page, errors = _tracker(browser, site_url, "govservices")
+    assert page.evaluate(_LABEL, "#group-mode") is None  # GSR has no View dropdown: no orphan label
+    assert page.locator("#group-mode").evaluate("s => s.closest('.dd-field').offsetParent") is None
+    assert errors == []
+    page.context.close()
+
+
+def test_search_clear_inside_box(browser, site_url):
+    page, errors = _tracker(browser, site_url, "dai")
+    page.fill("#search", "ice")
+    box = page.locator("#search").bounding_box(); x = page.locator("#search-clear-btn").bounding_box()
+    assert box["x"] < x["x"] and x["x"] + x["width"] <= box["x"] + box["width"] + 1
+    assert errors == []
+    page.context.close()
+
+
+@pytest.mark.parametrize("ctx,font,height", [(PHONE, "16px", 46), (DESKTOP, None, None)], ids=["390", "1440"])
+def test_select_type_size(browser, site_url, ctx, font, height):
+    page, errors = _tracker(browser, site_url, "dai", "?cards=1", **ctx)
+    st = page.locator("#filter").evaluate("s => [getComputedStyle(s).fontSize, getComputedStyle(s).fontFamily, s.getBoundingClientRect().height]")
+    if font:
+        assert st[0] == font and "Georgia" in st[1] and round(st[2]) == height
+    else:
+        assert "monospace" in st[1]
+    assert errors == []
+    page.context.close()
+
+
+@pytest.mark.parametrize("ctx", [DESKTOP, PHONE], ids=["1440", "390"])
+@pytest.mark.parametrize("view", ["dai", "harms", "illegality"])
+def test_rows_fill_their_width(browser, site_url, view, ctx):
+    """Both edges of every control row are flush: the fields of each visual
+    line span the row's content box (within 2px)."""
+    page, errors = _open_view(browser, site_url, view, ctx)
+    gaps = page.evaluate("""() => [...document.querySelectorAll('.dd-field')].filter(f => f.offsetParent).map(f => {
+        const row = f.parentElement.getBoundingClientRect(), r = f.getBoundingClientRect();
+        const line = [...f.parentElement.children].filter(c => c.offsetParent && Math.abs(c.getBoundingClientRect().top - r.top) < 2);
+        return [Math.min(...line.map(c => c.getBoundingClientRect().left)) - row.left, row.right - Math.max(...line.map(c => c.getBoundingClientRect().right))]; })""")
+    assert gaps, view
+    assert all(abs(a) <= 2 and abs(b) <= 2 for a, b in gaps), (view, gaps)
     assert errors == []
     page.context.close()

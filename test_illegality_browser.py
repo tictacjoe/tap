@@ -387,7 +387,8 @@ def test_cards_mode_shows_cards_and_sort_dropdown(browser, site_url):
     values = page.eval_on_selector_all(_ISORT + " option", "os => os.map(o => o.value)")
     assert [v.split(":")[0] for v in values[::2]] == ["status", "updated", "label", "tracker", "who"]
     assert page.input_value(_ISORT) == "status:desc"
-    assert page.evaluate("document.querySelector('.ill-controls').lastElementChild.className") == "card-sort-select"
+    # Dropdown polish (2026-12-07): the sort dropdown sits in its labeled .dd-sort field.
+    assert page.evaluate("(() => { const l = document.querySelector('.ill-controls').lastElementChild; return l.classList.contains('dd-sort') && !!l.querySelector('.card-sort-select'); })()")
     got = page.evaluate("""() => {
       const cap = """ + _CAP + """;
       const box = document.querySelector('#entries');

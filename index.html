@@ -1089,7 +1089,8 @@
     border-radius: 3px; max-width: 100%; min-width: 0;
   }
   .ill-controls input[type="search"] { font-family: Georgia, serif; font-size: 0.95rem; padding: 0.55rem 0.8rem; flex: 1 1 200px; min-width: 200px; }
-  .ill-controls #ill-law { width: 14rem; }
+  /* Old layout only: in cards the Law field is as wide as its longest option. */
+  html:not(.cards-mode) .ill-controls #ill-law { width: 14rem; }
   .ill-rows { list-style: none; margin: 0; padding: 0; }
   /* One-line rows (2026-11-19 one-liners spec): header and line share one
      grid -- toggle, Label, Status, Entry, Law, Who -- and every text cell
@@ -2266,40 +2267,59 @@
     border-radius: 3px;
     max-width: 100%;
   }
-  @media (max-width: 600px) {
-    html.cards-mode .card-sort-bar .card-sort-select { font-size: 0.7rem; padding: 0.55rem 0.4rem; }
-  }
 
-  /* Phone control rows (2026-12-06, dropdown consistency): in the cards
-     layout the dropdowns wrap in rows. The ones whose options are sentences
-     (Where it stands, Label, Certainty) and the search box take a full row;
-     the rest (Kind, Tracker, category, verdict, group-by) share a row when
-     their longest option fits beside the next one. A select takes its
-     longest option's width, so a closed select never cuts off its choice.
-     The Law select takes a full row of its own (ruling 6) but still cuts
-     off names longer than the row: a law's full name can be wider than any
-     phone. Wider screens keep the existing rows. */
+  /* Dropdown fields (dropdown polish 2026-12-07, cards layout only). Every
+     control row fills its width: a field is at least as wide as its longest
+     option (a select's own width) and grows to fill its row, wrapping when
+     the next one doesn't fit, so no option is ever cut off and both edges
+     of every row are flush. A small label sits above each dropdown; a
+     filter not on "All" turns brass and its label reads "● on". One look
+     with the Tracker menu: own ▾ caret, same border, paper-card fill.
+     Phone: 16px Georgia, 46px tall (no iPhone focus zoom). */
+  html.cards-mode .controls,
+  html.cards-mode .ill-controls { display: flex; flex-wrap: wrap; gap: 0.7rem 0.75rem; align-items: flex-end; }
+  html.cards-mode .dd-field {
+    position: relative; display: flex; flex-direction: column; gap: 0.3rem;
+    flex: 1 1 auto; max-width: 100%; min-width: 0;
+  }
+  html.cards-mode .dd-field[hidden] { display: none; }
+  html.cards-mode .dd-head { font: 600 0.62rem ui-monospace, monospace; letter-spacing: 0.09em; color: var(--ink-soft); white-space: nowrap; }
+  html.cards-mode .dd-label { text-transform: uppercase; }
+  html.cards-mode .dd-on-mark { display: none; }
+  html.cards-mode .dd-on .dd-on-mark { display: inline; }
+  html.cards-mode .dd-on .dd-head { color: var(--brass); }
+  html.cards-mode .dd-field > select {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; max-width: 100%; box-sizing: border-box; margin: 0;
+    padding: 0.6rem 2rem 0.6rem 0.75rem;
+    background: var(--paper-card); color: var(--ink);
+    border: 1px solid var(--rule-strong); border-radius: 3px;
+    font: 0.8rem ui-monospace, monospace;
+  }
+  html.cards-mode .dd-field::after {
+    content: "\25BE"; position: absolute; right: 0.75rem; bottom: 0.62rem;
+    font: 0.75rem ui-monospace, monospace; color: var(--ink-soft); pointer-events: none;
+  }
+  html.cards-mode .dd-on > select {
+    border-color: var(--brass); background: var(--brass-light);
+    box-shadow: inset 4px 0 0 var(--brass); font-weight: 600;
+  }
+  html.cards-mode .dd-field > select:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
+  /* A sort-only row (search results, a Who page): the field keeps its own width. */
+  html.cards-mode .card-sort-bar { display: flex; }
+  html.cards-mode .card-sort-bar > .dd-field { flex: 0 1 auto; }
+  /* The search box takes a full row, its ✕ inside the box's right edge. */
+  html.cards-mode .search-field { position: relative; display: flex; flex: 1 1 100%; min-width: 0; }
+  html.cards-mode .search-field > input[type="text"] { flex: 1 1 auto; min-width: 0; width: 100%; box-sizing: border-box; padding-right: 2.2rem; }
+  html.cards-mode .search-field > .clear-search-btn {
+    position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%); margin: 0;
+  }
+  html.cards-mode .ill-controls > input[type="search"] { flex: 1 1 100%; min-width: 0; box-sizing: border-box; }
+  html.cards-mode .controls > .regex-toggle { flex: 1 1 100%; }
   @media (max-width: 600px) {
-    html.cards-mode .controls,
-    html.cards-mode .ill-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: stretch; }
-    html.cards-mode .controls select,
-    html.cards-mode .ill-controls select {
-      flex: 0 1 auto;
-      width: auto;
-      min-width: 0;
-      max-width: 100%;
-      font-size: 0.7rem;
-      padding: 0.55rem 0.4rem;
-    }
-    html.cards-mode .controls > input[type="text"] { flex: 1 1 calc(100% - 2.5rem); min-width: 0; }
-    html.cards-mode .ill-controls > input[type="search"] { min-width: 0; }
-    html.cards-mode .controls > .regex-toggle,
-    html.cards-mode .controls select[aria-label="Filter by where it stands"],
-    html.cards-mode .ill-controls #ill-status,
-    html.cards-mode .ill-controls #ill-label,
-    html.cards-mode .ill-controls #ill-law,
-    html.cards-mode .ill-controls #harms-certainty { flex: 1 1 100%; }
-    html.cards-mode .ill-controls > input[type="search"] { flex-basis: 100%; }
+    html.cards-mode .dd-field > select { font: 16px Georgia, serif; height: 46px; padding-top: 0; padding-bottom: 0; }
+    html.cards-mode .dd-on > select { font-weight: 600; }
+    html.cards-mode .dd-field::after { bottom: 15px; }
   }
 
   /* Desktop (2026-12-03): the phone card at every width, in one centered
@@ -2985,6 +3005,8 @@ const LAYOUT_FLAGS = cardsLayoutFlags(location.search);
 const CARDS_ON = LAYOUT_FLAGS.cards;
 // html.cards-mode lets CSS tell the layouts apart (F16: the status key's full names).
 if (CARDS_ON) document.documentElement.classList.add("cards-mode");
+// The search box's ✕ inside the box (dropdown polish 2026-12-07).
+wrapSearchField();
 const FRONT_WHO_ON = LAYOUT_FLAGS.frontWho;
 let cardSort = { key: "updated", dir: "desc" };
 
@@ -4795,6 +4817,7 @@ function renderHeadlinesView(appendOnly) {
       const sel = document.getElementById("headlines-status-filter");
       sel.innerHTML = filterOptionsHtml(items.length, stageFilterOptions(counts), headlinesStatusFilter);
       sel.value = headlinesStatusFilter;
+      labelDropdowns([[sel, "Where it stands", true]]);
     }
     if (headlinesStatusFilter && headlinesStatusFilterOn()) {
       items = items.filter(i => i.statusStage === headlinesStatusFilter);
@@ -5097,6 +5120,7 @@ function renderHeadlinesControls() {
     statusSel.innerHTML = "";
     headlinesStatusFilter = "";
   }
+  labelDropdowns([[statusSel, "Where it stands", true]]);
 }
 
 /* Extracts the largest numeric value found in a string like
@@ -9836,6 +9860,78 @@ function slugOptionLabel(value) {
 }
 /* filter-options:end */
 
+/* dropdown-field:start */
+/* Labeled dropdown fields (dropdown polish 2026-12-07, cards layout only).
+   Every cards-mode filter/sort <select> sits in a field with a small label
+   above it ("DOMAIN", "WHERE IT STANDS", "SORT"); a filter not on "All"
+   shows as on (brass, "● on"). Views keep their own control builders and
+   call these two after drawing a select. */
+
+/* Wrap sel once in <div class="dd-field"> with its label head; a later call
+   on the same select only updates the label (a tracker switch relabels
+   #filter). A select with no parent yet gets its field, ready to place. */
+function dropdownField(sel, label) {
+  let field = sel.parentElement && sel.parentElement.classList.contains("dd-field") ? sel.parentElement : null;
+  if (!field) {
+    field = document.createElement("div");
+    field.className = "dd-field";
+    const head = document.createElement("div");
+    head.className = "dd-head";
+    head.setAttribute("aria-hidden", "true"); // the select has its own aria-label
+    head.innerHTML = '<span class="dd-label"></span><span class="dd-on-mark"> \u25CF on</span>';
+    if (sel.parentNode) sel.parentNode.insertBefore(field, sel);
+    field.append(head, sel);
+  }
+  field.dataset.label = label;
+  field.querySelector(".dd-label").textContent = label;
+  return field;
+}
+
+/* Match the field to its select: hidden with it (a hidden select leaves no
+   orphan label), and on when a filter (isFilter) is not on "All". Sort and
+   View pass isFilter false: they are never on. */
+function syncDropdownField(sel, isFilter) {
+  const field = sel && sel.parentElement && sel.parentElement.classList.contains("dd-field") ? sel.parentElement : null;
+  if (!field) return;
+  field.hidden = sel.style.display === "none";
+  field.classList.toggle("dd-on", !!isFilter && sel.value !== "");
+}
+
+/* Wrap and sync a list of [select or id, label, isFilter]; missing ones are
+   skipped. Cards mode only. */
+function labelDropdowns(list) {
+  if (!CARDS_ON) return;
+  list.forEach(([s, label, isFilter]) => {
+    const sel = typeof s === "string" ? document.getElementById(s) : s;
+    if (!sel) return;
+    dropdownField(sel, label);
+    syncDropdownField(sel, isFilter);
+  });
+}
+
+/* A tracker tab's dropdowns: #filter's label follows the tracker. */
+function syncTrackerFields(cfg) {
+  if (!CARDS_ON || !cfg) return;
+  labelDropdowns([
+    ["filter", effectiveFilterField(cfg) === "status_stage" ? "Where it stands" : sentenceCase(cfg.filterLabel || "Filter"), true],
+    ["status-filter", "Where it stands", true],
+    ["sort-order", "Sort", false],
+    ["group-mode", "View", false],
+  ]);
+}
+
+/* Cards: the search box and its clear button share one box-shaped field,
+   the ✕ inside the box's right edge. */
+function wrapSearchField() {
+  const input = document.getElementById("search"), btn = document.getElementById("search-clear-btn");
+  if (!CARDS_ON || !input || !btn || input.parentElement.classList.contains("search-field")) return;
+  const wrap = document.createElement("span");
+  wrap.className = "search-field";
+  input.parentNode.insertBefore(wrap, input);
+  wrap.append(input, btn);
+}
+/* dropdown-field:end */
+
 /* #status-filter: shown on a curated tracker once all its entries carry
    status_stage, unless the tracker's main filter already is status_stage
    (Cabinet-Level, see effectiveFilterField()). */
@@ -10241,6 +10337,7 @@ function renderEntries() {
   if (topicsCardsOn(cfg)) placeCardSort(tabControls, buildTopicsSortBar());
   else if (cardsOnFor(cfg)) placeCardSort(tabControls, buildCardSortBar(renderEntries, { omit: single ? ["tracker"] : [] }));
   else clearCardSort(tabControls);
+  syncTrackerFields(cfg);
 
   // Reporting's data arrives after first paint: show a loading note, not "0 of 0 entries".
   if (cfg.kind === "tracker" && !reportingLoaded) {
@@ -10269,7 +10366,7 @@ function renderEntries() {
   }
 
   // Cards: counts follow the search and the other pick, so rebuild the dropdowns.
-  if (cardControlsFor(cfg)) renderFilterOptions(cfg);
+  if (cardControlsFor(cfg)) { renderFilterOptions(cfg); syncTrackerFields(cfg); }
   // The search pass is shared with the dropdown counts (trackerSearchBase).
   const pick = { term: "", filter: filterValue, status: statusStageFilter };
   let filtered = trackerSearchBase(cfg).filter(e => trackerEntryMatches(e, cfg, pick));
@@ -10514,23 +10611,31 @@ function buildCardSortBar(onChange, opts) {
   });
   return sel;
 }
-/* Put a sort dropdown into a controls row, replacing the row's old one. */
+/* Put a sort dropdown into a controls row, in its labeled "Sort" field
+   (dropdown polish 2026-12-07), replacing the row's old one. */
 function placeCardSort(row, sel) {
   if (!row) return;
-  const old = row.querySelector(".card-sort-select");
-  if (old) old.replaceWith(sel); else row.appendChild(sel);
+  const field = sortField(sel);
+  const old = row.querySelector(".dd-sort") || row.querySelector(".card-sort-select");
+  if (old) old.replaceWith(field); else row.appendChild(field);
 }
-/* Take the sort dropdown out of a controls row (a view without one). */
+/* Take the sort dropdown (and its field) out of a controls row. */
 function clearCardSort(row) {
-  const old = row && row.querySelector(".card-sort-select");
+  const old = row && (row.querySelector(".dd-sort") || row.querySelector(".card-sort-select"));
   if (old) old.remove();
 }
 /* A view with no controls row: the dropdown on a row of its own. */
 function cardSortRow(sel) {
   const row = document.createElement("div");
   row.className = "card-sort-bar";
-  row.appendChild(sel);
+  row.appendChild(sortField(sel));
   return row;
+}
+/* The sort's labeled field (never "on"). */
+function sortField(sel) {
+  const field = dropdownField(sel, "Sort");
+  field.classList.add("dd-sort");
+  return field;
 }
 
 /* Column labels over a curated row list. Invisible copies of the row's
@@ -11355,6 +11460,8 @@ function renderIllegalityView() {
   bindIllegalityRows(entriesEl);
   illegalityOptionLists = { laws, trackers };
   mountIllegalitySortBar();
+  labelDropdowns([["ill-label", "Label", true], ["ill-status", "Where it stands", true],
+    ["ill-tracker", "Tracker", true], ["ill-law", "Law", true]]);
 
   // Controls are bound once here; their handlers only touch the results.
   [["ill-label", "label"], ["ill-status", "status"], ["ill-tracker", "tracker"], ["ill-law", "law"]]
@@ -11420,7 +11527,7 @@ function refreshIllegalityOptions() {
   const opts = illegalityCardOptions(illegalityAllRows, illegalityState, illegalityOptionLists.laws, illegalityOptionLists.trackers);
   ["label", "status", "tracker", "law"].forEach(f => {
     const el = document.getElementById("ill-" + f);
-    if (el) el.innerHTML = opts[f];
+    if (el) { el.innerHTML = opts[f]; syncDropdownField(el, true); }
   });
 }
 
@@ -11758,6 +11865,7 @@ function renderDispatch() {
     });
     placeCardSort(entriesEl.querySelector(".harms-controls"), buildCardSortBar(renderDispatch, {
       sorts: HARMS_SORTS, label: "Sort harms", get: () => harmsSort, set: v => { harmsSort = v; } }));
+    labelDropdowns([[kindSel, "Kind", true], [certSel, "Certainty", true]]);
     // Tracker tag buttons open that tracker's page; Back returns here at the
     // same scroll position (same history steps as a harm link, no entry id).
     entriesEl.querySelectorAll(".harm-tracker[data-goto-tracker]").forEach(btn => {
@@ -11821,6 +11929,7 @@ function renderDispatch() {
   renderFilterOptions(TRACKERS[activeTracker]);
   renderSortToggle(TRACKERS[activeTracker]);
   renderGroupToggle(TRACKERS[activeTracker]);
+  syncTrackerFields(TRACKERS[activeTracker]);
   renderEntries();
 }
 
