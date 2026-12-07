@@ -3028,6 +3028,8 @@ let illegalityState = { label: "", status: "", tracker: "", law: "", sort: "stat
 // kind-filter-design.md). Kept across entry-open + Back like illegalityState;
 // reset on a fresh open (switchToTracker) and by the home reset. Not in the URL.
 let harmsKind = "";
+let harmsCertainty = "";
+let harmsSort = { key: "certainty", dir: "asc" };
 // Ids of rows whose details are open; kept across result re-renders.
 let illegalityOpen = new Set();
 
@@ -7702,6 +7704,22 @@ const HARM_CERTAINTY_KEY = {
   averted: "blocked or withdrawn before it took effect",
 };
 
+// Short meanings shown after each certainty in the cards' dropdown.
+const HARMS_CERTAINTY_MEANINGS = {
+  documented: "on the record",
+  projected: "harm expected",
+  alleged: "claimed, disputed",
+  averted: "blocked in time",
+};
+
+// The cards' sort buttons (Task 4, dropdown consistency); first = direction
+// of a button's first click.
+const HARMS_SORTS = {
+  certainty: { label: "Certainty", first: "asc" },
+  updated: { label: "Updated", first: "desc" },
+  tracker: { label: "Tracker", first: "asc" },
+};
+
 // 1, 2 or 3, or null for "Other harms".
 function harmTier(kind, override) {
   if ([1, 2, 3].includes(override)) return override;
@@ -7726,7 +7744,7 @@ function collectHarms(trackers) {
    name (the tag's text on wider screens). Both passed in so this stays pure.
    ill: the Possible Illegality data for the cards' At issue line (callers
    pass ILLEGALITY_DATA; missing = no flagged laws). */
-function buildHarmsListHtml(trackers, abbr, names, cards = false, ill = null, kind = "") {
+function buildHarmsListHtml(trackers, abbr, names, cards = false, ill = null, kind = "", opts = {}) {
   const allRows = collectHarms(trackers);
   // Dropdown options: every kind present, in GLANCE_HARM_LABELS order, with
   // its unfiltered count. A kind that isn't listed (stale state, bad input)
@@ -7735,7 +7753,12 @@ function buildHarmsListHtml(trackers, abbr, names, cards = false, ill = null, ki
     .map(k => [k, allRows.filter(r => r.kind === k).length])
     .filter(([, n]) => n > 0);
   const activeKind = kindCounts.some(([k]) => k === kind) ? kind : "";
-  const rows = activeKind ? allRows.filter(r => r.kind === activeKind) : allRows;
+  // Cards mode (dropdown consistency, 2026-12-06): a Certainty dropdown joins
+  // Kind, and each dropdown's counts ignore its own pick but apply the other
+  // (what that option would show). Zero-count options stay listed.
+  const activeCert = cards && GLANCE_CERTAINTIES.includes(opts.certainty) ? opts.certainty : "";
+  const sort = (cards && opts.sort && HARMS_SORTS[opts.sort.key]) ? opts.sort : { key: "certainty", dir: "asc" };
+  const rows = allRows.filter(r => (!activeKind || r.kind === activeKind) && (!activeCert || r.certainty === activeCert));
   const kindSelectHtml = '<div class="ill-controls harms-controls"><select id="harms-kind" aria-label="Filter by kind">' +
     '<option value=""' + (activeKind ? '' : ' selected') + '>All kinds (' + allRows.length + ')</option>' +
     kindCounts.map(([k, n]) => '<option value="' + k + '"' + (k === activeKind ? ' selected' : '') + '>' +
@@ -7746,6 +7769,16 @@ function buildHarmsListHtml(trackers, abbr, names, cards = false, ill = null, ki
     GLANCE_CERTAINTIES.indexOf(a.certainty) - GLANCE_CERTAINTIES.indexOf(b.certainty) ||
     a.who.localeCompare(b.who, undefined, { sensitivity: "base" }) ||
     (String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0);
+  // The cards' sort buttons. Entries missing the key sort last whichever the
+  // direction; ties fall back to today's order.
+  const sign = sort.dir === "desc" ? -1 : 1;
+  const cardOrder = (a, b) => {
+    if (sort.key === "certainty") return sign * (GLANCE_CERTAINTIES.indexOf(a.certainty) - GLANCE_CERTAINTIES.indexOf(b.certainty)) || order(a, b);
+    const ka = sort.key === "updated" ? rowSortKey(a.entry, a.cfg, "updated") : a.key;
+    const kb = sort.key === "updated" ? rowSortKey(b.entry, b.cfg, "updated") : b.key;
+    if (ka === null || kb === null) return ((ka === null) - (kb === null)) || order(a, b);
+    return sign * ka.localeCompare(kb) || order(a, b);
+  };
   // The total always carries its certainty breakdown (spec anti-goal: no bare
   // grand total that adds alleged and documented together unseen). Averted
   // harms never happened, so they stay out of the headline number and follow
@@ -7783,7 +7816,7 @@ function buildHarmsListHtml(trackers, abbr, names, cards = false, ill = null, ki
   // so the page's click-through binding is shared.
   const cardLine = (cls, label, html) => html
     ? '<div class="card-line ' + cls + '"><b>' + label + ':</b> ' + html + '</div>' : '';
-  const cardsHtml = list => '<div class="harms-cards">' + list.slice().sort(order).map(r => {
+  const cardsHtml = list => '<div class="harms-cards">' + list.slice().sort(cards ? cardOrder : order).map(r => {
     const chip = trackerChipHtml(r.key);
     const resp = Array.isArray(r.entry.responsible)
       ? r.entry.responsible.map(p => p && p.display).filter(Boolean).join(", ") : "";
@@ -7804,12 +7837,31 @@ function buildHarmsListHtml(trackers, abbr, names, cards = false, ill = null, ki
       '</div>';
   }).join("") + '</div>';
   const listHtml = cards ? cardsHtml : linesHtml;
-  let html = '<section class="harms-list"><h2 class="harms-title">Harms</h2>' +
-    '<p class="harms-total">' + harmed + " harm" + (harmed === 1 ? "" : "s") +
+  const totalHtml = '<p class="harms-total">' + harmed + " harm" + (harmed === 1 ? "" : "s") +
     (parts.length ? ": " + parts.join(", ") : "") +
-    (averted ? "; plus " + averted + " averted" : "") + '</p>' +
-    '<dl class="harms-key">' + GLANCE_CERTAINTIES.map(c =>
-      '<dt>' + cap(c) + '</dt><dd>' + escapeHtml(HARM_CERTAINTY_KEY[c]) + '</dd>').join("") + '</dl>' + kindSelectHtml;
+    (averted ? "; plus " + averted + " averted" : "") + '</p>';
+  let html = '<section class="harms-list"><h2 class="harms-title">Harms</h2>';
+  if (cards) {
+    // Kind, Certainty, then the sort bar (the caller fills .harms-sort-slot),
+    // then the total with its breakdown. No key box: the Certainty options
+    // carry the meanings.
+    const kindOpts = Object.keys(GLANCE_HARM_LABELS).filter(k => allRows.some(r => r.kind === k)).map(k => ({
+      value: k, name: GLANCE_HARM_LABELS[k],
+      count: allRows.filter(r => r.kind === k && (!activeCert || r.certainty === activeCert)).length }));
+    const certRows = allRows.filter(r => !activeKind || r.kind === activeKind);
+    const certOpts = GLANCE_CERTAINTIES.map(c => ({
+      value: c, name: cap(c), meaning: HARMS_CERTAINTY_MEANINGS[c], count: certRows.filter(r => r.certainty === c).length }));
+    html += '<div class="ill-controls harms-controls">' +
+      '<select id="harms-kind" aria-label="Filter by kind">' +
+      filterOptionsHtml("All kinds", allRows.filter(r => !activeCert || r.certainty === activeCert).length, kindOpts, activeKind) + '</select>' +
+      '<select id="harms-certainty" aria-label="Filter by certainty">' +
+      filterOptionsHtml("All certainties", certRows.length, certOpts, activeCert) + '</select></div>' +
+      '<div class="harms-sort-slot"></div>' + totalHtml;
+  } else {
+    html += totalHtml +
+      '<dl class="harms-key">' + GLANCE_CERTAINTIES.map(c =>
+        '<dt>' + cap(c) + '</dt><dd>' + escapeHtml(HARM_CERTAINTY_KEY[c]) + '</dd>').join("") + '</dl>' + kindSelectHtml;
+  }
   [1, 2, 3].forEach(tier => {
     const inTier = rows.filter(r => r.tier === tier);
     if (!inTier.length) return;
@@ -9324,7 +9376,7 @@ function wireEvidenceDrawers(container, entry, cfg, term, useRegex) {
 // tour to drive the dropdown programmatically).
 function switchToTracker(key) {
   activeTracker = key;
-  if (key === HARMS_VIEW) harmsKind = "";
+  if (key === HARMS_VIEW) { harmsKind = ""; harmsCertainty = ""; harmsSort = { key: "certainty", dir: "asc" }; }
   filterValue = "";
   statusStageFilter = "";
   sortValue = "";
@@ -11540,7 +11592,8 @@ function renderDispatch() {
     countEl.style.display = "none";
     entriesEl.style.display = "";
     if (CARDS_ON) updateStatusKey("status-key-tab", false); // no tracker statuses key here
-    entriesEl.innerHTML = buildHarmsListHtml(TRACKERS, HEADLINE_TRACKER_ABBR, HEADLINE_TRACKER_MEDIUM, CARDS_ON, ILLEGALITY_DATA, harmsKind);
+    entriesEl.innerHTML = buildHarmsListHtml(TRACKERS, HEADLINE_TRACKER_ABBR, HEADLINE_TRACKER_MEDIUM, CARDS_ON, ILLEGALITY_DATA, harmsKind,
+      { certainty: harmsCertainty, sort: harmsSort });
     // Kind filter: re-render with the pick, then give focus back to the
     // dropdown (the re-render replaced it), so keyboard users stay put.
     const kindSel = entriesEl.querySelector("#harms-kind");
@@ -11550,6 +11603,17 @@ function renderDispatch() {
       const again = document.getElementById("harms-kind");
       if (again) again.focus();
     });
+    // Cards mode: Certainty dropdown and the sort bar (same redraw + refocus).
+    const certSel = entriesEl.querySelector("#harms-certainty");
+    if (certSel) certSel.addEventListener("change", () => {
+      harmsCertainty = certSel.value;
+      renderDispatch();
+      const again = document.getElementById("harms-certainty");
+      if (again) again.focus();
+    });
+    const sortSlot = entriesEl.querySelector(".harms-sort-slot");
+    if (sortSlot) sortSlot.replaceWith(buildCardSortBar(renderDispatch, {
+      sorts: HARMS_SORTS, plain: true, get: () => harmsSort, set: v => { harmsSort = v; } }));
     // Tracker tag buttons open that tracker's page; Back returns here at the
     // same scroll position (same history steps as a harm link, no entry id).
     entriesEl.querySelectorAll(".harm-tracker[data-goto-tracker]").forEach(btn => {
@@ -12044,6 +12108,8 @@ function startOver() {
   statusGroupOn = false;
   illegalityState = { label: "", status: "", tracker: "", law: "", sort: "status", dir: "asc", term: "" };
   harmsKind = "";
+  harmsCertainty = "";
+  harmsSort = { key: "certainty", dir: "asc" };
   illegalityOpen = new Set();
   renderDispatch(); // also redraws the tracker menu (renderTabs), reading "All trackers"
   window.scrollTo({ top: 0, behavior: "smooth" });

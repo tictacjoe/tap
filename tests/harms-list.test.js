@@ -18,6 +18,16 @@ function extractFunction(source, name) {
 }
 
 const source = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+
+function rowSortKeySource() {
+  const m = source.slice(source.indexOf("function rowSortKey"));
+  let depth = 0;
+  for (let j = m.indexOf("{"); j < m.length; j++) {
+    if (m[j] === "{") depth++;
+    if (m[j] === "}" && --depth === 0) return m.slice(0, j + 1);
+  }
+  throw new Error("rowSortKey not found");
+}
 const combined =
   extractFunction(source, "escape-html") + "\n" +
   extractFunction(source, "highlight-matches") + "\n" +
@@ -26,6 +36,9 @@ const combined =
   extractFunction(source, "tracker-colors") + "\n" +
   extractFunction(source, "status-stage") + "\n" +
   extractFunction(source, "card-head") + "\n" +
+  extractFunction(source, "filter-options") + "\n" +
+  // rowSortKey is a plain function (no marker region): take it by brace matching.
+  rowSortKeySource() + "\n" +
   extractFunction(source, "harms-list");
 const api = (0, eval)(`${combined}\n({ collectHarms, buildHarmsListHtml });`);
 
@@ -408,4 +421,78 @@ test("cards always mark the Harms line value, all kinds or one (Joe 2026-12-06)"
   assert.equal(count(api.buildHarmsListHtml(kindData(), ABBR, null, true, null, "bogus")), 4);
   const rows = api.buildHarmsListHtml(kindData(), ABBR, null, false, null, "money");
   assert(!rows.includes("card-hl"));
+});
+
+// Cards mode controls (dropdown consistency, 2026-12-06): Certainty dropdown,
+// sort buttons, no key box.
+const certData = () => trackersWith([
+  { ...entry("a-doc", { kind: "rights", certainty: "documented" }), last_substantive_update: "2026-01-01" },
+  { ...entry("b-doc", { kind: "money", certainty: "documented" }), last_substantive_update: "2026-03-01" },
+  { ...entry("c-all", { kind: "rights", certainty: "alleged" }), last_substantive_update: "2026-02-01" },
+  { ...entry("d-all", { kind: "rights", certainty: "alleged" }), last_substantive_update: "2026-04-01" },
+  { ...entry("e-ave", { kind: "money", certainty: "averted" }) },
+]);
+const idsIn = html => [...html.matchAll(/data-id="([^"]+)"/g)].map(m => m[1])
+  .filter((v, i, a) => a.indexOf(v) === i);
+
+test("cards: no key box, a Certainty dropdown with the constraint texts and counts", () => {
+  const html = api.buildHarmsListHtml(certData(), ABBR, null, true);
+  assert(!html.includes("harms-key"));
+  const sel = html.match(/<select id="harms-certainty"[^>]*>([\s\S]*?)<\/select>/);
+  assert(sel, "certainty select");
+  const texts = [...sel[1].matchAll(/<option[^>]*>([^<]*)<\/option>/g)].map(m => m[1]);
+  assert.deepEqual(texts, [
+    "All certainties (5)", "Documented: on the record (2)", "Projected: harm expected (0)",
+    "Alleged: claimed, disputed (2)", "Averted: blocked in time (1)",
+  ]);
+  // Order: Kind, Certainty, sort slot, total.
+  const at = s => html.indexOf(s);
+  assert(at('id="harms-kind"') < at('id="harms-certainty"'));
+  assert(at('id="harms-certainty"') < at('harms-sort-slot'));
+  assert(at('harms-sort-slot') < at('class="harms-total"'));
+});
+
+test("cards: certainty filter lists only that certainty; counts are faceted", () => {
+  const html = api.buildHarmsListHtml(certData(), ABBR, null, true, null, "", { certainty: "alleged" });
+  assert.deepEqual(idsIn(html).sort(), ["c-all", "d-all"]);
+  assert(html.includes('<option value="alleged" selected>'));
+  assert(html.includes('<option value="">All certainties (5)</option>'));
+  // Kind counts apply the certainty filter: rights 2, money 0 (still listed).
+  assert(html.includes("Rights &amp; liberty (2)"));
+  assert(html.includes("Money (0)"));
+  assert(html.includes('<option value="" selected>All kinds (2)</option>'));
+  // Certainty counts apply the kind filter (own filter left out).
+  const k = api.buildHarmsListHtml(certData(), ABBR, null, true, null, "money", { certainty: "alleged" });
+  assert(k.includes("Documented: on the record (1)"));
+  assert(k.includes("Alleged: claimed, disputed (0)"));
+  assert(k.includes('<option value="">All certainties (2)</option>'));
+});
+
+test("cards: Updated sort orders each tier newest first; tier headings unchanged", () => {
+  const base = api.buildHarmsListHtml(certData(), ABBR, null, true);
+  const html = api.buildHarmsListHtml(certData(), ABBR, null, true, null, "", { sort: { key: "updated", dir: "desc" } });
+  // rights tier (1): d-all (04), c-all (02), a-doc (01).
+  assert.deepEqual(idsIn(html).filter(i => i !== "b-doc" && i !== "e-ave"), ["d-all", "c-all", "a-doc"]);
+  // money tier (3): b-doc (03) before e-ave (no date, last).
+  assert.deepEqual(idsIn(html).filter(i => i === "b-doc" || i === "e-ave"), ["b-doc", "e-ave"]);
+  const heads = h => [...h.matchAll(/harms-tier-label">([^<]*)</g)].map(m => m[1]);
+  assert.deepEqual(heads(html), heads(base));
+  const asc = api.buildHarmsListHtml(certData(), ABBR, null, true, null, "", { sort: { key: "updated", dir: "asc" } });
+  assert.deepEqual(idsIn(asc).filter(i => i !== "b-doc" && i !== "e-ave"), ["a-doc", "c-all", "d-all"]);
+});
+
+test("cards: Certainty sort reverses and Tracker sort groups by tracker key", () => {
+  const desc = api.buildHarmsListHtml(certData(), ABBR, null, true, null, "", { sort: { key: "certainty", dir: "desc" } });
+  assert.deepEqual(idsIn(desc).filter(i => i !== "b-doc" && i !== "e-ave"), ["c-all", "d-all", "a-doc"]);
+  const t = trackersWith([entry("p1", {})], { govservices: { idField: "id", glanceEnabled: true, data: [entry("g1", {})] } });
+  const html = api.buildHarmsListHtml(t, ABBR, null, true, null, "", { sort: { key: "tracker", dir: "asc" } });
+  assert.deepEqual(idsIn(html), ["g1", "p1"]); // govservices < prosecution
+});
+
+test("not cards: key box stays, no Certainty dropdown, opts ignored", () => {
+  const html = api.buildHarmsListHtml(certData(), ABBR, null, false, null, "", { certainty: "alleged", sort: { key: "updated", dir: "desc" } });
+  assert(html.includes("harms-key"));
+  assert(!html.includes("harms-certainty"));
+  assert(!html.includes("harms-sort-slot"));
+  assert.equal(idsIn(html).length, 5);
 });

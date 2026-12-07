@@ -224,3 +224,46 @@ def test_kind_filter_in_cards(browser, site_url):
     assert got["bg"] not in ("", "rgba(0, 0, 0, 0)", "transparent"), got
     assert errors == []
     page.context.close()
+
+
+# Certainty dropdown and sort buttons (dropdown consistency, 2026-12-06).
+def test_harms_cards_sort_bar_and_no_key(browser, site_url):
+    page, errors = _harms(browser, site_url)
+    assert page.locator(".harms-key").count() == 0
+    labels = page.locator(".harms-list .card-sort-bar .card-sort").all_inner_texts()
+    assert [t.split(" ")[0] for t in labels] == ["Certainty", "Updated", "Tracker"], labels
+    assert page.get_attribute(".card-sort[data-sort=certainty]", "aria-pressed") == "true"
+    page.focus(".card-sort[data-sort=updated]")
+    page.click(".card-sort[data-sort=updated]")
+    page.wait_for_timeout(300)
+    assert page.evaluate("document.activeElement.dataset.sort") == "updated"
+    assert page.get_attribute(".card-sort[data-sort=updated]", "aria-pressed") == "true"
+    assert errors == []
+    page.context.close()
+
+
+def test_harms_cards_certainty_and_sort_survive_back(browser, site_url):
+    page, errors = _harms(browser, site_url)
+    page.click(".card-sort[data-sort=updated]")
+    page.wait_for_timeout(300)
+    page.focus("#harms-certainty")
+    page.select_option("#harms-certainty", "alleged")
+    page.wait_for_timeout(300)
+    assert page.evaluate("document.activeElement.id") == "harms-certainty"
+    certs = page.evaluate("[...document.querySelectorAll('.harm-card .harm-cert')].map(e => e.textContent)")
+    assert certs and set(certs) == {"Alleged"}
+    page.locator(".harm-card .card-what").first.click()
+    page.wait_for_timeout(500)
+    page.go_back()
+    page.wait_for_timeout(800)
+    assert page.input_value("#harms-certainty") == "alleged"
+    assert page.get_attribute(".card-sort[data-sort=updated]", "aria-pressed") == "true"
+    assert errors == []
+    page.context.close()
+
+
+def test_harms_old_layout_keeps_key_box(browser, site_url):
+    page, errors = _harms(browser, site_url, query="?cards=0")
+    assert page.locator(".harms-key").count() == 1
+    assert page.locator("#harms-certainty").count() == 0
+    page.context.close()
