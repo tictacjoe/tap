@@ -349,8 +349,12 @@ def test_no_closed_truncation(browser, site_url, view, ctx):
             page.select_option(sel, value)
             m = page.evaluate(_MEASURE, sel)
             w = dict((v, wd) for v, _t, wd, _o in m["opts"])[value]
-            # The brief's rule: option text width plus a 28px arrow allowance fits clientWidth.
-            assert w + 28 <= m["client"], (view, sel, text, w, m["client"])
+            # The text fits the select's text area (clientWidth less its padding,
+            # which holds the caret); bold when the filter is on (final review 2026-12-07).
+            assert w <= m["avail"], (view, sel, text, w, m["avail"])
+        # Back to the first option, so the next dropdown's options aren't
+        # narrowed (and greyed out) by this one's last pick.
+        page.select_option(sel, index=0)
     page.context.close()
 
 
@@ -668,5 +672,21 @@ def test_chip_line_views(browser, site_url, view, sel, line):
         assert page.evaluate(_CHIPS, line)[0] in ("Label: Criminal", "Label: Civil")
     page.click(line + " .filter-chip")
     assert page.input_value(sel) == "" and not page.locator(line).is_visible()
+    assert errors == []
+    page.context.close()
+
+
+# ---- Dropdown polish final review (2026-12-07) ----
+
+@pytest.mark.parametrize("frag,wait", [("#illegality", "#ill-status"), ("#harms", "#harms-kind")])
+def test_old_layout_harms_illegality_sort_unchanged(browser, site_url, frag, wait):
+    """?cards=0: Harms and Possible illegality keep the bare sort select with
+    its old "Sort: X, words" text; no labeled field leaks in."""
+    page, errors = _open(browser, site_url, "?cards=0" + frag)
+    page.wait_for_selector(wait)
+    page.wait_for_timeout(300)
+    assert page.locator(".dd-field").count() == 0
+    texts = page.eval_on_selector_all(".card-sort-select option", "os => os.map(o => o.textContent)")
+    assert texts and all(t.startswith("Sort: ") for t in texts), texts
     assert errors == []
     page.context.close()

@@ -2337,7 +2337,9 @@
   .filter-chip:focus-visible, .filter-clear-all:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
   @media (max-width: 600px) {
     html.cards-mode .dd-field > select { font: 16px Georgia, serif; height: 46px; padding-top: 0; padding-bottom: 0; }
-    html.cards-mode .dd-on > select { font-weight: 600; }
+    /* Regular weight on a phone: bold pushes long law names past the box
+       (final review 2026-12-07); the brass border, tint and "● on" say it. */
+    html.cards-mode .dd-on > select { font-weight: normal; }
     html.cards-mode .dd-field::after { bottom: 15px; }
   }
 
@@ -10664,8 +10666,11 @@ const SORT_DIR_WORDS = {
   covered: ["fewest sources first", "most sources first"],
 };
 function cardSortOptionText(key, sort, dir) {
-  const words = SORT_DIR_WORDS[key] || ["A to Z", "Z to A"];
-  return sort.label + ": " + (dir === "asc" ? words[0] : words[1]);
+  // The old layout keeps its 12-06 wording (final review, 2026-12-07).
+  const words = !CARDS_ON && key === "status" ? ["in stage order", "reverse stage order"]
+    : SORT_DIR_WORDS[key] || ["A to Z", "Z to A"];
+  const word = dir === "asc" ? words[0] : words[1];
+  return CARDS_ON ? sort.label + ": " + word : "Sort: " + sort.label + ", " + word;
 }
 let lastCardSortBar = null;
 function buildCardSortBar(onChange, opts) {
@@ -10717,8 +10722,10 @@ function cardSortRow(sel) {
   row.appendChild(sortField(sel));
   return row;
 }
-/* The sort's labeled field (never "on"). */
+/* The sort's labeled field (never "on"). The old layout (Harms and Possible
+   illegality also draw this dropdown there) keeps the bare select. */
 function sortField(sel) {
+  if (!CARDS_ON) return sel;
   const field = dropdownField(sel, "Sort");
   field.classList.add("dd-sort");
   return field;
