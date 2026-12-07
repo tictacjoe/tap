@@ -2289,11 +2289,12 @@
   /* Phone control rows (2026-12-06, dropdown consistency): in the cards
      layout the dropdowns wrap in rows. The ones whose options are sentences
      (Where it stands, Label, Certainty) and the search box take a full row;
-     the rest (Kind, Tracker, Law, category, verdict, group-by) share a row
-     when their longest option fits beside the next one. A select takes its
-     longest option's width, so a closed select never cuts off its choice
-     (the Law select takes a full row but still cuts off names longer than
-     the row: a law's full name can be wider than any phone). Wider screens keep the existing rows. */
+     the rest (Kind, Tracker, category, verdict, group-by) share a row when
+     their longest option fits beside the next one. A select takes its
+     longest option's width, so a closed select never cuts off its choice.
+     The Law select takes a full row of its own (ruling 6) but still cuts
+     off names longer than the row: a law's full name can be wider than any
+     phone. Wider screens keep the existing rows. */
   @media (max-width: 600px) {
     html.cards-mode .controls,
     html.cards-mode .ill-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: stretch; }
@@ -7860,8 +7861,10 @@ function buildHarmsListHtml(trackers, abbr, names, cards = false, ill = null, ki
   const sign = sort.dir === "desc" ? -1 : 1;
   const cardOrder = (a, b) => {
     if (sort.key === "certainty") return sign * (GLANCE_CERTAINTIES.indexOf(a.certainty) - GLANCE_CERTAINTIES.indexOf(b.certainty)) || order(a, b);
-    const ka = sort.key === "updated" ? rowSortKey(a.entry, a.cfg, "updated") : a.key;
-    const kb = sort.key === "updated" ? rowSortKey(b.entry, b.cfg, "updated") : b.key;
+    // Same keys as the Records/tracker views: Tracker sorts by the lowercased
+    // medium tracker name, not the internal key.
+    const ka = rowSortKey(a.entry, a.cfg, sort.key === "updated" ? "updated" : "tracker");
+    const kb = rowSortKey(b.entry, b.cfg, sort.key === "updated" ? "updated" : "tracker");
     if (ka === null || kb === null) return ((ka === null) - (kb === null)) || order(a, b);
     return sign * ka.localeCompare(kb) || order(a, b);
   };
@@ -8045,6 +8048,9 @@ const ILL_CARD_SORTS = {
 function illegalityCardSortArgs(sort) {
   if (sort.key === "status") return ["stage", sort.dir];
   if (sort.key === "updated") return ["updated", sort.dir === "desc" ? "asc" : "desc"];
+  // Tracker: by medium tracker name like the other views ("trackername" is a
+  // cards-only key; the old layout's "tracker" sort stays on the internal key).
+  if (sort.key === "tracker") return ["trackername", sort.dir];
   return [sort.key, sort.dir];
 }
 
@@ -8124,6 +8130,7 @@ function sortIllegalityRows(rows, sortKey, dir = "asc") {
   // Missing values go last whichever way the sort runs.
   const missing = {
     status: r => stage(r) === 99, what: r => !r.what, law: r => !first(r).name, who: r => !illegalityLineCells(r).who,
+    trackername: r => !HEADLINE_TRACKER_MEDIUM[r.key],
     stage: r => !statusStageInfo(r.status), harm: r => !r.harmTier, action: r => !actionSortDate(r.actionDate), updated: r => !r.updated, label: r => !r.labels.length,
   }[sortKey];
   const by = {
@@ -8133,6 +8140,7 @@ function sortIllegalityRows(rows, sortKey, dir = "asc") {
     label: (a, b) => (a.labels.includes("criminal") ? 0 : 1) - (b.labels.includes("criminal") ? 0 : 1),
     law: (a, b) => _illText(first(a).name, first(b).name),
     tracker: (a, b) => _illCmp(a.key, b.key),
+    trackername: (a, b) => _illCmp(HEADLINE_TRACKER_MEDIUM[a.key].toLowerCase(), HEADLINE_TRACKER_MEDIUM[b.key].toLowerCase()),
     who: (a, b) => _illText(illegalityLineCells(a).who, illegalityLineCells(b).who),
     harm: (a, b) => (a.harmTier || 9) - (b.harmTier || 9),
     action: (a, b) => _illNewest(actionSortDate(a.actionDate), actionSortDate(b.actionDate)),
@@ -10047,6 +10055,17 @@ function renderFilterOptions(cfg) {
   sel.value = filterValue;
 }
 
+/* reverse-missing-last:start */
+/* A sorted list reversed, except that entries the `isMissing` test flags (no
+   value for the sorted field) stay at the end, like every other sort button.
+   Returns a new array; no test means a plain reverse. */
+function reverseMissingLast(list, isMissing) {
+  const rev = list.slice().reverse();
+  if (!isMissing) return rev;
+  return rev.filter(e => !isMissing(e)).concat(rev.filter(isMissing));
+}
+/* reverse-missing-last:end */
+
 /* verified-sort:start */
 /* "Last verified, newest first" (Cabinet-Level, Corporate Deregulation and
    Government Service Redirection; Reporting has no last_verified). last_verified is
@@ -10362,7 +10381,7 @@ function renderEntries() {
   // Cards: counts follow the search and the other pick, so rebuild the dropdowns.
   if (cardControlsFor(cfg)) renderFilterOptions(cfg);
   const pick = { term: searchTerm, filter: filterValue, status: statusStageFilter };
-  const filtered = cfg.data.filter(e => trackerEntryMatches(e, cfg, pick));
+  let filtered = cfg.data.filter(e => trackerEntryMatches(e, cfg, pick));
 
   // An explicit sort choice overrides each tracker's default ordering
   // below. "added" (date_added) is always a plain YYYY-MM-DD stamped
@@ -10429,7 +10448,15 @@ function renderEntries() {
     // active. No separate "top priorities" section needed.
     filtered.sort((a, b) => impactScore(b, cfg) - impactScore(a, cfg));
   }
-  if (topicsCards && topicsSort.dir !== TOPICS_SORTS[topicsSort.key].first) filtered.reverse();
+  if (topicsCards && topicsSort.dir !== TOPICS_SORTS[topicsSort.key].first) {
+    // Entries with no value for the sorted field stay last in both directions.
+    const noValue = {
+      added: e => !e[cfg.dateAddedField],
+      activity: e => !activityDate(e),
+      verified: e => !e.last_verified,
+    }[topicsSort.key];
+    filtered = reverseMissingLast(filtered, noValue);
+  }
 
   // Safety valve: even a successful search can still match thousands
   // of entries (e.g. a common word against 12,000+ News entries) --
@@ -10555,12 +10582,6 @@ function compareCards(a, b) {
   return (rowSortKey(b.entry, b.cfg, "updated") || "").localeCompare(rowSortKey(a.entry, a.cfg, "updated") || "");
 }
 
-/* The card sort row (spec "Sorts"): one button per key of opts.sorts
-   (default CARD_SORTS, in its order); a click on the active one flips its
-   direction, any other starts at its first direction. opts: sorts (key ->
-   {label, first}), get/set (read and write the sort state, default the
-   shared cardSort), omit (keys to skip), plain (a flex row at every width,
-   for views that are not tracker cards). */
 /* Control order (2026-12-06): search, dropdowns, sort buttons, count line,
    cards. The count line lives above its list in the page, so in the cards
    layout it moves to sit right under the sort bar (adoptCountLine) and goes
@@ -10571,6 +10592,12 @@ function parkCountLine(countEl, container) {
 function adoptCountLine(bar, countEl) {
   if (CARDS_ON && bar && countEl && bar.parentNode) bar.after(countEl);
 }
+/* The card sort row (spec "Sorts"): one button per key of opts.sorts
+   (default CARD_SORTS, in its order); a click on the active one flips its
+   direction, any other starts at its first direction. opts: sorts (key ->
+   {label, first}), get/set (read and write the sort state, default the
+   shared cardSort), omit (keys to skip), plain (a flex row at every width,
+   for views that are not tracker cards). */
 let lastCardSortBar = null;
 function buildCardSortBar(onChange, opts) {
   const o = opts || {};
@@ -11705,9 +11732,9 @@ function renderWhoView() {
   list.className = "who-cards";
   const slot = page.querySelector(".who-status-slot");
   // A sort change swaps in a fresh bar (its pressed button and arrow) and
-  // redraws the cards only: the header, the status pick and an open status
-  // key stay as they were (deferred minor, 2026-12-05; it used to rebuild
-  // the whole page). buildCardSortBar refocuses the new bar's button.
+  // redraws the cards only: the header and the status pick stay as they were
+  // (deferred minor, 2026-12-05; it used to rebuild the whole page).
+  // buildCardSortBar refocuses the new bar's button.
   const sortBar = () => buildCardSortBar(() => {
     page.querySelector(".card-sort-bar").replaceWith(sortBar());
     renderWhoCards(pairs, slot, list);
@@ -12336,6 +12363,7 @@ function startOver() {
   harmsKind = "";
   harmsCertainty = "";
   harmsSort = { key: "certainty", dir: "asc" };
+  topicsSort = { key: "added", dir: "desc" };
   illegalityOpen = new Set();
   renderDispatch(); // also redraws the tracker menu (renderTabs), reading "All trackers"
   window.scrollTo({ top: 0, behavior: "smooth" });

@@ -576,8 +576,18 @@ test("cards sorts: illegalityCardSortArgs maps the buttons onto sortIllegalityRo
   assert.deepEqual(f({ key: "updated", dir: "desc" }), ["updated", "asc"]);
   assert.deepEqual(f({ key: "updated", dir: "asc" }), ["updated", "desc"]);
   assert.deepEqual(f({ key: "label", dir: "asc" }), ["label", "asc"]);
-  assert.deepEqual(f({ key: "tracker", dir: "desc" }), ["tracker", "desc"]);
+  assert.deepEqual(f({ key: "tracker", dir: "desc" }), ["trackername", "desc"]);
   assert.deepEqual(f({ key: "who", dir: "asc" }), ["who", "asc"]);
+});
+
+test("cards Tracker sort orders by medium tracker name, not internal key; old tracker sort keeps the key", () => {
+  // internal keys: dai < deregulation < govservices; medium names: Corporate < DHS < Gov't
+  const t = trackers({ deregulation: { idField: "id", data: [ent("c1", "Corp")] } });
+  const rows = api.buildIllegalityRows(t, data({ g1: [V("ica")], d1: [V("ica")], c1: [V("ica")] }));
+  const [k, d] = api.illegalityCardSortArgs({ key: "tracker", dir: "asc" });
+  assert.deepEqual(api.sortIllegalityRows(rows, k, d).map(r => r.id), ["c1", "d1", "g1"]);
+  assert.deepEqual(api.sortIllegalityRows(rows, ...api.illegalityCardSortArgs({ key: "tracker", dir: "desc" })).map(r => r.id), ["g1", "d1", "c1"]);
+  assert.deepEqual(api.sortIllegalityRows(rows, "tracker").map(r => r.id), ["d1", "c1", "g1"]);
 });
 
 test("stage sort: STATUS_STAGES order; descending puts Unchallenged first", () => {

@@ -481,12 +481,14 @@ test("cards: Updated sort orders each tier newest first; tier headings unchanged
   assert.deepEqual(idsIn(asc).filter(i => i !== "b-doc" && i !== "e-ave"), ["a-doc", "c-all", "d-all"]);
 });
 
-test("cards: Certainty sort reverses and Tracker sort groups by tracker key", () => {
+test("cards: Certainty sort reverses and Tracker sort orders by medium tracker name", () => {
   const desc = api.buildHarmsListHtml(certData(), ABBR, null, true, null, "", { sort: { key: "certainty", dir: "desc" } });
   assert.deepEqual(idsIn(desc).filter(i => i !== "b-doc" && i !== "e-ave"), ["c-all", "d-all", "a-doc"]);
-  const t = trackersWith([entry("p1", {})], { govservices: { idField: "id", glanceEnabled: true, data: [entry("g1", {})] } });
+  // Real tracker configs carry kind (or trackerKey), which rowSortKey reads for the name.
+  const t = { prosecution: { kind: "prosecution", idField: "id", glanceEnabled: true, data: [entry("p1", {})] },
+    govservices: { kind: "govservices", idField: "id", glanceEnabled: true, data: [entry("g1", {})] } };
   const html = api.buildHarmsListHtml(t, ABBR, null, true, null, "", { sort: { key: "tracker", dir: "asc" } });
-  assert.deepEqual(idsIn(html), ["g1", "p1"]); // govservices < prosecution
+  assert.deepEqual(idsIn(html), ["p1", "g1"]); // "Cabinet-Level Officials" < "Gov't Service Redirection" (key order would be g1, p1)
 });
 
 test("not cards: key box stays, no Certainty dropdown, opts ignored", () => {
