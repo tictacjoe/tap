@@ -423,53 +423,40 @@ def test_single_tracker_no_chip(browser, site_url):
     page.context.close()
 
 
-def _check_key_folded(page, key_id):
-    """The key is hidden behind the toggle; the toggle opens and closes it
-    and keeps aria-expanded in sync."""
-    key = page.locator("#" + key_id)
-    toggle = page.locator(f'.status-key-toggle[aria-controls="{key_id}"]')
-    assert toggle.is_visible()
-    assert toggle.inner_text().strip() == 'What does "where it stands" mean?'
-    assert toggle.get_attribute("aria-expanded") == "false"
-    assert not key.is_visible()
-    toggle.click()
-    assert key.is_visible()
-    assert toggle.get_attribute("aria-expanded") == "true"
-    toggle.click()
-    assert not key.is_visible()
-    assert toggle.get_attribute("aria-expanded") == "false"
+def _check_no_key(page):
+    """No 'where it stands' link and no visible key box (dropped 2026-12-06:
+    the dropdown rows and the Who button titles carry the meanings)."""
+    assert page.locator(".status-key-toggle").count() == 0
+    assert page.locator(".status-key:visible").count() == 0
 
 
 def test_status_key_folded(browser, site_url):
-    """Cards mode: the status key sits behind a link on Records and on a
-    tracker; one toggle per view, none left over after switching."""
+    """Cards mode: no status key link on Records or on a tracker, and the
+    tracker's stage dropdown rows carry the meanings instead."""
     page, errors = _page(browser, site_url)
-    _check_key_folded(page, "status-key-records")
-    assert page.locator(".status-key-toggle").count() == 1
+    _check_no_key(page)
     _pick(page, "deregulation")
-    _check_key_folded(page, "status-key-tab")
-    assert page.locator(".status-key-toggle:visible").count() == 1
+    _check_no_key(page)
+    assert page.locator("#status-filter option").nth(3).inner_text().startswith("In court: lawsuit or appeal pending (")
     assert errors == []
     page.context.close()
 
 
 def test_status_key_on_who_page_and_search(browser, site_url):
-    """Cards on a Who person page and in search results carry status terms
-    too, so the key link is there as well: a status's title-only definition
-    is not reachable by touch or keyboard (deferred minor T6, 2026-12-04)."""
+    """A Who person page and search results show no key link either; the
+    Who status buttons carry the meaning as a title instead."""
     page, errors = _page(browser, site_url, hash_="#who/kristi-noem")
     page.wait_for_selector(".who-page .entry-cardmode")
-    _check_key_folded(page, "status-key-who")
-    assert page.locator(".status-key-toggle:visible").count() == 1
-    # A status button redraws the cards; the key link stays, folded.
+    _check_no_key(page)
+    assert page.locator(".who-status-btn >> nth=1").get_attribute("title")
+    # A status button redraws the cards; still no key link.
     page.click(".who-status-btn >> nth=1")
-    _check_key_folded(page, "status-key-who")
+    _check_no_key(page)
     page.context.close()
     page, errors2 = _page(browser, site_url)
     page.fill("#global-search", "EPA")
     page.wait_for_selector(".entry-cardmode .card-status-term")
-    _check_key_folded(page, "status-key-search")
-    assert page.locator(".status-key-toggle:visible").count() == 1
+    _check_no_key(page)
     assert errors + errors2 == []
     page.context.close()
 
@@ -599,16 +586,16 @@ def test_menu_pointerdown_outside_closes(browser, site_url):
 
 
 def test_status_key_gone_in_harms_and_illegality(browser, site_url):
-    """A tracker's status key link (and an opened key) does not follow the
-    visitor into Harms or Possible illegality."""
+    """Nothing of the status key shows in Harms or Possible illegality (it
+    shows nowhere in cards mode now; a tracker's stage dropdown does not
+    follow the visitor there either)."""
     for view in ("harms", "illegality"):
         page, errors = _page(browser, site_url)
         _pick(page, "deregulation")
-        page.click('.status-key-toggle[aria-controls="status-key-tab"]')
-        assert page.locator("#status-key-tab").is_visible()
         _pick(page, view)
         assert page.locator(".status-key-toggle:visible").count() == 0, view
         assert not page.locator("#status-key-tab").is_visible(), view
+        assert not page.locator("#status-filter").is_visible(), view
         assert errors == []
         page.context.close()
 

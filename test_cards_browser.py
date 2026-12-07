@@ -198,7 +198,6 @@ def test_desktop_card_is_the_phone_card(browser, site_url):
 @pytest.mark.parametrize("width", [901, 1440])
 def test_desktop_card_column_is_46rem_and_centered(browser, site_url, width):
     page = _open_tab(browser, site_url, viewport={"width": width, "height": 900})
-    page.click('.status-key-toggle[aria-controls="status-key-tab"]')  # the key is folded by default
     got = page.evaluate("""() => {
       const cap = """ + _CAP + """;
       const box = document.querySelector('#entries');
@@ -208,7 +207,7 @@ def test_desktop_card_column_is_46rem_and_centered(browser, site_url, width):
       const bar = document.querySelector('#entries .card-sort-bar').getBoundingClientRect();
       return { cap, w: card.width, off: Math.abs(card.left + card.width / 2 - mid),
                barLeft: Math.abs(bar.left - card.left),
-               above: ['#tab-controls', '#status-key-tab', '#count'].map(sel => {
+               above: ['#tab-controls', '#count'].map(sel => {
                  const b = document.querySelector(sel).getBoundingClientRect();
                  return b.width <= cap && Math.abs(b.left - card.left) <= 2 ? null : [sel, b.left, b.width];
                }).filter(Boolean),
@@ -1192,15 +1191,17 @@ def test_broader_pattern_not_bold(browser, site_url):
 
 
 def test_phone_status_key_uses_full_names(browser, site_url):
-    # F16: in cards mode the portrait-phone key names stages in full, like the cards.
+    # F16, now without the fold-out key (2026-12-06): on the portrait phone the
+    # stage dropdown names stages in short form with their meanings, and the
+    # page still fits the screen. No key box or link remains.
     page = _phone_tab(browser, site_url)
-    page.click('.status-key-toggle[aria-controls="status-key-tab"]')  # the key is folded by default
-    names = page.evaluate("""() => [...document.querySelectorAll('#status-key-tab .status-key-name')]
-      .map(n => n.innerText.trim())""")
-    assert names[:2] == ["Reversed or withdrawn", "Court ruled"], names
-    fit = page.evaluate("""() => { const k = document.getElementById('status-key-tab');
-      return [k.scrollWidth <= k.clientWidth, document.documentElement.scrollWidth <= window.innerWidth]; }""")
-    assert fit == [True, True], fit
+    assert page.locator(".status-key-toggle").count() == 0
+    assert not page.locator("#status-key-tab").is_visible()
+    names = page.evaluate("""() => [...document.querySelectorAll('#status-filter option')]
+      .map(o => o.textContent)""")
+    assert names[1].startswith("Reversed: undone or withdrawn ("), names
+    assert names[2].startswith("Court ruled: a decision on the merits ("), names
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     page.context.close()
 
 

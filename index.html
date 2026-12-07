@@ -4381,8 +4381,11 @@ function whoHeaderHtml(item, role) {
 
 /* Status filter buttons: "All (N)" first, then one per stage present. */
 function whoStatusButtonsHtml(counts, total, active) {
+  // A stage button's title is its dropdown row without the count, so the
+  // meaning is one hover away now that the key link is gone.
   const btn = (stage, label) =>
     '<button type="button" class="who-status-btn" data-stage="' + escapeHtml(stage) + '"' +
+    (stage ? ' title="' + escapeHtml(stageOptionText(stage)) + '"' : '') +
     (active === stage ? ' aria-pressed="true"' : ' aria-pressed="false"') + '>' + escapeHtml(label) + '</button>';
   return '<div class="who-status" role="group" aria-label="Filter by where it stands">' +
     btn("", "All (" + total + ")") +
@@ -4432,32 +4435,13 @@ function updateStatusKey(idOrEl, show) {
   if (!el) return;
   const id = el.id;
   if (CARDS_ON) {
-    // Cards mode: the key sits behind a 'What does "where it stands" mean?' link
-    // just above it. Each view starts folded; the open state is not kept.
-    // Its toggle is the sibling button naming it in aria-controls (found
-    // by name, not position, so a sibling inserted between them is fine).
-    let toggle = (el.parentElement && [...el.parentElement.children].find(c =>
-      c.classList.contains("status-key-toggle") && c.getAttribute("aria-controls") === id)) || null;
-    if (!show) {
-      if (toggle) toggle.remove();
-      el.hidden = true;
-      return;
-    }
-    if (!el.innerHTML) el.innerHTML = statusKeyHtml();
-    if (!toggle) {
-      toggle = document.createElement("button");
-      toggle.type = "button";
-      toggle.className = "status-key-toggle";
-      toggle.textContent = 'What does "where it stands" mean?';
-      toggle.setAttribute("aria-controls", id);
-      toggle.setAttribute("aria-expanded", "false");
-      toggle.addEventListener("click", () => {
-        el.hidden = !el.hidden;
-        toggle.setAttribute("aria-expanded", String(!el.hidden));
-      });
-      el.before(toggle);
-      el.hidden = true;
-    }
+    // Cards mode has no key box and no link to one: the dropdown rows and
+    // the Who buttons carry each stage's meaning. Hide the box and drop any
+    // toggle a view left behind.
+    const toggle = el.parentElement && [...el.parentElement.children].find(c =>
+      c.classList.contains("status-key-toggle") && c.getAttribute("aria-controls") === id);
+    if (toggle) toggle.remove();
+    el.hidden = true;
     return;
   }
   el.hidden = !show;
@@ -4854,6 +4838,14 @@ function renderHeadlinesView(appendOnly) {
         items = items.filter(i => (i.category || "Uncategorized") === headlinesSubFilter);
       }
     }
+    if (CARDS_ON && headlinesStatusFilterOn()) {
+      // Counts over the curated items listed here, before the stage pick.
+      const counts = {};
+      items.forEach(i => { if (i.statusStage) counts[i.statusStage] = (counts[i.statusStage] || 0) + 1; });
+      const sel = document.getElementById("headlines-status-filter");
+      sel.innerHTML = filterOptionsHtml("All stages", items.length, stageFilterOptions(counts), headlinesStatusFilter);
+      sel.value = headlinesStatusFilter;
+    }
     if (headlinesStatusFilter && headlinesStatusFilterOn()) {
       items = items.filter(i => i.statusStage === headlinesStatusFilter);
     }
@@ -5145,7 +5137,10 @@ function renderHeadlinesControls() {
   const showStatus = !isReporting && headlinesStatusFilterOn();
   statusSel.style.display = showStatus ? "" : "none";
   if (showStatus) {
-    statusSel.innerHTML = statusStageOptionsHtml("Where it stands: all");
+    // Cards: renderHeadlinesView fills in the counts straight after.
+    statusSel.innerHTML = CARDS_ON
+      ? filterOptionsHtml("All stages", 0, stageFilterOptions({}), headlinesStatusFilter)
+      : statusStageOptionsHtml("Where it stands: all");
     statusSel.value = headlinesStatusFilter;
   } else {
     statusSel.innerHTML = "";
@@ -9745,6 +9740,13 @@ function stageFilterOptions(counts) {
   });
 }
 
+/* One stage's dropdown row text without the count: "In court: lawsuit or
+   appeal pending". Anything that is not a stage comes back unchanged. */
+function stageOptionText(stage) {
+  const row = stageFilterOptions({}).find(o => o.value === stage);
+  return row ? (row.meaning ? row.name + ": " + row.meaning : row.name) : stage;
+}
+
 /* A readable label for a slug value: "consumer_safety" becomes
    "Consumer safety". A value with no underscore comes back unchanged. */
 function slugOptionLabel(value) {
@@ -9757,24 +9759,79 @@ function slugOptionLabel(value) {
 /* #status-filter: shown on a curated tracker once all its entries carry
    status_stage, unless the tracker's main filter already is status_stage
    (Cabinet-Level, see effectiveFilterField()). */
-function renderStatusFilter(cfg) {
+function renderStatusFilter(cfg, facets) {
   const sel = document.getElementById("status-filter");
   const show = !!cfg.statusStageLive && effectiveFilterField(cfg) !== "status_stage";
   sel.style.display = show ? "" : "none";
   if (!show) { sel.innerHTML = ""; statusStageFilter = ""; return; }
-  sel.innerHTML = statusStageOptionsHtml("Where it stands: all");
+  if (facets) {
+    sel.innerHTML = filterOptionsHtml("All stages", facets.stage.total, stageFilterOptions(facets.stage.counts), statusStageFilter);
+  } else {
+    sel.innerHTML = statusStageOptionsHtml("Where it stands: all");
+  }
   sel.value = statusStageFilter;
 }
 
+/* Does one entry pass a tracker view's search, filter and status picks?
+   f = {term, filter, status}; an empty one is not applied. The count
+   facets below drop one pick at a time through this same test. */
+function trackerEntryMatches(e, cfg, f) {
+  // No search: skip building the haystack. matchesTerm() would return
+  // true anyway, but visibleSearchText() runs stripProcessLabels()'s
+  // regexes over every entry -- 14,000+ for Reporting -- and that froze
+  // the tab for seconds on a slow machine every time Records opened an
+  // entry (2026-11-01).
+  const matchesSearch = !f.term || matchesTerm(visibleSearchText(e, cfg), f.term, false);
+  const matchesFilter = !f.filter || (cfg.kind === "tracker"
+    ? reportingFilterGroup(e.category) === f.filter
+    : filterBaseValue(e[effectiveFilterField(cfg)]) === f.filter);
+  const matchesStatus = !f.status || e.status_stage === f.status;
+  return matchesSearch && matchesFilter && matchesStatus;
+}
+
+/* Faceted counts for a tracker view's two dropdowns (cards mode): each
+   count is how many entries the view would show if that option were
+   chosen, with the search and the other dropdown's pick still applied.
+   {stage, filter}, each {total, counts: {value: n}}; total is the "All"
+   row's count. The search is tested once per entry, not once per facet. */
+function trackerFacetCounts(cfg, field) {
+  const base = searchTerm
+    ? cfg.data.filter(e => trackerEntryMatches(e, cfg, { term: searchTerm, filter: "", status: "" }))
+    : cfg.data;
+  const facet = (dropKey, valueOf) => {
+    const f = { term: "", filter: filterValue, status: statusStageFilter };
+    f[dropKey] = "";
+    const counts = {};
+    let total = 0;
+    base.forEach(e => {
+      if (!trackerEntryMatches(e, cfg, f)) return;
+      total++;
+      const v = valueOf(e);
+      if (v) counts[v] = (counts[v] || 0) + 1;
+    });
+    return { total, counts };
+  };
+  const stageKey = field === "status_stage" ? "filter" : "status";
+  return {
+    stage: facet(stageKey, e => e.status_stage),
+    filter: facet("filter", e => cfg.kind === "tracker" ? reportingFilterGroup(e.category) : filterBaseValue(e[field])),
+  };
+}
+
 function renderFilterOptions(cfg) {
-  renderStatusFilter(cfg);
+  const cards = cardsOnFor(cfg);
   const sel = document.getElementById("filter");
   const field = effectiveFilterField(cfg);
+  const facets = cards && field ? trackerFacetCounts(cfg, field) : null;
+  renderStatusFilter(cfg, facets);
   if (!field) { sel.style.display = "none"; return; }
   if (cfg.kind === "tracker" && REPORTING_TAGS_OFF) { sel.style.display = "none"; filterValue = ""; return; }
   sel.style.display = "";
+  if (cards) sel.setAttribute("aria-label", field === "status_stage" ? "Filter by where it stands" : "Filter by " + cfg.filterLabel);
   if (field === "status_stage") {
-    sel.innerHTML = statusStageOptionsHtml("all " + pluralize(cfg.filterLabel));
+    sel.innerHTML = cards
+      ? filterOptionsHtml("All stages", facets.filter.total, stageFilterOptions(facets.filter.counts), filterValue)
+      : statusStageOptionsHtml("all " + pluralize(cfg.filterLabel));
     sel.value = filterValue;
     return;
   }
@@ -9787,8 +9844,15 @@ function renderFilterOptions(cfg) {
   } else {
     values = [...new Set(cfg.data.map(e => filterBaseValue(e[cfg.filterField])).filter(Boolean))].sort();
   }
-  sel.innerHTML = '<option value="">all ' + pluralize(cfg.filterLabel) + '</option>' +
-    values.map(v => '<option value="' + escapeHtml(v) + '">' + escapeHtml(cfg.kind === "govservices" ? govservicesDomainLabel(v) : cfg.kind === "communitytopics" ? verdictLabel(v) : v) + '</option>').join("");
+  const nameOf = v => cfg.kind === "govservices" ? govservicesDomainLabel(v) : cfg.kind === "communitytopics" ? verdictLabel(v) : v;
+  if (cards) {
+    // "All <plural> (N)", every row with its count; no snake_case shows.
+    sel.innerHTML = filterOptionsHtml("All " + pluralize(cfg.filterLabel), facets.filter.total,
+      values.map(v => ({ value: v, name: slugOptionLabel(nameOf(v)), count: facets.filter.counts[v] || 0 })), filterValue);
+  } else {
+    sel.innerHTML = '<option value="">all ' + pluralize(cfg.filterLabel) + '</option>' +
+      values.map(v => '<option value="' + escapeHtml(v) + '">' + escapeHtml(nameOf(v)) + '</option>').join("");
+  }
   sel.value = filterValue;
 }
 
@@ -10103,19 +10167,10 @@ function renderEntries() {
     return;
   }
 
-  const filtered = cfg.data.filter(e => {
-    // No search: skip building the haystack. matchesTerm() would return
-    // true anyway, but visibleSearchText() runs stripProcessLabels()'s
-    // regexes over every entry -- 14,000+ for Reporting -- and that froze
-    // the tab for seconds on a slow machine every time Records opened an
-    // entry (2026-11-01).
-    const matchesSearch = !searchTerm || matchesTerm(visibleSearchText(e, cfg), searchTerm, false);
-    const matchesFilter = !filterValue || (cfg.kind === "tracker"
-      ? reportingFilterGroup(e.category) === filterValue
-      : filterBaseValue(e[effectiveFilterField(cfg)]) === filterValue);
-    const matchesStatus = !statusStageFilter || e.status_stage === statusStageFilter;
-    return matchesSearch && matchesFilter && matchesStatus;
-  });
+  // Cards: counts follow the search and the other pick, so rebuild the dropdowns.
+  if (cardsOnFor(cfg)) renderFilterOptions(cfg);
+  const pick = { term: searchTerm, filter: filterValue, status: statusStageFilter };
+  const filtered = cfg.data.filter(e => trackerEntryMatches(e, cfg, pick));
 
   // An explicit sort choice overrides each tracker's default ordering
   // below. "added" (date_added) is always a plain YYYY-MM-DD stamped
@@ -10867,15 +10922,6 @@ function renderSearchMatches(section, matches, term, useRegex, useOneLiners) {
    sort bar, then one card per match with the term highlighted, whether or
    not 1-liners is on. A sort click redraws the whole search. */
 function renderSearchCards(section, matches, term, useRegex) {
-  // The cards' Status text defines itself only on hover, so the key link
-  // comes along (T6 deferred minor, 2026-12-04).
-  if (matches.length) {
-    const key = document.createElement("div");
-    key.className = "status-key";
-    key.id = "status-key-search";
-    section.appendChild(key);
-    updateStatusKey(key, true);
-  }
   section.appendChild(buildCardSortBar(renderDispatch));
   matches.forEach(m => {
     section.appendChild(buildEntryCard(m.entry, m.cfg, "", m.sourceLabel, term, useRegex, { card: true }));
@@ -11380,14 +11426,8 @@ function renderWhoView() {
   if (whoState.status && !pairs.some(p => p.entry.status_stage === whoState.status)) whoState.status = "";
   el.innerHTML = '<div class="who-view who-page" data-slug="' + escapeHtml(whoState.slug) + '">' +
     '<div class="who-head">' + whoHeaderHtml(item, whoRole(whoState.slug)) + '</div>' +
-    '<div class="who-status-slot"></div>' +
-    // Wrapped: the desktop column rule centers each .who-page child, and a
-    // bare toggle button would shrink to fit and sit mid-column.
-    '<div class="who-status-key"><div class="status-key" id="status-key-who" hidden></div></div></div>';
+    '<div class="who-status-slot"></div></div>';
   const page = el.querySelector(".who-page");
-  // Under the status buttons: what each status means (T6 deferred minor,
-  // 2026-12-04). Outside the slot, so a status pick leaves it as it was.
-  updateStatusKey("status-key-who", true);
   const list = document.createElement("div");
   list.className = "who-cards";
   const slot = page.querySelector(".who-status-slot");

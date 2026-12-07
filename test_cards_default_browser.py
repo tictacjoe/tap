@@ -91,23 +91,35 @@ def test_deep_link_opens_cards_entry(browser, site_url):
     page.context.close()
 
 
-_LEFT = "sel => { const el = [...document.querySelectorAll(sel)].find(e => e.offsetParent); return el ? el.getBoundingClientRect().left : null; }"
+_NO_KEY = """() => ({
+  toggles: document.querySelectorAll('.status-key-toggle').length,
+  keys: [...document.querySelectorAll('.status-key')].filter(e => e.offsetParent !== null).length,
+})"""
 
 
-def test_status_key_toggle_in_column(browser, site_url):
-    # 1440px desktop: the 'What does "where it stands" mean?' link lines up
-    # with the controls it explains, on a tracker tab and on Records (Review Focus 4).
+def test_no_status_key_link_in_cards(browser, site_url):
+    # The fold-out is gone from every cards view: DAI, Records, a Who page
+    # and a search (the dropdown rows and the Who button titles say it now).
     page, errors = _open(browser, site_url, "")
     page.evaluate("switchToTracker('dai')")
-    page.wait_for_timeout(800)
-    toggle, controls = page.evaluate(_LEFT, ".status-key-toggle"), page.evaluate(_LEFT, "#tab-controls")
-    assert toggle is not None and controls is not None
-    assert abs(toggle - controls) <= 2, (toggle, controls)
+    page.wait_for_selector("#entries .entry-cardmode")
+    assert page.evaluate(_NO_KEY) == {"toggles": 0, "keys": 0}
 
     page.evaluate("showAllTrackers()")
-    page.wait_for_timeout(800)
-    toggle, status = page.evaluate(_LEFT, ".status-key-toggle"), page.evaluate(_LEFT, "#headlines-status-filter")
-    assert toggle is not None and status is not None
-    assert abs(toggle - status) <= 2, (toggle, status)
+    page.wait_for_selector("#headlines-view .entry-cardmode")
+    assert page.evaluate(_NO_KEY) == {"toggles": 0, "keys": 0}
+
+    page.context.close()
+
+    page, errors = _open(browser, site_url, "#who/kristi-noem")
+    page.wait_for_selector(".who-status-btn")
+    assert page.evaluate(_NO_KEY) == {"toggles": 0, "keys": 0}
+    page.context.close()
+
+    page, errors2 = _open(browser, site_url, "")
+    page.fill("#global-search", "tariff")
+    page.wait_for_selector("#entries .entry-cardmode")
+    assert page.evaluate(_NO_KEY) == {"toggles": 0, "keys": 0}
+    errors += errors2
     assert errors == []
     page.context.close()

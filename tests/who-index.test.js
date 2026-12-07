@@ -12,7 +12,7 @@ function region(name) {
   return source.slice(s + a.length, e);
 }
 const api = (0, eval)(
-  ["escape-html", "tracker-colors", "status-stage", "who-index"].map(region).join("\n") +
+  ["escape-html", "tracker-colors", "status-stage", "filter-options", "who-index"].map(region).join("\n") +
   "\n({ WHO_VIEW, buildWhoIndex, whoEntries, whoStatusCounts, whoHashParse, whoHashAction, whoLinkHistory, whoButtonsHtml, whoHeaderHtml, whoStatusButtonsHtml });"
 );
 const { buildWhoIndex, whoEntries, whoStatusCounts, whoHashParse, whoHashAction, whoLinkHistory,
@@ -94,7 +94,11 @@ test("status counts follow STATUS_STAGES order and skip absent stages", () => {
   const html = whoStatusButtonsHtml(whoStatusCounts(pairs), 3, "In court");
   assert.match(html, /role="group"/);
   assert.match(html, /data-stage="" aria-pressed="false">All \(3\)</);
-  assert.match(html, /data-stage="In court" aria-pressed="true">In court \(1\)</);
+  assert.match(html, /data-stage="In court" title="[^"]*" aria-pressed="true">In court \(1\)</);
+  // A stage button's title is its dropdown row without the count; All has none.
+  assert.match(html, /data-stage="In court" title="In court: lawsuit or appeal pending" aria-pressed="true"/);
+  assert.match(whoStatusButtonsHtml([{ stage: "Unchallenged", count: 1 }], 1, ""),
+    /data-stage="Unchallenged" title="No formal challenge yet"/);
 });
 test("buttons and header escape names; empty role leaves no role line", () => {
   const items = [{ slug: "a-b", display: "A <b>&", kind: "person", sort: "a", count: 2, trackers: ["dai"] },

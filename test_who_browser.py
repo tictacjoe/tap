@@ -445,16 +445,15 @@ def test_related_link_back_returns_to_person_page(browser, site_url):
 
 def test_who_page_sort_redraws_only_the_cards(browser, site_url):
     """Deferred minor (2026-12-05): a sort change used to rebuild the whole
-    Who page, folding an open status key and redrawing the header. Now only
-    the sort bar and the cards are redrawn; the status pick, the open key
-    and keyboard focus all stay."""
+    Who page and redraw the header. Now only the sort bar and the cards are
+    redrawn; the status pick and keyboard focus stay (the fold-out key it
+    once also kept is gone, 2026-12-06)."""
     page = _open_who(browser, site_url, "kristi-noem")
     stage = page.locator('#entries .who-status-btn:not([data-stage=""])').first.get_attribute("data-stage")
     page.click('#entries .who-status-btn[data-stage="%s"]' % stage)
     page.wait_for_function("whoState.status === %r" % stage)
     want = len(_card_ids(page))
-    page.click("#entries .who-page .status-key-toggle")
-    assert page.get_attribute("#entries .who-page .status-key-toggle", "aria-expanded") == "true"
+    assert page.locator("#entries .who-page .status-key-toggle").count() == 0  # no fold-out link now
     # Marks on nodes outside the cards: a full rebuild would drop them.
     page.evaluate("document.querySelector('#entries .who-head').__kept = 1")
     sort_btn = page.locator('#entries .who-page .card-sort:not([aria-pressed="true"])').first
@@ -463,8 +462,8 @@ def test_who_page_sort_redraws_only_the_cards(browser, site_url):
     page.keyboard.press("Enter")
     page.wait_for_function("cardSort.key === %r" % key)
     assert page.evaluate("document.querySelector('#entries .who-head').__kept") == 1
-    assert page.get_attribute("#entries .who-page .status-key-toggle", "aria-expanded") == "true"
-    assert page.locator("#entries .who-page #status-key-who").is_visible()
+    assert page.locator("#entries .who-page .status-key-toggle").count() == 0
+    assert not page.locator("#entries .who-page .status-key:visible").count()
     assert page.get_attribute('#entries .who-page .card-sort[data-sort="%s"]' % key, "aria-pressed") == "true"
     assert page.locator("#entries .who-page .card-sort-bar").count() == 1
     assert page.evaluate("document.activeElement.dataset.sort") == key
@@ -667,7 +666,7 @@ def test_status_dropdown_sets_records_filter(browser, site_url):
     assert page.locator("#front-status").count() == 0
     sel = page.locator("#headlines-status-filter")
     assert sel.is_visible()
-    assert sel.locator("option").first.inner_text() == "Where it stands: all"
+    assert re.match(r"^All stages \(\d+\)$", sel.locator("option").first.inner_text())
     sel.select_option(FRONT_STAGE)
     page.wait_for_function("headlinesStatusFilter === %r" % FRONT_STAGE)
     lines = page.evaluate("[...document.querySelectorAll('#headlines-view .entry-cardmode .card-status')].map(e => e.textContent.replace('Status:', '').trim())")
