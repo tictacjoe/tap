@@ -74,13 +74,6 @@ def test_cards_zero_is_old_layout(browser, site_url):
     page.context.close()
 
 
-def test_tags_zero_without_cards_param(browser, site_url):
-    page, errors = _open(browser, site_url, "?tags=0")
-    assert _has_class(page, "tags-off")
-    assert errors == []
-    page.context.close()
-
-
 def test_deep_link_opens_cards_entry(browser, site_url):
     # An entry link shared without any query string (Review Focus 2).
     entry_id = json.loads((SITE_DIR / "data" / "index" / "prosecution.json").read_text(encoding="utf-8"))[0]["id"]

@@ -2150,12 +2150,6 @@
   /* Reporting card (cards mode, 2026-12-04): outlined slate chip (never a
      curated tracker color), bold first sentence then the rest in regular
      weight, clamped to five lines until the card is opened. */
-  /* Chip + category tag sit together at the right of the top line and wrap
-     under the date on narrow phones (2026-12-04, more-tags spec). */
-  .reporting-card .card-top { flex-wrap: wrap; row-gap: 0.25rem; }
-  .reporting-chips { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.35rem; margin-left: auto; }
-  html.tags-off .reporting-tag { display: none; }
-  .reporting-tag { background: transparent; color: var(--ink-soft); border: 1px solid var(--rule); font-size: 0.72rem; white-space: nowrap; }
   /* Pinned Reporting context (Joe, 2026-12-04): replaces the per-card
      "Reporting" chip. Sticks just under the sticky .top-bar. */
   .reporting-pinned-label, .search-group[data-group="reporting"] > .search-group-heading {
@@ -2736,11 +2730,9 @@
   <div class="controls" id="headlines-controls">
     <select id="headlines-sort"></select>
     <select id="headlines-tracker-filter"></select>
-    <select id="headlines-subfilter" aria-label="Filter by category"></select>
     <select id="headlines-status-filter" aria-label="Filter by where it stands" style="display:none"></select>
   </div>
   <div class="status-key" id="status-key-records" hidden></div>
-  <div class="result-count reporting-category-note" id="reporting-category-note" hidden>Loosely categorized, to help browsing.</div>
   <div class="result-count" id="headlines-count"></div>
   <div id="headlines-view"></div>
   <div id="headlines-load-more-row" class="headlines-load-more-row" style="display:none">
@@ -2882,9 +2874,10 @@ const TRACKERS = {
     idField: "id",
     dateField: "date",
     dateAddedField: null,
-    // Category filter back on (Joe, 2026-12-04; off since 2026-07-08).
-    filterField: "category",
-    filterLabel: "category",
+    // No category filter (Joe, 2026-12-06): the Reporting labels and
+    // their dropdowns were removed; categories stay in the data.
+    filterField: null,
+    filterLabel: null,
     statusField: null,
     kind: "tracker",
   },
@@ -2984,23 +2977,17 @@ let sortValue = "";
    cardSort is the one card sort shared by tracker tabs, Records and
    search (spec "Sorts": default Updated, newest first). */
 /* cards-flags:start */
-// The three URL switches, from location.search. Card-only previews
-// (frontWho, tagsOff) never apply in the old layout.
+// The two URL switches, from location.search. The card-only preview
+// (frontWho) never applies in the old layout.
 // - frontWho: front-page "Who's responsible" block, off for now (Joe
 //   2026-12-03, may return later); &frontwho=1 shows it, for previews and
 //   tests. The Who pages, card name links and search link stay on.
-// - tagsOff: Reporting category labels are off by default (Joe decided
-//   2026-12-06 after the 12-05 preview): hides the card labels (CSS,
-//   html.tags-off), the category dropdown and the "Loosely categorized"
-//   note. Categories are still assigned in the data. &tags=1 shows them,
-//   for previews and tests.
 function cardsLayoutFlags(search) {
   const params = new URLSearchParams(search);
   const cards = params.get("cards") !== "0";
   return {
     cards,
     frontWho: cards && params.get("frontwho") === "1",
-    tagsOff: cards && params.get("tags") !== "1",
   };
 }
 /* cards-flags:end */
@@ -3009,8 +2996,6 @@ const CARDS_ON = LAYOUT_FLAGS.cards;
 // html.cards-mode lets CSS tell the layouts apart (F16: the status key's full names).
 if (CARDS_ON) document.documentElement.classList.add("cards-mode");
 const FRONT_WHO_ON = LAYOUT_FLAGS.frontWho;
-const REPORTING_TAGS_OFF = LAYOUT_FLAGS.tagsOff;
-if (REPORTING_TAGS_OFF) document.documentElement.classList.add("tags-off");
 let cardSort = { key: "updated", dir: "desc" };
 
 /* default-group-mode:start */
@@ -3810,68 +3795,10 @@ function reportingDateLabel(iso, todayNum) {
   return String(Math.floor(todayNum / 10000)) === d[1] ? md : md + ", " + d[1];
 }
 
-/* Category tag: one of five neutral subject labels (Joe, 2026-12-05, spec
-   2026-12-05-reporting-five-labels-design.md; replaced the nine set-B tags
-   of 2026-12-04, which named a judgment). Every newsletter category folds
-   into one label. No category, "Uncategorized", the catch-alls (Other...,
-   Announcement) and any unknown label get no tag. Keys are lower-cased.
-   Cards are fed after ensureReporting() has run normalizeCategory(), so
-   the table also holds the canonical names ("Human & Civil Rights"...);
-   the raw labels stay so the lookup works on unnormalized data too. */
-const REPORTING_GROUP_ORDER = ["Agencies and Economy", "Rights and Justice", "Power and Ethics", "Checks and Balances", "Foreign Affairs and Security"];
-const REPORTING_CATEGORY_TAGS = new Map([
-  ["human and civil rights abuses", "Rights and Justice"],
-  ["human & civil rights", "Rights and Justice"],
-  ["weaponization of institutions", "Rights and Justice"],
-  ["government services disruption", "Agencies and Economy"],
-  ["government services disruption and collapse", "Agencies and Economy"],
-  ["government collapse", "Agencies and Economy"],
-  ["pentagon plans mass firings of civilian workforce", "Agencies and Economy"],
-  ["economic downturn", "Agencies and Economy"],
-  ["trump economic downturn", "Agencies and Economy"],
-  ["power consolidation", "Power and Ethics"],
-  ["corruption", "Power and Ethics"],
-  ["media suppression", "Checks and Balances"],
-  ["media suppression and authoritarian tactics", "Checks and Balances"],
-  ["disinformation", "Checks and Balances"],
-  ["propaganda", "Checks and Balances"],
-  ["resistance", "Checks and Balances"],
-  ["resilience and resistance", "Checks and Balances"],
-  ["supreme court", "Checks and Balances"],
-  ["imperial & geopolitical", "Foreign Affairs and Security"],
-  ["imperial and geopolitical", "Foreign Affairs and Security"],
-  ["imperial", "Foreign Affairs and Security"],
-  ["imperial watch and geopolitical", "Foreign Affairs and Security"],
-  ["geopolitical chaos", "Foreign Affairs and Security"],
-  ["far-right & russian influence", "Foreign Affairs and Security"],
-  ["far-right and russian influence", "Foreign Affairs and Security"],
-  ["white supremacist", "Foreign Affairs and Security"],
-]);
-function reportingCategoryTag(category) {
-  return REPORTING_CATEGORY_TAGS.get(String(category || "").trim().toLowerCase()) || "";
-}
-
-/* Reporting filter value (2026-12-05): the item's label, else
-   "Uncategorized" (no category, or one with no label). Both Reporting
-   category dropdowns filter on this. */
-function reportingFilterGroup(category) {
-  return reportingCategoryTag(category) || "Uncategorized";
-}
-
 /* Categories removed from Reporting everywhere (browsing, search, global
    search). "Uncategorized" is shown since 2026-12-04 (spec
    2026-12-04-reporting-uncategorized-design.md item 1). */
 const REPORTING_EXCLUDED_CATEGORIES = new Set(["Announcement", "White Supremacist", "Other"]);
-
-/* Reporting category dropdown options (2026-12-05): the labels present, in
-   REPORTING_GROUP_ORDER, then "Uncategorized" last if any category has no
-   label. Value and label are the same text. */
-function reportingCategoryOptions(categories) {
-  const present = new Set(categories.map(reportingFilterGroup));
-  const values = REPORTING_GROUP_ORDER.filter(g => present.has(g));
-  if (present.has("Uncategorized")) values.push("Uncategorized");
-  return values.map(v => ({ value: v, label: v }));
-}
 
 function buildReportingCardHtml(entry, displayDate, hl, todayNum, isOwner) {
   const what = entry.what_happened || "";
@@ -3879,7 +3806,6 @@ function buildReportingCardHtml(entry, displayDate, hl, todayNum, isOwner) {
   const [head, rest] = override ? [override, what] : splitFirstSentence(what);
   const top = [reportingDateLabel(displayDate, todayNum), reportingSourceLabel(entry)].filter(Boolean).join(" · ");
   const sourceList = reportingSources(entry);
-  const tag = reportingCategoryTag(entry.category);
   const sources = sourceList.map(s => s.url
     ? '<a href="' + escapeHtml(s.url) + '" target="_blank" rel="noopener">' + escapeHtml(s.name) + '</a>'
     : escapeHtml(s.name)).join(", ");
@@ -3891,11 +3817,10 @@ function buildReportingCardHtml(entry, displayDate, hl, todayNum, isOwner) {
   return '<div class="entry entry-cardmode reporting-card" data-tracker="tracker"' +
       (entry.id ? ' data-entry-id="' + escapeHtml(entry.id) + '"' : '') + '>' +
     '<div class="entry-head card-head">' +
-      '<div class="card-top"><span class="card-date">' + escapeHtml(top) + '</span>' +
-        // No "Reporting" chip (Joe, 2026-12-04): the pinned feed label
-        // (#reporting-feed-label) and the pinned search group heading say it.
-        '<span class="reporting-chips">' +
-        (tag ? '<span class="tracker-chip reporting-tag">' + escapeHtml(tag) + '</span>' : '') + '</span></div>' +
+      // No chips (Joe): no "Reporting" chip (2026-12-04; the pinned feed
+      // label and search group heading say it) and no category label
+      // (removed 2026-12-06).
+      '<div class="card-top"><span class="card-date">' + escapeHtml(top) + '</span></div>' +
       '<button type="button" class="card-what reporting-what" aria-expanded="false"><b>' + hl(head) + '</b>' +
         (rest ? '<span class="reporting-rest"> ' + hl(rest) + '</span>' : '') + '</button>' +
     '</div>' +
@@ -4755,7 +4680,6 @@ function fitHeadlineRowText(el) {
 
 let headlinesSortValue = "date-desc";
 let headlinesTrackerFilter = "";
-let headlinesSubFilter = "";
 // TAP entries tab status dropdown (#headlines-status-filter, spec 5.6).
 let headlinesStatusFilter = "";
 // Which Records feed is showing: "curated" (TAP's own trackers) or
@@ -4805,7 +4729,6 @@ function headlinesStatusFilterOn() {
 function setHeadlinesFeed(feed, opts) {
   headlinesFeed = feed === "reporting" ? "reporting" : "curated";
   headlinesTrackerFilter = "";
-  headlinesSubFilter = "";
   headlinesStatusFilter = "";
   headlinesSortValue = "date-desc";
   headlinesRenderLimit = RENDER_STEP;
@@ -4872,26 +4795,10 @@ function renderHeadlinesView(appendOnly) {
   // Claim-checks never appear in either feed.
   if (headlinesFeed === "reporting") {
     items = items.filter(i => i.tracker === "tracker");
-    if (CARDS_ON) {
-      // Counts over the Reporting items before the category pick (no other
-      // filter applies here), so every category shows what picking it lists.
-      const subSel = document.getElementById("headlines-subfilter");
-      if (subSel.style.display !== "none") {
-        const counts = {};
-        items.forEach(i => { const g = reportingFilterGroup(i.category); counts[g] = (counts[g] || 0) + 1; });
-        subSel.innerHTML = filterOptionsHtml("All categories", items.length,
-          reportingSubOptions().map(o => ({ value: o.value, name: o.label, count: counts[o.value] || 0 })), headlinesSubFilter);
-        subSel.value = headlinesSubFilter;
-      }
-    }
-    if (headlinesSubFilter) items = items.filter(i => reportingFilterGroup(i.category) === headlinesSubFilter);
   } else {
     items = items.filter(i => curatedKeys.includes(i.tracker));
     if (headlinesTrackerFilter) {
       items = items.filter(i => i.tracker === headlinesTrackerFilter);
-      if (headlinesSubFilter) {
-        items = items.filter(i => (i.category || "Uncategorized") === headlinesSubFilter);
-      }
     }
     if (CARDS_ON && headlinesStatusFilterOn()) {
       // Counts over the curated items listed here, before the stage pick.
@@ -5119,7 +5026,6 @@ function captureHeadlinesSnapshot() {
     sortValue: headlinesSortValue,
     feed: headlinesFeed,
     trackerFilter: headlinesTrackerFilter,
-    subFilter: headlinesSubFilter,
     statusFilter: headlinesStatusFilter,
     renderLimit: headlinesRenderLimit,
     cardSort: { ...cardSort },
@@ -5131,7 +5037,6 @@ function restoreHeadlinesSnapshot(snap) {
   headlinesSortValue = snap.sortValue;
   headlinesFeed = snap.feed === "reporting" ? "reporting" : "curated";
   headlinesTrackerFilter = snap.trackerFilter;
-  headlinesSubFilter = snap.subFilter;
   headlinesStatusFilter = snap.statusFilter || "";
   headlinesRenderLimit = snap.renderLimit;
   if (snap.cardSort && CARD_SORTS[snap.cardSort.key]) cardSort = { ...snap.cardSort };
@@ -5144,11 +5049,6 @@ function restoreHeadlinesSnapshot(snap) {
   // The sticky top bar is shorter once scrolled; set that first, or its later
   // shrink shifts the restored position by a few pixels (scroll anchoring).
   requestAnimationFrame(() => { setTopBarCompact(snap.scrollY); window.scrollTo(0, snap.scrollY); });
-}
-
-/* The Reporting feed's category choices, in the fixed label order. */
-function reportingSubOptions() {
-  return reportingCategoryOptions(TRACKERS.tracker.data.map(e => e.category).filter(Boolean));
 }
 
 /* The Reporting feed's sort buttons (Task 6, dropdown consistency) over
@@ -5198,27 +5098,6 @@ function renderHeadlinesControls() {
     '<option value="' + ILLEGALITY_VIEW + '">Possible illegality (all trackers) \u2192</option>';
   trackerSel.value = headlinesTrackerFilter;
 
-  // Category filter on the Uncurated reporting feed (off 2026-09-17, back
-  // on by Joe 2026-12-04), labelled with the tag names. Shown once
-  // Reporting has loaded (onReportingLoaded re-runs this); hidden on the
-  // curated feed. The note under the controls says they are loose ("Loosely categorized, to help browsing.").
-  const subSel = document.getElementById("headlines-subfilter");
-  const subOpts = isReporting && reportingLoaded && !REPORTING_TAGS_OFF ? reportingSubOptions() : [];
-  if (subOpts.length) {
-    subSel.style.display = "";
-    // Cards: renderHeadlinesView fills in the counts straight after.
-    subSel.innerHTML = CARDS_ON
-      ? filterOptionsHtml("All categories", 0, subOpts.map(o => ({ value: o.value, name: o.label, count: 0 })), headlinesSubFilter)
-      : '<option value="">All categories</option>' +
-        subOpts.map(o => '<option value="' + escapeHtml(o.value) + '">' + escapeHtml(o.label) + '</option>').join("");
-    if (!subOpts.some(o => o.value === headlinesSubFilter)) headlinesSubFilter = "";
-    subSel.value = headlinesSubFilter;
-  } else {
-    subSel.style.display = "none";
-    subSel.innerHTML = "";
-    headlinesSubFilter = "";
-  }
-  document.getElementById("reporting-category-note").hidden = !isReporting || REPORTING_TAGS_OFF;
   document.getElementById("reporting-feed-label").hidden = !isReporting;
 
   // Status dropdown: the curated tab's third control, once every visible
@@ -9541,7 +9420,6 @@ function showAllTrackers() {
   activeTracker = "headlines";
   headlinesFeed = "curated";
   headlinesTrackerFilter = "";
-  headlinesSubFilter = "";
   headlinesStatusFilter = "";
   renderDispatch();
   window.scrollTo(0, 0);
@@ -9554,7 +9432,6 @@ function showReportingFeed() {
   activeTracker = "headlines";
   headlinesFeed = "reporting";
   headlinesTrackerFilter = "";
-  headlinesSubFilter = "";
   headlinesStatusFilter = "";
   headlinesSortValue = "date-desc";
   headlinesRenderLimit = RENDER_STEP;
@@ -9982,9 +9859,7 @@ function trackerEntryMatches(e, cfg, f) {
   // the tab for seconds on a slow machine every time Records opened an
   // entry (2026-11-01).
   const matchesSearch = !f.term || matchesTerm(visibleSearchText(e, cfg), f.term, false);
-  const matchesFilter = !f.filter || (cfg.kind === "tracker"
-    ? reportingFilterGroup(e.category) === f.filter
-    : filterBaseValue(e[effectiveFilterField(cfg)]) === f.filter);
+  const matchesFilter = !f.filter || filterBaseValue(e[effectiveFilterField(cfg)]) === f.filter;
   const matchesStatus = !f.status || e.status_stage === f.status;
   return matchesSearch && matchesFilter && matchesStatus;
 }
@@ -10014,7 +9889,7 @@ function trackerFacetCounts(cfg, field) {
   const stageKey = field === "status_stage" ? "filter" : "status";
   return {
     stage: facet(stageKey, e => e.status_stage),
-    filter: facet("filter", e => cfg.kind === "tracker" ? reportingFilterGroup(e.category) : filterBaseValue(e[field])),
+    filter: facet("filter", e => filterBaseValue(e[field])),
   };
 }
 
@@ -10024,8 +9899,7 @@ function renderFilterOptions(cfg) {
   const field = effectiveFilterField(cfg);
   const facets = cards && field ? trackerFacetCounts(cfg, field) : null;
   renderStatusFilter(cfg, facets);
-  if (!field) { sel.style.display = "none"; return; }
-  if (cfg.kind === "tracker" && REPORTING_TAGS_OFF) { sel.style.display = "none"; filterValue = ""; return; }
+  if (!field) { sel.style.display = "none"; filterValue = ""; return; }
   sel.style.display = "";
   if (cards) sel.setAttribute("aria-label", field === "status_stage" ? "Filter by where it stands" : "Filter by " + cfg.filterLabel);
   if (field === "status_stage") {
@@ -10035,15 +9909,7 @@ function renderFilterOptions(cfg) {
     sel.value = filterValue;
     return;
   }
-  let values;
-  if (cfg.kind === "tracker") {
-    // The five neutral labels in fixed order (2026-12-05), only those with
-    // at least one entry; a value from before the change falls back to all.
-    values = reportingCategoryOptions(cfg.data.map(e => e[cfg.filterField]).filter(Boolean)).map(o => o.value);
-    if (filterValue && !values.includes(filterValue)) filterValue = "";
-  } else {
-    values = [...new Set(cfg.data.map(e => filterBaseValue(e[cfg.filterField])).filter(Boolean))].sort();
-  }
+  const values = [...new Set(cfg.data.map(e => filterBaseValue(e[cfg.filterField])).filter(Boolean))].sort();
   const nameOf = v => cfg.kind === "govservices" ? govservicesDomainLabel(v) : cfg.kind === "communitytopics" ? verdictLabel(v) : v;
   if (cards) {
     // "All <plural> (N)", every row with its count; no snake_case shows.
@@ -11968,18 +11834,12 @@ document.getElementById("headlines-tracker-filter").addEventListener("change", (
     return;
   }
   headlinesTrackerFilter = e.target.value;
-  headlinesSubFilter = "";
   headlinesRenderLimit = RENDER_STEP;
   renderHeadlinesControls();
   renderHeadlinesView();
 });
 document.getElementById("headlines-status-filter").addEventListener("change", (e) => {
   headlinesStatusFilter = e.target.value;
-  headlinesRenderLimit = RENDER_STEP;
-  renderHeadlinesView();
-});
-document.getElementById("headlines-subfilter").addEventListener("change", (e) => {
-  headlinesSubFilter = e.target.value;
   headlinesRenderLimit = RENDER_STEP;
   renderHeadlinesView();
 });

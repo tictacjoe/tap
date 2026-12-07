@@ -176,40 +176,6 @@ def test_search_group_old_layout_unchanged(browser, site_url):
     page.close()
 
 
-# Reporting category dropdown back on (Joe, 2026-12-04): the Records
-# Reporting feed shows a category filter of the five neutral labels (2026-12-05).
-@pytest.mark.parametrize("query", ["?cards=1", "?cards=0"])
-def test_reporting_feed_has_category_filter(browser, site_url, query):
-    page = _reporting(browser, site_url, query)
-    sub = page.locator("#headlines-subfilter")
-    assert sub.is_visible()
-    labels = sub.locator("option").all_inner_texts()
-    if query == "?cards=1":  # cards: every option carries its count
-        labels = [l.rsplit(" (", 1)[0] for l in labels]
-    assert labels[1:6] == ["Agencies and Economy", "Rights and Justice", "Power and Ethics",
-                           "Checks and Balances", "Foreign Affairs and Security"]
-    assert "Pressure on Press and Speech" not in labels and "Media Suppression" not in labels
-    before = page.evaluate("document.getElementById('headlines-count').textContent")
-    sub.select_option("Power and Ethics")
-    page.wait_for_timeout(500)
-    after = page.evaluate("document.getElementById('headlines-count').textContent")
-    assert before != after
-    if query == "?cards=1":
-        tags = page.locator("#headlines-view .reporting-tag").all_inner_texts()
-        assert tags and set(tags) == {"Power and Ethics"}
-
-
-# Note by the Uncurated reporting feed (Joe, 2026-12-04): where categories come from.
-def test_reporting_feed_shows_category_note(browser, site_url):
-    page = _reporting(browser, site_url, "?cards=0")
-    note = page.locator("#reporting-category-note")
-    assert note.is_visible()
-    assert note.inner_text().strip() == "Loosely categorized, to help browsing."
-    page.locator("#feed-tab-curated").click()
-    page.wait_for_timeout(300)
-    assert not note.is_visible()
-
-
 # Reporting context without a per-card chip (Joe, 2026-12-04, option 2):
 # the feed has a pinned "Uncurated reporting" label, the search group heading
 # is pinned, and the status filter (curated only) is hidden on the feed.
@@ -234,26 +200,17 @@ def test_reporting_search_heading_is_pinned(browser, site_url):
     assert heading.evaluate("el => getComputedStyle(el).position") == "sticky"
 
 
-# Category labels preview switch (Joe, 2026-12-05): &tags=0 with ?cards=1
-# hides the card labels, the category dropdown and the "Loosely
-# categorized" note, on the feed and in search. Without it they show.
-def test_tags_off_hides_labels_dropdown_and_note(browser, site_url):
-    page = _reporting(browser, site_url, "?cards=1&tags=0")
-    assert page.locator("#headlines-view .reporting-card").count() > 0
-    assert page.locator("#headlines-view .reporting-tag").count() > 0  # still in the markup
-    assert not page.locator("#headlines-view .reporting-tag").first.is_visible()
-    assert not page.locator("#headlines-subfilter").is_visible()
-    assert not page.locator("#reporting-category-note").is_visible()
+# Category labels removed (Joe, 2026-12-06): no card label, no category
+# dropdown and no "Loosely categorized" note, in either layout, on the feed
+# or in search.
+@pytest.mark.parametrize("query", ["?cards=1", "?cards=0"])
+def test_reporting_has_no_category_labels(browser, site_url, query):
+    page = _reporting(browser, site_url, query)
+    assert page.locator("#headlines-view .reporting-card, #headlines-view .headline-entry").count() > 0
+    assert page.locator(".reporting-tag").count() == 0
+    assert page.locator("#headlines-subfilter").count() == 0
+    assert page.locator("#reporting-category-note").count() == 0
     page.close()
-    page = _search(browser, site_url, "Hadrian", query="?cards=1&tags=0")
-    tags = page.locator(REPORTING_GROUP + " .reporting-tag")
-    assert tags.count() == 0 or not tags.first.is_visible()
-    page.close()
-
-
-def test_tags_on_by_default(browser, site_url):
-    page = _reporting(browser, site_url, "?cards=1")
-    assert page.locator("#headlines-view .reporting-tag").first.is_visible()
-    assert page.locator("#headlines-subfilter").is_visible()
-    assert page.locator("#reporting-category-note").is_visible()
+    page = _search(browser, site_url, "Hadrian", query=query)
+    assert page.locator(REPORTING_GROUP + " .reporting-tag").count() == 0
     page.close()

@@ -217,46 +217,6 @@ def test_reporting_feed_sort_bar(browser, site_url):
     page.context.close()
 
 
-def test_reporting_category_options_counted(browser, site_url):
-    page, errors = _reporting_feed(browser, site_url)
-    texts = page.evaluate(_OPTS, "#headlines-subfilter")
-    assert texts[0].startswith("All categories (") and texts[0].endswith(")")
-    assert all(t.endswith(")") for t in texts)
-    total = _count(texts[0])
-    assert sum(_count(t) for t in texts[1:]) <= total
-    values = page.evaluate("() => [...document.querySelector('#headlines-subfilter').options].map(o => o.value)")
-    for value, text in list(zip(values, texts))[1:]:
-        page.select_option("#headlines-subfilter", value)
-        words = page.locator("#headlines-count").inner_text().split()
-        shown = int(words[words.index("of") + 1]) if "of" in words else int(words[0])
-        assert shown == _count(text), (value, text, shown)
-        assert page.input_value("#headlines-subfilter") == value
-    assert errors == []
-    page.context.close()
-
-
-def test_user_topics_sort_bar_and_verdicts(browser, site_url):
-    page, errors = _open(browser, site_url, "")
-    page.evaluate("switchToTracker('communitytopics')")
-    page.wait_for_selector("#entries .entry")
-    assert not page.locator("#sort-order").is_visible()
-    assert _bar(page, "#entries") == [["added", "true"], ["activity", "false"], ["verified", "false"],
-                                      ["impact", "false"], ["covered", "false"]]
-    texts = page.evaluate(_OPTS, "#filter")
-    assert texts[0].startswith("All verdicts (") and texts[0].endswith(")")
-    assert all(t.endswith(")") for t in texts)
-    assert all("_" not in t for t in texts), texts
-    assert _count(texts[0]) == _total(page)
-    # Clicking Added reverses to oldest first.
-    first = page.evaluate("() => document.querySelector('#entries .entry').dataset.entryId")
-    page.click('#entries .card-sort[data-sort="added"]')
-    assert page.evaluate("() => document.querySelector('#entries .entry').dataset.entryId") != first
-    page.click('#entries .card-sort[data-sort="covered"]')
-    assert _bar(page, "#entries")[4] == ["covered", "true"]
-    assert errors == []
-    page.context.close()
-
-
 def test_old_layout_reporting_and_topics_dropdowns(browser, site_url):
     page, errors = _open(browser, site_url, "?cards=0")
     page.evaluate("switchToTracker('communitytopics')")
@@ -267,7 +227,7 @@ def test_old_layout_reporting_and_topics_dropdowns(browser, site_url):
     page.click("#feed-tab-reporting")
     page.wait_for_function("reportingLoaded", timeout=60000)
     assert page.locator("#headlines-sort").is_visible()
-    assert page.evaluate(_OPTS, "#headlines-subfilter")[0] == "All categories"
+    assert page.locator("#headlines-subfilter").count() == 0  # categories removed 2026-12-06
     assert errors == []
     page.context.close()
 
@@ -304,7 +264,7 @@ def _open_view(browser, site_url, view, ctx):
 # (view, search box, dropdown ids, sort bar, count line, first card)
 ORDER_CASES = {
     "dai": ("#search", ["#filter", "#status-filter"], "#entries .card-sort-bar", "#count", "#entries .entry-cardmode"),
-    "records": (None, ["#headlines-subfilter", "#headlines-status-filter"], "#headlines-view .card-sort-bar", "#headlines-count", "#headlines-view .entry-cardmode"),
+    "records": (None, ["#headlines-status-filter"], "#headlines-view .card-sort-bar", "#headlines-count", "#headlines-view .entry-cardmode"),
     "harms": (None, ["#harms-kind", "#harms-certainty"], ".harms-list .card-sort-bar", ".harms-total", ".harm-card"),
     "illegality": ("#ill-search", ["#ill-status", "#ill-label", "#ill-tracker", "#ill-law"], ".ill-sort-slot .card-sort-bar", None, ".ill-card"),
     "topics": ("#search", ["#filter"], "#entries .card-sort-bar", "#count", "#entries .entry"),

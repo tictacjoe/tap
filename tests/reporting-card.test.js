@@ -16,9 +16,9 @@ function region(name) {
   return source.slice(s + a.length, e);
 }
 
-const { splitFirstSentence, reportingSourceLabel, reportingDateLabel, reportingCategoryTag, buildReportingCardHtml, escapeHtml, REPORTING_EXCLUDED_CATEGORIES, reportingFilterGroup, reportingCategoryOptions } = (0, eval)(
+const { splitFirstSentence, reportingSourceLabel, reportingDateLabel, buildReportingCardHtml, escapeHtml, REPORTING_EXCLUDED_CATEGORIES } = (0, eval)(
   "const location = { href: \"https://example.org/\" };\n" + ["escape-html", "safe-href", "card-sorts", "triage-form-config", "build-triage-button-html", "reporting-card"].map(region).join("\n") +
-  "\n({ splitFirstSentence, reportingSourceLabel, reportingDateLabel, reportingCategoryTag, buildReportingCardHtml, escapeHtml, REPORTING_EXCLUDED_CATEGORIES, reportingFilterGroup, reportingCategoryOptions });"
+  "\n({ splitFirstSentence, reportingSourceLabel, reportingDateLabel, buildReportingCardHtml, escapeHtml, REPORTING_EXCLUDED_CATEGORIES });"
 );
 
 const TODAY = 20261204;
@@ -169,89 +169,20 @@ test("override headline: More holds the full text", () => {
   assert.match(open, /field-label">More<\/div><div class="field-value reporting-full-text">A b\. C d\.</);
 });
 
-test("category tags use the five neutral labels and fold strays", () => {
-  const want = {
-    "Human and Civil Rights Abuses": "Rights and Justice",
-    "Government Services Disruption and Collapse": "Agencies and Economy",
-    "Weaponization of Institutions": "Rights and Justice",
-    "Media Suppression and Authoritarian Tactics": "Checks and Balances",
-    "Corruption": "Power and Ethics",
-    "Power Consolidation": "Power and Ethics",
-    "Imperial and Geopolitical": "Foreign Affairs and Security",
-    "Resistance": "Checks and Balances",
-    "Far-Right and Russian Influence": "Foreign Affairs and Security",
-    "Trump Economic Downturn": "Agencies and Economy",
-    "Imperial": "Foreign Affairs and Security",
-    "Imperial Watch and Geopolitical": "Foreign Affairs and Security",
-    "Geopolitical Chaos": "Foreign Affairs and Security",
-    "Resilience and Resistance": "Checks and Balances",
-    "Government Collapse": "Agencies and Economy",
-    "Pentagon Plans Mass Firings of Civilian Workforce": "Agencies and Economy",
-    "White Supremacist": "Foreign Affairs and Security",
-    "Supreme Court": "Checks and Balances",
-    "Disinformation": "Checks and Balances",
-    "Propaganda": "Checks and Balances",
-    " corruption ": "Power and Ethics",
-  };
-  for (const [k, v] of Object.entries(want)) assert.equal(reportingCategoryTag(k), v, k);
-  for (const k of [null, undefined, "", "Uncategorized", "Other", "Other Alarming", "Other Things to Keep an Eye On",
-    "Announcement", "<b>x</b>", "constructor", "__proto__"]) {
-    assert.equal(reportingCategoryTag(k), "", String(k));
-  }
-});
-
-test("card top line shows the category tag after the Reporting chip", () => {
+// Category labels and dropdowns removed (Joe, 2026-12-06): a card shows no
+// category, and the Reporting tab has no category filter.
+test("card top line shows no category label", () => {
   const html = buildReportingCardHtml({ ...E, category: "Resistance" }, "2026-12-03", hl, TODAY);
-  assert.match(html, /<span class="reporting-chips"><span class="tracker-chip reporting-tag">Checks and Balances<\/span><\/span><\/div>/);
-  assert.doesNotMatch(buildReportingCardHtml({ ...E, category: "Uncategorized" }, "2026-12-03", hl, TODAY), /reporting-tag/);
-  assert.doesNotMatch(buildReportingCardHtml(E, "2026-12-03", hl, TODAY), /reporting-tag/);
+  assert.doesNotMatch(html, /reporting-tag|reporting-chips|Checks and Balances/);
+  assert.match(html, /<div class="card-top"><span class="card-date">[^<]*<\/span><\/div>/);
 });
-
-test("category tags also read the site's canonical names (normalizeCategory output)", () => {
-  const want = {
-    "Human & Civil Rights": "Rights and Justice",
-    "Government Services Disruption": "Agencies and Economy",
-    "Media Suppression": "Checks and Balances",
-    "Imperial & Geopolitical": "Foreign Affairs and Security",
-    "Far-Right & Russian Influence": "Foreign Affairs and Security",
-    "Economic Downturn": "Agencies and Economy",
-    "Weaponization of Institutions": "Rights and Justice",
-    "Power Consolidation": "Power and Ethics",
-    "Resistance": "Checks and Balances",
-    "Corruption": "Power and Ethics",
-  };
-  for (const [k, v] of Object.entries(want)) assert.equal(reportingCategoryTag(k), v, k);
-});
-
-// Uncategorized items shown, filter labels use tag names
-// (spec 2026-12-04-reporting-uncategorized-design.md items 1 and 3).
 
 test("excluded Reporting categories no longer include Uncategorized", () => {
   assert.deepEqual([...REPORTING_EXCLUDED_CATEGORIES].sort(), ["Announcement", "Other", "White Supremacist"]);
 });
 
-test("reportingFilterGroup gives the label, else Uncategorized", () => {
-  assert.equal(reportingFilterGroup("Corruption"), "Power and Ethics");
-  assert.equal(reportingFilterGroup("Media Suppression"), "Checks and Balances");
-  assert.equal(reportingFilterGroup(""), "Uncategorized");
-  assert.equal(reportingFilterGroup(undefined), "Uncategorized");
-  assert.equal(reportingFilterGroup("Uncategorized"), "Uncategorized");
-});
-
-// Reporting category dropdowns back on (Joe, 2026-12-04): options in the
-// given order, labelled with tag names, Uncategorized last when present.
-test("reportingCategoryOptions lists the labels present in order, Uncategorized last", () => {
-  const opts = reportingCategoryOptions(["Uncategorized", "Media Suppression", "Corruption", "Resistance", "Corruption"]);
-  assert.deepEqual(opts, [
-    { value: "Power and Ethics", label: "Power and Ethics" },
-    { value: "Checks and Balances", label: "Checks and Balances" },
-    { value: "Uncategorized", label: "Uncategorized" },
-  ]);
-  assert.deepEqual(reportingCategoryOptions(["Corruption"]), [{ value: "Power and Ethics", label: "Power and Ethics" }]);
-});
-
-test("Reporting tracker config filters by category again", () => {
+test("Reporting tracker config has no category filter", () => {
   const block = source.match(/  tracker: \{[\s\S]*?kind: "tracker"/)[0];
-  assert.match(block, /filterField: "category"/);
-  assert.match(block, /filterLabel: "category"/);
+  assert.match(block, /filterField: null/);
+  assert.doesNotMatch(source, /id="headlines-subfilter"|id="reporting-category-note"/);
 });
