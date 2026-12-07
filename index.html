@@ -2286,6 +2286,37 @@
     .card-sort { font-size: 0.68rem; padding: 0.4rem 0.1rem; }
   }
 
+  /* Phone control rows (2026-12-06, dropdown consistency): in the cards
+     layout the dropdowns wrap in rows. The ones whose options are sentences
+     (Where it stands, Label, Certainty) and the search box take a full row;
+     the rest (Kind, Tracker, Law, category, verdict, group-by) share a row
+     when their longest option fits beside the next one. A select takes its
+     longest option's width, so a closed select never cuts off its choice
+     (the Law select is the one exception: a law's full name is wider than
+     any phone). Wider screens keep the existing rows. */
+  @media (max-width: 600px) {
+    html.cards-mode .controls,
+    html.cards-mode .ill-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: stretch; }
+    html.cards-mode .controls select,
+    html.cards-mode .ill-controls select {
+      flex: 0 1 auto;
+      width: auto;
+      min-width: 0;
+      max-width: 100%;
+      font-size: 0.7rem;
+      padding: 0.55rem 0.4rem;
+    }
+    html.cards-mode .controls > input[type="text"] { flex: 1 1 calc(100% - 2.5rem); min-width: 0; }
+    html.cards-mode .ill-controls > input[type="search"] { min-width: 0; }
+    html.cards-mode .controls > .regex-toggle,
+    html.cards-mode .controls select[aria-label="Filter by where it stands"],
+    html.cards-mode .ill-controls #ill-status,
+    html.cards-mode .ill-controls #ill-label,
+    html.cards-mode .ill-controls #harms-certainty { flex: 1 1 100%; }
+    html.cards-mode .ill-controls #ill-law { flex: 1 1 0; width: auto; }
+    html.cards-mode .ill-controls > input[type="search"] { flex-basis: 100%; }
+  }
+
   /* Desktop (2026-12-03): the phone card at every width, in one centered
      column at most 46rem wide (Joe: "entries are a bit too wide"). On
      Records every block except the Who sidebar shares the column; card
@@ -2729,6 +2760,10 @@
 </footer>
 
 <script>
+// The two count lines; in the cards layout they move under the sort bar
+// (adoptCountLine), so code keeps these references, not getElementById.
+const COUNT_EL = document.getElementById("count");
+const HEADLINES_COUNT_EL = document.getElementById("headlines-count");
 /* ====================================================================
    REAL DATA LOADING
    Fetches the three published JSON files (same-origin relative paths,
@@ -4796,7 +4831,8 @@ function reportingFeedCount() {
 function renderHeadlinesView(appendOnly) {
   if (!appendOnly) dropCardFullscreen();
   const container = document.getElementById("headlines-view");
-  const countEl = document.getElementById("headlines-count");
+  const countEl = HEADLINES_COUNT_EL;
+  if (!appendOnly) parkCountLine(countEl, container);
   let items = buildHeadlineItems();
 
   // Records aggregates every tracker, but some curated entries (e.g. the
@@ -4905,7 +4941,11 @@ function renderHeadlinesView(appendOnly) {
   const newlyRendered = toRender.slice(alreadyRendered);
   if (!appendOnly) {
     container.innerHTML = "";
-    if (CARDS_ON) container.appendChild(buildReportingSortBar());
+    if (CARDS_ON) {
+      const bar = buildReportingSortBar();
+      container.appendChild(bar);
+      adoptCountLine(bar, countEl);
+    }
   }
   const frag = document.createDocumentFragment();
   // Grabs each row's own text span (a cheap, single-row-scoped
@@ -4980,7 +5020,9 @@ function renderHeadlinesCards(items, appendOnly, container, countEl) {
   const already = appendOnly ? container.querySelectorAll(".entry-cardmode").length : 0;
   if (!appendOnly) {
     container.innerHTML = "";
-    container.appendChild(buildCardSortBar(() => renderHeadlinesView()));
+    const bar = buildCardSortBar(() => renderHeadlinesView());
+    container.appendChild(bar);
+    adoptCountLine(bar, countEl);
   }
   const frag = document.createDocumentFragment();
   toRender.slice(already).forEach(p => {
@@ -10287,7 +10329,8 @@ function renderEntries() {
   // (This also covers a snapshot restore that brings back key "tracker".)
   if (cardsOnFor(cfg) && single && cardSort.key === "tracker") cardSort = { key: "updated", dir: "desc" };
   const container = document.getElementById("entries");
-  const countEl = document.getElementById("count");
+  const countEl = COUNT_EL;
+  parkCountLine(countEl, container); // before any wipe of the list
   updateStatusKey("status-key-tab", !!cfg.statusStageLive);
 
   // Reporting's data arrives after first paint: show a loading note, not "0 of 0 entries".
@@ -10438,9 +10481,15 @@ function renderEntries() {
   }
 
   container.innerHTML = "";
-  if (topicsCards) container.appendChild(buildTopicsSortBar());
+  if (topicsCards) {
+    const topicsBar = buildTopicsSortBar();
+    container.appendChild(topicsBar);
+    adoptCountLine(topicsBar, countEl);
+  }
   if (cardsOnFor(cfg)) {
-    container.appendChild(buildCardSortBar(renderEntries, { omit: single ? ["tracker"] : [] }));
+    const bar = buildCardSortBar(renderEntries, { omit: single ? ["tracker"] : [] });
+    container.appendChild(bar);
+    adoptCountLine(bar, countEl);
     toRender.forEach(entry => {
       container.appendChild(buildEntryCard(entry, cfg, "", null, searchTerm, false, { card: true, hideChip: single }));
     });
@@ -10456,7 +10505,10 @@ function renderEntries() {
 /* Grouped views keep their groups under the card layout; the sort bar
    sits above them and orders the cards inside each group. */
 function prependCardSortBar(cfg, container) {
-  if (cardsOnFor(cfg)) container.prepend(buildCardSortBar(renderEntries, { omit: isSingleTrackerList() ? ["tracker"] : [] }));
+  if (!cardsOnFor(cfg)) return;
+  const bar = buildCardSortBar(renderEntries, { omit: isSingleTrackerList() ? ["tracker"] : [] });
+  container.prepend(bar);
+  adoptCountLine(bar, COUNT_EL);
 }
 
 /* Card layout (?cards=1) applies to this tracker's list: curated trackers
@@ -10509,6 +10561,16 @@ function compareCards(a, b) {
    {label, first}), get/set (read and write the sort state, default the
    shared cardSort), omit (keys to skip), plain (a flex row at every width,
    for views that are not tracker cards). */
+/* Control order (2026-12-06): search, dropdowns, sort buttons, count line,
+   cards. The count line lives above its list in the page, so in the cards
+   layout it moves to sit right under the sort bar (adoptCountLine) and goes
+   back home before any render can wipe the list (parkCountLine). */
+function parkCountLine(countEl, container) {
+  if (countEl && container && container.contains(countEl)) container.parentNode.insertBefore(countEl, container);
+}
+function adoptCountLine(bar, countEl) {
+  if (CARDS_ON && bar && countEl && bar.parentNode) bar.after(countEl);
+}
 let lastCardSortBar = null;
 function buildCardSortBar(onChange, opts) {
   const o = opts || {};
@@ -11690,6 +11752,10 @@ function refreshWhoRole() {
    which one is actually filtering what's on screen. */
 function renderDispatch() {
   dropCardFullscreen();
+  // The count line may sit inside #entries / #headlines-view (control order);
+  // bring both home before any view rewrites those containers.
+  parkCountLine(COUNT_EL, document.getElementById("entries"));
+  parkCountLine(HEADLINES_COUNT_EL, document.getElementById("headlines-view"));
   const term = document.getElementById("global-search").value.trim();
   const useRegex = document.getElementById("global-regex").checked;
   const useOneLiners = document.getElementById("global-oneliner").checked;

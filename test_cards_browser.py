@@ -287,7 +287,8 @@ def _open_records(browser, site_url, query="?cards=1"):
 
 def test_records_feed_is_cards_with_the_sort_row(browser, site_url):
     page = _open_records(browser, site_url)
-    first = page.evaluate("() => [...document.getElementById('headlines-view').children].slice(0, 2).map(c => c.className)")
+    # The count line sits between the sort row and the cards (control order, Task 7).
+    first = page.evaluate("() => [...document.getElementById('headlines-view').children].map(c => c.className).filter(c => c !== 'result-count').slice(0, 2)")
     assert "card-sort-bar" in first[0]
     assert "entry-cardmode" in first[1]
     assert page.locator("#headlines-view .headline-entry").count() == 0

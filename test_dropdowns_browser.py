@@ -73,8 +73,8 @@ def _count(text):
     return int(text.rsplit("(", 1)[1].rstrip(")"))
 
 
-def _tracker(browser, site_url, key, tail=""):
-    page, errors = _open(browser, site_url, tail)
+def _tracker(browser, site_url, key, tail="", **ctx):
+    page, errors = _open(browser, site_url, tail, **ctx)
     page.evaluate(f"switchToTracker('{key}')")
     page.wait_for_selector("#entries .entry-cardmode")
     return page, errors
@@ -269,4 +269,123 @@ def test_old_layout_reporting_and_topics_dropdowns(browser, site_url):
     assert page.locator("#headlines-sort").is_visible()
     assert page.evaluate(_OPTS, "#headlines-subfilter")[0] == "All categories"
     assert errors == []
+    page.context.close()
+
+
+# ---- Task 7: one control order, phone dropdown rows ----
+
+PHONE = {"viewport": {"width": 390, "height": 844}, "device_scale_factor": 2, "is_mobile": True, "has_touch": True}
+DESKTOP = {"viewport": {"width": 1440, "height": 900}}
+
+_TOP = "sel => { const e = document.querySelector(sel); return e ? e.getBoundingClientRect().top : null; }"
+
+
+def _open_view(browser, site_url, view, ctx):
+    """Open one view in cards mode; returns (page, errors)."""
+    if view == "illegality":
+        page, errors = _open(browser, site_url, "?cards=1#illegality", **ctx)
+        page.wait_for_selector("#ill-status")
+    elif view == "harms":
+        page, errors = _open(browser, site_url, "?cards=1#harms", **ctx)
+        page.wait_for_selector("#harms-certainty")
+    elif view == "records":
+        page, errors = _open(browser, site_url, "?cards=1", **ctx)
+        page.evaluate("switchToTracker('headlines')")
+        page.wait_for_selector("#headlines-view .entry-cardmode")
+    elif view == "topics":
+        page, errors = _open(browser, site_url, "?cards=1", **ctx)
+        page.evaluate("switchToTracker('communitytopics')")
+        page.wait_for_selector("#entries .entry")
+    else:
+        page, errors = _tracker(browser, site_url, view, "?cards=1", **ctx)
+    return page, errors
+
+
+# (view, search box, dropdown ids, sort bar, count line, first card)
+ORDER_CASES = {
+    "dai": ("#search", ["#filter", "#status-filter"], "#entries .card-sort-bar", "#count", "#entries .entry-cardmode"),
+    "records": (None, ["#headlines-subfilter", "#headlines-status-filter"], "#headlines-view .card-sort-bar", "#headlines-count", "#headlines-view .entry-cardmode"),
+    "harms": (None, ["#harms-kind", "#harms-certainty"], ".harms-list .card-sort-bar", ".harms-total", ".harm-card"),
+    "illegality": ("#ill-search", ["#ill-status", "#ill-label", "#ill-tracker", "#ill-law"], ".ill-sort-slot .card-sort-bar", None, ".ill-card"),
+    "topics": ("#search", ["#filter"], "#entries .card-sort-bar", "#count", "#entries .entry"),
+}
+
+
+@pytest.mark.parametrize("ctx", [DESKTOP, PHONE], ids=["1440", "390"])
+@pytest.mark.parametrize("view", list(ORDER_CASES))
+def test_control_order(browser, site_url, view, ctx):
+    search, drops, bar, count, card = ORDER_CASES[view]
+    page, errors = _open_view(browser, site_url, view, ctx)
+    tops = []
+    search = search if search and page.locator(search).is_visible() else None
+    if search:
+        tops.append(("search", page.evaluate(_TOP, search)))
+    drop_tops = [page.evaluate(_TOP, d) for d in drops]
+    drop_tops = [t for t in drop_tops if t is not None]
+    assert drop_tops, view
+    if search:
+        assert tops[0][1] <= min(drop_tops) + 1, (view, tops, drop_tops)
+    bar_top = page.evaluate(_TOP, bar)
+    assert bar_top is not None, (view, bar)
+    # Dropdowns sit above the sort bar (a row of dropdowns may wrap, so compare the lowest).
+    assert max(drop_tops) < bar_top, (view, drop_tops, bar_top)
+    first = page.evaluate(_TOP, card)
+    assert first is not None, (view, card)
+    if count:
+        count_top = page.evaluate(_TOP, count)
+        assert bar_top < count_top < first, (view, bar_top, count_top, first)
+    else:
+        assert bar_top < first, (view, bar_top, first)
+    assert errors == []
+    page.context.close()
+
+
+_WIDTH = "sel => document.querySelector(sel).getBoundingClientRect().width"
+_ROW = "sel => document.querySelector(sel).parentElement.getBoundingClientRect()"
+
+
+def test_phone_rows(browser, site_url):
+    page, errors = _open_view(browser, site_url, "illegality", PHONE)
+    row = page.evaluate(_ROW, "#ill-status")
+    for sel in ("#ill-status", "#ill-label"):
+        assert abs(page.evaluate(_WIDTH, sel) - row["width"]) <= 2, (sel, row)
+    tracker = page.evaluate("() => document.querySelector('#ill-tracker').getBoundingClientRect().toJSON()")
+    law = page.evaluate("() => document.querySelector('#ill-law').getBoundingClientRect().toJSON()")
+    assert abs(tracker["top"] - law["top"]) <= 2, (tracker, law)
+    assert tracker["width"] < row["width"] and law["width"] < row["width"]
+    assert errors == []
+    page.context.close()
+    page, errors = _open_view(browser, site_url, "harms", PHONE)
+    row = page.evaluate(_ROW, "#harms-certainty")
+    assert abs(page.evaluate(_WIDTH, "#harms-certainty") - row["width"]) <= 2, row
+    assert errors == []
+    page.context.close()
+
+
+_MEASURE = """sel => {
+    const s = document.querySelector(sel);
+    const cs = getComputedStyle(s);
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    const avail = s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    return { client: s.clientWidth, avail, opts: [...s.options].map(o => [o.value, o.textContent, ctx.measureText(o.textContent).width]) };
+}"""
+
+
+@pytest.mark.parametrize("view", ["dai", "records", "harms", "illegality", "topics"])
+def test_no_closed_truncation(browser, site_url, view):
+    page, errors = _open_view(browser, site_url, view, PHONE)
+    ids = page.evaluate("""() => [...document.querySelectorAll('select')]
+        .filter(s => s.offsetParent !== null && s.id && !s.closest('#tracker-menu') && s.id !== 'tabs' && s.id !== 'global-search-scope')
+        .map(s => '#' + s.id)""")
+    assert ids, view
+    # #ill-law is the one exception: its option text is the full law name
+    # (up to 104 characters), wider than any phone row; see the Task 7 report.
+    for sel in [i for i in ids if i != "#ill-law"]:
+        for value, text, width in page.evaluate(_MEASURE, sel)["opts"]:
+            page.select_option(sel, value)
+            m = page.evaluate(_MEASURE, sel)
+            w = dict((v, wd) for v, _t, wd in m["opts"])[value]
+            # The brief's rule: option text width plus a 28px arrow allowance fits clientWidth.
+            assert w + 28 <= m["client"], (view, sel, text, w, m["client"])
     page.context.close()
