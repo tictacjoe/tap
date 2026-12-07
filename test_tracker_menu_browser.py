@@ -392,29 +392,34 @@ def test_title_goes_home(browser, site_url):
     page.context.close()
 
 
+# The visible Sort dropdown's sort keys (2026-12-06: a dropdown, not pills).
+_SORT_KEYS = """() => { const s = [...document.querySelectorAll('.card-sort-select')].find(x => x.offsetParent !== null);
+    return s ? [...new Set([...s.options].map(o => o.value.split(':')[0]))] : []; }"""
+
+
 def test_single_tracker_no_chip(browser, site_url):
-    """A tracker's own list has no tracker chip and no Tracker sort pill;
+    """A tracker's own list has no tracker chip and no Tracker sort;
     mixed views (All trackers, search results) keep both."""
     page, errors = _page(browser, site_url)
     _pick(page, "deregulation")
     assert page.locator(".entry-cardmode").count() > 0
     assert page.locator(".entry-cardmode .card-chip:visible").count() == 0
-    assert page.locator('.card-sort[data-sort="tracker"]:visible').count() == 0
-    assert page.locator('.card-sort[data-sort="updated"]').count() > 0
+    assert "tracker" not in page.evaluate(_SORT_KEYS)
+    assert "updated" in page.evaluate(_SORT_KEYS)
     _pick(page, "all")
     assert page.locator(".entry-cardmode .card-chip:visible").count() > 0
-    assert page.locator('.card-sort[data-sort="tracker"]:visible').count() > 0
+    assert "tracker" in page.evaluate(_SORT_KEYS)
     # Tracker sort active in a mixed view falls back to the default on entering a tracker.
-    page.click('.card-sort[data-sort="tracker"]')
+    page.select_option(".card-sort-select:visible", "tracker:asc")
     _pick(page, "deregulation")
     assert page.evaluate("cardSort.key") == "updated"
     _pick(page, "all")
     assert page.locator(".entry-cardmode .card-chip:visible").count() > 0
-    # Back into a tracker from All: chip and Tracker pill go again.
+    # Back into a tracker from All: chip and Tracker sort go again.
     _pick(page, "prosecution")
     assert page.locator(".entry-cardmode").count() > 0
     assert page.locator(".entry-cardmode .card-chip:visible").count() == 0
-    assert page.locator('.card-sort[data-sort="tracker"]:visible').count() == 0
+    assert "tracker" not in page.evaluate(_SORT_KEYS)
     _pick(page, "all")
     page.fill("#global-search", "EPA")
     page.wait_for_function("document.getElementById('count').textContent.includes('\"EPA\"')")

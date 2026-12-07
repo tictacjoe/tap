@@ -1,8 +1,9 @@
 """Browser tests for the card list (cards redesign phase 2, 2026-12-02;
 spec tap-data/docs/superpowers/specs/2026-12-02-cards-redesign-design.md).
 With ?cards=1 the curated tracker tabs, the Records "TAP entries" feed and
-search results draw cards under a five-button sort row (Started, Updated,
-Status, Tracker, Who); without it the old layout is unchanged. The
+search results draw cards with a Sort dropdown (Started, Updated, Status,
+Tracker, Who, each both ways; one dropdown since 2026-12-06, in the controls
+row beside the filters); without it the old layout is unchanged. The
 site is served from this repo's own directory on a free port. Skips if
 Playwright or Chromium is missing."""
 
@@ -68,9 +69,31 @@ def _open_tab(browser, site_url, key="govservices", query="?cards=1", **ctx):
     return page
 
 
-def _sort(page, key, sel="#entries"):
-    page.click(f'{sel} .card-sort[data-sort="{key}"]')
+# Where each list's Sort dropdown sits: the controls row on a tracker tab and
+# on Records, a row of its own in a search result group.
+def _sort_select(sel="#entries"):
+    if sel == "#entries":
+        return "#tab-controls .card-sort-select"
+    if sel == "#headlines-view":
+        return "#headlines-controls .card-sort-select"
+    return sel + " .card-sort-select"
+
+
+def _sort(page, key, sel="#entries", direction=None):
+    """Pick a sort in the dropdown; without a direction, the sort's first one
+    (its first option)."""
+    box = _sort_select(sel)
+    if direction is None:
+        values = page.eval_on_selector_all(box + " option", "os => os.map(o => o.value)")
+        value = next(v for v in values if v.startswith(key + ":"))
+    else:
+        value = f"{key}:{direction}"
+    page.select_option(box, value)
     page.wait_for_timeout(300)
+
+
+def _sort_value(page, sel="#entries"):
+    return page.input_value(_sort_select(sel))
 
 
 def _keys(page, key, sel="#entries"):
@@ -87,16 +110,27 @@ def _ordered(keys, direction):
 
 
 def _bar_labels(page, sel="#entries"):
-    return [b.strip() for b in page.locator(f"{sel} .card-sort").all_inner_texts()]
+    """The dropdown's option texts."""
+    return [t.strip() for t in page.eval_on_selector_all(_sort_select(sel) + " option", "os => os.map(o => o.textContent)")]
 
 
 # --- Task 4: sort row, tracker tabs -------------------------------------------
 
-def test_sort_bar_has_five_buttons_in_order(browser, site_url):
-    # Inside one tracker the Tracker pill is omitted (nav cleanup, 2026-12-04):
-    # four buttons here; mixed views keep all five.
+def test_sort_dropdown_lists_each_sort_both_ways(browser, site_url):
+    # Inside one tracker the Tracker sort is omitted (nav cleanup, 2026-12-04):
+    # four sorts here; mixed views keep all five. Each sort's first direction
+    # comes first; Updated, newest first is chosen.
     page = _open_tab(browser, site_url)
-    assert _bar_labels(page) == ["Started", "Updated ▼", "Status", "Who"]
+    assert _bar_labels(page) == [
+        "Sort: Started, newest first", "Sort: Started, oldest first",
+        "Sort: Updated, newest first", "Sort: Updated, oldest first",
+        "Sort: Status, in stage order", "Sort: Status, reverse stage order",
+        "Sort: Who, A to Z", "Sort: Who, Z to A",
+    ]
+    assert _sort_value(page) == "updated:desc"
+    # No sort buttons anywhere, and the dropdown is in the filters' row.
+    assert page.locator(".card-sort, .card-sort-bar").count() == 0
+    assert page.locator("#entries .card-sort-select").count() == 0
     page.context.close()
 
 
@@ -108,11 +142,10 @@ def test_default_sort_is_updated_newest_first(browser, site_url):
     page.context.close()
 
 
-def test_clicking_active_sort_flips_direction(browser, site_url):
+def test_choosing_the_other_direction_reverses(browser, site_url):
     page = _open_tab(browser, site_url)
-    _sort(page, "updated")
-    assert page.locator('#entries .card-sort[data-sort="updated"]').inner_text().strip().endswith("▲")
-    assert page.locator('#entries .card-sort[data-sort="updated"]').get_attribute("aria-pressed") == "true"
+    _sort(page, "updated", direction="asc")
+    assert _sort_value(page) == "updated:asc"
     assert _ordered(_keys(page, "updated"), "asc")
     page.context.close()
 
@@ -123,8 +156,7 @@ def test_each_sort_orders_the_cards(browser, site_url, key, first):
     _sort(page, key)
     keys = _keys(page, key)
     assert _ordered(keys, first), keys[:10]
-    label = page.locator(f'#entries .card-sort[data-sort="{key}"]').inner_text().strip()
-    assert label.endswith("▼" if first == "desc" else "▲")
+    assert _sort_value(page) == f"{key}:{first}"
     page.context.close()
 
 
@@ -147,24 +179,18 @@ def test_card_opens_in_place(browser, site_url):
     page.context.close()
 
 
-def test_sort_bar_fits_a_360px_phone(browser, site_url):
+def test_sort_dropdown_fits_a_360px_phone(browser, site_url):
     page = _open_tab(browser, site_url, viewport={"width": 360, "height": 740},
                      device_scale_factor=3, is_mobile=True, has_touch=True)
     _sort(page, "responsible")
-    assert page.locator('#entries .card-sort[data-sort="responsible"]').inner_text().strip() == "Who ▲"
+    assert _sort_value(page) == "responsible:asc"
     fit = page.evaluate("""() => {
-      const btns = [...document.querySelectorAll('#entries .card-sort')];
-      return {
-        tops: btns.map(b => b.getBoundingClientRect().top),
-        clipped: btns.filter(b => b.scrollWidth > b.clientWidth).map(b => b.textContent),
-        right: Math.max(...btns.map(b => b.getBoundingClientRect().right)),
-        inner: window.innerWidth,
-        scroll: document.documentElement.scrollWidth,
-      };
+      const s = document.querySelector('#tab-controls .card-sort-select');
+      const b = s.getBoundingClientRect();
+      return { right: b.right, left: b.left, inner: window.innerWidth,
+               scroll: document.documentElement.scrollWidth };
     }""")
-    assert len(set(round(t) for t in fit["tops"])) == 1, fit["tops"]
-    assert fit["clipped"] == []
-    assert fit["right"] <= 360
+    assert fit["left"] >= 0 and fit["right"] <= 360, fit
     assert fit["inner"] == 360 and fit["scroll"] <= 360, fit
     page.context.close()
 
@@ -180,7 +206,6 @@ def test_desktop_card_is_the_phone_card(browser, site_url):
       const head = card.querySelector('.card-head');
       return {
         display: getComputedStyle(head).display,
-        radius: getComputedStyle(document.querySelector('#entries .card-sort')).borderTopLeftRadius,
         who: card.querySelector('.card-resp b').getBoundingClientRect().width > 0
              && card.querySelector('.card-resp b').textContent.trim(),
         started: card.querySelector('.card-col-started')?.getBoundingClientRect().width || 0,
@@ -188,7 +213,6 @@ def test_desktop_card_is_the_phone_card(browser, site_url):
       };
     }""")
     assert got["display"] == "block", got
-    assert got["radius"] != "0px", got
     assert got["who"] == "Who:", got
     assert got["started"] == 0, got
     assert got["entryLabels"] == 0, got
@@ -204,9 +228,7 @@ def test_desktop_card_column_is_46rem_and_centered(browser, site_url, width):
       const cs = getComputedStyle(box), r = box.getBoundingClientRect();
       const mid = r.left + parseFloat(cs.paddingLeft) + (r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) / 2;
       const card = document.querySelector('#entries .entry-cardmode').getBoundingClientRect();
-      const bar = document.querySelector('#entries .card-sort-bar').getBoundingClientRect();
       return { cap, w: card.width, off: Math.abs(card.left + card.width / 2 - mid),
-               barLeft: Math.abs(bar.left - card.left),
                above: ['#tab-controls', '#count'].map(sel => {
                  const b = document.querySelector(sel).getBoundingClientRect();
                  return b.width <= cap && Math.abs(b.left - card.left) <= 2 ? null : [sel, b.left, b.width];
@@ -215,7 +237,6 @@ def test_desktop_card_column_is_46rem_and_centered(browser, site_url, width):
     }""")
     assert got["w"] <= got["cap"], got
     assert got["off"] <= 2, got
-    assert got["barLeft"] <= 2, got
     assert got["above"] == [], got
     assert got["scroll"] <= got["inner"], got
     page.context.close()
@@ -262,7 +283,7 @@ def test_desktop_opened_card_fits(browser, site_url):
 def test_old_layout_without_the_flag(browser, site_url):
     page = _open_tab(browser, site_url, query="?cards=0")
     assert page.locator("#entries .entry-cardmode").count() == 0
-    assert page.locator("#entries .card-sort-bar").count() == 0
+    assert page.locator(".card-sort-select").count() == 0
     assert page.locator("#entries .entry-row-header").count() == 1
     page.context.close()
 
@@ -271,7 +292,8 @@ def test_reporting_tab_keeps_its_rows_under_the_flag(browser, site_url):
     page = _open_tab(browser, site_url, key="tracker")
     page.wait_for_timeout(1500)
     assert page.locator("#entries .entry-cardmode").count() == 0
-    assert page.locator("#entries .card-sort-bar").count() == 0
+    # The curated tabs' sort dropdown leaves the controls row on Reporting.
+    assert page.locator("#tab-controls .card-sort-select").count() == 0
     page.context.close()
 
 
@@ -285,12 +307,12 @@ def _open_records(browser, site_url, query="?cards=1"):
     return page
 
 
-def test_records_feed_is_cards_with_the_sort_row(browser, site_url):
+def test_records_feed_is_cards_with_the_sort_dropdown(browser, site_url):
     page = _open_records(browser, site_url)
-    # The count line sits between the sort row and the cards (control order, Task 7).
-    first = page.evaluate("() => [...document.getElementById('headlines-view').children].map(c => c.className).filter(c => c !== 'result-count').slice(0, 2)")
-    assert "card-sort-bar" in first[0]
-    assert "entry-cardmode" in first[1]
+    # The Sort dropdown is in the controls row; the list starts with cards.
+    assert page.locator("#headlines-controls .card-sort-select").count() == 1
+    first = page.evaluate("() => [...document.getElementById('headlines-view').children].map(c => c.className).filter(c => c !== 'result-count').slice(0, 1)")
+    assert "entry-cardmode" in first[0]
     assert page.locator("#headlines-view .headline-entry").count() == 0
     assert not page.locator("#headlines-sort").is_visible()
     assert _ordered(_keys(page, "updated", "#headlines-view"), "desc")
@@ -347,20 +369,21 @@ def test_records_load_more_appends_cards(browser, site_url):
     page.click("#headlines-load-more-btn")
     page.wait_for_timeout(400)
     assert page.locator("#headlines-view .entry-cardmode").count() > before
-    assert page.locator("#headlines-view .card-sort-bar").count() == 1
+    assert page.locator("#headlines-controls .card-sort-select").count() == 1
     assert _ordered(_keys(page, "updated", "#headlines-view"), "desc")
     page.context.close()
 
 
 def test_records_uncurated_feed_has_no_curated_cards(browser, site_url):
     # Reporting items are Reporting cards since 2026-12-04 (was: rows);
-    # still no curated cards; the sort bar is the Reporting one (Date, A-Z).
+    # still no curated cards; the sort dropdown is the Reporting one (Date, Title).
     page = _open_records(browser, site_url)
     page.click("#tracker-menu-btn")
     page.click('.tracker-menu-opt[data-value="tracker"]')
     page.wait_for_timeout(2500)
     assert page.locator("#headlines-view .entry-cardmode:not(.reporting-card)").count() == 0
-    assert page.locator("#headlines-view .card-sort").all_inner_texts() == ["Date ▼", "A-Z"]
+    assert _bar_labels(page, "#headlines-view") == [
+        "Sort: Date, newest first", "Sort: Date, oldest first", "Sort: Title, A to Z", "Sort: Title, Z to A"]
     page.context.close()
 
 
@@ -369,7 +392,7 @@ def test_card_sort_survives_tab_switch_and_query(browser, site_url):
     _sort(page, "responsible", "#headlines-view")
     page.evaluate("goToTrackerHome('govservices')")
     page.wait_for_timeout(800)
-    assert page.locator('#entries .card-sort[data-sort="responsible"]').get_attribute("aria-pressed") == "true"
+    assert _sort_value(page) == "responsible:asc"
     assert "cards=1" in page.evaluate("location.search")
     page.context.close()
 
@@ -396,7 +419,7 @@ def _search(page, term):
 def test_search_results_are_cards_with_highlight(browser, site_url):
     page = _open_records(browser, site_url)
     _search(page, "Noem")
-    assert page.locator(_CURATED + " .card-sort-bar").count() == 1
+    assert page.locator(_CURATED + " .card-sort-select").count() == 1
     assert page.locator(_CURATED + " .entry-cardmode").count() > 0
     assert page.locator(_CURATED + " .entry-cardmode mark.hl").count() > 0
     page.context.close()
@@ -422,14 +445,14 @@ def test_search_default_sort_is_updated_not_impact(browser, site_url):
 
 def test_search_claimchecks_and_reporting_groups_get_no_curated_cards(browser, site_url):
     # The Reporting group draws Reporting cards since 2026-12-04; still no
-    # curated cards or sort bar outside the curated group.
+    # curated cards or sort dropdown outside the curated group.
     page = _open_records(browser, site_url)
     _search(page, "tariff")
     page.wait_for_timeout(1500)
     others = '#entries section.search-group:not([data-group="curated"])'
     assert page.locator(others).count() > 0
     assert page.locator(others + " .entry-cardmode:not(.reporting-card)").count() == 0
-    assert page.locator(others + " .card-sort-bar").count() == 0
+    assert page.locator(others + " .card-sort-select").count() == 0
     page.context.close()
 
 
@@ -438,7 +461,7 @@ def test_search_without_the_flag_keeps_old_results(browser, site_url):
     page.fill("#global-search", "Noem")
     page.wait_for_timeout(2500)
     assert page.locator("#entries .entry-cardmode").count() == 0
-    assert page.locator("#entries .card-sort-bar").count() == 0
+    assert page.locator(".card-sort-select").count() == 0
     page.context.close()
 
 
@@ -485,14 +508,14 @@ def test_records_sort_keeps_focus_after_visiting_a_tab(browser, site_url):
     page.wait_for_timeout(800)
     page.evaluate("activeTracker = 'headlines'; renderDispatch()")
     page.wait_for_timeout(800)
-    page.locator('#headlines-view .card-sort[data-sort="status"]').focus()
-    page.keyboard.press("Enter")
+    page.locator("#headlines-controls .card-sort-select").focus()
+    page.select_option("#headlines-controls .card-sort-select", "status:asc")
     page.wait_for_timeout(400)
     focused = page.evaluate("""() => {
       const a = document.activeElement;
-      return [a.dataset.sort || a.tagName, !!a.closest('#headlines-view')];
+      return [a.className, a.value, !!a.closest('#headlines-controls')];
     }""")
-    assert focused == ["status", True]
+    assert focused == ["card-sort-select", "status:asc", True]
     page.context.close()
 
 

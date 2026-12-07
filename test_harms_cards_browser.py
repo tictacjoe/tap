@@ -226,25 +226,32 @@ def test_kind_filter_in_cards(browser, site_url):
     page.context.close()
 
 
-# Certainty dropdown and sort buttons (dropdown consistency, 2026-12-06).
-def test_harms_cards_sort_bar_and_no_key(browser, site_url):
+_HSORT = ".harms-controls .card-sort-select"
+
+
+# Certainty dropdown and the Sort dropdown beside it (dropdown consistency,
+# 2026-12-06; one Sort dropdown instead of buttons, same day).
+def test_harms_cards_sort_dropdown_and_no_key(browser, site_url):
     page, errors = _harms(browser, site_url)
     assert page.locator(".harms-key").count() == 0
-    labels = page.locator(".harms-list .card-sort-bar .card-sort").all_inner_texts()
-    assert [t.split(" ")[0] for t in labels] == ["Certainty", "Updated", "Tracker"], labels
-    assert page.get_attribute(".card-sort[data-sort=certainty]", "aria-pressed") == "true"
-    page.focus(".card-sort[data-sort=updated]")
-    page.click(".card-sort[data-sort=updated]")
+    labels = page.eval_on_selector_all(_HSORT + " option", "os => os.map(o => o.textContent)")
+    assert labels == [
+        "Sort: Certainty, documented first", "Sort: Certainty, averted first",
+        "Sort: Updated, newest first", "Sort: Updated, oldest first",
+        "Sort: Tracker, A to Z", "Sort: Tracker, Z to A"], labels
+    assert page.input_value(_HSORT) == "certainty:asc"
+    page.focus(_HSORT)
+    page.select_option(_HSORT, "updated:desc")
     page.wait_for_timeout(300)
-    assert page.evaluate("document.activeElement.dataset.sort") == "updated"
-    assert page.get_attribute(".card-sort[data-sort=updated]", "aria-pressed") == "true"
+    assert page.evaluate("document.activeElement.className") == "card-sort-select"
+    assert page.input_value(_HSORT) == "updated:desc"
     assert errors == []
     page.context.close()
 
 
 def test_harms_cards_certainty_and_sort_survive_back(browser, site_url):
     page, errors = _harms(browser, site_url)
-    page.click(".card-sort[data-sort=updated]")
+    page.select_option(_HSORT, "updated:desc")
     page.wait_for_timeout(300)
     page.focus("#harms-certainty")
     page.select_option("#harms-certainty", "alleged")
@@ -257,7 +264,7 @@ def test_harms_cards_certainty_and_sort_survive_back(browser, site_url):
     page.go_back()
     page.wait_for_timeout(800)
     assert page.input_value("#harms-certainty") == "alleged"
-    assert page.get_attribute(".card-sort[data-sort=updated]", "aria-pressed") == "true"
+    assert page.input_value(_HSORT) == "updated:desc"
     assert errors == []
     page.context.close()
 

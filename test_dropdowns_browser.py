@@ -184,20 +184,24 @@ def _reporting_feed(browser, site_url, tail="?cards=1"):
     return page, errors
 
 
-def _bar(page, scope):
-    """(label, pressed) for each sort button of the visible bar in scope."""
-    return page.evaluate("""scope => [...document.querySelectorAll(scope + ' .card-sort')]
-        .map(b => [b.dataset.sort, b.getAttribute('aria-pressed')])""", scope)
+_RSORT = "#headlines-controls .card-sort-select"
 
 
-def test_reporting_feed_sort_bar(browser, site_url):
+def _sort_options(page, sel):
+    """(value, text) for each option of a sort dropdown."""
+    return page.eval_on_selector_all(sel + " option", "os => os.map(o => [o.value, o.textContent])")
+
+
+def test_reporting_feed_sort_dropdown(browser, site_url):
     page, errors = _reporting_feed(browser, site_url)
     assert not page.locator("#headlines-sort").is_visible()
-    assert _bar(page, "#headlines-view") == [["date", "true"], ["alpha", "false"]]
-    assert page.locator("#headlines-view .card-sort").all_inner_texts() == ["Date ▼", "A-Z"]
+    assert _sort_options(page, _RSORT) == [
+        ["date:desc", "Sort: Date, newest first"], ["date:asc", "Sort: Date, oldest first"],
+        ["alpha:asc", "Sort: Title, A to Z"], ["alpha:desc", "Sort: Title, Z to A"]]
+    assert page.input_value(_RSORT) == "date:desc"
     ids = "() => [...document.querySelectorAll('#headlines-view .reporting-card')].map(c => c.dataset.entryId)"
     newest = page.evaluate(ids)
-    page.click('#headlines-view .card-sort[data-sort="date"]')  # active: flips to oldest first
+    page.select_option(_RSORT, "date:asc")
     oldest = page.evaluate(ids)
     assert oldest[0] != newest[0]
     dates = page.evaluate("""ids => {
@@ -206,12 +210,11 @@ def test_reporting_feed_sort_bar(browser, site_url):
         return ids.map(i => by.get(i));
     }""", oldest)
     assert dates == sorted(dates)
-    page.click('#headlines-view .card-sort[data-sort="alpha"]')
+    page.select_option(_RSORT, "alpha:asc")
     heads = page.evaluate("() => [...document.querySelectorAll('#headlines-view .reporting-what b')].map(b => b.textContent)")
     assert page.evaluate("h => h.every((x, i) => i === 0 || h[i - 1].localeCompare(x) <= 0)", heads)
-    assert _bar(page, "#headlines-view")[1] == ["alpha", "true"]
-    # A second click on A-Z reverses it.
-    page.click('#headlines-view .card-sort[data-sort="alpha"]')
+    assert page.input_value(_RSORT) == "alpha:asc"
+    page.select_option(_RSORT, "alpha:desc")
     assert page.evaluate("headlinesSortValue") == "alpha-desc"
     assert errors == []
     page.context.close()
@@ -261,14 +264,21 @@ def _open_view(browser, site_url, view, ctx):
     return page, errors
 
 
-# (view, search box, dropdown ids, sort bar, count line, first card)
+# (view, search box, dropdown ids, sort dropdown, count line, first card).
+# The sort dropdown is the last control of the filters' row (2026-12-06).
 ORDER_CASES = {
-    "dai": ("#search", ["#filter", "#status-filter"], "#entries .card-sort-bar", "#count", "#entries .entry-cardmode"),
-    "records": (None, ["#headlines-status-filter"], "#headlines-view .card-sort-bar", "#headlines-count", "#headlines-view .entry-cardmode"),
-    "harms": (None, ["#harms-kind", "#harms-certainty"], ".harms-list .card-sort-bar", ".harms-total", ".harm-card"),
-    "illegality": ("#ill-search", ["#ill-status", "#ill-label", "#ill-tracker", "#ill-law"], ".ill-sort-slot .card-sort-bar", None, ".ill-card"),
-    "topics": ("#search", ["#filter"], "#entries .card-sort-bar", "#count", "#entries .entry"),
+    "dai": ("#search", ["#filter", "#status-filter"], "#tab-controls .card-sort-select", "#count", "#entries .entry-cardmode"),
+    "records": (None, ["#headlines-status-filter"], "#headlines-controls .card-sort-select", "#headlines-count", "#headlines-view .entry-cardmode"),
+    "harms": (None, ["#harms-kind", "#harms-certainty"], ".harms-controls .card-sort-select", ".harms-total", ".harm-card"),
+    "illegality": ("#ill-search", ["#ill-status", "#ill-label", "#ill-tracker", "#ill-law"], ".ill-controls .card-sort-select", None, ".ill-card"),
+    "topics": ("#search", ["#filter"], "#tab-controls .card-sort-select", "#count", "#entries .entry"),
 }
+
+# True when the sort dropdown shares the last dropdown's row and comes after it.
+_SORT_LAST = """([sort, last]) => {
+    const s = document.querySelector(sort), l = document.querySelector(last);
+    return s.parentElement === l.parentElement && !!(l.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING);
+}"""
 
 
 @pytest.mark.parametrize("ctx", [DESKTOP, PHONE], ids=["1440", "390"])
@@ -287,8 +297,9 @@ def test_control_order(browser, site_url, view, ctx):
         assert tops[0][1] <= min(drop_tops) + 1, (view, tops, drop_tops)
     bar_top = page.evaluate(_TOP, bar)
     assert bar_top is not None, (view, bar)
-    # Dropdowns sit above the sort bar (a row of dropdowns may wrap, so compare the lowest).
-    assert max(drop_tops) < bar_top, (view, drop_tops, bar_top)
+    # The sort dropdown is in the dropdowns' row, after the last of them.
+    assert page.evaluate(_SORT_LAST, [bar, drops[-1]]), view
+    assert bar_top >= min(drop_tops) - 1, (view, drop_tops, bar_top)
     first = page.evaluate(_TOP, card)
     assert first is not None, (view, card)
     if count:
@@ -334,9 +345,11 @@ _MEASURE = """sel => {
 @pytest.mark.parametrize("view", ["dai", "records", "harms", "illegality", "topics"])
 def test_no_closed_truncation(browser, site_url, view):
     page, errors = _open_view(browser, site_url, view, PHONE)
+    # The sort dropdown has no id: it is named by its row (2026-12-06).
     ids = page.evaluate("""() => [...document.querySelectorAll('select')]
-        .filter(s => s.offsetParent !== null && s.id && !s.closest('#tracker-menu') && s.id !== 'tabs' && s.id !== 'global-search-scope')
-        .map(s => '#' + s.id)""")
+        .filter(s => s.offsetParent !== null && (s.id || s.classList.contains('card-sort-select')) && !s.closest('#tracker-menu') && s.id !== 'tabs' && s.id !== 'global-search-scope')
+        .map(s => s.id ? '#' + s.id : '#' + s.parentElement.closest('[id]').id + ' .card-sort-select')""")
+    assert any("card-sort-select" in i for i in ids), (view, ids)
     assert ids, view
     # #ill-law included since short law names (2026-12-06, laws.json "short").
     for sel in ids:

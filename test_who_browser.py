@@ -456,17 +456,18 @@ def test_who_page_sort_redraws_only_the_cards(browser, site_url):
     assert page.locator("#entries .who-page .status-key-toggle").count() == 0  # no fold-out link now
     # Marks on nodes outside the cards: a full rebuild would drop them.
     page.evaluate("document.querySelector('#entries .who-head').__kept = 1")
-    sort_btn = page.locator('#entries .who-page .card-sort:not([aria-pressed="true"])').first
-    key = sort_btn.get_attribute("data-sort")
-    sort_btn.focus()
-    page.keyboard.press("Enter")
+    sel = "#entries .who-page .card-sort-select"
+    value = page.evaluate("s => [...document.querySelector(s).options].map(o => o.value).find(v => !v.startsWith(cardSort.key + ':'))", sel)
+    key = value.split(":")[0]
+    page.focus(sel)
+    page.select_option(sel, value)
     page.wait_for_function("cardSort.key === %r" % key)
     assert page.evaluate("document.querySelector('#entries .who-head').__kept") == 1
     assert page.locator("#entries .who-page .status-key-toggle").count() == 0
     assert not page.locator("#entries .who-page .status-key:visible").count()
-    assert page.get_attribute('#entries .who-page .card-sort[data-sort="%s"]' % key, "aria-pressed") == "true"
-    assert page.locator("#entries .who-page .card-sort-bar").count() == 1
-    assert page.evaluate("document.activeElement.dataset.sort") == key
+    assert page.input_value(sel) == value
+    assert page.locator("#entries .who-page .card-sort-select").count() == 1
+    assert page.evaluate("document.activeElement.className") == "card-sort-select"
     lines = page.evaluate("[...document.querySelectorAll('#entries .entry-cardmode .card-status')].map(e => e.textContent.replace('Status:', '').trim())")
     assert len(lines) == want and all(t == stage for t in lines)
     page.context.close()

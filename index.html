@@ -2254,30 +2254,22 @@
     }
   }
 
-  .card-sort-bar {
-    display: flex;
-    gap: 0.3rem;
-    margin: 0 0 0.7rem;
-  }
-  .card-sort {
-    flex: 1 1 0;
-    min-width: 0;
-    white-space: nowrap;
-    font: inherit;
+  /* The sort dropdown (2026-12-06): in a controls row it takes that row's
+     select style; where a view has no controls row (search results, a Who
+     page) it sits on a row of its own, styled the same. */
+  .card-sort-bar { margin: 0 0 0.7rem; }
+  .card-sort-bar .card-sort-select {
+    font-family: ui-monospace, monospace;
     font-size: 0.8rem;
-    padding: 0.4rem 0.2rem;
+    padding: 0.55rem 0.6rem;
     border: 1px solid var(--rule-strong);
-    border-radius: 999px;
     background: var(--paper);
     color: var(--ink);
-    cursor: pointer;
+    border-radius: 3px;
+    max-width: 100%;
   }
-  .card-sort[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  /* plain: a flex row at every width, never a column-header grid. */
-  .card-sort-bar.card-sort-bar-plain { display: flex; }
-  @media (max-width: 380px) {
-    .card-sort-bar { gap: 0.2rem; }
-    .card-sort { font-size: 0.68rem; padding: 0.4rem 0.1rem; }
+  @media (max-width: 600px) {
+    html.cards-mode .card-sort-bar .card-sort-select { font-size: 0.7rem; padding: 0.55rem 0.4rem; }
   }
 
   /* Phone control rows (2026-12-06, dropdown consistency): in the cards
@@ -2315,7 +2307,7 @@
   /* Desktop (2026-12-03): the phone card at every width, in one centered
      column at most 46rem wide (Joe: "entries are a bit too wide"). On
      Records every block except the Who sidebar shares the column; card
-     lists in #entries (tracker and Who pages) cap the sort bar and cards,
+     lists in #entries (tracker and Who pages) cap the sort row and cards,
      and a tracker page's search/filters, status key and count, a Who
      page's header and status buttons, and search result groups line up
      with them. Cards mode only: the old layout keeps its full width. */
@@ -2753,8 +2745,8 @@
 </footer>
 
 <script>
-// The two count lines; in the cards layout they move under the sort bar
-// (adoptCountLine), so code keeps these references, not getElementById.
+// The two count lines (once moved under the sort bar; parkCountLine still
+// returns one home), so code keeps these references, not getElementById.
 const COUNT_EL = document.getElementById("count");
 const HEADLINES_COUNT_EL = document.getElementById("headlines-count");
 /* ====================================================================
@@ -3046,7 +3038,7 @@ function typedIllegalityData(d) {
 /* The view's control values. Module-level so they survive leaving the view
    and coming Back to it; not saved in the #illegality address (spec). */
 let illegalityState = { label: "", status: "", tracker: "", law: "", sort: "status", dir: "asc", term: "" };
-// Cards' sort buttons for the same view ({key, dir}, Status descending = the
+// Cards' Sort dropdown for the same view ({key, dir}, Status descending = the
 // old default order); kept across entry-open + Back, reset with the home reset.
 let illegalityCardSort = { key: "status", dir: "desc" };
 // Harms view's "Filter by kind" pick ("" = all kinds; spec 2026-12-06-harms-
@@ -3691,7 +3683,7 @@ function compareRowSort(a, b, cfg, key, dir) {
 
 /* card-sorts:start */
 /* Card list sorts (cards redesign phase 2, 2026-12-02; spec "Sorts").
-   Key order is the button order. first: direction of a sort's first
+   Key order is the Sort dropdown's order. first: the direction listed first
    click. Keys are read by rowSortKey(), so compareRowSort()'s rules
    (missing values last, ties most recently updated first) apply. */
 const CARD_SORTS = {
@@ -4844,17 +4836,13 @@ function renderHeadlinesView(appendOnly) {
 
   showHeadlinesCount(countEl, toRender.length, items.length);
 
-  // Cards: the sort bar is a child too, so count the cards themselves.
+  // Cards: count the cards themselves (the list may hold other children).
   const alreadyRendered = appendOnly
     ? (CARDS_ON ? container.querySelectorAll(".reporting-card").length : container.children.length) : 0;
   const newlyRendered = toRender.slice(alreadyRendered);
   if (!appendOnly) {
     container.innerHTML = "";
-    if (CARDS_ON) {
-      const bar = buildReportingSortBar();
-      container.appendChild(bar);
-      adoptCountLine(bar, countEl);
-    }
+    if (CARDS_ON) placeCardSort(document.getElementById("headlines-controls"), buildReportingSortBar());
   }
   const frag = document.createDocumentFragment();
   // Grabs each row's own text span (a cheap, single-row-scoped
@@ -4929,9 +4917,7 @@ function renderHeadlinesCards(items, appendOnly, container, countEl) {
   const already = appendOnly ? container.querySelectorAll(".entry-cardmode").length : 0;
   if (!appendOnly) {
     container.innerHTML = "";
-    const bar = buildCardSortBar(() => renderHeadlinesView());
-    container.appendChild(bar);
-    adoptCountLine(bar, countEl);
+    placeCardSort(document.getElementById("headlines-controls"), buildCardSortBar(() => renderHeadlinesView()));
   }
   const frag = document.createDocumentFragment();
   toRender.slice(already).forEach(p => {
@@ -5051,16 +5037,16 @@ function restoreHeadlinesSnapshot(snap) {
   requestAnimationFrame(() => { setTopBarCompact(snap.scrollY); window.scrollTo(0, snap.scrollY); });
 }
 
-/* The Reporting feed's sort buttons (Task 6, dropdown consistency) over
+/* The Reporting feed's Sort dropdown (Task 6, dropdown consistency) over
    headlinesSortValue: Date is date-desc / date-asc, A-Z is alpha /
    alpha-desc. ("updated-desc" is not offered in cards mode; it reads as Date.) */
 const REPORTING_SORTS = {
   date: { label: "Date", first: "desc" },
-  alpha: { label: "A-Z", first: "asc" },
+  alpha: { label: "Title", first: "asc" },
 };
 function buildReportingSortBar() {
   return buildCardSortBar(() => { headlinesRenderLimit = RENDER_STEP; renderHeadlinesView(); }, {
-    sorts: REPORTING_SORTS, plain: true,
+    sorts: REPORTING_SORTS,
     get: () => headlinesSortValue.startsWith("alpha")
       ? { key: "alpha", dir: headlinesSortValue === "alpha-desc" ? "desc" : "asc" }
       : { key: "date", dir: headlinesSortValue === "date-asc" ? "asc" : "desc" },
@@ -5076,7 +5062,7 @@ function renderHeadlinesControls() {
     '<option value="updated-desc">Recently updated first</option>' +
     '<option value="alpha">Alphabetical</option>';
   sortSel.value = headlinesSortValue;
-  // Card layout: a card sort bar replaces this dropdown on both feeds.
+  // Card layout: the card Sort dropdown replaces this one on both feeds.
   sortSel.style.display = CARDS_ON ? "none" : "";
 
   // Tab state: the selected tab, and the tracker filter (curated tab only,
@@ -7679,8 +7665,8 @@ const HARMS_CERTAINTY_MEANINGS = {
   averted: "blocked in time",
 };
 
-// The cards' sort buttons (Task 4, dropdown consistency); first = direction
-// of a button's first click.
+// The cards' Sort dropdown (Task 4, dropdown consistency); first = direction
+// listed first.
 const HARMS_SORTS = {
   certainty: { label: "Certainty", first: "asc" },
   updated: { label: "Updated", first: "desc" },
@@ -7736,7 +7722,7 @@ function buildHarmsListHtml(trackers, abbr, names, cards = false, ill = null, ki
     GLANCE_CERTAINTIES.indexOf(a.certainty) - GLANCE_CERTAINTIES.indexOf(b.certainty) ||
     a.who.localeCompare(b.who, undefined, { sensitivity: "base" }) ||
     (String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0);
-  // The cards' sort buttons. Entries missing the key sort last whichever the
+  // The cards' sorts. Entries missing the key sort last whichever the
   // direction; ties fall back to today's order.
   const sign = sort.dir === "desc" ? -1 : 1;
   const cardOrder = (a, b) => {
@@ -7811,7 +7797,7 @@ function buildHarmsListHtml(trackers, abbr, names, cards = false, ill = null, ki
     (averted ? "; plus " + averted + " averted" : "") + '</p>';
   let html = '<section class="harms-list"><h2 class="harms-title">Harms</h2>';
   if (cards) {
-    // Kind, Certainty, then the sort bar (the caller fills .harms-sort-slot),
+    // Kind, Certainty, then the sort dropdown (the caller adds it to the row),
     // then the total with its breakdown. No key box: the Certainty options
     // carry the meanings.
     const kindOpts = Object.keys(GLANCE_HARM_LABELS).filter(k => allRows.some(r => r.kind === k)).map(k => ({
@@ -7825,7 +7811,7 @@ function buildHarmsListHtml(trackers, abbr, names, cards = false, ill = null, ki
       filterOptionsHtml("All kinds", allRows.filter(r => !activeCert || r.certainty === activeCert).length, kindOpts, activeKind) + '</select>' +
       '<select id="harms-certainty" aria-label="Filter by certainty">' +
       filterOptionsHtml("All certainties", certRows.length, certOpts, activeCert) + '</select></div>' +
-      '<div class="harms-sort-slot"></div>' + totalHtml;
+      totalHtml;
   } else {
     html += totalHtml +
       '<dl class="harms-key">' + GLANCE_CERTAINTIES.map(c =>
@@ -7912,8 +7898,8 @@ const ILLEGALITY_LABEL_TEXT = { criminal: "Criminal", civil: "Civil/constitution
 const ILLEGALITY_COLUMN_SORTS = [["label", "Label"], ["status", "Status"], ["what", "Entry"], ["law", "Law"], ["who", "Who"]];
 const ILLEGALITY_MORE_SORTS = [["harm", "Harm"], ["action", "Date of action"], ["updated", "Recently updated"], ["tracker", "Tracker"]];
 const ILLEGALITY_SORTS = ILLEGALITY_COLUMN_SORTS.concat(ILLEGALITY_MORE_SORTS);
-// The cards' sort buttons (Task 5, dropdown consistency); first = direction
-// of a button's first click. Status descending is the old default order.
+// The cards' Sort dropdown (Task 5, dropdown consistency); first = direction
+// listed first. Status descending is the old default order.
 const ILL_CARD_SORTS = {
   status: { label: "Status", first: "asc" },
   updated: { label: "Updated", first: "desc" },
@@ -8145,9 +8131,8 @@ function buildIllegalityHtml(rows, counts, progress, abbr, controls) {
     '<button type="button" id="ill-reverse" class="ill-reverse" aria-pressed="' + (c.dir === "desc") + '">\u21C5 Reverse</button></span>' +
     '<span class="ill-control ill-sort-more"><select id="ill-sort-more" aria-label="More sorts">' + opt("", "Column order", ILLEGALITY_MORE_SORTS.some(s => s[0] === c.sort) ? c.sort : "") +
     ILLEGALITY_MORE_SORTS.map(s => opt(s[0], s[1], c.sort)).join("") + '</select></span>') +
-    '</div>' +
-    // Cards: the page mounts the sort buttons here (buildCardSortBar).
-    (c.cards ? '<div class="ill-sort-slot"></div>' : '');
+    // Cards: the page adds the sort dropdown to this row (mountIllegalitySortBar).
+    '</div>';
   // The results part sits in its own container so the page can replace just
   // it on a filter/sort/search change and leave the controls (and focus) be.
   return html + '<div class="ill-results">' + buildIllegalityResultsHtml(rows, counts, abbr, { key: c.sort || "status", dir: c.dir || "asc" }, c.open, !!c.cards) + '</div></section>';
@@ -9998,7 +9983,7 @@ function renderSortToggle(cfg) {
   }
   sel.innerHTML = options.map(([v, label]) => '<option value="' + v + '">' + label + '</option>').join("");
   sel.value = sortValue;
-  // Card layout: the card sort bar replaces this dropdown on curated tabs.
+  // Card layout: the card Sort dropdown replaces this one on curated tabs.
   sel.style.display = cardControlsFor(cfg) ? "none" : "";
 }
 
@@ -10218,6 +10203,12 @@ function renderEntries() {
   const countEl = COUNT_EL;
   parkCountLine(countEl, container); // before any wipe of the list
   updateStatusKey("status-key-tab", !!cfg.statusStageLive);
+  // The sort dropdown sits in the controls row beside the filters (Joe
+  // 2026-12-06), drawn before any early return so it always matches the tab.
+  const tabControls = document.getElementById("tab-controls");
+  if (topicsCardsOn(cfg)) placeCardSort(tabControls, buildTopicsSortBar());
+  else if (cardsOnFor(cfg)) placeCardSort(tabControls, buildCardSortBar(renderEntries, { omit: single ? ["tracker"] : [] }));
+  else clearCardSort(tabControls);
 
   // Reporting's data arrives after first paint: show a loading note, not "0 of 0 entries".
   if (cfg.kind === "tracker" && !reportingLoaded) {
@@ -10351,39 +10342,27 @@ function renderEntries() {
   if (cfg.kind === "prosecution" && statusGroupOn) {
     if (cfg.statusStageLive) renderGroupedEntries(toRender, cfg, container, statusStageGroupKey, sortGroupsByStatusStage);
     else renderGroupedEntries(toRender, cfg, container, statusGroupKey, sortGroupsByStatusRank);
-    prependCardSortBar(cfg, container);
     return;
   }
 
   if (groupMode === "individual" && cfg.kind === "prosecution") {
     renderGroupedEntries(toRender, cfg, container, officialGroupKey, sortGroupsByCount, { hideWho: true });
-    prependCardSortBar(cfg, container);
     return;
   }
 
   if (groupMode === "family" && cfg.trackerKey === "trumpfamily") {
     renderGroupedEntries(toRender, cfg, container, familyGroupKeys, sortGroupsByCount);
-    prependCardSortBar(cfg, container);
     return;
   }
 
   if ((groupMode === "agency" || groupMode === "official") && cfg.trackerKey === "dai") {
     renderGroupedEntries(toRender, cfg, container,
       groupMode === "agency" ? daiAgencyGroupKeys : daiOfficialGroupKeys, sortGroupsByCount);
-    prependCardSortBar(cfg, container);
     return;
   }
 
   container.innerHTML = "";
-  if (topicsCards) {
-    const topicsBar = buildTopicsSortBar();
-    container.appendChild(topicsBar);
-    adoptCountLine(topicsBar, countEl);
-  }
   if (cardsOnFor(cfg)) {
-    const bar = buildCardSortBar(renderEntries, { omit: single ? ["tracker"] : [] });
-    container.appendChild(bar);
-    adoptCountLine(bar, countEl);
     toRender.forEach(entry => {
       container.appendChild(buildEntryCard(entry, cfg, "", null, searchTerm, false, { card: true, hideChip: single }));
     });
@@ -10396,15 +10375,6 @@ function renderEntries() {
   });
 }
 
-/* Grouped views keep their groups under the card layout; the sort bar
-   sits above them and orders the cards inside each group. */
-function prependCardSortBar(cfg, container) {
-  if (!cardsOnFor(cfg)) return;
-  const bar = buildCardSortBar(renderEntries, { omit: isSingleTrackerList() ? ["tracker"] : [] });
-  container.prepend(bar);
-  adoptCountLine(bar, COUNT_EL);
-}
-
 /* Card layout (?cards=1) applies to this tracker's list: curated trackers
    only; Reporting and Claim-checks keep their own lists. */
 function cardsOnFor(cfg) {
@@ -10412,19 +10382,19 @@ function cardsOnFor(cfg) {
 }
 
 /* User Topics keeps its own card list but, in the card layout, takes the
-   sort buttons and counted dropdown options (Task 6, dropdown consistency). */
+   Sort dropdown and counted dropdown options (Task 6, dropdown consistency). */
 function topicsCardsOn(cfg) {
   return CARDS_ON && cfg.kind === "communitytopics";
 }
 
-/* Sort buttons and counted filter options apply: curated card views, and
+/* The card Sort dropdown and counted filter options apply: curated card views, and
    User Topics. */
 function cardControlsFor(cfg) {
   return cardsOnFor(cfg) || topicsCardsOn(cfg);
 }
 
-// User Topics' sort buttons; first = direction of a button's first click.
-// Each key runs today's sort of the same name; the Added button is the
+// User Topics' sorts; first = the direction listed first in the dropdown.
+// Each key runs today's sort of the same name; Added, newest first is the
 // default newest-added-first order. state: topicsSort.
 const TOPICS_SORTS = {
   added: { label: "Added", first: "desc" },
@@ -10435,7 +10405,7 @@ const TOPICS_SORTS = {
 };
 let topicsSort = { key: "added", dir: "desc" };
 function buildTopicsSortBar() {
-  return buildCardSortBar(renderEntries, { sorts: TOPICS_SORTS, plain: true,
+  return buildCardSortBar(renderEntries, { sorts: TOPICS_SORTS,
     get: () => topicsSort, set: v => { topicsSort = v; } });
 }
 
@@ -10449,22 +10419,38 @@ function compareCards(a, b) {
   return (rowSortKey(b.entry, b.cfg, "updated") || "").localeCompare(rowSortKey(a.entry, a.cfg, "updated") || "");
 }
 
-/* Control order (2026-12-06): search, dropdowns, sort buttons, count line,
-   cards. The count line lives above its list in the page, so in the cards
-   layout it moves to sit right under the sort bar (adoptCountLine) and goes
-   back home before any render can wipe the list (parkCountLine). */
+/* Control order (2026-12-06): search and dropdowns (the sort dropdown
+   last among them), count line, cards. The count line lives above its list;
+   parkCountLine puts it back there if it was ever moved into the list,
+   before any render can wipe the list. */
 function parkCountLine(countEl, container) {
   if (countEl && container && container.contains(countEl)) container.parentNode.insertBefore(countEl, container);
 }
-function adoptCountLine(bar, countEl) {
-  if (CARDS_ON && bar && countEl && bar.parentNode) bar.after(countEl);
+/* The card sort dropdown (Joe 2026-12-06: one "Sort" dropdown beside the
+   filters replaces the row of sort buttons, everywhere). One option per
+   sort and direction, the sort's first direction listed first; the option
+   value is "<key>:<dir>". opts: sorts (key -> {label, first, asc?, desc?},
+   default CARD_SORTS), get/set (read and write the sort state, default the
+   shared cardSort), omit (keys to skip). Returns the <select>; callers put
+   it in their controls row with placeCardSort(), or wrap it with
+   cardSortRow() where a view has no controls row. */
+const SORT_DIR_WORDS = {
+  started: ["oldest first", "newest first"],
+  updated: ["oldest first", "newest first"],
+  date: ["oldest first", "newest first"],
+  added: ["oldest first", "newest first"],
+  activity: ["oldest first", "newest first"],
+  verified: ["oldest first", "newest first"],
+  status: ["in stage order", "reverse stage order"],
+  certainty: ["documented first", "averted first"],
+  label: ["criminal first", "civil first"],
+  impact: ["smallest first", "biggest first"],
+  covered: ["fewest sources first", "most sources first"],
+};
+function cardSortOptionText(key, sort, dir) {
+  const words = SORT_DIR_WORDS[key] || ["A to Z", "Z to A"];
+  return "Sort: " + sort.label + ", " + (dir === "asc" ? words[0] : words[1]);
 }
-/* The card sort row (spec "Sorts"): one button per key of opts.sorts
-   (default CARD_SORTS, in its order); a click on the active one flips its
-   direction, any other starts at its first direction. opts: sorts (key ->
-   {label, first}), get/set (read and write the sort state, default the
-   shared cardSort), omit (keys to skip), plain (a flex row at every width,
-   for views that are not tracker cards). */
 let lastCardSortBar = null;
 function buildCardSortBar(onChange, opts) {
   const o = opts || {};
@@ -10472,37 +10458,45 @@ function buildCardSortBar(onChange, opts) {
   const get = o.get || (() => cardSort);
   const set = o.set || (s => { cardSort = s; });
   const omit = o.omit || [];
-  const bar = document.createElement("div");
-  lastCardSortBar = bar;
-  bar.className = "card-sort-bar" + (o.plain ? " card-sort-bar-plain" : "");
-  bar.setAttribute("role", "group");
-  bar.setAttribute("aria-label", "Sort entries");
+  const sel = document.createElement("select");
+  lastCardSortBar = sel;
+  sel.className = "card-sort-select";
+  sel.setAttribute("aria-label", "Sort entries");
   const cur = get();
-  bar.innerHTML = Object.keys(sorts).filter(key => !omit.includes(key)).map(key => {
-    const on = key === cur.key;
-    const text = sorts[key].label;
-    const arrow = on ? (cur.dir === "desc" ? " ▼" : " ▲") : "";
-    return '<button type="button" class="card-sort" data-sort="' + key + '" aria-pressed="' + on + '"' +
-      ' aria-label="Sort by ' + text + (on ? ", sorted " + (cur.dir === "desc" ? "descending" : "ascending") : "") + '">' +
-      text + arrow + '</button>';
+  sel.innerHTML = Object.keys(sorts).filter(key => !omit.includes(key)).map(key => {
+    const first = sorts[key].first;
+    return [first, first === "desc" ? "asc" : "desc"].map(dir =>
+      '<option value="' + key + ':' + dir + '">' + escapeHtml(cardSortOptionText(key, sorts[key], dir)) + '</option>').join("");
   }).join("");
-  bar.addEventListener("click", (e) => {
-    const btn = e.target.closest(".card-sort");
-    if (!btn) return;
-    const key = btn.dataset.sort;
-    const now = get();
-    set({
-      key,
-      dir: key === now.key ? (now.dir === "desc" ? "asc" : "desc") : sorts[key].first,
-    });
+  sel.value = cur.key + ":" + cur.dir;
+  sel.addEventListener("change", () => {
+    const [key, dir] = sel.value.split(":");
+    set({ key, dir });
     onChange();
-    // Keyboard users keep their place (the bar was redrawn). The newest bar
-    // is the one onChange() just drew; a stale bar may still sit in a hidden
-    // view earlier in the page (final review I2, 2026-12-02).
-    const again = lastCardSortBar && lastCardSortBar.querySelector('.card-sort[data-sort="' + key + '"]');
-    if (again) again.focus();
+    // Keyboard users keep their place (the dropdown was redrawn). The newest
+    // one is what onChange() just drew; a stale one may still sit in a
+    // hidden view earlier in the page (final review I2, 2026-12-02).
+    if (lastCardSortBar && lastCardSortBar !== sel && lastCardSortBar.isConnected) lastCardSortBar.focus();
   });
-  return bar;
+  return sel;
+}
+/* Put a sort dropdown into a controls row, replacing the row's old one. */
+function placeCardSort(row, sel) {
+  if (!row) return;
+  const old = row.querySelector(".card-sort-select");
+  if (old) old.replaceWith(sel); else row.appendChild(sel);
+}
+/* Take the sort dropdown out of a controls row (a view without one). */
+function clearCardSort(row) {
+  const old = row && row.querySelector(".card-sort-select");
+  if (old) old.remove();
+}
+/* A view with no controls row: the dropdown on a row of its own. */
+function cardSortRow(sel) {
+  const row = document.createElement("div");
+  row.className = "card-sort-bar";
+  row.appendChild(sel);
+  return row;
 }
 
 /* Column labels over a curated row list. Invisible copies of the row's
@@ -11059,10 +11053,10 @@ function renderSearchMatches(section, matches, term, useRegex, useOneLiners) {
 }
 
 /* Curated search matches as cards (?cards=1, cards redesign phase 2): the
-   sort bar, then one card per match with the term highlighted, whether or
+   Sort dropdown row, then one card per match with the term highlighted, whether or
    not 1-liners is on. A sort click redraws the whole search. */
 function renderSearchCards(section, matches, term, useRegex) {
-  section.appendChild(buildCardSortBar(renderDispatch));
+  section.appendChild(cardSortRow(buildCardSortBar(renderDispatch)));
   matches.forEach(m => {
     section.appendChild(buildEntryCard(m.entry, m.cfg, "", m.sourceLabel, term, useRegex, { card: true }));
   });
@@ -11377,12 +11371,12 @@ function renderIllegalityView() {
 // dropdowns' counts in place (cards).
 let illegalityOptionLists = { laws: [], trackers: [] };
 
-// Cards: (re)draw the sort buttons into their slot.
+// Cards: (re)draw the sort dropdown at the end of the controls row.
 function mountIllegalitySortBar() {
-  const slot = document.querySelector("#entries .ill-sort-slot");
-  if (!slot) return;
-  slot.replaceChildren(buildCardSortBar(() => { renderIllegalityResults(); mountIllegalitySortBar(); }, {
-    sorts: ILL_CARD_SORTS, plain: true, get: () => illegalityCardSort, set: v => { illegalityCardSort = v; } }));
+  const row = document.querySelector("#entries .ill-view .ill-controls");
+  if (!row) return;
+  placeCardSort(row, buildCardSortBar(() => { renderIllegalityResults(); mountIllegalitySortBar(); }, {
+    sorts: ILL_CARD_SORTS, get: () => illegalityCardSort, set: v => { illegalityCardSort = v; } }));
 }
 
 // Cards: refresh each dropdown's option counts after a filter or search
@@ -11601,15 +11595,9 @@ function renderWhoView() {
   const list = document.createElement("div");
   list.className = "who-cards";
   const slot = page.querySelector(".who-status-slot");
-  // A sort change swaps in a fresh bar (its pressed button and arrow) and
-  // redraws the cards only: the header and the status pick stay as they were
-  // (deferred minor, 2026-12-05; it used to rebuild the whole page).
-  // buildCardSortBar refocuses the new bar's button.
-  const sortBar = () => buildCardSortBar(() => {
-    page.querySelector(".card-sort-bar").replaceWith(sortBar());
-    renderWhoCards(pairs, slot, list);
-  });
-  page.appendChild(sortBar());
+  // A sort change redraws the cards only: the header, the status pick and
+  // the dropdown itself stay as they were (deferred minor, 2026-12-05).
+  page.appendChild(cardSortRow(buildCardSortBar(() => renderWhoCards(pairs, slot, list))));
   page.appendChild(list);
   // Status buttons re-render only themselves and the cards; the choice is
   // kept in the history step so Back restores it.
@@ -11725,7 +11713,7 @@ function renderDispatch() {
       const again = document.getElementById("harms-kind");
       if (again) again.focus();
     });
-    // Cards mode: Certainty dropdown and the sort bar (same redraw + refocus).
+    // Cards mode: Certainty dropdown and the Sort dropdown (same redraw + refocus).
     const certSel = entriesEl.querySelector("#harms-certainty");
     if (certSel) certSel.addEventListener("change", () => {
       harmsCertainty = certSel.value;
@@ -11733,9 +11721,8 @@ function renderDispatch() {
       const again = document.getElementById("harms-certainty");
       if (again) again.focus();
     });
-    const sortSlot = entriesEl.querySelector(".harms-sort-slot");
-    if (sortSlot) sortSlot.replaceWith(buildCardSortBar(renderDispatch, {
-      sorts: HARMS_SORTS, plain: true, get: () => harmsSort, set: v => { harmsSort = v; } }));
+    placeCardSort(entriesEl.querySelector(".harms-controls"), buildCardSortBar(renderDispatch, {
+      sorts: HARMS_SORTS, get: () => harmsSort, set: v => { harmsSort = v; } }));
     // Tracker tag buttons open that tracker's page; Back returns here at the
     // same scroll position (same history steps as a harm link, no entry id).
     entriesEl.querySelectorAll(".harm-tracker[data-goto-tracker]").forEach(btn => {

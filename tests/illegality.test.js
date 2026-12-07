@@ -528,12 +528,10 @@ test("label key: explains Criminal and Civil/constitutional, between the note an
 const HEADER = (rows, controls) => api.buildIllegalityHtml(rows, api.illegalityCounts(rows), { screened: 1, total: 9 }, {}, controls);
 const optTexts = (html, id) => [...html.match(new RegExp('<select id="' + id + '"[^>]*>(.*?)</select>'))[1].matchAll(/<option [^>]*>(.*?)<\/option>/g)].map(m => m[1]);
 
-test("cards header: no key box, no sort dropdowns, a sort slot after the dropdowns", () => {
+test("cards header: no key box, no old sort controls, no sort slot (the page adds the sort dropdown to the row)", () => {
   const rows = rowsFor({ g1: [V("bribery")], g2: [V("ica")] });
   const html = HEADER(rows, { cards: true });
-  for (const gone of ["ill-key", 'id="ill-sort"', 'id="ill-sort-more"', 'id="ill-reverse"']) assert.ok(!html.includes(gone), gone);
-  assert.ok(html.includes('class="ill-sort-slot"'));
-  assert.ok(html.indexOf('id="ill-law"') < html.indexOf('class="ill-sort-slot"'));
+  for (const gone of ["ill-key", 'id="ill-sort"', 'id="ill-sort-more"', 'id="ill-reverse"', "ill-sort-slot"]) assert.ok(!html.includes(gone), gone);
   assert.ok(html.indexOf('class="ill-note"') < html.indexOf('<div class="ill-controls">'));
 });
 

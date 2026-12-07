@@ -445,11 +445,11 @@ test("cards: no key box, a Certainty dropdown with the constraint texts and coun
     "All certainties (5)", "Documented: on the record (2)", "Projected: harm expected (0)",
     "Alleged: claimed, disputed (2)", "Averted: blocked in time (1)",
   ]);
-  // Order: Kind, Certainty, sort slot, total.
+  // Order: Kind, Certainty (the page adds the sort dropdown to their row), total.
   const at = s => html.indexOf(s);
   assert(at('id="harms-kind"') < at('id="harms-certainty"'));
-  assert(at('id="harms-certainty"') < at('harms-sort-slot'));
-  assert(at('harms-sort-slot') < at('class="harms-total"'));
+  assert(at('id="harms-certainty"') < at('class="harms-total"'));
+  assert(!html.includes("harms-sort-slot"));
 });
 
 test("cards: certainty filter lists only that certainty; counts are faceted", () => {

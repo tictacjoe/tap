@@ -362,13 +362,16 @@ def _open_cards_view(page):
     page.wait_for_selector(".ill-view")
 
 
-def _press_sort(page, key):
-    """Cards mode: tap one of the sort buttons (Status, Updated, Label, Tracker, Who)."""
-    page.locator(f'.ill-view .card-sort[data-sort="{key}"]').click()
+_ISORT = ".ill-view .ill-controls .card-sort-select"
+
+
+def _press_sort(page, key, direction):
+    """Cards mode: pick a sort in the Sort dropdown (Status, Updated, Label, Tracker, Who)."""
+    page.select_option(_ISORT, f"{key}:{direction}")
     page.wait_for_timeout(200)
 
 
-def test_cards_mode_shows_cards_and_sort_buttons(browser, site_url):
+def test_cards_mode_shows_cards_and_sort_dropdown(browser, site_url):
     page, errors = _goto(browser, site_url, query=_CARDS)
     _open_cards_view(page)
     assert page.locator(".ill-card").count() == 3
@@ -377,13 +380,14 @@ def test_cards_mode_shows_cards_and_sort_buttons(browser, site_url):
     assert page.locator(".ill-card .card-line mark.card-hl").count() == 3
     bg = page.evaluate("getComputedStyle(document.querySelector('.ill-card mark.card-hl')).backgroundColor")
     assert bg not in ("", "rgba(0, 0, 0, 0)", "transparent"), bg
-    # Sort buttons replace the dropdowns; Status is pressed (descending) at first.
+    # One Sort dropdown, last in the controls row (2026-12-06); Status descending at first.
     assert page.locator("#ill-sort").count() == 0
     assert page.locator("#ill-sort-more").count() == 0
     assert page.locator("#ill-reverse").count() == 0
-    labels = page.eval_on_selector_all(".ill-view .card-sort", "bs => bs.map(b => b.dataset.sort)")
-    assert labels == ["status", "updated", "label", "tracker", "who"]
-    assert page.locator('.ill-view .card-sort[data-sort="status"]').get_attribute("aria-pressed") == "true"
+    values = page.eval_on_selector_all(_ISORT + " option", "os => os.map(o => o.value)")
+    assert [v.split(":")[0] for v in values[::2]] == ["status", "updated", "label", "tracker", "who"]
+    assert page.input_value(_ISORT) == "status:desc"
+    assert page.evaluate("document.querySelector('.ill-controls').lastElementChild.className") == "card-sort-select"
     got = page.evaluate("""() => {
       const cap = """ + _CAP + """;
       const box = document.querySelector('#entries');
@@ -397,30 +401,29 @@ def test_cards_mode_shows_cards_and_sort_buttons(browser, site_url):
     assert errors == []
 
 
-def test_cards_mode_sort_buttons_reorder(browser, site_url):
+def test_cards_mode_sort_dropdown_reorders(browser, site_url):
     page, errors = _goto(browser, site_url, query=_CARDS)
     _open_cards_view(page)
     # Status descending is today's order: No formal challenge yet first.
     assert _row_ids(page) == [DEREG["id"], PROS["id"], GSR["id"]]
-    _press_sort(page, "status")  # the active button reverses
-    assert page.locator('.ill-view .card-sort[data-sort="status"]').get_attribute("aria-pressed") == "true"
+    _press_sort(page, "status", "asc")  # the other direction reverses
+    assert page.input_value(_ISORT) == "status:asc"
     assert _row_ids(page) == [GSR["id"], PROS["id"], DEREG["id"]]
-    _press_sort(page, "tracker")
-    assert page.locator('.ill-view .card-sort[data-sort="tracker"]').get_attribute("aria-pressed") == "true"
-    assert page.locator('.ill-view .card-sort[data-sort="status"]').get_attribute("aria-pressed") == "false"
+    _press_sort(page, "tracker", "asc")
+    assert page.input_value(_ISORT) == "tracker:asc"
     assert errors == []
 
 
 def test_cards_mode_sort_survives_back(browser, site_url):
     page, errors = _goto(browser, site_url, query=_CARDS)
     _open_cards_view(page)
-    _press_sort(page, "updated")
+    _press_sort(page, "updated", "desc")
     page.locator(f'.ill-card .card-what[data-id="{PROS["id"]}"]').click()
     page.wait_for_timeout(300)
     page.go_back()
     page.wait_for_timeout(500)
     assert page.evaluate("activeTracker") == "illegality"
-    assert page.locator('.ill-view .card-sort[data-sort="updated"]').get_attribute("aria-pressed") == "true"
+    assert page.input_value(_ISORT) == "updated:desc"
     assert errors == []
 
 
