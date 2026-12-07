@@ -431,15 +431,22 @@ def test_cards_mode_zero_count_option_stays_selectable(browser, site_url):
     page, errors = _goto(browser, site_url, query=_CARDS)
     _open_cards_view(page)
     texts = page.eval_on_selector_all("#ill-label option", "os => os.map(o => o.textContent)")
-    assert texts == ["All labels (3)", "Criminal: can be prosecuted (1)", "Civil/constitutional: court order, not prosecution (2)"]
-    # Law = Bribery (the only criminal one): the Civil label now counts 0 but stays listed.
+    assert texts == ["All (3)", "Criminal: can be prosecuted (1)", "Civil: court order, not prosecution (2)"]
+    # Law = Bribery (the only criminal one): the Civil label now counts 0,
+    # stays listed, and is greyed out (dropdown polish 2026-12-07).
     page.select_option("#ill-law", "bribery")
     page.wait_for_timeout(200)
     texts = page.eval_on_selector_all("#ill-label option", "os => os.map(o => o.textContent)")
     assert texts[1] == "Criminal: can be prosecuted (1)"
-    assert texts[2] == "Civil/constitutional: court order, not prosecution (0)"
+    assert texts[2] == "Civil: court order, not prosecution (0)"
+    assert page.locator('#ill-label option[value="civil"]').is_disabled()
+    # Picked first, then narrowed to 0 by the search: the pick stays enabled and selected.
+    page.select_option("#ill-law", "")
     page.select_option("#ill-label", "civil")
-    page.wait_for_timeout(200)
+    page.fill("#ill-search", "Criminal fixture reason")
+    page.wait_for_timeout(400)
+    assert page.eval_on_selector_all("#ill-label option", "os => os.map(o => o.textContent)")[2] == "Civil: court order, not prosecution (0)"
+    assert not page.locator('#ill-label option[value="civil"]').is_disabled()
     assert page.locator(".ill-empty").inner_text() == "No entries match."
     assert page.locator("#ill-label").input_value() == "civil"
     assert errors == []

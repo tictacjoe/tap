@@ -57,7 +57,7 @@ def _has_class(page, name):
 
 
 STAGE_ROWS = [
-    "All stages",
+    "All",
     "Reversed: undone or withdrawn",
     "Court ruled: a decision on the merits",
     "In court: lawsuit or appeal pending",
@@ -102,8 +102,12 @@ def test_status_counts_are_faceted(browser, site_url):
     page.select_option("#filter", value)
     texts = page.evaluate(_OPTS, "#status-filter")
     assert _count(texts[0]) == _total(page)
-    stage_values = page.evaluate("() => [...document.querySelector('#status-filter').options].map(o => o.value)")
-    for stage, text in list(zip(stage_values, texts))[1:]:
+    opts = page.evaluate("() => [...document.querySelector('#status-filter').options].map(o => [o.value, o.disabled])")
+    # Zero-count rows are greyed out unless picked (dropdown polish 2026-12-07).
+    assert all(off == (_count(t) == 0) for (_v, off), t in list(zip(opts, texts))[1:]), (opts, texts)
+    for (stage, off), text in list(zip(opts, texts))[1:]:
+        if off:
+            continue
         page.select_option("#status-filter", stage)
         shown = 0 if page.locator("#entries .entry-cardmode").count() == 0 else _total(page)
         assert shown == _count(text), (stage, text, shown)
@@ -115,7 +119,7 @@ def test_status_counts_are_faceted(browser, site_url):
 def test_category_options_wording(browser, site_url):
     page, errors = _tracker(browser, site_url, "govservices")
     texts = page.evaluate(_OPTS, "#filter")
-    assert texts[0].startswith("All domains (") and texts[0].endswith(")")
+    assert texts[0].startswith("All (") and texts[0].endswith(")")
     assert all("_" not in t for t in texts), texts
     assert all(t.endswith(")") for t in texts)
     assert errors == []
@@ -125,7 +129,7 @@ def test_category_options_wording(browser, site_url):
 def test_cla_where_it_stands(browser, site_url):
     page, errors = _tracker(browser, site_url, "prosecution")
     texts = page.evaluate(_OPTS, "#filter")
-    assert texts[0].startswith("All stages (") and texts[0].endswith(")")
+    assert texts[0].startswith("All (") and texts[0].endswith(")")
     assert page.get_attribute("#filter", "aria-label") == "Filter by where it stands"
     assert not any(t.startswith("all ") for t in texts)
     assert _count(texts[0]) == _total(page)
@@ -196,8 +200,8 @@ def test_reporting_feed_sort_dropdown(browser, site_url):
     page, errors = _reporting_feed(browser, site_url)
     assert not page.locator("#headlines-sort").is_visible()
     assert _sort_options(page, _RSORT) == [
-        ["date:desc", "Sort: Date, newest first"], ["date:asc", "Sort: Date, oldest first"],
-        ["alpha:asc", "Sort: Title, A to Z"], ["alpha:desc", "Sort: Title, Z to A"]]
+        ["date:desc", "Date: newest first"], ["date:asc", "Date: oldest first"],
+        ["alpha:asc", "Title: A to Z"], ["alpha:desc", "Title: Z to A"]]
     assert page.input_value(_RSORT) == "date:desc"
     ids = "() => [...document.querySelectorAll('#headlines-view .reporting-card')].map(c => c.dataset.entryId)"
     newest = page.evaluate(ids)
@@ -338,7 +342,7 @@ _MEASURE = """sel => {
     const ctx = document.createElement('canvas').getContext('2d');
     ctx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
     const avail = s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    return { client: s.clientWidth, avail, opts: [...s.options].map(o => [o.value, o.textContent, ctx.measureText(o.textContent).width]) };
+    return { client: s.clientWidth, avail, opts: [...s.options].map(o => [o.value, o.textContent, ctx.measureText(o.textContent).width, o.disabled]) };
 }"""
 
 
@@ -353,10 +357,14 @@ def test_no_closed_truncation(browser, site_url, view):
     assert ids, view
     # #ill-law included since short law names (2026-12-06, laws.json "short").
     for sel in ids:
-        for value, text, width in page.evaluate(_MEASURE, sel)["opts"]:
+        for value, text, width, off in page.evaluate(_MEASURE, sel)["opts"]:
+            # A greyed-out (zero-count) option can't be picked, so it is never
+            # shown closed (dropdown polish 2026-12-07).
+            if off:
+                continue
             page.select_option(sel, value)
             m = page.evaluate(_MEASURE, sel)
-            w = dict((v, wd) for v, _t, wd in m["opts"])[value]
+            w = dict((v, wd) for v, _t, wd, _o in m["opts"])[value]
             # The brief's rule: option text width plus a 28px arrow allowance fits clientWidth.
             assert w + 28 <= m["client"], (view, sel, text, w, m["client"])
     page.context.close()
@@ -470,5 +478,36 @@ def test_count_line_round_trip(browser, site_url, view):
                         [count_id, list_id])
     assert out["same"] and out["home"] and out["before"], out
     assert out["text"].split()[0].isdigit(), out
+    assert errors == []
+    page.context.close()
+
+
+# ---- Dropdown polish (2026-12-07), Task 1: option text ----
+
+def test_picked_zero_option_stays_enabled(browser, site_url):
+    page, errors = _tracker(browser, site_url, "dai")
+    stage = page.evaluate("() => [...document.querySelector('#status-filter').options].find(o => o.value && !o.disabled).value")
+    page.select_option("#status-filter", stage)
+    page.fill("#search", "zzqqxx-no-match")
+    page.wait_for_function("searchTerm === 'zzqqxx-no-match'")
+    opt = page.evaluate("s => { const o = [...document.querySelector('#status-filter').options].find(o => o.value === s); return [o.disabled, o.selected]; }", stage)
+    assert opt == [False, True]
+    assert errors == []
+    page.context.close()
+
+
+def test_status_sort_words_match_order(browser, site_url):
+    page, errors = _tracker(browser, site_url, "dai")
+    sel = "#tab-controls .card-sort-select"
+    texts = dict(page.eval_on_selector_all(sel + " option", "os => os.map(o => [o.value, o.textContent])"))
+    assert texts["status:asc"] == "Status: reversed first"
+    assert texts["status:desc"] == "Status: not yet challenged first"
+    stage_of_first = """() => { const cfg = TRACKERS.dai, id = document.querySelector('#entries .entry-cardmode').dataset.entryId;
+      return cfg.data.find(e => e[cfg.idField] === id).status_stage; }"""
+    ranked = "() => TRACKERS.dai.data.map(e => e.status_stage).sort((a, b) => STATUS_STAGES.findIndex(s => s.name === a) - STATUS_STAGES.findIndex(s => s.name === b))"
+    page.select_option(sel, "status:asc")
+    assert page.evaluate(stage_of_first) == page.evaluate(ranked)[0]
+    page.select_option(sel, "status:desc")
+    assert page.evaluate(stage_of_first) == page.evaluate(ranked)[-1]
     assert errors == []
     page.context.close()

@@ -236,9 +236,9 @@ def test_harms_cards_sort_dropdown_and_no_key(browser, site_url):
     assert page.locator(".harms-key").count() == 0
     labels = page.eval_on_selector_all(_HSORT + " option", "os => os.map(o => o.textContent)")
     assert labels == [
-        "Sort: Certainty, documented first", "Sort: Certainty, averted first",
-        "Sort: Updated, newest first", "Sort: Updated, oldest first",
-        "Sort: Tracker, A to Z", "Sort: Tracker, Z to A"], labels
+        "Certainty: documented first", "Certainty: averted first",
+        "Updated: newest first", "Updated: oldest first",
+        "Tracker: A to Z", "Tracker: Z to A"], labels
     assert page.input_value(_HSORT) == "certainty:asc"
     page.focus(_HSORT)
     page.select_option(_HSORT, "updated:desc")

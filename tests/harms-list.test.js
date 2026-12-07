@@ -432,7 +432,7 @@ test("cards: no key box, a Certainty dropdown with the constraint texts and coun
   assert(sel, "certainty select");
   const texts = [...sel[1].matchAll(/<option[^>]*>([^<]*)<\/option>/g)].map(m => m[1]);
   assert.deepEqual(texts, [
-    "All certainties (5)", "Documented: on the record (2)", "Projected: harm expected (0)",
+    "All (5)", "Documented: on the record (2)", "Projected: harm expected (0)",
     "Alleged: claimed, disputed (2)", "Averted: blocked in time (1)",
   ]);
   // Order: Kind, Certainty (the page adds the sort dropdown to their row), total.
@@ -445,17 +445,17 @@ test("cards: no key box, a Certainty dropdown with the constraint texts and coun
 test("cards: certainty filter lists only that certainty; counts are faceted", () => {
   const html = api.buildHarmsListHtml(certData(), ABBR, null, true, null, "", { certainty: "alleged" });
   assert.deepEqual(idsIn(html).sort(), ["c-all", "d-all"]);
-  assert(html.includes('<option value="alleged" selected>'));
-  assert(html.includes('<option value="">All certainties (5)</option>'));
+  assert(html.includes('<option value="alleged" data-name="Alleged" selected>'));
+  assert(html.includes('<option value="" data-name="All">All (5)</option>'));
   // Kind counts apply the certainty filter: rights 2, money 0 (still listed).
   assert(html.includes("Rights &amp; liberty (2)"));
   assert(html.includes("Money (0)"));
-  assert(html.includes('<option value="" selected>All kinds (2)</option>'));
+  assert(html.includes('<option value="" data-name="All" selected>All (2)</option>'));
   // Certainty counts apply the kind filter (own filter left out).
   const k = api.buildHarmsListHtml(certData(), ABBR, null, true, null, "money", { certainty: "alleged" });
   assert(k.includes("Documented: on the record (1)"));
   assert(k.includes("Alleged: claimed, disputed (0)"));
-  assert(k.includes('<option value="">All certainties (2)</option>'));
+  assert(k.includes('<option value="" data-name="All">All (2)</option>'));
 });
 
 test("cards: Updated sort orders each tier newest first; tier headings unchanged", () => {

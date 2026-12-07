@@ -543,9 +543,9 @@ test("cards header: the note carries the Either caveat", () => {
 test("cards header: Label and Where it stands option text with counts", () => {
   const rows = rowsFor({ g1: [V("bribery")], g2: [V("ica")], d1: [V("apa")] });
   const html = HEADER(rows, { cards: true });
-  assert.deepEqual(optTexts(html, "ill-label"), ["All labels (3)", "Criminal: can be prosecuted (1)", "Civil/constitutional: court order, not prosecution (2)"]);
+  assert.deepEqual(optTexts(html, "ill-label"), ["All (3)", "Criminal: can be prosecuted (1)", "Civil: court order, not prosecution (2)"]);
   assert.deepEqual(optTexts(html, "ill-status"), [
-    "All stages (3)", "Reversed: undone or withdrawn (0)", "Court ruled: a decision on the merits (0)", "In court: lawsuit or appeal pending (0)",
+    "All (3)", "Reversed: undone or withdrawn (0)", "Court ruled: a decision on the merits (0)", "In court: lawsuit or appeal pending (0)",
     "Finding issued: a watchdog has reported (0)", "Under investigation: no finding yet (0)", "No formal challenge yet (3)"]);
 });
 
@@ -555,10 +555,12 @@ test("cards header: Tracker and Law options carry counts; counts are faceted and
     laws: [["apa", "Administrative Procedure Act"], ["bribery", "Bribery"]], label: "criminal", allRows: rows };
   const html = HEADER(api.filterIllegalityRows(rows, { label: "criminal" }), controls);
   // Label's own pick is left out of its counts; Tracker and Law apply it.
-  assert.deepEqual(optTexts(html, "ill-label").slice(0, 2), ["All labels (3)", "Criminal: can be prosecuted (1)"]);
-  assert.deepEqual(optTexts(html, "ill-tracker"), ["All trackers (1)", "Government Service Redirection (1)", "DHS and ICE (0)"]);
-  assert.deepEqual(optTexts(html, "ill-law"), ["All laws (1)", "Administrative Procedure Act (0)", "Bribery (1)"]);
-  assert.match(html, /<option value="criminal" selected>/);
+  assert.deepEqual(optTexts(html, "ill-label").slice(0, 2), ["All (3)", "Criminal: can be prosecuted (1)"]);
+  assert.deepEqual(optTexts(html, "ill-tracker"), ["All (1)", "Government Service Redirection (1)", "DHS and ICE (0)"]);
+  assert.deepEqual(optTexts(html, "ill-law"), ["All (1)", "Administrative Procedure Act (0)", "Bribery (1)"]);
+  assert.match(html, /<option value="criminal" data-name="Criminal" selected>/);
+  assert.match(html, /<option value="dai" data-name="DHS and ICE" disabled>/);
+  assert.match(html, /<option value="civil" data-name="Civil">/);
 });
 
 test("cards sorts: five buttons with first directions", () => {

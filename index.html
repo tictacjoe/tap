@@ -4793,7 +4793,7 @@ function renderHeadlinesView(appendOnly) {
       const counts = {};
       items.forEach(i => { if (i.statusStage) counts[i.statusStage] = (counts[i.statusStage] || 0) + 1; });
       const sel = document.getElementById("headlines-status-filter");
-      sel.innerHTML = filterOptionsHtml("All stages", items.length, stageFilterOptions(counts), headlinesStatusFilter);
+      sel.innerHTML = filterOptionsHtml(items.length, stageFilterOptions(counts), headlinesStatusFilter);
       sel.value = headlinesStatusFilter;
     }
     if (headlinesStatusFilter && headlinesStatusFilterOn()) {
@@ -5090,7 +5090,7 @@ function renderHeadlinesControls() {
   if (showStatus) {
     // Cards: renderHeadlinesView fills in the counts straight after.
     statusSel.innerHTML = CARDS_ON
-      ? filterOptionsHtml("All stages", 0, stageFilterOptions({}), headlinesStatusFilter)
+      ? filterOptionsHtml(0, stageFilterOptions({}), headlinesStatusFilter)
       : statusStageOptionsHtml("Where it stands: all");
     statusSel.value = headlinesStatusFilter;
   } else {
@@ -7805,9 +7805,9 @@ function buildHarmsListHtml(trackers, abbr, names, cards = false, ill = null, ki
       value: c, name: cap(c), meaning: HARMS_CERTAINTY_MEANINGS[c], count: certRows.filter(r => r.certainty === c).length }));
     html += '<div class="ill-controls harms-controls">' +
       '<select id="harms-kind" aria-label="Filter by kind">' +
-      filterOptionsHtml("All kinds", allRows.filter(r => !activeCert || r.certainty === activeCert).length, kindOpts, activeKind) + '</select>' +
+      filterOptionsHtml(allRows.filter(r => !activeCert || r.certainty === activeCert).length, kindOpts, activeKind) + '</select>' +
       '<select id="harms-certainty" aria-label="Filter by certainty">' +
-      filterOptionsHtml("All certainties", certRows.length, certOpts, activeCert) + '</select></div>' +
+      filterOptionsHtml(certRows.length, certOpts, activeCert) + '</select></div>' +
       totalHtml;
   } else {
     html += totalHtml +
@@ -8074,12 +8074,14 @@ function illegalityCardOptions(allRows, f, laws, trackers) {
   statusRows.forEach(r => { stageCounts[r.status] = (stageCounts[r.status] || 0) + 1; });
   const LABEL_MEANINGS = { criminal: "can be prosecuted", civil: "court order, not prosecution" };
   return {
-    label: filterOptionsHtml("All labels", labelRows.length,
-      ["criminal", "civil"].map(l => ({ value: l, name: ILLEGALITY_LABEL_TEXT[l], meaning: LABEL_MEANINGS[l], count: labelRows.filter(r => r.labels.includes(l)).length })), f.label || ""),
-    status: filterOptionsHtml("All stages", statusRows.length, stageFilterOptions(stageCounts), f.status || ""),
-    tracker: filterOptionsHtml("All trackers", trackerRows.length,
+    label: filterOptionsHtml(labelRows.length,
+      // "Civil", not "Civil/constitutional": the only option wider than a
+      // 390px phone at 16px (dropdown polish 2026-12-07).
+      ["criminal", "civil"].map(l => ({ value: l, name: l === "civil" ? "Civil" : ILLEGALITY_LABEL_TEXT[l], meaning: LABEL_MEANINGS[l], count: labelRows.filter(r => r.labels.includes(l)).length })), f.label || ""),
+    status: filterOptionsHtml(statusRows.length, stageFilterOptions(stageCounts), f.status || ""),
+    tracker: filterOptionsHtml(trackerRows.length,
       (trackers || []).map(t => ({ value: t[0], name: t[1], count: trackerRows.filter(r => r.key === t[0]).length })), f.tracker || ""),
-    law: filterOptionsHtml("All laws", lawRows.length,
+    law: filterOptionsHtml(lawRows.length,
       (laws || []).map(l => ({ value: l[0], name: l[1], count: lawRows.filter(r => r.violations.some(v => v.law === l[0])).length })), f.law || ""),
   };
 }
@@ -9763,21 +9765,38 @@ const STAGE_MEANINGS = {
 };
 
 /* Build the <option> list for a dropdown. The first row is the "all" row
-   (value ""), labelled allLabel with allCount. Each option row reads
-   "name: meaning (count)", or "name (count)" when it has no meaning.
-   current picks the selected row; "" selects the first row. Text and values
-   are escaped, so a name with < or & shows literally. */
-function filterOptionsHtml(allLabel, allCount, options, current) {
+   (value ""), reading "All (allCount)" (dropdown polish 2026-12-07: the
+   field's label above says what it filters). Each option row reads
+   "name: meaning (count)", or "name (count)" when it has no meaning, and
+   carries data-name (the bare name, for the filter chip). A row with count 0
+   is disabled unless it is the current pick, so a pick the search narrowed
+   away stays selectable. current picks the selected row; "" selects the
+   first row. Text and values are escaped, so a name with < or & shows
+   literally. */
+function filterOptionsHtml(allCount, options, current) {
   const allSelected = current === "" ? " selected" : "";
-  let html = '<option value=""' + allSelected + '>' +
-    escapeHtml(allLabel) + ' (' + allCount + ')</option>';
+  let html = '<option value="" data-name="All"' + allSelected + '>All (' + allCount + ')</option>';
   options.forEach(o => {
     const sel = o.value === current ? " selected" : "";
+    const off = o.count === 0 && o.value !== current ? " disabled" : "";
     const text = o.meaning ? o.name + ": " + o.meaning : o.name;
-    html += '<option value="' + escapeHtml(o.value) + '"' + sel + '>' +
+    html += '<option value="' + escapeHtml(o.value) + '" data-name="' + escapeHtml(o.name) + '"' + sel + off + '>' +
       escapeHtml(text) + ' (' + o.count + ')</option>';
   });
   return html;
+}
+
+/* Sentence case for display: "Funding Redirection" -> "Funding redirection".
+   A word whose letters are all capitals (2+ letters: DHS, ICE, EPA) is an
+   acronym and stays; every other word is lowered, including after a / or &
+   inside the word ("Staff/Office" -> "staff/office"); then the first
+   character is upper-cased. Display only: stored values never change. */
+function sentenceCase(text) {
+  const out = String(text == null ? "" : text).split(" ").map(w => {
+    const letters = w.replace(/[^A-Za-z]/g, "");
+    return letters.length >= 2 && letters === letters.toUpperCase() ? w : w.toLowerCase();
+  }).join(" ");
+  return out.charAt(0).toUpperCase() + out.slice(1);
 }
 
 /* The six stages as dropdown rows, in STATUS_STAGES order. name is the
@@ -9826,7 +9845,7 @@ function renderStatusFilter(cfg, facets) {
   sel.style.display = show ? "" : "none";
   if (!show) { sel.innerHTML = ""; statusStageFilter = ""; return; }
   if (facets) {
-    sel.innerHTML = filterOptionsHtml("All stages", facets.stage.total, stageFilterOptions(facets.stage.counts), statusStageFilter);
+    sel.innerHTML = filterOptionsHtml(facets.stage.total, stageFilterOptions(facets.stage.counts), statusStageFilter);
   } else {
     sel.innerHTML = statusStageOptionsHtml("Where it stands: all");
   }
@@ -9901,7 +9920,7 @@ function renderFilterOptions(cfg) {
   if (cards) sel.setAttribute("aria-label", field === "status_stage" ? "Filter by where it stands" : "Filter by " + cfg.filterLabel);
   if (field === "status_stage") {
     sel.innerHTML = cards
-      ? filterOptionsHtml("All stages", facets.filter.total, stageFilterOptions(facets.filter.counts), filterValue)
+      ? filterOptionsHtml(facets.filter.total, stageFilterOptions(facets.filter.counts), filterValue)
       : statusStageOptionsHtml("all " + pluralize(cfg.filterLabel));
     sel.value = filterValue;
     return;
@@ -9909,9 +9928,10 @@ function renderFilterOptions(cfg) {
   const values = [...new Set(cfg.data.map(e => filterBaseValue(e[cfg.filterField])).filter(Boolean))].sort();
   const nameOf = v => cfg.kind === "govservices" ? govservicesDomainLabel(v) : cfg.kind === "communitytopics" ? verdictLabel(v) : v;
   if (cards) {
-    // "All <plural> (N)", every row with its count; no snake_case shows.
-    sel.innerHTML = filterOptionsHtml("All " + pluralize(cfg.filterLabel), facets.filter.total,
-      values.map(v => ({ value: v, name: slugOptionLabel(nameOf(v)), count: facets.filter.counts[v] || 0 })), filterValue);
+    // "All (N)", every row with its count, names in sentence case (acronyms
+    // kept); no snake_case shows.
+    sel.innerHTML = filterOptionsHtml(facets.filter.total,
+      values.map(v => ({ value: v, name: sentenceCase(slugOptionLabel(nameOf(v))), count: facets.filter.counts[v] || 0 })), filterValue);
   } else {
     sel.innerHTML = '<option value="">all ' + pluralize(cfg.filterLabel) + '</option>' +
       values.map(v => '<option value="' + escapeHtml(v) + '">' + escapeHtml(nameOf(v)) + '</option>').join("");
@@ -10454,7 +10474,7 @@ const SORT_DIR_WORDS = {
   added: ["oldest first", "newest first"],
   activity: ["oldest first", "newest first"],
   verified: ["oldest first", "newest first"],
-  status: ["in stage order", "reverse stage order"],
+  status: ["reversed first", "not yet challenged first"],
   certainty: ["documented first", "averted first"],
   label: ["criminal first", "civil first"],
   impact: ["smallest first", "biggest first"],
@@ -10462,7 +10482,7 @@ const SORT_DIR_WORDS = {
 };
 function cardSortOptionText(key, sort, dir) {
   const words = SORT_DIR_WORDS[key] || ["A to Z", "Z to A"];
-  return "Sort: " + sort.label + ", " + (dir === "asc" ? words[0] : words[1]);
+  return sort.label + ": " + (dir === "asc" ? words[0] : words[1]);
 }
 let lastCardSortBar = null;
 function buildCardSortBar(onChange, opts) {

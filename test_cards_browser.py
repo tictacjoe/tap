@@ -122,10 +122,10 @@ def test_sort_dropdown_lists_each_sort_both_ways(browser, site_url):
     # comes first; Updated, newest first is chosen.
     page = _open_tab(browser, site_url)
     assert _bar_labels(page) == [
-        "Sort: Started, newest first", "Sort: Started, oldest first",
-        "Sort: Updated, newest first", "Sort: Updated, oldest first",
-        "Sort: Status, in stage order", "Sort: Status, reverse stage order",
-        "Sort: Who, A to Z", "Sort: Who, Z to A",
+        "Started: newest first", "Started: oldest first",
+        "Updated: newest first", "Updated: oldest first",
+        "Status: reversed first", "Status: not yet challenged first",
+        "Who: A to Z", "Who: Z to A",
     ]
     assert _sort_value(page) == "updated:desc"
     # No sort buttons anywhere, and the dropdown is in the filters' row.
@@ -383,7 +383,7 @@ def test_records_uncurated_feed_has_no_curated_cards(browser, site_url):
     page.wait_for_timeout(2500)
     assert page.locator("#headlines-view .entry-cardmode:not(.reporting-card)").count() == 0
     assert _bar_labels(page, "#headlines-view") == [
-        "Sort: Date, newest first", "Sort: Date, oldest first", "Sort: Title, A to Z", "Sort: Title, Z to A"]
+        "Date: newest first", "Date: oldest first", "Title: A to Z", "Title: Z to A"]
     page.context.close()
 
 
