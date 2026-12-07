@@ -349,10 +349,9 @@ def test_phone_rows(browser, site_url):
     row = page.evaluate(_ROW, "#ill-status")
     for sel in ("#ill-status", "#ill-label"):
         assert abs(page.evaluate(_WIDTH, sel) - row["width"]) <= 2, (sel, row)
-    tracker = page.evaluate("() => document.querySelector('#ill-tracker').getBoundingClientRect().toJSON()")
-    law = page.evaluate("() => document.querySelector('#ill-law').getBoundingClientRect().toJSON()")
-    assert abs(tracker["top"] - law["top"]) <= 2, (tracker, law)
-    assert tracker["width"] < row["width"] and law["width"] < row["width"]
+    # Law's names can be very long: it takes a full row too (still cuts off the longest).
+    assert abs(page.evaluate(_WIDTH, "#ill-law") - row["width"]) <= 2, row
+    assert page.evaluate(_WIDTH, "#ill-tracker") < row["width"]
     assert errors == []
     page.context.close()
     page, errors = _open_view(browser, site_url, "harms", PHONE)
@@ -380,7 +379,7 @@ def test_no_closed_truncation(browser, site_url, view):
         .map(s => '#' + s.id)""")
     assert ids, view
     # #ill-law is the one exception: its option text is the full law name
-    # (up to 104 characters), wider than any phone row; see the Task 7 report.
+    # (up to 104 characters); it takes a full row and still cuts off the longest.
     for sel in [i for i in ids if i != "#ill-law"]:
         for value, text, width in page.evaluate(_MEASURE, sel)["opts"]:
             page.select_option(sel, value)
