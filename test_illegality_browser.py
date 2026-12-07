@@ -538,3 +538,18 @@ def test_cards_mode_has_no_key_box(browser, site_url):
     assert page.evaluate(_KEY) is None
     assert "describes the law, not the case" in page.locator(".ill-note").inner_text()
     assert errors == []
+
+
+# Short law names (2026-12-06): a law's "short" labels the Law dropdown so a
+# long name fits a phone; the card keeps the full name.
+def test_cards_mode_law_dropdown_uses_short_name(browser, site_url):
+    laws = {k: dict(v) for k, v in LAWS.items()}
+    laws["apa"]["short"] = "APA"
+    page, errors = _goto(browser, site_url, data=dict(SMALL, laws=laws), query=_CARDS)
+    _open_cards_view(page)
+    texts = page.eval_on_selector_all("#ill-law option", "os => os.map(o => o.textContent)")
+    assert "APA (1)" in texts
+    assert not any(t.startswith("Administrative Procedure Act") for t in texts)
+    assert "Administrative Procedure Act" in page.locator(".ill-card").all_inner_texts().__str__()
+    assert errors == []
+    page.context.close()

@@ -309,7 +309,7 @@ def test_phone_rows(browser, site_url):
     row = page.evaluate(_ROW, "#ill-status")
     for sel in ("#ill-status", "#ill-label"):
         assert abs(page.evaluate(_WIDTH, sel) - row["width"]) <= 2, (sel, row)
-    # Law's names can be very long: it takes a full row too (still cuts off the longest).
+    # Law takes a full row too; its short names (2026-12-06) all fit it.
     assert abs(page.evaluate(_WIDTH, "#ill-law") - row["width"]) <= 2, row
     assert page.evaluate(_WIDTH, "#ill-tracker") < row["width"]
     assert errors == []
@@ -338,9 +338,8 @@ def test_no_closed_truncation(browser, site_url, view):
         .filter(s => s.offsetParent !== null && s.id && !s.closest('#tracker-menu') && s.id !== 'tabs' && s.id !== 'global-search-scope')
         .map(s => '#' + s.id)""")
     assert ids, view
-    # #ill-law is the one exception: its option text is the full law name
-    # (up to 104 characters); it takes a full row and still cuts off the longest.
-    for sel in [i for i in ids if i != "#ill-law"]:
+    # #ill-law included since short law names (2026-12-06, laws.json "short").
+    for sel in ids:
         for value, text, width in page.evaluate(_MEASURE, sel)["opts"]:
             page.select_option(sel, value)
             m = page.evaluate(_MEASURE, sel)

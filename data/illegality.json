@@ -3137,7 +3137,8 @@
     },
     "agency-action-beyond-authority": {
       "label": "civil",
-      "name": "Agency action beyond statutory authority (ultra vires)"
+      "name": "Agency action beyond statutory authority (ultra vires)",
+      "short": "Agency action beyond its authority"
     },
     "alien-enemies-act": {
       "cite": "50 U.S.C. 21-24",
@@ -3147,7 +3148,8 @@
     "antideficiency-act-civil": {
       "cite": "31 U.S.C. 1349",
       "label": "civil",
-      "name": "Antideficiency Act (administrative penalties)"
+      "name": "Antideficiency Act (administrative penalties)",
+      "short": "Antideficiency Act (administrative)"
     },
     "antideficiency-act-criminal": {
       "cite": "31 U.S.C. 1350",
@@ -3162,7 +3164,8 @@
     "armed-forces-whistleblower-protection-10-usc-1034": {
       "cite": "10 U.S.C. 1034(f)(1)",
       "label": "civil",
-      "name": "Armed forces whistleblower protections (corrective-action deadline)"
+      "name": "Armed forces whistleblower protections (corrective-action deadline)",
+      "short": "Armed forces whistleblower protections"
     },
     "bribery-18-usc-201": {
       "cite": "18 U.S.C. 201",
@@ -3172,7 +3175,8 @@
     "cica-bid-protest-stay-31-usc-3553": {
       "cite": "31 U.S.C. 3553(d)(3)",
       "label": "civil",
-      "name": "Competition in Contracting Act (bid-protest stay)"
+      "name": "Competition in Contracting Act (bid-protest stay)",
+      "short": "Competition in Contracting Act stay"
     },
     "civil-rights-conspiracy-42-usc-1985": {
       "cite": "42 U.S.C. 1985(3) and 1986",
@@ -3182,12 +3186,14 @@
     "civil-service-reform-act": {
       "cite": "5 U.S.C. 7511-7513",
       "label": "civil",
-      "name": "Civil Service Reform Act (adverse-action protections)"
+      "name": "Civil Service Reform Act (adverse-action protections)",
+      "short": "Civil Service Reform Act (discipline)"
     },
     "civil-service-reform-act-ses": {
       "cite": "5 U.S.C. 7541-7543",
       "label": "civil",
-      "name": "Civil Service Reform Act (Senior Executive Service removal protections)"
+      "name": "Civil Service Reform Act (Senior Executive Service removal protections)",
+      "short": "Civil Service Reform Act (SES removal)"
     },
     "commemorative-works-act": {
       "cite": "40 U.S.C. ch. 89",
@@ -3197,26 +3203,31 @@
     "confidential-information-18-usc-1905": {
       "cite": "18 U.S.C. 1905",
       "label": "criminal",
-      "name": "Disclosure of confidential government information"
+      "name": "Disclosure of confidential government information",
+      "short": "Disclosure of confidential information"
     },
     "conflict-of-interest-18-usc-208": {
       "cite": "18 U.S.C. 208",
       "label": "criminal",
-      "name": "Conflict of interest (official acts affecting own finances)"
+      "name": "Conflict of interest (official acts affecting own finances)",
+      "short": "Conflict of interest"
     },
     "congressional-review-act": {
       "cite": "5 U.S.C. 801(a)(1)(A)",
       "label": "civil",
-      "name": "Congressional Review Act (rule submission requirement)"
+      "name": "Congressional Review Act (rule submission requirement)",
+      "short": "Congressional Review Act"
     },
     "contractor-whistleblower-reprisal-41-usc-4712": {
       "cite": "41 U.S.C. 4712(c)(1)",
       "label": "civil",
-      "name": "Contractor and grantee whistleblower protections (corrective-action deadline)"
+      "name": "Contractor and grantee whistleblower protections (corrective-action deadline)",
+      "short": "Contractor whistleblower protections"
     },
     "court-order-defiance-civil": {
       "label": "civil",
-      "name": "Defiance of a federal court order (civil)"
+      "name": "Defiance of a federal court order (civil)",
+      "short": "Defiance of a court order (civil)"
     },
     "criminal-contempt-18-usc-401": {
       "cite": "18 U.S.C. 401",
@@ -3226,7 +3237,8 @@
     "dc-federal-land-structures-40-usc-8106": {
       "cite": "40 U.S.C. 8106",
       "label": "civil",
-      "name": "Ban on structures on federal land in D.C. without express congressional authorization"
+      "name": "Ban on structures on federal land in D.C. without express congressional authorization",
+      "short": "Structures on federal land in D.C."
     },
     "dc-home-rule-act": {
       "cite": "D.C. Code 1-201.01 et seq.",
@@ -3236,17 +3248,20 @@
     "dhs-appropriations-congressional-visits-rider": {
       "cite": "Pub. L. 118-47, div. C, sec. 527 (DHS Appropriations Act, 2024; carried forward by Pub. L. 119-4 and 119-37; rider first enacted 2019)",
       "label": "civil",
-      "name": "DHS appropriations rider on unannounced congressional visits to detention facilities"
+      "name": "DHS appropriations rider on unannounced congressional visits to detention facilities",
+      "short": "DHS rider on congressional visits"
     },
     "dod-civilian-harm-mitigation-statutes": {
       "cite": "10 U.S.C. 134 note, 184",
       "label": "civil",
-      "name": "Civilian harm mitigation statutes (civilian harm policy and Civilian Protection Center of Excellence)"
+      "name": "Civilian harm mitigation statutes (civilian harm policy and Civilian Protection Center of Excellence)",
+      "short": "Civilian harm mitigation statutes"
     },
     "dod-civilian-workforce-analysis-10-usc-129a": {
       "cite": "10 U.S.C. 129a(b)",
       "label": "civil",
-      "name": "DOD civilian workforce reduction analysis requirement"
+      "name": "DOD civilian workforce reduction analysis requirement",
+      "short": "DOD civilian workforce analysis"
     },
     "domestic-emoluments-clause": {
       "cite": "U.S. Const. art. II, sec. 1, cl. 7",
@@ -3261,7 +3276,8 @@
     "due-process-vindictive-prosecution": {
       "cite": "U.S. Const. amend. V",
       "label": "civil",
-      "name": "Vindictive or selective prosecution (due process)"
+      "name": "Vindictive or selective prosecution (due process)",
+      "short": "Vindictive or selective prosecution"
     },
     "elections-clause": {
       "cite": "U.S. Const. art. I, sec. 4, cl. 1",
@@ -3271,7 +3287,8 @@
     "energy-policy-and-conservation-act": {
       "cite": "49 U.S.C. 32902",
       "label": "civil",
-      "name": "Energy Policy and Conservation Act (fuel-economy 'maximum feasible' mandate)"
+      "name": "Energy Policy and Conservation Act (fuel-economy 'maximum feasible' mandate)",
+      "short": "Energy Policy and Conservation Act"
     },
     "epstein-files-transparency-act": {
       "cite": "Pub. L. 119-38 (2025)",
@@ -3291,12 +3308,14 @@
     "ethics-in-government-act-financial-disclosure": {
       "cite": "5 U.S.C. 13103-13105",
       "label": "civil",
-      "name": "Ethics in Government Act, public financial disclosure"
+      "name": "Ethics in Government Act, public financial disclosure",
+      "short": "Ethics in Government Act disclosure"
     },
     "false-statements-18-usc-1001": {
       "cite": "18 U.S.C. 1001",
       "label": "criminal",
-      "name": "False statements to Congress or federal officials"
+      "name": "False statements to Congress or federal officials",
+      "short": "False statements to officials"
     },
     "federal-advisory-committee-act": {
       "cite": "5 U.S.C. 1001-1014",
@@ -3306,12 +3325,14 @@
     "federal-credit-union-act-board-removal": {
       "cite": "12 U.S.C. 1752a(c)",
       "label": "civil",
-      "name": "Federal Credit Union Act (NCUA board member fixed terms)"
+      "name": "Federal Credit Union Act (NCUA board member fixed terms)",
+      "short": "Federal Credit Union Act (board terms)"
     },
     "federal-election-campaign-act-soft-money-52-usc-30125e": {
       "cite": "52 U.S.C. 30125(e)(1)(A)",
       "label": "civil",
-      "name": "Federal Election Campaign Act soft-money ban"
+      "name": "Federal Election Campaign Act soft-money ban",
+      "short": "FECA soft-money ban"
     },
     "federal-records-act": {
       "cite": "44 U.S.C. chs. 29, 31, 33",
@@ -3321,17 +3342,20 @@
     "federal-reserve-act-for-cause-removal-12-usc-242": {
       "cite": "12 U.S.C. 242",
       "label": "civil",
-      "name": "Federal Reserve Act (Board governors removable only for cause)"
+      "name": "Federal Reserve Act (Board governors removable only for cause)",
+      "short": "Federal Reserve Act (for-cause removal)"
     },
     "federal-service-labor-management-relations-statute": {
       "cite": "5 U.S.C. 7101-7135",
       "label": "civil",
-      "name": "Federal Service Labor-Management Relations Statute (unfair labor practices)"
+      "name": "Federal Service Labor-Management Relations Statute (unfair labor practices)",
+      "short": "Federal Service Labor-Management Statute"
     },
     "fifra-pesticide-registration": {
       "cite": "7 U.S.C. 136 et seq.",
       "label": "civil",
-      "name": "Federal Insecticide, Fungicide, and Rodenticide Act (pesticide registration)"
+      "name": "Federal Insecticide, Fungicide, and Rodenticide Act (pesticide registration)",
+      "short": "FIFRA (pesticide registration)"
     },
     "first-amendment-free-speech": {
       "cite": "U.S. Const. amend. I",
@@ -3346,7 +3370,8 @@
     "foia-proactive-disclosure-5-usc-552a2": {
       "cite": "5 U.S.C. 552(a)(2)",
       "label": "civil",
-      "name": "Freedom of Information Act (proactive disclosure)"
+      "name": "Freedom of Information Act (proactive disclosure)",
+      "short": "FOIA (proactive disclosure)"
     },
     "foreign-emoluments-clause": {
       "cite": "U.S. Const. art. I, sec. 9, cl. 8",
@@ -3361,7 +3386,8 @@
     "fourth-amendment-unreasonable-seizure": {
       "cite": "U.S. Const. amend. IV",
       "label": "civil",
-      "name": "Unreasonable search and seizure (Fourth Amendment)"
+      "name": "Unreasonable search and seizure (Fourth Amendment)",
+      "short": "Fourth Amendment search and seizure"
     },
     "grand-jury-secrecy-rule-6e": {
       "cite": "Fed. R. Crim. P. 6(e)(2), 6(e)(7)",
@@ -3396,7 +3422,8 @@
     "irs-audit-interference-26-usc-7217": {
       "cite": "26 U.S.C. 7217",
       "label": "criminal",
-      "name": "Executive-branch interference in IRS audits"
+      "name": "Executive-branch interference in IRS audits",
+      "short": "Interference in IRS audits"
     },
     "minnesota-second-degree-assault": {
       "cite": "Minn. Stat. 609.222",
@@ -3441,17 +3468,20 @@
     "publicity-propaganda-ban": {
       "cite": "Consolidated Appropriations Act, 2026 (Pub. L. 119-75), div. E, sec. 718",
       "label": "civil",
-      "name": "Publicity or propaganda appropriations ban"
+      "name": "Publicity or propaganda appropriations ban",
+      "short": "Publicity or propaganda ban"
     },
     "purpose-statute-31-usc-1301": {
       "cite": "31 U.S.C. 1301(a)",
       "label": "civil",
-      "name": "Purpose Statute (misuse of appropriations)"
+      "name": "Purpose Statute (misuse of appropriations)",
+      "short": "Purpose Statute (misuse of funds)"
     },
     "rehabilitation-act-section-504": {
       "cite": "29 U.S.C. 794",
       "label": "civil",
-      "name": "Rehabilitation Act, Section 504 (disability discrimination by federal agencies)"
+      "name": "Rehabilitation Act, Section 504 (disability discrimination by federal agencies)",
+      "short": "Rehabilitation Act, Section 504"
     },
     "religious-freedom-restoration-act": {
       "cite": "42 U.S.C. 2000bb et seq.",
@@ -3476,12 +3506,14 @@
     "texas-aggravated-assault-deadly-weapon": {
       "cite": "Tex. Penal Code 22.02",
       "label": "criminal",
-      "name": "Texas aggravated assault with a deadly weapon (second-degree felony)"
+      "name": "Texas aggravated assault with a deadly weapon (second-degree felony)",
+      "short": "Texas aggravated assault"
     },
     "title-vii-civil-rights-act-1964": {
       "cite": "42 U.S.C. 2000e et seq.",
       "label": "civil",
-      "name": "Title VII of the Civil Rights Act of 1964 (employment discrimination)"
+      "name": "Title VII of the Civil Rights Act of 1964 (employment discrimination)",
+      "short": "Title VII (employment discrimination)"
     },
     "troops-at-polls-18-usc-592": {
       "cite": "18 U.S.C. 592",
@@ -3491,7 +3523,8 @@
     "tvpra-child-counsel-8-usc-1232c5": {
       "cite": "8 U.S.C. 1232(c)(5) (Pub. L. 110-457)",
       "label": "civil",
-      "name": "Trafficking Victims Protection Reauthorization Act of 2008, access to counsel for unaccompanied children"
+      "name": "Trafficking Victims Protection Reauthorization Act of 2008, access to counsel for unaccompanied children",
+      "short": "TVPRA counsel for unaccompanied children"
     },
     "vacancies-act": {
       "cite": "5 U.S.C. 3345-3349d",
@@ -3501,7 +3534,8 @@
     "voting-rights-act-11b": {
       "cite": "52 U.S.C. 10307(b)",
       "label": "civil",
-      "name": "Voting Rights Act Section 11(b) (voter intimidation)"
+      "name": "Voting Rights Act Section 11(b) (voter intimidation)",
+      "short": "Voting Rights Act Section 11(b)"
     },
     "war-crimes-18-usc-2441": {
       "cite": "18 U.S.C. 2441",

@@ -11311,9 +11311,12 @@ function renderIllegalityView() {
 
   // Option lists: only laws/trackers that actually appear in the rows, so
   // no choice can lead to an always-empty list. Laws A-Z by name; trackers
-  // in the dropdown's own order, by their full label.
+  // in the dropdown's own order, by their full label. A law's "short" name
+  // (laws.json, 2026-12-06) labels the Law dropdown so a long name fits a
+  // phone; cards keep the full name.
   const lawNames = {};
-  illegalityAllRows.forEach(r => r.violations.forEach(v => { lawNames[v.law] = v.name; }));
+  const lawData = (ILLEGALITY_DATA && ILLEGALITY_DATA.laws) || {};
+  illegalityAllRows.forEach(r => r.violations.forEach(v => { lawNames[v.law] = (lawData[v.law] || {}).short || v.name; }));
   const laws = Object.keys(lawNames).map(k => [k, lawNames[k]])
     .sort((x, y) => String(x[1]).localeCompare(String(y[1]), undefined, { sensitivity: "base" }));
   const rowKeys = new Set(illegalityAllRows.map(r => r.key));
