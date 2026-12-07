@@ -12,12 +12,13 @@ function extractFunction(source, name) {
 }
 
 const source = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-const combined = ["escape-html", "highlight-matches", "matches-term", "visible-tracker-keys", "tracker-colors", "harms-list", "violation-concern-value", "status-stage", "illegality-view"]
+const combined = ["escape-html", "highlight-matches", "matches-term", "visible-tracker-keys", "tracker-colors", "harms-list", "violation-concern-value", "status-stage", "filter-options", "illegality-view"]
   .map(n => extractFunction(source, n)).join("\n");
 const api = (0, eval)(`${combined}
 ({ buildIllegalityRows, actionSortDate, sortIllegalityRows, filterIllegalityRows, illegalityCounts,
    buildIllegalityHtml, illegalityHashAction, illegalityLinkHistory, ILLEGALITY_SORTS,
-   ILLEGALITY_COLUMN_SORTS, ILLEGALITY_MORE_SORTS, illegalityLineCells, buildIllegalityResultsHtml, nextIllegalitySort });`);
+   ILLEGALITY_COLUMN_SORTS, ILLEGALITY_MORE_SORTS, illegalityLineCells, buildIllegalityResultsHtml, nextIllegalitySort,
+   ILL_CARD_SORTS, illegalityCardSortArgs });`);
 
 const LAWS = {
   bribery: { name: "Bribery", cite: "18 U.S.C. 201", label: "criminal" },
@@ -520,4 +521,70 @@ test("label key: explains Criminal and Civil/constitutional, between the note an
     '</dl>'));
   assert.ok(html.indexOf('class="ill-note"') < html.indexOf('class="harms-key ill-key"'));
   assert.ok(html.indexOf('class="harms-key ill-key"') < html.indexOf('<div class="ill-controls">'));
+});
+
+// Cards mode (dropdown consistency, 2026-12-06, Task 5): option text with
+// faceted counts, sort buttons in a slot the page fills, no key box.
+const HEADER = (rows, controls) => api.buildIllegalityHtml(rows, api.illegalityCounts(rows), { screened: 1, total: 9 }, {}, controls);
+const optTexts = (html, id) => [...html.match(new RegExp('<select id="' + id + '"[^>]*>(.*?)</select>'))[1].matchAll(/<option [^>]*>(.*?)<\/option>/g)].map(m => m[1]);
+
+test("cards header: no key box, no sort dropdowns, a sort slot after the dropdowns", () => {
+  const rows = rowsFor({ g1: [V("bribery")], g2: [V("ica")] });
+  const html = HEADER(rows, { cards: true });
+  for (const gone of ["ill-key", 'id="ill-sort"', 'id="ill-sort-more"', 'id="ill-reverse"']) assert.ok(!html.includes(gone), gone);
+  assert.ok(html.includes('class="ill-sort-slot"'));
+  assert.ok(html.indexOf('id="ill-law"') < html.indexOf('class="ill-sort-slot"'));
+  assert.ok(html.indexOf('class="ill-note"') < html.indexOf('<div class="ill-controls">'));
+});
+
+test("cards header: the note carries the Either caveat", () => {
+  const html = HEADER([], { cards: true });
+  assert.match(html, /<p class="ill-note">[^<]*describes the law, not the case: it does not mean anyone was charged or sued[^<]*<\/p>/);
+});
+
+test("cards header: Label and Where it stands option text with counts", () => {
+  const rows = rowsFor({ g1: [V("bribery")], g2: [V("ica")], d1: [V("apa")] });
+  const html = HEADER(rows, { cards: true });
+  assert.deepEqual(optTexts(html, "ill-label"), ["All labels (3)", "Criminal: can be prosecuted (1)", "Civil/constitutional: court order, not prosecution (2)"]);
+  assert.deepEqual(optTexts(html, "ill-status"), [
+    "All stages (3)", "Reversed: undone or withdrawn (0)", "Court ruled: a decision on the merits (0)", "In court: lawsuit or appeal pending (0)",
+    "Finding issued: a watchdog has reported (0)", "Under investigation: no finding yet (0)", "No formal challenge yet (3)"]);
+});
+
+test("cards header: Tracker and Law options carry counts; counts are faceted and keep zero rows", () => {
+  const rows = rowsFor({ g1: [V("bribery")], g2: [V("ica")], d1: [V("apa")] });
+  const controls = { cards: true, trackers: [["govservices", "Government Service Redirection"], ["dai", "DHS and ICE"]],
+    laws: [["apa", "Administrative Procedure Act"], ["bribery", "Bribery"]], label: "criminal", allRows: rows };
+  const html = HEADER(api.filterIllegalityRows(rows, { label: "criminal" }), controls);
+  // Label's own pick is left out of its counts; Tracker and Law apply it.
+  assert.deepEqual(optTexts(html, "ill-label").slice(0, 2), ["All labels (3)", "Criminal: can be prosecuted (1)"]);
+  assert.deepEqual(optTexts(html, "ill-tracker"), ["All trackers (1)", "Government Service Redirection (1)", "DHS and ICE (0)"]);
+  assert.deepEqual(optTexts(html, "ill-law"), ["All laws (1)", "Administrative Procedure Act (0)", "Bribery (1)"]);
+  assert.match(html, /<option value="criminal" selected>/);
+});
+
+test("cards sorts: five buttons with first directions", () => {
+  assert.deepEqual(Object.keys(api.ILL_CARD_SORTS), ["status", "updated", "label", "tracker", "who"]);
+  assert.deepEqual(Object.values(api.ILL_CARD_SORTS).map(s => s.first), ["asc", "desc", "asc", "asc", "asc"]);
+  assert.deepEqual(Object.values(api.ILL_CARD_SORTS).map(s => s.label), ["Status", "Updated", "Label", "Tracker", "Who"]);
+});
+
+test("cards sorts: illegalityCardSortArgs maps the buttons onto sortIllegalityRows keys", () => {
+  const f = api.illegalityCardSortArgs;
+  assert.deepEqual(f({ key: "status", dir: "desc" }), ["stage", "desc"]);
+  assert.deepEqual(f({ key: "status", dir: "asc" }), ["stage", "asc"]);
+  assert.deepEqual(f({ key: "updated", dir: "desc" }), ["updated", "asc"]);
+  assert.deepEqual(f({ key: "updated", dir: "asc" }), ["updated", "desc"]);
+  assert.deepEqual(f({ key: "label", dir: "asc" }), ["label", "asc"]);
+  assert.deepEqual(f({ key: "tracker", dir: "desc" }), ["tracker", "desc"]);
+  assert.deepEqual(f({ key: "who", dir: "asc" }), ["who", "asc"]);
+});
+
+test("stage sort: STATUS_STAGES order; descending puts Unchallenged first", () => {
+  const t = trackers({ govservices: { idField: "id", data: ["Unchallenged", "Under investigation", "Finding issued", "In court", "Court ruled", "Reversed or withdrawn"]
+    .map((st, i) => ent("s" + i, "E" + i, { status_stage: st })) } });
+  const rows = api.buildIllegalityRows(t, data(Object.fromEntries([0, 1, 2, 3, 4, 5].map(i => ["s" + i, [V("ica")]]))));
+  const names = d => api.sortIllegalityRows(rows, "stage", d).map(r => r.status);
+  assert.deepEqual(names("desc"), ["Unchallenged", "Under investigation", "Finding issued", "In court", "Court ruled", "Reversed or withdrawn"]);
+  assert.deepEqual(names("asc"), names("desc").slice().reverse());
 });

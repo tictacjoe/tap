@@ -362,12 +362,13 @@ def _open_cards_view(page):
     page.wait_for_selector(".ill-view")
 
 
-def _select_sort(page, value):
-    page.select_option("#ill-sort", value)
+def _press_sort(page, key):
+    """Cards mode: tap one of the sort buttons (Status, Updated, Label, Tracker, Who)."""
+    page.locator(f'.ill-view .card-sort[data-sort="{key}"]').click()
     page.wait_for_timeout(200)
 
 
-def test_cards_mode_shows_cards_and_sort_dropdown(browser, site_url):
+def test_cards_mode_shows_cards_and_sort_buttons(browser, site_url):
     page, errors = _goto(browser, site_url, query=_CARDS)
     _open_cards_view(page)
     assert page.locator(".ill-card").count() == 3
@@ -376,8 +377,13 @@ def test_cards_mode_shows_cards_and_sort_dropdown(browser, site_url):
     assert page.locator(".ill-card .card-line mark.card-hl").count() == 3
     bg = page.evaluate("getComputedStyle(document.querySelector('.ill-card mark.card-hl')).backgroundColor")
     assert bg not in ("", "rgba(0, 0, 0, 0)", "transparent"), bg
-    assert page.locator("#ill-sort").is_visible()
-    assert page.locator("#ill-sort-more").is_hidden()
+    # Sort buttons replace the dropdowns; Status is pressed (descending) at first.
+    assert page.locator("#ill-sort").count() == 0
+    assert page.locator("#ill-sort-more").count() == 0
+    assert page.locator("#ill-reverse").count() == 0
+    labels = page.eval_on_selector_all(".ill-view .card-sort", "bs => bs.map(b => b.dataset.sort)")
+    assert labels == ["status", "updated", "label", "tracker", "who"]
+    assert page.locator('.ill-view .card-sort[data-sort="status"]').get_attribute("aria-pressed") == "true"
     got = page.evaluate("""() => {
       const cap = """ + _CAP + """;
       const box = document.querySelector('#entries');
@@ -391,12 +397,48 @@ def test_cards_mode_shows_cards_and_sort_dropdown(browser, site_url):
     assert errors == []
 
 
-def test_cards_mode_sort_dropdown_reorders(browser, site_url):
+def test_cards_mode_sort_buttons_reorder(browser, site_url):
     page, errors = _goto(browser, site_url, query=_CARDS)
     _open_cards_view(page)
-    _select_sort(page, "law")
-    # Administrative Procedure Act, Bribery, Impoundment Control Act.
-    assert _row_ids(page) == [PROS["id"], GSR["id"], DEREG["id"]]
+    # Status descending is today's order: No formal challenge yet first.
+    assert _row_ids(page) == [DEREG["id"], PROS["id"], GSR["id"]]
+    _press_sort(page, "status")  # the active button reverses
+    assert page.locator('.ill-view .card-sort[data-sort="status"]').get_attribute("aria-pressed") == "true"
+    assert _row_ids(page) == [GSR["id"], PROS["id"], DEREG["id"]]
+    _press_sort(page, "tracker")
+    assert page.locator('.ill-view .card-sort[data-sort="tracker"]').get_attribute("aria-pressed") == "true"
+    assert page.locator('.ill-view .card-sort[data-sort="status"]').get_attribute("aria-pressed") == "false"
+    assert errors == []
+
+
+def test_cards_mode_sort_survives_back(browser, site_url):
+    page, errors = _goto(browser, site_url, query=_CARDS)
+    _open_cards_view(page)
+    _press_sort(page, "updated")
+    page.locator(f'.ill-card .card-what[data-id="{PROS["id"]}"]').click()
+    page.wait_for_timeout(300)
+    page.go_back()
+    page.wait_for_timeout(500)
+    assert page.evaluate("activeTracker") == "illegality"
+    assert page.locator('.ill-view .card-sort[data-sort="updated"]').get_attribute("aria-pressed") == "true"
+    assert errors == []
+
+
+def test_cards_mode_zero_count_option_stays_selectable(browser, site_url):
+    page, errors = _goto(browser, site_url, query=_CARDS)
+    _open_cards_view(page)
+    texts = page.eval_on_selector_all("#ill-label option", "os => os.map(o => o.textContent)")
+    assert texts == ["All labels (3)", "Criminal: can be prosecuted (1)", "Civil/constitutional: court order, not prosecution (2)"]
+    # Law = Bribery (the only criminal one): the Civil label now counts 0 but stays listed.
+    page.select_option("#ill-law", "bribery")
+    page.wait_for_timeout(200)
+    texts = page.eval_on_selector_all("#ill-label option", "os => os.map(o => o.textContent)")
+    assert texts[1] == "Criminal: can be prosecuted (1)"
+    assert texts[2] == "Civil/constitutional: court order, not prosecution (0)"
+    page.select_option("#ill-label", "civil")
+    page.wait_for_timeout(200)
+    assert page.locator(".ill-empty").inner_text() == "No entries match."
+    assert page.locator("#ill-label").input_value() == "civil"
     assert errors == []
 
 
@@ -481,13 +523,18 @@ _KEY = """() => {
 }"""
 
 
-@pytest.mark.parametrize("query", ["?cards=0", _CARDS])
-def test_label_key_shows(browser, site_url, query):
-    page, errors = _goto(browser, site_url, query=query)
-    if query == _CARDS:
-        _open_cards_view(page)
-    else:
-        _open_view(page)
+def test_label_key_shows_in_old_layout(browser, site_url):
+    page, errors = _goto(browser, site_url, query="?cards=0")
+    _open_view(page)
     got = page.evaluate(_KEY)
     assert got == {"display": "grid", "dts": ["Criminal", "Civil/constitutional", "Either"], "visible": True}, got
+    assert errors == []
+
+
+def test_cards_mode_has_no_key_box(browser, site_url):
+    # The Either caveat moved into the .ill-note line.
+    page, errors = _goto(browser, site_url, query=_CARDS)
+    _open_cards_view(page)
+    assert page.evaluate(_KEY) is None
+    assert "describes the law, not the case" in page.locator(".ill-note").inner_text()
     assert errors == []

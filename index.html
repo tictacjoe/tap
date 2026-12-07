@@ -3024,6 +3024,9 @@ function typedIllegalityData(d) {
 /* The view's control values. Module-level so they survive leaving the view
    and coming Back to it; not saved in the #illegality address (spec). */
 let illegalityState = { label: "", status: "", tracker: "", law: "", sort: "status", dir: "asc", term: "" };
+// Cards' sort buttons for the same view ({key, dir}, Status descending = the
+// old default order); kept across entry-open + Back, reset with the home reset.
+let illegalityCardSort = { key: "status", dir: "desc" };
 // Harms view's "Filter by kind" pick ("" = all kinds; spec 2026-12-06-harms-
 // kind-filter-design.md). Kept across entry-open + Back like illegalityState;
 // reset on a fresh open (switchToTracker) and by the home reset. Not in the URL.
@@ -7943,6 +7946,24 @@ const ILLEGALITY_LABEL_TEXT = { criminal: "Criminal", civil: "Civil/constitution
 const ILLEGALITY_COLUMN_SORTS = [["label", "Label"], ["status", "Status"], ["what", "Entry"], ["law", "Law"], ["who", "Who"]];
 const ILLEGALITY_MORE_SORTS = [["harm", "Harm"], ["action", "Date of action"], ["updated", "Recently updated"], ["tracker", "Tracker"]];
 const ILLEGALITY_SORTS = ILLEGALITY_COLUMN_SORTS.concat(ILLEGALITY_MORE_SORTS);
+// The cards' sort buttons (Task 5, dropdown consistency); first = direction
+// of a button's first click. Status descending is the old default order.
+const ILL_CARD_SORTS = {
+  status: { label: "Status", first: "asc" },
+  updated: { label: "Updated", first: "desc" },
+  label: { label: "Label", first: "asc" },
+  tracker: { label: "Tracker", first: "asc" },
+  who: { label: "Who", first: "asc" },
+};
+
+/* A card sort ({key, dir}) as sortIllegalityRows arguments. Status uses the
+   trackers' stage order ("stage"); "updated" sorts newest first when
+   ascending, so its direction is flipped to read "desc = newest first". */
+function illegalityCardSortArgs(sort) {
+  if (sort.key === "status") return ["stage", sort.dir];
+  if (sort.key === "updated") return ["updated", sort.dir === "desc" ? "asc" : "desc"];
+  return [sort.key, sort.dir];
+}
 
 /* Join illegality data to loaded tracker entries. Returns one row per id
    that is held by a visible, non-Reporting, non-Community tracker; ids held
@@ -8020,10 +8041,11 @@ function sortIllegalityRows(rows, sortKey, dir = "asc") {
   // Missing values go last whichever way the sort runs.
   const missing = {
     status: r => stage(r) === 99, what: r => !r.what, law: r => !first(r).name, who: r => !illegalityLineCells(r).who,
-    harm: r => !r.harmTier, action: r => !actionSortDate(r.actionDate), updated: r => !r.updated, label: r => !r.labels.length,
+    stage: r => !statusStageInfo(r.status), harm: r => !r.harmTier, action: r => !actionSortDate(r.actionDate), updated: r => !r.updated, label: r => !r.labels.length,
   }[sortKey];
   const by = {
     status: (a, b) => stage(a) - stage(b),
+    stage: (a, b) => STATUS_STAGES.findIndex(s => s.name === a.status) - STATUS_STAGES.findIndex(s => s.name === b.status),
     what: (a, b) => _illText(a.what, b.what),
     label: (a, b) => (a.labels.includes("criminal") ? 0 : 1) - (b.labels.includes("criminal") ? 0 : 1),
     law: (a, b) => _illText(first(a).name, first(b).name),
@@ -8084,6 +8106,30 @@ function illegalityCounts(rows) {
   };
 }
 
+/* Faceted dropdown options for the cards (dropdown consistency): each
+   dropdown counts how many entries the view would show with that option
+   picked, applying every other filter and the search but not its own pick.
+   Zero-count options stay listed. `f` = {label, status, tracker, law, term};
+   `laws`/`trackers` = [[key, name]] option lists. Returns the four selects'
+   <option> HTML. */
+function illegalityCardOptions(allRows, f, laws, trackers) {
+  const term = (f.term || "").trim();
+  const base = field => filterIllegalityRows(allRows, Object.assign({}, f, { term, regex: false }, { [field]: "" }));
+  const labelRows = base("label"), statusRows = base("status"), trackerRows = base("tracker"), lawRows = base("law");
+  const stageCounts = {};
+  statusRows.forEach(r => { stageCounts[r.status] = (stageCounts[r.status] || 0) + 1; });
+  const LABEL_MEANINGS = { criminal: "can be prosecuted", civil: "court order, not prosecution" };
+  return {
+    label: filterOptionsHtml("All labels", labelRows.length,
+      ["criminal", "civil"].map(l => ({ value: l, name: ILLEGALITY_LABEL_TEXT[l], meaning: LABEL_MEANINGS[l], count: labelRows.filter(r => r.labels.includes(l)).length })), f.label || ""),
+    status: filterOptionsHtml("All stages", statusRows.length, stageFilterOptions(stageCounts), f.status || ""),
+    tracker: filterOptionsHtml("All trackers", trackerRows.length,
+      (trackers || []).map(t => ({ value: t[0], name: t[1], count: trackerRows.filter(r => r.key === t[0]).length })), f.tracker || ""),
+    law: filterOptionsHtml("All laws", lawRows.length,
+      (laws || []).map(l => ({ value: l[0], name: l[1], count: lawRows.filter(r => r.violations.some(v => v.law === l[0])).length })), f.law || ""),
+  };
+}
+
 /* The whole view. `controls` = {label, status, tracker, law, sort, term,
    laws: [[key, name]], trackers: [[key, abbr]]}: current values plus option
    lists. No rows listed at all (counts.total 0) reads "None listed yet.";
@@ -8096,31 +8142,41 @@ function buildIllegalityHtml(rows, counts, progress, abbr, controls) {
   // laws") names the filter on screen; aria-label names it for readers.
   const select = (id, label, all, options, cur) => '<select id="' + id + '" aria-label="Filter by ' + escapeHtml(label.toLowerCase()) + '">' +
     opt("", all, cur) + options.map(o => opt(o[0], o[1], cur)).join("") + '</select>';
+  // Cards: faceted option lists (counts from every entry, not just the shown ones).
+  const facetOpts = c.cards ? illegalityCardOptions(c.allRows || rows, c, c.laws, c.trackers) : null;
+  const cardSelect = (id, label, optionsHtml) => '<select id="' + id + '" aria-label="Filter by ' + label + '">' + optionsHtml + '</select>';
+  const cardSelects = c.cards ? cardSelect("ill-label", "label", facetOpts.label) + cardSelect("ill-status", "where it stands", facetOpts.status) +
+    cardSelect("ill-tracker", "tracker", facetOpts.tracker) + cardSelect("ill-law", "law", facetOpts.law) : "";
   let html = '<section class="ill-view' + (c.cards ? ' ill-view-cards' : '') + '"><h2 class="ill-title">Possible illegality (all trackers)</h2>' +
     '<p class="ill-progress">Reviewed so far: ' + p.screened + ' of ' + p.total + ' entries</p>' +
     '<p class="ill-counts">' + counts.total + (counts.total === 1 ? ' entry' : ' entries') + ' · ' + counts.criminal + ' criminal · ' + counts.civil + ' civil/constitutional · ' + (counts.unchallenged || 0) + ' with no formal challenge yet</p>' +
-    '<p class="ill-note">An entry that cites both kinds of law counts in each split but once in the total. Each law is marked found, likely, alleged or possible.</p>' +
+    '<p class="ill-note">An entry that cites both kinds of law counts in each split but once in the total. Each law is marked found, likely, alleged or possible.' +
+      // Cards mode has no key box: its one caveat lives here (Task 5).
+      (c.cards ? ' A label describes the law, not the case: it does not mean anyone was charged or sued.' : '') + '</p>' +
     // Label key (Joe 2026-12-06), styled like the Harms certainty key. The
     // label sits on the law (illegality/SCHEMA.md "laws.json"), so it says
     // what kind of penalty the law carries, not what happened in the case.
-    '<dl class="harms-key ill-key">' + [
+    (c.cards ? '' : '<dl class="harms-key ill-key">' + [
       [ILLEGALITY_LABEL_TEXT.criminal, "the law carries a criminal penalty: someone can be prosecuted"],
       [ILLEGALITY_LABEL_TEXT.civil, "the law limits what the government may do; the remedy is a court order or an administrative penalty, not prosecution"],
       ["Either", "describes the law, not the case: it does not mean anyone was charged or sued"],
-    ].map(([t, d]) => '<dt>' + escapeHtml(t) + '</dt><dd>' + escapeHtml(d) + '</dd>').join("") + '</dl>' +
+    ].map(([t, d]) => '<dt>' + escapeHtml(t) + '</dt><dd>' + escapeHtml(d) + '</dd>').join("") + '</dl>') +
     '<div class="ill-controls">' +
     '<input type="search" id="ill-search" placeholder="Search these entries" aria-label="Search these entries" value="' + escapeHtml(c.term || "") + '">' +
+    (c.cards ? cardSelects : (
     select("ill-label", "Label", "All labels", [["criminal", ILLEGALITY_LABEL_TEXT.criminal], ["civil", ILLEGALITY_LABEL_TEXT.civil]], c.label) +
     select("ill-status", "Where it stands", "Where it stands: all", ILLEGALITY_STATUS_ORDER.map(s => [s, stageLabel(s)]), c.status) +
     select("ill-tracker", "Tracker", "All trackers", c.trackers || [], c.tracker) +
-    select("ill-law", "Law", "All laws", c.laws || [], c.law) +
+    select("ill-law", "Law", "All laws", c.laws || [], c.law))) +
     // Phone: every sort in one dropdown (the column header is hidden there).
     // Desktop: the header buttons sort by column; the rest are "More sorts".
-    '<span class="ill-control ill-sort-full"><select id="ill-sort" aria-label="Sort">' + ILLEGALITY_SORTS.map(s => opt(s[0], s[1], c.sort || "status")).join("") + '</select>' +
+    (c.cards ? '' : '<span class="ill-control ill-sort-full"><select id="ill-sort" aria-label="Sort">' + ILLEGALITY_SORTS.map(s => opt(s[0], s[1], c.sort || "status")).join("") + '</select>' +
     '<button type="button" id="ill-reverse" class="ill-reverse" aria-pressed="' + (c.dir === "desc") + '">\u21C5 Reverse</button></span>' +
     '<span class="ill-control ill-sort-more"><select id="ill-sort-more" aria-label="More sorts">' + opt("", "Column order", ILLEGALITY_MORE_SORTS.some(s => s[0] === c.sort) ? c.sort : "") +
-    ILLEGALITY_MORE_SORTS.map(s => opt(s[0], s[1], c.sort)).join("") + '</select></span>' +
-    '</div>';
+    ILLEGALITY_MORE_SORTS.map(s => opt(s[0], s[1], c.sort)).join("") + '</select></span>') +
+    '</div>' +
+    // Cards: the page mounts the sort buttons here (buildCardSortBar).
+    (c.cards ? '<div class="ill-sort-slot"></div>' : '');
   // The results part sits in its own container so the page can replace just
   // it on a filter/sort/search change and leave the controls (and focus) be.
   return html + '<div class="ill-results">' + buildIllegalityResultsHtml(rows, counts, abbr, { key: c.sort || "status", dir: c.dir || "asc" }, c.open, !!c.cards) + '</div></section>';
@@ -11232,8 +11288,10 @@ function renderIllegalityView() {
   const trackers = visibleTrackerKeys(TRACKERS).filter(k => rowKeys.has(k)).map(k => [k, TRACKERS[k].label]);
 
   entriesEl.innerHTML = buildIllegalityHtml(illegalityShownRows(), counts, ILLEGALITY_DATA.progress, HEADLINE_TRACKER_ABBR,
-    Object.assign({}, illegalityState, { laws, trackers, open: illegalityOpen, cards: CARDS_ON }));
+    Object.assign({}, illegalityState, { laws, trackers, open: illegalityOpen, cards: CARDS_ON, allRows: illegalityAllRows }));
   bindIllegalityRows(entriesEl);
+  illegalityOptionLists = { laws, trackers };
+  mountIllegalitySortBar();
 
   // Controls are bound once here; their handlers only touch the results.
   [["ill-label", "label"], ["ill-status", "status"], ["ill-tracker", "tracker"], ["ill-law", "law"]]
@@ -11280,6 +11338,29 @@ function renderIllegalityView() {
   });
 }
 
+// The Law/Tracker option lists last drawn, so a filter change can redo the
+// dropdowns' counts in place (cards).
+let illegalityOptionLists = { laws: [], trackers: [] };
+
+// Cards: (re)draw the sort buttons into their slot.
+function mountIllegalitySortBar() {
+  const slot = document.querySelector("#entries .ill-sort-slot");
+  if (!slot) return;
+  slot.replaceChildren(buildCardSortBar(() => { renderIllegalityResults(); mountIllegalitySortBar(); }, {
+    sorts: ILL_CARD_SORTS, plain: true, get: () => illegalityCardSort, set: v => { illegalityCardSort = v; } }));
+}
+
+// Cards: refresh each dropdown's option counts after a filter or search
+// change. The select elements stay (focus and the open choice are kept);
+// only their options are rewritten.
+function refreshIllegalityOptions() {
+  const opts = illegalityCardOptions(illegalityAllRows, illegalityState, illegalityOptionLists.laws, illegalityOptionLists.trackers);
+  ["label", "status", "tracker", "law"].forEach(f => {
+    const el = document.getElementById("ill-" + f);
+    if (el) el.innerHTML = opts[f];
+  });
+}
+
 /* Set the sort ({sort, dir} from nextIllegalitySort), keep both dropdowns
    and the phone Reverse button showing it, re-render the results. */
 function setIllegalitySort(next) {
@@ -11298,11 +11379,12 @@ function setIllegalitySort(next) {
 /* The rows the current illegalityState shows, sorted. Per-tracker search is
    plain text site-wide (no regex toggle), so here too. */
 function illegalityShownRows() {
+  const sortArgs = CARDS_ON ? illegalityCardSortArgs(illegalityCardSort) : [illegalityState.sort, illegalityState.dir];
   return sortIllegalityRows(filterIllegalityRows(illegalityAllRows, {
     label: illegalityState.label, status: illegalityState.status,
     tracker: illegalityState.tracker, law: illegalityState.law,
     term: illegalityState.term.trim(), regex: false,
-  }), illegalityState.sort, illegalityState.dir);
+  }), sortArgs[0], sortArgs[1]);
 }
 
 // In-place re-render of the results container only (see renderIllegalityView).
@@ -11312,6 +11394,7 @@ function renderIllegalityResults() {
   box.innerHTML = buildIllegalityResultsHtml(illegalityShownRows(), illegalityCounts(illegalityAllRows), HEADLINE_TRACKER_ABBR,
     { key: illegalityState.sort, dir: illegalityState.dir }, illegalityOpen, CARDS_ON);
   bindIllegalityRows(box);
+  if (CARDS_ON) refreshIllegalityOptions();
 }
 
 /* Row cards inside `root`: tracker color, and the click-through. A click
@@ -12107,6 +12190,7 @@ function startOver() {
   groupMode = "";
   statusGroupOn = false;
   illegalityState = { label: "", status: "", tracker: "", law: "", sort: "status", dir: "asc", term: "" };
+  illegalityCardSort = { key: "status", dir: "desc" };
   harmsKind = "";
   harmsCertainty = "";
   harmsSort = { key: "certainty", dir: "asc" };
