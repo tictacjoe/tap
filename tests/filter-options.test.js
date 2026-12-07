@@ -23,9 +23,10 @@ const combined =
   extractRegion(source, "escape-html") + "\n" +
   extractRegion(source, "status-stage") + "\n" +
   extractRegion(source, "filter-options") + "\n" +
-  "({ filterOptionsHtml, stageFilterOptions, slugOptionLabel, sentenceCase, STAGE_MEANINGS });";
+  extractRegion(source, "filter-chips") + "\n" +
+  "({ filterOptionsHtml, stageFilterOptions, slugOptionLabel, sentenceCase, filterChipsHtml, STAGE_MEANINGS });";
 const api = (0, eval)(combined);
-const { filterOptionsHtml, stageFilterOptions, slugOptionLabel, sentenceCase } = api;
+const { filterOptionsHtml, stageFilterOptions, slugOptionLabel, sentenceCase, filterChipsHtml } = api;
 
 test("filterOptionsHtml lists the all-row then stage rows with meanings and counts, in order", () => {
   const html = filterOptionsHtml(12, stageFilterOptions({ "In court": 5, "Unchallenged": 7 }), "");
@@ -115,4 +116,14 @@ test("sentenceCase lowers later words, keeps all-caps words", () => {
   assert.equal(sentenceCase("DHS Raids & ICE Arrests"), "DHS raids & ICE arrests");
   assert.equal(sentenceCase("Partially Confirmed"), "Partially confirmed");
   assert.equal(sentenceCase("crypto"), "Crypto");
+});
+
+test("filterChipsHtml: nothing for no chips", () => assert.equal(filterChipsHtml([]), ""));
+test("filterChipsHtml: one chip per filter, then Clear filters, escaped", () => {
+  const html = filterChipsHtml([{ id: "filter", label: "Domain", name: "Funding redirection" },
+                                { id: "status-filter", label: "Where it stands", name: "R&D <x>" }]);
+  assert.match(html, /data-clear="filter"[^>]*>Domain: Funding redirection <span aria-hidden="true">✕<\/span><\/button>/);
+  assert.match(html, /Where it stands: R&amp;D &lt;x&gt;/);
+  assert.match(html, /aria-label="Remove filter Domain: Funding redirection"/);
+  assert.ok(html.indexOf("Clear filters") > html.lastIndexOf("filter-chip\""));
 });

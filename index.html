@@ -2316,6 +2316,25 @@
   }
   html.cards-mode .ill-controls > input[type="search"] { flex: 1 1 100%; min-width: 0; box-sizing: border-box; }
   html.cards-mode .controls > .regex-toggle { flex: 1 1 100%; }
+  /* Filter chips (dropdown polish 2026-12-07): in the count line on tracker
+     tabs and Records, in a chip line under the controls on Harms and
+     Possible illegality. A chip's ✕ clears that filter; Clear filters, all. */
+  html.cards-mode #count, html.cards-mode #headlines-count,
+  html.cards-mode .filter-chip-line { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+  html.cards-mode .filter-chip-line { margin: 0 0 1rem; }
+  html.cards-mode .filter-chip-line[hidden] { display: none; }
+  .filter-chips { display: contents; }
+  .filter-chip {
+    font: 0.75rem ui-monospace, monospace; color: var(--ink); cursor: pointer;
+    background: var(--brass-light); border: 1px solid var(--brass);
+    border-radius: 999px; padding: 0.15rem 0.55rem;
+  }
+  .filter-chip span { color: var(--brass); font-weight: 600; margin-left: 0.15rem; }
+  .filter-clear-all {
+    font: 0.75rem ui-monospace, monospace; color: var(--return-link); text-decoration: underline;
+    background: none; border: 0; padding: 0.15rem 0.2rem; cursor: pointer;
+  }
+  .filter-chip:focus-visible, .filter-clear-all:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
   @media (max-width: 600px) {
     html.cards-mode .dd-field > select { font: 16px Georgia, serif; height: 46px; padding-top: 0; padding-bottom: 0; }
     html.cards-mode .dd-on > select { font-weight: 600; }
@@ -4904,6 +4923,11 @@ function showHeadlinesCount(countEl, shown, total) {
   countEl.textContent = shown < total
     ? shown + " shown of " + total + " records — sort or filter to narrow further, or load more below"
     : total + " record(s)";
+  showFilterChips(countEl, [document.getElementById("headlines-status-filter")], () => {
+    headlinesStatusFilter = "";
+    headlinesRenderLimit = RENDER_STEP;
+    renderHeadlinesView();
+  });
 }
 
 function showHeadlinesLoadMore(remaining) {
@@ -7832,6 +7856,7 @@ function buildHarmsListHtml(trackers, abbr, names, cards = false, ill = null, ki
       filterOptionsHtml(allRows.filter(r => !activeCert || r.certainty === activeCert).length, kindOpts, activeKind) + '</select>' +
       '<select id="harms-certainty" aria-label="Filter by certainty">' +
       filterOptionsHtml(certRows.length, certOpts, activeCert) + '</select></div>' +
+      '<div class="filter-chip-line" hidden></div>' +
       totalHtml;
   } else {
     html += totalHtml +
@@ -8155,7 +8180,7 @@ function buildIllegalityHtml(rows, counts, progress, abbr, controls) {
     '<span class="ill-control ill-sort-more"><select id="ill-sort-more" aria-label="More sorts">' + opt("", "Column order", ILLEGALITY_MORE_SORTS.some(s => s[0] === c.sort) ? c.sort : "") +
     ILLEGALITY_MORE_SORTS.map(s => opt(s[0], s[1], c.sort)).join("") + '</select></span>') +
     // Cards: the page adds the sort dropdown to this row (mountIllegalitySortBar).
-    '</div>';
+    '</div>' + (c.cards ? '<div class="filter-chip-line" hidden></div>' : '');
   // The results part sits in its own container so the page can replace just
   // it on a filter/sort/search change and leave the controls (and focus) be.
   return html + '<div class="ill-results">' + buildIllegalityResultsHtml(rows, counts, abbr, { key: c.sort || "status", dir: c.dir || "asc" }, c.open, !!c.cards) + '</div></section>';
@@ -9930,7 +9955,61 @@ function wrapSearchField() {
   input.parentNode.insertBefore(wrap, input);
   wrap.append(input, btn);
 }
+
+/* The active filters as removable chips, then "Clear filters" (cards). */
+function showFilterChips(lineEl, selects, onClear) {
+  if (!CARDS_ON || !lineEl) return;
+  const old = lineEl.querySelector(".filter-chips");
+  if (old) old.remove();
+  const on = selects.filter(sel => sel && sel.value !== "" && sel.style.display !== "none" &&
+    !(sel.parentElement && sel.parentElement.classList.contains("dd-field") && sel.parentElement.hidden));
+  const chips = on.map(sel => {
+    const field = sel.parentElement && sel.parentElement.classList.contains("dd-field") ? sel.parentElement : null;
+    const opt = sel.options[sel.selectedIndex];
+    return { id: sel.id, label: field ? field.dataset.label : (sel.getAttribute("aria-label") || ""),
+      name: opt ? (opt.dataset.name || opt.textContent) : sel.value };
+  });
+  // A dedicated chip line (Harms, Possible illegality) shows only with chips.
+  if (lineEl.classList.contains("filter-chip-line")) lineEl.hidden = chips.length === 0;
+  if (!chips.length) return;
+  lineEl.insertAdjacentHTML("beforeend", filterChipsHtml(chips));
+  const ids = selects.filter(Boolean).map(sel => sel.id);
+  // Keyboard users keep their place: the next chip, or the row's first
+  // dropdown once none remain. The redraw may replace the line (Harms).
+  const refocus = i => {
+    const line = lineEl.isConnected ? lineEl : document.querySelector("#entries .filter-chip-line");
+    const left = line ? [...line.querySelectorAll(".filter-chip")] : [];
+    const next = left[i] || left[left.length - 1] ||
+      ids.map(id => document.getElementById(id)).find(sel => sel && sel.offsetParent !== null);
+    if (next) next.focus();
+  };
+  lineEl.querySelector(".filter-chips").addEventListener("click", e => {
+    const chip = e.target.closest(".filter-chip");
+    if (chip) {
+      const i = [...lineEl.querySelectorAll(".filter-chip")].indexOf(chip);
+      onClear([chip.dataset.clear]);
+      refocus(i);
+    } else if (e.target.closest(".filter-clear-all")) {
+      onClear(chips.map(c => c.id));
+      refocus(Infinity);
+    }
+  });
+}
 /* dropdown-field:end */
+
+/* filter-chips:start */
+/* The chips' markup: one button per active filter, "<Label>: <name> ✕"
+   (name without its meaning or count), then a "Clear filters" button.
+   chips = [{id, label, name}]; nothing at all when there are none. */
+function filterChipsHtml(chips) {
+  if (!chips.length) return "";
+  return '<span class="filter-chips">' + chips.map(c => {
+    const text = escapeHtml(c.label) + ": " + escapeHtml(c.name);
+    return '<button type="button" class="filter-chip" data-clear="' + escapeHtml(c.id) + '" aria-label="Remove filter ' + text + '">' +
+      text + ' <span aria-hidden="true">\u2715</span></button>';
+  }).join("") + '<button type="button" class="filter-clear-all">Clear filters</button></span>';
+}
+/* filter-chips:end */
 
 /* #status-filter: shown on a curated tracker once all its entries carry
    status_stage, unless the tracker's main filter already is status_stage
@@ -10458,6 +10537,13 @@ function renderEntries() {
   countEl.textContent = filtered.length > RENDER_CAP
     ? toRender.length + " shown of " + filtered.length + " entries — search or filter to narrow further"
     : filtered.length + " of " + cfg.data.length + " entries shown";
+  // Cards: the active filters as chips (dropdown polish 2026-12-07). Clearing
+  // resets dropdown filters only, never the search, sort or View.
+  if (cardControlsFor(cfg)) showFilterChips(countEl, [document.getElementById("filter"), document.getElementById("status-filter")], ids => {
+    if (ids.includes("filter")) filterValue = "";
+    if (ids.includes("status-filter")) statusStageFilter = "";
+    renderEntries();
+  });
 
   if (filtered.length === 0 && cfg.data.length === 0 && ["trumpfamily", "dai"].includes(cfg.trackerKey)) {
     // TFS and DAI shipped empty: no search or filter is involved, so don't suggest changing one.
@@ -11462,6 +11548,7 @@ function renderIllegalityView() {
   mountIllegalitySortBar();
   labelDropdowns([["ill-label", "Label", true], ["ill-status", "Where it stands", true],
     ["ill-tracker", "Tracker", true], ["ill-law", "Law", true]]);
+  showIllegalityChips();
 
   // Controls are bound once here; their handlers only touch the results.
   [["ill-label", "label"], ["ill-status", "status"], ["ill-tracker", "tracker"], ["ill-law", "law"]]
@@ -11529,6 +11616,22 @@ function refreshIllegalityOptions() {
     const el = document.getElementById("ill-" + f);
     if (el) { el.innerHTML = opts[f]; syncDropdownField(el, true); }
   });
+  showIllegalityChips();
+}
+
+// Cards: the active Possible illegality filters as chips under the controls.
+function showIllegalityChips() {
+  const fields = ["label", "status", "tracker", "law"];
+  showFilterChips(document.querySelector("#entries .ill-view .filter-chip-line"),
+    fields.map(f => document.getElementById("ill-" + f)), ids => {
+      fields.forEach(f => {
+        if (!ids.includes("ill-" + f)) return;
+        illegalityState[f] = "";
+        const el = document.getElementById("ill-" + f);
+        if (el) el.value = "";
+      });
+      renderIllegalityResults();
+    });
 }
 
 /* Set the sort ({sort, dir} from nextIllegalitySort), keep both dropdowns
@@ -11866,6 +11969,11 @@ function renderDispatch() {
     placeCardSort(entriesEl.querySelector(".harms-controls"), buildCardSortBar(renderDispatch, {
       sorts: HARMS_SORTS, label: "Sort harms", get: () => harmsSort, set: v => { harmsSort = v; } }));
     labelDropdowns([[kindSel, "Kind", true], [certSel, "Certainty", true]]);
+    showFilterChips(entriesEl.querySelector(".harms-list .filter-chip-line"), [kindSel, certSel], ids => {
+      if (ids.includes("harms-kind")) harmsKind = "";
+      if (ids.includes("harms-certainty")) harmsCertainty = "";
+      renderDispatch();
+    });
     // Tracker tag buttons open that tracker's page; Back returns here at the
     // same scroll position (same history steps as a harm link, no entry id).
     entriesEl.querySelectorAll(".harm-tracker[data-goto-tracker]").forEach(btn => {

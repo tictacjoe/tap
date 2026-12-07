@@ -596,3 +596,77 @@ def test_rows_fill_their_width(browser, site_url, view, ctx):
     assert all(abs(a) <= 2 and abs(b) <= 2 for a, b in gaps), (view, gaps)
     assert errors == []
     page.context.close()
+
+
+# ---- Dropdown polish (2026-12-07), Task 3: filter chips and Clear filters ----
+
+_CHIPS = "sel => [...document.querySelectorAll(sel + ' .filter-chip')].map(c => c.textContent.replace('✕', '').trim())"
+
+
+def test_tracker_chips_and_clear(browser, site_url):
+    page, errors = _tracker(browser, site_url, "govservices")
+    assert page.evaluate(_CHIPS, "#count") == []
+    value = page.evaluate("() => [...document.querySelector('#filter').options].find(o => o.value === 'funding_redirection').value")
+    page.select_option("#filter", value)
+    assert page.evaluate(_CHIPS, "#count") == ["Domain: Funding redirection"]
+    stage = page.evaluate("() => [...document.querySelector('#status-filter').options].find(o => o.value && !o.disabled).value")
+    page.select_option("#status-filter", stage)
+    assert len(page.evaluate(_CHIPS, "#count")) == 2
+    page.click("#count .filter-chip[data-clear='filter']")
+    assert page.input_value("#filter") == "" and page.input_value("#status-filter") == stage
+    # Focus moves to the next chip (the status one, now the only chip).
+    assert page.evaluate("document.activeElement.classList.contains('filter-chip')")
+    page.click("#count .filter-clear-all")
+    assert page.input_value("#status-filter") == "" and page.evaluate(_CHIPS, "#count") == []
+    assert page.locator("#count .filter-clear-all").count() == 0
+    # None left: focus goes to the row's first dropdown.
+    assert page.evaluate("document.activeElement.id") == "filter"
+    assert errors == []
+    page.context.close()
+
+
+def test_clear_filters_keeps_search_and_sort(browser, site_url):
+    page, errors = _tracker(browser, site_url, "dai")
+    page.fill("#search", "ice")
+    page.wait_for_function("searchTerm === 'ice' && entriesFullFor('dai')", timeout=30000)
+    page.select_option("#tab-controls .card-sort-select", "updated:asc")
+    page.select_option("#group-mode", "agency")
+    stage = page.evaluate("() => [...document.querySelector('#status-filter').options].find(o => o.value && !o.disabled).value")
+    page.select_option("#status-filter", stage)
+    page.click("#count .filter-clear-all")
+    assert page.input_value("#status-filter") == ""
+    assert page.input_value("#search") == "ice"
+    assert page.input_value("#tab-controls .card-sort-select") == "updated:asc"
+    assert page.input_value("#group-mode") == "agency"
+    assert errors == []
+    page.context.close()
+
+
+def test_records_chip_survives_load_more(browser, site_url):
+    page, errors = _open_view(browser, site_url, "records", DESKTOP)
+    stage = page.evaluate("() => [...document.querySelector('#headlines-status-filter').options].find(o => o.value && !o.disabled).value")
+    page.select_option("#headlines-status-filter", stage)
+    chips = page.evaluate(_CHIPS, "#headlines-count")
+    assert len(chips) == 1 and chips[0].startswith("Where it stands: ")
+    page.evaluate("renderHeadlinesView(true)")
+    assert page.evaluate(_CHIPS, "#headlines-count") == chips
+    page.click("#headlines-count .filter-chip")
+    assert page.input_value("#headlines-status-filter") == "" and page.evaluate(_CHIPS, "#headlines-count") == []
+    assert errors == []
+    page.context.close()
+
+
+@pytest.mark.parametrize("view,sel,line", [("harms", "#harms-kind", ".harms-list .filter-chip-line"),
+                                           ("illegality", "#ill-label", ".ill-view .filter-chip-line")])
+def test_chip_line_views(browser, site_url, view, sel, line):
+    page, errors = _open_view(browser, site_url, view, DESKTOP)
+    assert not page.locator(line).is_visible()
+    value = page.evaluate("s => [...document.querySelector(s).options].find(o => o.value && !o.disabled).value", sel)
+    page.select_option(sel, value)
+    assert page.locator(line).is_visible() and len(page.evaluate(_CHIPS, line)) == 1
+    if view == "illegality":
+        assert page.evaluate(_CHIPS, line)[0] in ("Label: Criminal", "Label: Civil")
+    page.click(line + " .filter-chip")
+    assert page.input_value(sel) == "" and not page.locator(line).is_visible()
+    assert errors == []
+    page.context.close()
