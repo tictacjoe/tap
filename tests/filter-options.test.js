@@ -23,14 +23,15 @@ const combined =
   extractRegion(source, "escape-html") + "\n" +
   extractRegion(source, "status-stage") + "\n" +
   extractRegion(source, "filter-options") + "\n" +
-  "({ filterOptionsHtml, stageFilterOptions, slugOptionLabel, STAGE_MEANINGS });";
+  extractRegion(source, "filter-chips") + "\n" +
+  "({ filterOptionsHtml, stageFilterOptions, slugOptionLabel, sentenceCase, filterChipsHtml, STAGE_MEANINGS });";
 const api = (0, eval)(combined);
-const { filterOptionsHtml, stageFilterOptions, slugOptionLabel } = api;
+const { filterOptionsHtml, stageFilterOptions, slugOptionLabel, sentenceCase, filterChipsHtml } = api;
 
 test("filterOptionsHtml lists the all-row then stage rows with meanings and counts, in order", () => {
-  const html = filterOptionsHtml("All stages", 12, stageFilterOptions({ "In court": 5, "Unchallenged": 7 }), "");
+  const html = filterOptionsHtml(12, stageFilterOptions({ "In court": 5, "Unchallenged": 7 }), "");
   const at = [
-    html.indexOf(">All stages (12)<"),
+    html.indexOf(">All (12)<"),
     html.indexOf(">Reversed: undone or withdrawn (0)<"),
     html.indexOf(">In court: lawsuit or appeal pending (5)<"),
     html.indexOf(">No formal challenge yet (7)<"),
@@ -40,24 +41,25 @@ test("filterOptionsHtml lists the all-row then stage rows with meanings and coun
 });
 
 test("filterOptionsHtml selects the first row when current is empty", () => {
-  const html = filterOptionsHtml("All stages", 12, stageFilterOptions({ "In court": 5 }), "");
-  assert.match(html, /<option value="" selected>All stages \(12\)<\/option>/);
+  const html = filterOptionsHtml(12, stageFilterOptions({ "In court": 5 }), "");
+  assert.match(html, /<option value="" data-name="All" selected>All \(12\)<\/option>/);
   assert.equal((html.match(/selected/g) || []).length, 1);
 });
 
 test("filterOptionsHtml marks only the current value as selected", () => {
-  const html = filterOptionsHtml("All stages", 12, stageFilterOptions({ "In court": 5 }), "In court");
+  const html = filterOptionsHtml(12, stageFilterOptions({ "In court": 5 }), "In court");
   assert.equal((html.match(/selected/g) || []).length, 1);
-  assert.match(html, /<option value="In court" selected>/);
-  assert.doesNotMatch(html, /<option value="" selected>/);
+  assert.match(html, /<option value="In court" data-name="In court" selected>/);
+  assert.doesNotMatch(html, /<option value="" data-name="All" selected>/);
 });
 
 test("filterOptionsHtml escapes names and values", () => {
-  const html = filterOptionsHtml("All <b>", 1, [
+  const html = filterOptionsHtml(1, [
     { value: "a&b", name: "R&D <x>", meaning: "say \"hi\"", count: 1 },
   ], "");
-  assert.doesNotMatch(html, /<b>|<x>/);
-  assert.match(html, /All &lt;b&gt; \(1\)/);
+  assert.doesNotMatch(html, /<x>/);
+  assert.match(html, />All \(1\)</);
+  assert.match(html, /data-name="R&amp;D &lt;x&gt;"/);
   assert.match(html, /value="a&amp;b"/);
   assert.match(html, /R&amp;D &lt;x&gt;: say &quot;hi&quot; \(1\)/);
 });
@@ -87,4 +89,41 @@ test("slugOptionLabel turns a non-string into text instead of throwing", () => {
   assert.equal(slugOptionLabel(2026), "2026");
   assert.equal(slugOptionLabel(null), "");
   assert.equal(slugOptionLabel(undefined), "");
+});
+
+test("filterOptionsHtml first row reads All (N)", () => {
+  const html = filterOptionsHtml(12, stageFilterOptions({ "In court": 5 }), "");
+  assert.match(html, /<option value="" data-name="All" selected>All \(12\)<\/option>/);
+});
+test("filterOptionsHtml disables zero-count options", () => {
+  const html = filterOptionsHtml(5, stageFilterOptions({ "In court": 5 }), "");
+  assert.match(html, /<option value="Court ruled" data-name="Court ruled" disabled>/);
+  assert.doesNotMatch(html, /value="In court"[^>]*disabled/);
+});
+test("filterOptionsHtml keeps the current zero-count option enabled", () => {
+  const html = filterOptionsHtml(0, stageFilterOptions({}), "In court");
+  assert.match(html, /<option value="In court" data-name="In court" selected>/);
+});
+test("filterOptionsHtml data-name is the name without meaning or count", () => {
+  const html = filterOptionsHtml(3, stageFilterOptions({ "Unchallenged": 3 }), "");
+  assert.match(html, /data-name="No formal challenge yet"/);
+  assert.match(html, /data-name="Reversed"/);
+});
+test("sentenceCase lowers later words, keeps all-caps words", () => {
+  assert.equal(sentenceCase("Funding Redirection"), "Funding redirection");
+  assert.equal(sentenceCase("Staff/Office Cuts"), "Staff/office cuts");
+  assert.equal(sentenceCase("Federal Contracts & Investments"), "Federal contracts & investments");
+  assert.equal(sentenceCase("DHS Raids & ICE Arrests"), "DHS raids & ICE arrests");
+  assert.equal(sentenceCase("Partially Confirmed"), "Partially confirmed");
+  assert.equal(sentenceCase("crypto"), "Crypto");
+});
+
+test("filterChipsHtml: nothing for no chips", () => assert.equal(filterChipsHtml([]), ""));
+test("filterChipsHtml: one chip per filter, then Clear filters, escaped", () => {
+  const html = filterChipsHtml([{ id: "filter", label: "Domain", name: "Funding redirection" },
+                                { id: "status-filter", label: "Where it stands", name: "R&D <x>" }]);
+  assert.match(html, /data-clear="filter"[^>]*>Domain: Funding redirection <span aria-hidden="true">✕<\/span><\/button>/);
+  assert.match(html, /Where it stands: R&amp;D &lt;x&gt;/);
+  assert.match(html, /aria-label="Remove filter Domain: Funding redirection"/);
+  assert.ok(html.indexOf("Clear filters") > html.lastIndexOf("filter-chip\""));
 });

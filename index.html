@@ -1089,7 +1089,8 @@
     border-radius: 3px; max-width: 100%; min-width: 0;
   }
   .ill-controls input[type="search"] { font-family: Georgia, serif; font-size: 0.95rem; padding: 0.55rem 0.8rem; flex: 1 1 200px; min-width: 200px; }
-  .ill-controls #ill-law { width: 14rem; }
+  /* Old layout only: in cards the Law field is as wide as its longest option. */
+  html:not(.cards-mode) .ill-controls #ill-law { width: 14rem; }
   .ill-rows { list-style: none; margin: 0; padding: 0; }
   /* One-line rows (2026-11-19 one-liners spec): header and line share one
      grid -- toggle, Label, Status, Entry, Law, Who -- and every text cell
@@ -2266,40 +2267,80 @@
     border-radius: 3px;
     max-width: 100%;
   }
-  @media (max-width: 600px) {
-    html.cards-mode .card-sort-bar .card-sort-select { font-size: 0.7rem; padding: 0.55rem 0.4rem; }
-  }
 
-  /* Phone control rows (2026-12-06, dropdown consistency): in the cards
-     layout the dropdowns wrap in rows. The ones whose options are sentences
-     (Where it stands, Label, Certainty) and the search box take a full row;
-     the rest (Kind, Tracker, category, verdict, group-by) share a row when
-     their longest option fits beside the next one. A select takes its
-     longest option's width, so a closed select never cuts off its choice.
-     The Law select takes a full row of its own (ruling 6) but still cuts
-     off names longer than the row: a law's full name can be wider than any
-     phone. Wider screens keep the existing rows. */
+  /* Dropdown fields (dropdown polish 2026-12-07, cards layout only). Every
+     control row fills its width: a field is at least as wide as its longest
+     option (a select's own width) and grows to fill its row, wrapping when
+     the next one doesn't fit, so no option is ever cut off and both edges
+     of every row are flush. A small label sits above each dropdown; a
+     filter not on "All" turns brass and its label reads "● on". One look
+     with the Tracker menu: own ▾ caret, same border, paper-card fill.
+     Phone: 16px Georgia, 46px tall (no iPhone focus zoom). */
+  html.cards-mode .controls,
+  html.cards-mode .ill-controls { display: flex; flex-wrap: wrap; gap: 0.7rem 0.75rem; align-items: flex-end; }
+  html.cards-mode .dd-field {
+    position: relative; display: flex; flex-direction: column; gap: 0.3rem;
+    flex: 1 1 auto; max-width: 100%; min-width: 0;
+  }
+  html.cards-mode .dd-field[hidden] { display: none; }
+  html.cards-mode .dd-head { font: 600 0.62rem ui-monospace, monospace; letter-spacing: 0.09em; color: var(--ink-soft); white-space: nowrap; }
+  html.cards-mode .dd-label { text-transform: uppercase; }
+  html.cards-mode .dd-on-mark { display: none; }
+  html.cards-mode .dd-on .dd-on-mark { display: inline; }
+  html.cards-mode .dd-on .dd-head { color: var(--brass); }
+  html.cards-mode .dd-field > select {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; max-width: 100%; box-sizing: border-box; margin: 0;
+    padding: 0.6rem 2rem 0.6rem 0.75rem;
+    background: var(--paper-card); color: var(--ink);
+    border: 1px solid var(--rule-strong); border-radius: 3px;
+    font: 0.8rem ui-monospace, monospace;
+  }
+  html.cards-mode .dd-field::after {
+    content: "\25BE"; position: absolute; right: 0.75rem; bottom: 0.62rem;
+    font: 0.75rem ui-monospace, monospace; color: var(--ink-soft); pointer-events: none;
+  }
+  html.cards-mode .dd-on > select {
+    border-color: var(--brass); background: var(--brass-light);
+    box-shadow: inset 4px 0 0 var(--brass); font-weight: 600;
+  }
+  html.cards-mode .dd-field > select:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
+  /* A sort-only row (search results, a Who page): the field keeps its own width. */
+  html.cards-mode .card-sort-bar { display: flex; }
+  html.cards-mode .card-sort-bar > .dd-field { flex: 0 1 auto; }
+  /* The search box takes a full row, its ✕ inside the box's right edge. */
+  html.cards-mode .search-field { position: relative; display: flex; flex: 1 1 100%; min-width: 0; }
+  html.cards-mode .search-field > input[type="text"] { flex: 1 1 auto; min-width: 0; width: 100%; box-sizing: border-box; padding-right: 2.2rem; }
+  html.cards-mode .search-field > .clear-search-btn {
+    position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%); margin: 0;
+  }
+  html.cards-mode .ill-controls > input[type="search"] { flex: 1 1 100%; min-width: 0; box-sizing: border-box; }
+  html.cards-mode .controls > .regex-toggle { flex: 1 1 100%; }
+  /* Filter chips (dropdown polish 2026-12-07): in the count line on tracker
+     tabs and Records, in a chip line under the controls on Harms and
+     Possible illegality. A chip's ✕ clears that filter; Clear filters, all. */
+  html.cards-mode #count, html.cards-mode #headlines-count,
+  html.cards-mode .filter-chip-line { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+  html.cards-mode .filter-chip-line { margin: 0 0 1rem; }
+  html.cards-mode .filter-chip-line[hidden] { display: none; }
+  .filter-chips { display: contents; }
+  .filter-chip {
+    font: 0.75rem ui-monospace, monospace; color: var(--ink); cursor: pointer;
+    background: var(--brass-light); border: 1px solid var(--brass);
+    border-radius: 999px; padding: 0.15rem 0.55rem;
+  }
+  .filter-chip span { color: var(--brass); font-weight: 600; margin-left: 0.15rem; }
+  .filter-clear-all {
+    font: 0.75rem ui-monospace, monospace; color: var(--return-link); text-decoration: underline;
+    background: none; border: 0; padding: 0.15rem 0.2rem; cursor: pointer;
+  }
+  .filter-chip:focus-visible, .filter-clear-all:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
   @media (max-width: 600px) {
-    html.cards-mode .controls,
-    html.cards-mode .ill-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: stretch; }
-    html.cards-mode .controls select,
-    html.cards-mode .ill-controls select {
-      flex: 0 1 auto;
-      width: auto;
-      min-width: 0;
-      max-width: 100%;
-      font-size: 0.7rem;
-      padding: 0.55rem 0.4rem;
-    }
-    html.cards-mode .controls > input[type="text"] { flex: 1 1 calc(100% - 2.5rem); min-width: 0; }
-    html.cards-mode .ill-controls > input[type="search"] { min-width: 0; }
-    html.cards-mode .controls > .regex-toggle,
-    html.cards-mode .controls select[aria-label="Filter by where it stands"],
-    html.cards-mode .ill-controls #ill-status,
-    html.cards-mode .ill-controls #ill-label,
-    html.cards-mode .ill-controls #ill-law,
-    html.cards-mode .ill-controls #harms-certainty { flex: 1 1 100%; }
-    html.cards-mode .ill-controls > input[type="search"] { flex-basis: 100%; }
+    html.cards-mode .dd-field > select { font: 16px Georgia, serif; height: 46px; padding-top: 0; padding-bottom: 0; }
+    /* Regular weight on a phone: bold pushes long law names past the box
+       (final review 2026-12-07); the brass border, tint and "● on" say it. */
+    html.cards-mode .dd-on > select { font-weight: normal; }
+    html.cards-mode .dd-field::after { bottom: 15px; }
   }
 
   /* Desktop (2026-12-03): the phone card at every width, in one centered
@@ -2985,6 +3026,8 @@ const LAYOUT_FLAGS = cardsLayoutFlags(location.search);
 const CARDS_ON = LAYOUT_FLAGS.cards;
 // html.cards-mode lets CSS tell the layouts apart (F16: the status key's full names).
 if (CARDS_ON) document.documentElement.classList.add("cards-mode");
+// The search box's ✕ inside the box (dropdown polish 2026-12-07).
+wrapSearchField();
 const FRONT_WHO_ON = LAYOUT_FLAGS.frontWho;
 let cardSort = { key: "updated", dir: "desc" };
 
@@ -4793,8 +4836,9 @@ function renderHeadlinesView(appendOnly) {
       const counts = {};
       items.forEach(i => { if (i.statusStage) counts[i.statusStage] = (counts[i.statusStage] || 0) + 1; });
       const sel = document.getElementById("headlines-status-filter");
-      sel.innerHTML = filterOptionsHtml("All stages", items.length, stageFilterOptions(counts), headlinesStatusFilter);
+      sel.innerHTML = filterOptionsHtml(items.length, stageFilterOptions(counts), headlinesStatusFilter);
       sel.value = headlinesStatusFilter;
+      labelDropdowns([[sel, "Where it stands", true]]);
     }
     if (headlinesStatusFilter && headlinesStatusFilterOn()) {
       items = items.filter(i => i.statusStage === headlinesStatusFilter);
@@ -4881,6 +4925,11 @@ function showHeadlinesCount(countEl, shown, total) {
   countEl.textContent = shown < total
     ? shown + " shown of " + total + " records — sort or filter to narrow further, or load more below"
     : total + " record(s)";
+  showFilterChips(countEl, [document.getElementById("headlines-status-filter")], () => {
+    headlinesStatusFilter = "";
+    headlinesRenderLimit = RENDER_STEP;
+    renderHeadlinesView();
+  });
 }
 
 function showHeadlinesLoadMore(remaining) {
@@ -5090,13 +5139,14 @@ function renderHeadlinesControls() {
   if (showStatus) {
     // Cards: renderHeadlinesView fills in the counts straight after.
     statusSel.innerHTML = CARDS_ON
-      ? filterOptionsHtml("All stages", 0, stageFilterOptions({}), headlinesStatusFilter)
+      ? filterOptionsHtml(0, stageFilterOptions({}), headlinesStatusFilter)
       : statusStageOptionsHtml("Where it stands: all");
     statusSel.value = headlinesStatusFilter;
   } else {
     statusSel.innerHTML = "";
     headlinesStatusFilter = "";
   }
+  labelDropdowns([[statusSel, "Where it stands", true]]);
 }
 
 /* Extracts the largest numeric value found in a string like
@@ -7805,9 +7855,10 @@ function buildHarmsListHtml(trackers, abbr, names, cards = false, ill = null, ki
       value: c, name: cap(c), meaning: HARMS_CERTAINTY_MEANINGS[c], count: certRows.filter(r => r.certainty === c).length }));
     html += '<div class="ill-controls harms-controls">' +
       '<select id="harms-kind" aria-label="Filter by kind">' +
-      filterOptionsHtml("All kinds", allRows.filter(r => !activeCert || r.certainty === activeCert).length, kindOpts, activeKind) + '</select>' +
+      filterOptionsHtml(allRows.filter(r => !activeCert || r.certainty === activeCert).length, kindOpts, activeKind) + '</select>' +
       '<select id="harms-certainty" aria-label="Filter by certainty">' +
-      filterOptionsHtml("All certainties", certRows.length, certOpts, activeCert) + '</select></div>' +
+      filterOptionsHtml(certRows.length, certOpts, activeCert) + '</select></div>' +
+      '<div class="filter-chip-line" hidden></div>' +
       totalHtml;
   } else {
     html += totalHtml +
@@ -8074,12 +8125,14 @@ function illegalityCardOptions(allRows, f, laws, trackers) {
   statusRows.forEach(r => { stageCounts[r.status] = (stageCounts[r.status] || 0) + 1; });
   const LABEL_MEANINGS = { criminal: "can be prosecuted", civil: "court order, not prosecution" };
   return {
-    label: filterOptionsHtml("All labels", labelRows.length,
-      ["criminal", "civil"].map(l => ({ value: l, name: ILLEGALITY_LABEL_TEXT[l], meaning: LABEL_MEANINGS[l], count: labelRows.filter(r => r.labels.includes(l)).length })), f.label || ""),
-    status: filterOptionsHtml("All stages", statusRows.length, stageFilterOptions(stageCounts), f.status || ""),
-    tracker: filterOptionsHtml("All trackers", trackerRows.length,
+    label: filterOptionsHtml(labelRows.length,
+      // "Civil", not "Civil/constitutional": the only option wider than a
+      // 390px phone at 16px (dropdown polish 2026-12-07).
+      ["criminal", "civil"].map(l => ({ value: l, name: l === "civil" ? "Civil" : ILLEGALITY_LABEL_TEXT[l], meaning: LABEL_MEANINGS[l], count: labelRows.filter(r => r.labels.includes(l)).length })), f.label || ""),
+    status: filterOptionsHtml(statusRows.length, stageFilterOptions(stageCounts), f.status || ""),
+    tracker: filterOptionsHtml(trackerRows.length,
       (trackers || []).map(t => ({ value: t[0], name: t[1], count: trackerRows.filter(r => r.key === t[0]).length })), f.tracker || ""),
-    law: filterOptionsHtml("All laws", lawRows.length,
+    law: filterOptionsHtml(lawRows.length,
       (laws || []).map(l => ({ value: l[0], name: l[1], count: lawRows.filter(r => r.violations.some(v => v.law === l[0])).length })), f.law || ""),
   };
 }
@@ -8129,7 +8182,7 @@ function buildIllegalityHtml(rows, counts, progress, abbr, controls) {
     '<span class="ill-control ill-sort-more"><select id="ill-sort-more" aria-label="More sorts">' + opt("", "Column order", ILLEGALITY_MORE_SORTS.some(s => s[0] === c.sort) ? c.sort : "") +
     ILLEGALITY_MORE_SORTS.map(s => opt(s[0], s[1], c.sort)).join("") + '</select></span>') +
     // Cards: the page adds the sort dropdown to this row (mountIllegalitySortBar).
-    '</div>';
+    '</div>' + (c.cards ? '<div class="filter-chip-line" hidden></div>' : '');
   // The results part sits in its own container so the page can replace just
   // it on a filter/sort/search change and leave the controls (and focus) be.
   return html + '<div class="ill-results">' + buildIllegalityResultsHtml(rows, counts, abbr, { key: c.sort || "status", dir: c.dir || "asc" }, c.open, !!c.cards) + '</div></section>';
@@ -9763,21 +9816,38 @@ const STAGE_MEANINGS = {
 };
 
 /* Build the <option> list for a dropdown. The first row is the "all" row
-   (value ""), labelled allLabel with allCount. Each option row reads
-   "name: meaning (count)", or "name (count)" when it has no meaning.
-   current picks the selected row; "" selects the first row. Text and values
-   are escaped, so a name with < or & shows literally. */
-function filterOptionsHtml(allLabel, allCount, options, current) {
+   (value ""), reading "All (allCount)" (dropdown polish 2026-12-07: the
+   field's label above says what it filters). Each option row reads
+   "name: meaning (count)", or "name (count)" when it has no meaning, and
+   carries data-name (the bare name, for the filter chip). A row with count 0
+   is disabled unless it is the current pick, so a pick the search narrowed
+   away stays selectable. current picks the selected row; "" selects the
+   first row. Text and values are escaped, so a name with < or & shows
+   literally. */
+function filterOptionsHtml(allCount, options, current) {
   const allSelected = current === "" ? " selected" : "";
-  let html = '<option value=""' + allSelected + '>' +
-    escapeHtml(allLabel) + ' (' + allCount + ')</option>';
+  let html = '<option value="" data-name="All"' + allSelected + '>All (' + allCount + ')</option>';
   options.forEach(o => {
     const sel = o.value === current ? " selected" : "";
+    const off = o.count === 0 && o.value !== current ? " disabled" : "";
     const text = o.meaning ? o.name + ": " + o.meaning : o.name;
-    html += '<option value="' + escapeHtml(o.value) + '"' + sel + '>' +
+    html += '<option value="' + escapeHtml(o.value) + '" data-name="' + escapeHtml(o.name) + '"' + sel + off + '>' +
       escapeHtml(text) + ' (' + o.count + ')</option>';
   });
   return html;
+}
+
+/* Sentence case for display: "Funding Redirection" -> "Funding redirection".
+   A word whose letters are all capitals (2+ letters: DHS, ICE, EPA) is an
+   acronym and stays; every other word is lowered, including after a / or &
+   inside the word ("Staff/Office" -> "staff/office"); then the first
+   character is upper-cased. Display only: stored values never change. */
+function sentenceCase(text) {
+  const out = String(text == null ? "" : text).split(" ").map(w => {
+    const letters = w.replace(/[^A-Za-z]/g, "");
+    return letters.length >= 2 && letters === letters.toUpperCase() ? w : w.toLowerCase();
+  }).join(" ");
+  return out.charAt(0).toUpperCase() + out.slice(1);
 }
 
 /* The six stages as dropdown rows, in STATUS_STAGES order. name is the
@@ -9817,6 +9887,132 @@ function slugOptionLabel(value) {
 }
 /* filter-options:end */
 
+/* dropdown-field:start */
+/* Labeled dropdown fields (dropdown polish 2026-12-07, cards layout only).
+   Every cards-mode filter/sort <select> sits in a field with a small label
+   above it ("DOMAIN", "WHERE IT STANDS", "SORT"); a filter not on "All"
+   shows as on (brass, "● on"). Views keep their own control builders and
+   call these two after drawing a select. */
+
+/* Wrap sel once in <div class="dd-field"> with its label head; a later call
+   on the same select only updates the label (a tracker switch relabels
+   #filter). A select with no parent yet gets its field, ready to place. */
+function dropdownField(sel, label) {
+  let field = sel.parentElement && sel.parentElement.classList.contains("dd-field") ? sel.parentElement : null;
+  if (!field) {
+    field = document.createElement("div");
+    field.className = "dd-field";
+    const head = document.createElement("div");
+    head.className = "dd-head";
+    head.setAttribute("aria-hidden", "true"); // the select has its own aria-label
+    head.innerHTML = '<span class="dd-label"></span><span class="dd-on-mark"> \u25CF on</span>';
+    if (sel.parentNode) sel.parentNode.insertBefore(field, sel);
+    field.append(head, sel);
+  }
+  field.dataset.label = label;
+  field.querySelector(".dd-label").textContent = label;
+  return field;
+}
+
+/* Match the field to its select: hidden with it (a hidden select leaves no
+   orphan label), and on when a filter (isFilter) is not on "All". Sort and
+   View pass isFilter false: they are never on. */
+function syncDropdownField(sel, isFilter) {
+  const field = sel && sel.parentElement && sel.parentElement.classList.contains("dd-field") ? sel.parentElement : null;
+  if (!field) return;
+  field.hidden = sel.style.display === "none";
+  field.classList.toggle("dd-on", !!isFilter && sel.value !== "");
+}
+
+/* Wrap and sync a list of [select or id, label, isFilter]; missing ones are
+   skipped. Cards mode only. */
+function labelDropdowns(list) {
+  if (!CARDS_ON) return;
+  list.forEach(([s, label, isFilter]) => {
+    const sel = typeof s === "string" ? document.getElementById(s) : s;
+    if (!sel) return;
+    dropdownField(sel, label);
+    syncDropdownField(sel, isFilter);
+  });
+}
+
+/* A tracker tab's dropdowns: #filter's label follows the tracker. */
+function syncTrackerFields(cfg) {
+  if (!CARDS_ON || !cfg) return;
+  labelDropdowns([
+    ["filter", effectiveFilterField(cfg) === "status_stage" ? "Where it stands" : sentenceCase(cfg.filterLabel || "Filter"), true],
+    ["status-filter", "Where it stands", true],
+    ["sort-order", "Sort", false],
+    ["group-mode", "View", false],
+  ]);
+}
+
+/* Cards: the search box and its clear button share one box-shaped field,
+   the ✕ inside the box's right edge. */
+function wrapSearchField() {
+  const input = document.getElementById("search"), btn = document.getElementById("search-clear-btn");
+  if (!CARDS_ON || !input || !btn || input.parentElement.classList.contains("search-field")) return;
+  const wrap = document.createElement("span");
+  wrap.className = "search-field";
+  input.parentNode.insertBefore(wrap, input);
+  wrap.append(input, btn);
+}
+
+/* The active filters as removable chips, then "Clear filters" (cards). */
+function showFilterChips(lineEl, selects, onClear) {
+  if (!CARDS_ON || !lineEl) return;
+  const old = lineEl.querySelector(".filter-chips");
+  if (old) old.remove();
+  const on = selects.filter(sel => sel && sel.value !== "" && sel.style.display !== "none" &&
+    !(sel.parentElement && sel.parentElement.classList.contains("dd-field") && sel.parentElement.hidden));
+  const chips = on.map(sel => {
+    const field = sel.parentElement && sel.parentElement.classList.contains("dd-field") ? sel.parentElement : null;
+    const opt = sel.options[sel.selectedIndex];
+    return { id: sel.id, label: field ? field.dataset.label : (sel.getAttribute("aria-label") || ""),
+      name: opt ? (opt.dataset.name || opt.textContent) : sel.value };
+  });
+  // A dedicated chip line (Harms, Possible illegality) shows only with chips.
+  if (lineEl.classList.contains("filter-chip-line")) lineEl.hidden = chips.length === 0;
+  if (!chips.length) return;
+  lineEl.insertAdjacentHTML("beforeend", filterChipsHtml(chips));
+  const ids = selects.filter(Boolean).map(sel => sel.id);
+  // Keyboard users keep their place: the next chip, or the row's first
+  // dropdown once none remain. The redraw may replace the line (Harms).
+  const refocus = i => {
+    const line = lineEl.isConnected ? lineEl : document.querySelector("#entries .filter-chip-line");
+    const left = line ? [...line.querySelectorAll(".filter-chip")] : [];
+    const next = left[i] || left[left.length - 1] ||
+      ids.map(id => document.getElementById(id)).find(sel => sel && sel.offsetParent !== null);
+    if (next) next.focus();
+  };
+  lineEl.querySelector(".filter-chips").addEventListener("click", e => {
+    const chip = e.target.closest(".filter-chip");
+    if (chip) {
+      const i = [...lineEl.querySelectorAll(".filter-chip")].indexOf(chip);
+      onClear([chip.dataset.clear]);
+      refocus(i);
+    } else if (e.target.closest(".filter-clear-all")) {
+      onClear(chips.map(c => c.id));
+      refocus(Infinity);
+    }
+  });
+}
+/* dropdown-field:end */
+
+/* filter-chips:start */
+/* The chips' markup: one button per active filter, "<Label>: <name> ✕"
+   (name without its meaning or count), then a "Clear filters" button.
+   chips = [{id, label, name}]; nothing at all when there are none. */
+function filterChipsHtml(chips) {
+  if (!chips.length) return "";
+  return '<span class="filter-chips">' + chips.map(c => {
+    const text = escapeHtml(c.label) + ": " + escapeHtml(c.name);
+    return '<button type="button" class="filter-chip" data-clear="' + escapeHtml(c.id) + '" aria-label="Remove filter ' + text + '">' +
+      text + ' <span aria-hidden="true">\u2715</span></button>';
+  }).join("") + '<button type="button" class="filter-clear-all">Clear filters</button></span>';
+}
+/* filter-chips:end */
+
 /* #status-filter: shown on a curated tracker once all its entries carry
    status_stage, unless the tracker's main filter already is status_stage
    (Cabinet-Level, see effectiveFilterField()). */
@@ -9826,7 +10022,7 @@ function renderStatusFilter(cfg, facets) {
   sel.style.display = show ? "" : "none";
   if (!show) { sel.innerHTML = ""; statusStageFilter = ""; return; }
   if (facets) {
-    sel.innerHTML = filterOptionsHtml("All stages", facets.stage.total, stageFilterOptions(facets.stage.counts), statusStageFilter);
+    sel.innerHTML = filterOptionsHtml(facets.stage.total, stageFilterOptions(facets.stage.counts), statusStageFilter);
   } else {
     sel.innerHTML = statusStageOptionsHtml("Where it stands: all");
   }
@@ -9901,7 +10097,7 @@ function renderFilterOptions(cfg) {
   if (cards) sel.setAttribute("aria-label", field === "status_stage" ? "Filter by where it stands" : "Filter by " + cfg.filterLabel);
   if (field === "status_stage") {
     sel.innerHTML = cards
-      ? filterOptionsHtml("All stages", facets.filter.total, stageFilterOptions(facets.filter.counts), filterValue)
+      ? filterOptionsHtml(facets.filter.total, stageFilterOptions(facets.filter.counts), filterValue)
       : statusStageOptionsHtml("all " + pluralize(cfg.filterLabel));
     sel.value = filterValue;
     return;
@@ -9909,9 +10105,10 @@ function renderFilterOptions(cfg) {
   const values = [...new Set(cfg.data.map(e => filterBaseValue(e[cfg.filterField])).filter(Boolean))].sort();
   const nameOf = v => cfg.kind === "govservices" ? govservicesDomainLabel(v) : cfg.kind === "communitytopics" ? verdictLabel(v) : v;
   if (cards) {
-    // "All <plural> (N)", every row with its count; no snake_case shows.
-    sel.innerHTML = filterOptionsHtml("All " + pluralize(cfg.filterLabel), facets.filter.total,
-      values.map(v => ({ value: v, name: slugOptionLabel(nameOf(v)), count: facets.filter.counts[v] || 0 })), filterValue);
+    // "All (N)", every row with its count, names in sentence case (acronyms
+    // kept); no snake_case shows.
+    sel.innerHTML = filterOptionsHtml(facets.filter.total,
+      values.map(v => ({ value: v, name: sentenceCase(slugOptionLabel(nameOf(v))), count: facets.filter.counts[v] || 0 })), filterValue);
   } else {
     sel.innerHTML = '<option value="">all ' + pluralize(cfg.filterLabel) + '</option>' +
       values.map(v => '<option value="' + escapeHtml(v) + '">' + escapeHtml(nameOf(v)) + '</option>').join("");
@@ -10221,6 +10418,7 @@ function renderEntries() {
   if (topicsCardsOn(cfg)) placeCardSort(tabControls, buildTopicsSortBar());
   else if (cardsOnFor(cfg)) placeCardSort(tabControls, buildCardSortBar(renderEntries, { omit: single ? ["tracker"] : [] }));
   else clearCardSort(tabControls);
+  syncTrackerFields(cfg);
 
   // Reporting's data arrives after first paint: show a loading note, not "0 of 0 entries".
   if (cfg.kind === "tracker" && !reportingLoaded) {
@@ -10249,7 +10447,7 @@ function renderEntries() {
   }
 
   // Cards: counts follow the search and the other pick, so rebuild the dropdowns.
-  if (cardControlsFor(cfg)) renderFilterOptions(cfg);
+  if (cardControlsFor(cfg)) { renderFilterOptions(cfg); syncTrackerFields(cfg); }
   // The search pass is shared with the dropdown counts (trackerSearchBase).
   const pick = { term: "", filter: filterValue, status: statusStageFilter };
   let filtered = trackerSearchBase(cfg).filter(e => trackerEntryMatches(e, cfg, pick));
@@ -10341,6 +10539,13 @@ function renderEntries() {
   countEl.textContent = filtered.length > RENDER_CAP
     ? toRender.length + " shown of " + filtered.length + " entries — search or filter to narrow further"
     : filtered.length + " of " + cfg.data.length + " entries shown";
+  // Cards: the active filters as chips (dropdown polish 2026-12-07). Clearing
+  // resets dropdown filters only, never the search, sort or View.
+  if (cardControlsFor(cfg)) showFilterChips(countEl, [document.getElementById("filter"), document.getElementById("status-filter")], ids => {
+    if (ids.includes("filter")) filterValue = "";
+    if (ids.includes("status-filter")) statusStageFilter = "";
+    renderEntries();
+  });
 
   if (filtered.length === 0 && cfg.data.length === 0 && ["trumpfamily", "dai"].includes(cfg.trackerKey)) {
     // TFS and DAI shipped empty: no search or filter is involved, so don't suggest changing one.
@@ -10454,15 +10659,18 @@ const SORT_DIR_WORDS = {
   added: ["oldest first", "newest first"],
   activity: ["oldest first", "newest first"],
   verified: ["oldest first", "newest first"],
-  status: ["in stage order", "reverse stage order"],
+  status: ["reversed first", "not yet challenged first"],
   certainty: ["documented first", "averted first"],
   label: ["criminal first", "civil first"],
   impact: ["smallest first", "biggest first"],
   covered: ["fewest sources first", "most sources first"],
 };
 function cardSortOptionText(key, sort, dir) {
-  const words = SORT_DIR_WORDS[key] || ["A to Z", "Z to A"];
-  return "Sort: " + sort.label + ", " + (dir === "asc" ? words[0] : words[1]);
+  // The old layout keeps its 12-06 wording (final review, 2026-12-07).
+  const words = !CARDS_ON && key === "status" ? ["in stage order", "reverse stage order"]
+    : SORT_DIR_WORDS[key] || ["A to Z", "Z to A"];
+  const word = dir === "asc" ? words[0] : words[1];
+  return CARDS_ON ? sort.label + ": " + word : "Sort: " + sort.label + ", " + word;
 }
 let lastCardSortBar = null;
 function buildCardSortBar(onChange, opts) {
@@ -10494,23 +10702,33 @@ function buildCardSortBar(onChange, opts) {
   });
   return sel;
 }
-/* Put a sort dropdown into a controls row, replacing the row's old one. */
+/* Put a sort dropdown into a controls row, in its labeled "Sort" field
+   (dropdown polish 2026-12-07), replacing the row's old one. */
 function placeCardSort(row, sel) {
   if (!row) return;
-  const old = row.querySelector(".card-sort-select");
-  if (old) old.replaceWith(sel); else row.appendChild(sel);
+  const field = sortField(sel);
+  const old = row.querySelector(".dd-sort") || row.querySelector(".card-sort-select");
+  if (old) old.replaceWith(field); else row.appendChild(field);
 }
-/* Take the sort dropdown out of a controls row (a view without one). */
+/* Take the sort dropdown (and its field) out of a controls row. */
 function clearCardSort(row) {
-  const old = row && row.querySelector(".card-sort-select");
+  const old = row && (row.querySelector(".dd-sort") || row.querySelector(".card-sort-select"));
   if (old) old.remove();
 }
 /* A view with no controls row: the dropdown on a row of its own. */
 function cardSortRow(sel) {
   const row = document.createElement("div");
   row.className = "card-sort-bar";
-  row.appendChild(sel);
+  row.appendChild(sortField(sel));
   return row;
+}
+/* The sort's labeled field (never "on"). The old layout (Harms and Possible
+   illegality also draw this dropdown there) keeps the bare select. */
+function sortField(sel) {
+  if (!CARDS_ON) return sel;
+  const field = dropdownField(sel, "Sort");
+  field.classList.add("dd-sort");
+  return field;
 }
 
 /* Column labels over a curated row list. Invisible copies of the row's
@@ -11335,6 +11553,9 @@ function renderIllegalityView() {
   bindIllegalityRows(entriesEl);
   illegalityOptionLists = { laws, trackers };
   mountIllegalitySortBar();
+  labelDropdowns([["ill-label", "Label", true], ["ill-status", "Where it stands", true],
+    ["ill-tracker", "Tracker", true], ["ill-law", "Law", true]]);
+  showIllegalityChips();
 
   // Controls are bound once here; their handlers only touch the results.
   [["ill-label", "label"], ["ill-status", "status"], ["ill-tracker", "tracker"], ["ill-law", "law"]]
@@ -11400,8 +11621,24 @@ function refreshIllegalityOptions() {
   const opts = illegalityCardOptions(illegalityAllRows, illegalityState, illegalityOptionLists.laws, illegalityOptionLists.trackers);
   ["label", "status", "tracker", "law"].forEach(f => {
     const el = document.getElementById("ill-" + f);
-    if (el) el.innerHTML = opts[f];
+    if (el) { el.innerHTML = opts[f]; syncDropdownField(el, true); }
   });
+  showIllegalityChips();
+}
+
+// Cards: the active Possible illegality filters as chips under the controls.
+function showIllegalityChips() {
+  const fields = ["label", "status", "tracker", "law"];
+  showFilterChips(document.querySelector("#entries .ill-view .filter-chip-line"),
+    fields.map(f => document.getElementById("ill-" + f)), ids => {
+      fields.forEach(f => {
+        if (!ids.includes("ill-" + f)) return;
+        illegalityState[f] = "";
+        const el = document.getElementById("ill-" + f);
+        if (el) el.value = "";
+      });
+      renderIllegalityResults();
+    });
 }
 
 /* Set the sort ({sort, dir} from nextIllegalitySort), keep both dropdowns
@@ -11738,6 +11975,12 @@ function renderDispatch() {
     });
     placeCardSort(entriesEl.querySelector(".harms-controls"), buildCardSortBar(renderDispatch, {
       sorts: HARMS_SORTS, label: "Sort harms", get: () => harmsSort, set: v => { harmsSort = v; } }));
+    labelDropdowns([[kindSel, "Kind", true], [certSel, "Certainty", true]]);
+    showFilterChips(entriesEl.querySelector(".harms-list .filter-chip-line"), [kindSel, certSel], ids => {
+      if (ids.includes("harms-kind")) harmsKind = "";
+      if (ids.includes("harms-certainty")) harmsCertainty = "";
+      renderDispatch();
+    });
     // Tracker tag buttons open that tracker's page; Back returns here at the
     // same scroll position (same history steps as a harm link, no entry id).
     entriesEl.querySelectorAll(".harm-tracker[data-goto-tracker]").forEach(btn => {
@@ -11801,6 +12044,7 @@ function renderDispatch() {
   renderFilterOptions(TRACKERS[activeTracker]);
   renderSortToggle(TRACKERS[activeTracker]);
   renderGroupToggle(TRACKERS[activeTracker]);
+  syncTrackerFields(TRACKERS[activeTracker]);
   renderEntries();
 }
 

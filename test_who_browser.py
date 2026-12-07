@@ -714,7 +714,7 @@ def test_status_dropdown_sets_records_filter(browser, site_url):
     assert page.locator("#front-status").count() == 0
     sel = page.locator("#headlines-status-filter")
     assert sel.is_visible()
-    assert re.match(r"^All stages \(\d+\)$", sel.locator("option").first.inner_text())
+    assert re.match(r"^All \(\d+\)$", sel.locator("option").first.inner_text())
     sel.select_option(FRONT_STAGE)
     page.wait_for_function("headlinesStatusFilter === %r" % FRONT_STAGE)
     lines = page.evaluate("[...document.querySelectorAll('#headlines-view .entry-cardmode .card-status')].map(e => e.textContent.replace('Status:', '').trim())")

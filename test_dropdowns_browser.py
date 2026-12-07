@@ -57,7 +57,7 @@ def _has_class(page, name):
 
 
 STAGE_ROWS = [
-    "All stages",
+    "All",
     "Reversed: undone or withdrawn",
     "Court ruled: a decision on the merits",
     "In court: lawsuit or appeal pending",
@@ -102,8 +102,12 @@ def test_status_counts_are_faceted(browser, site_url):
     page.select_option("#filter", value)
     texts = page.evaluate(_OPTS, "#status-filter")
     assert _count(texts[0]) == _total(page)
-    stage_values = page.evaluate("() => [...document.querySelector('#status-filter').options].map(o => o.value)")
-    for stage, text in list(zip(stage_values, texts))[1:]:
+    opts = page.evaluate("() => [...document.querySelector('#status-filter').options].map(o => [o.value, o.disabled])")
+    # Zero-count rows are greyed out unless picked (dropdown polish 2026-12-07).
+    assert all(off == (_count(t) == 0) for (_v, off), t in list(zip(opts, texts))[1:]), (opts, texts)
+    for (stage, off), text in list(zip(opts, texts))[1:]:
+        if off:
+            continue
         page.select_option("#status-filter", stage)
         shown = 0 if page.locator("#entries .entry-cardmode").count() == 0 else _total(page)
         assert shown == _count(text), (stage, text, shown)
@@ -115,7 +119,7 @@ def test_status_counts_are_faceted(browser, site_url):
 def test_category_options_wording(browser, site_url):
     page, errors = _tracker(browser, site_url, "govservices")
     texts = page.evaluate(_OPTS, "#filter")
-    assert texts[0].startswith("All domains (") and texts[0].endswith(")")
+    assert texts[0].startswith("All (") and texts[0].endswith(")")
     assert all("_" not in t for t in texts), texts
     assert all(t.endswith(")") for t in texts)
     assert errors == []
@@ -125,7 +129,7 @@ def test_category_options_wording(browser, site_url):
 def test_cla_where_it_stands(browser, site_url):
     page, errors = _tracker(browser, site_url, "prosecution")
     texts = page.evaluate(_OPTS, "#filter")
-    assert texts[0].startswith("All stages (") and texts[0].endswith(")")
+    assert texts[0].startswith("All (") and texts[0].endswith(")")
     assert page.get_attribute("#filter", "aria-label") == "Filter by where it stands"
     assert not any(t.startswith("all ") for t in texts)
     assert _count(texts[0]) == _total(page)
@@ -196,8 +200,8 @@ def test_reporting_feed_sort_dropdown(browser, site_url):
     page, errors = _reporting_feed(browser, site_url)
     assert not page.locator("#headlines-sort").is_visible()
     assert _sort_options(page, _RSORT) == [
-        ["date:desc", "Sort: Date, newest first"], ["date:asc", "Sort: Date, oldest first"],
-        ["alpha:asc", "Sort: Title, A to Z"], ["alpha:desc", "Sort: Title, Z to A"]]
+        ["date:desc", "Date: newest first"], ["date:asc", "Date: oldest first"],
+        ["alpha:asc", "Title: A to Z"], ["alpha:desc", "Title: Z to A"]]
     assert page.input_value(_RSORT) == "date:desc"
     ids = "() => [...document.querySelectorAll('#headlines-view .reporting-card')].map(c => c.dataset.entryId)"
     newest = page.evaluate(ids)
@@ -276,8 +280,8 @@ ORDER_CASES = {
 
 # True when the sort dropdown shares the last dropdown's row and comes after it.
 _SORT_LAST = """([sort, last]) => {
-    const s = document.querySelector(sort), l = document.querySelector(last);
-    return s.parentElement === l.parentElement && !!(l.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const s = document.querySelector(sort).closest('.dd-field'), l = document.querySelector(last).closest('.dd-field');
+    return !!s && !!l && s.parentElement === l.parentElement && !!(l.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING);
 }"""
 
 
@@ -315,50 +319,42 @@ _WIDTH = "sel => document.querySelector(sel).getBoundingClientRect().width"
 _ROW = "sel => document.querySelector(sel).parentElement.getBoundingClientRect()"
 
 
-def test_phone_rows(browser, site_url):
-    page, errors = _open_view(browser, site_url, "illegality", PHONE)
-    row = page.evaluate(_ROW, "#ill-status")
-    for sel in ("#ill-status", "#ill-label"):
-        assert abs(page.evaluate(_WIDTH, sel) - row["width"]) <= 2, (sel, row)
-    # Law takes a full row too; its short names (2026-12-06) all fit it.
-    assert abs(page.evaluate(_WIDTH, "#ill-law") - row["width"]) <= 2, row
-    assert page.evaluate(_WIDTH, "#ill-tracker") < row["width"]
-    assert errors == []
-    page.context.close()
-    page, errors = _open_view(browser, site_url, "harms", PHONE)
-    row = page.evaluate(_ROW, "#harms-certainty")
-    assert abs(page.evaluate(_WIDTH, "#harms-certainty") - row["width"]) <= 2, row
-    assert errors == []
-    page.context.close()
-
-
 _MEASURE = """sel => {
     const s = document.querySelector(sel);
     const cs = getComputedStyle(s);
     const ctx = document.createElement('canvas').getContext('2d');
     ctx.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
     const avail = s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    return { client: s.clientWidth, avail, opts: [...s.options].map(o => [o.value, o.textContent, ctx.measureText(o.textContent).width]) };
+    return { client: s.clientWidth, avail, opts: [...s.options].map(o => [o.value, o.textContent, ctx.measureText(o.textContent).width, o.disabled]) };
 }"""
 
 
+@pytest.mark.parametrize("ctx", [PHONE, DESKTOP], ids=["390", "1440"])
 @pytest.mark.parametrize("view", ["dai", "records", "harms", "illegality", "topics"])
-def test_no_closed_truncation(browser, site_url, view):
-    page, errors = _open_view(browser, site_url, view, PHONE)
+def test_no_closed_truncation(browser, site_url, view, ctx):
+    page, errors = _open_view(browser, site_url, view, ctx)
     # The sort dropdown has no id: it is named by its row (2026-12-06).
     ids = page.evaluate("""() => [...document.querySelectorAll('select')]
-        .filter(s => s.offsetParent !== null && (s.id || s.classList.contains('card-sort-select')) && !s.closest('#tracker-menu') && s.id !== 'tabs' && s.id !== 'global-search-scope')
+        .filter(s => s.offsetParent !== null && (s.id || s.classList.contains('card-sort-select') || s.closest('.dd-field')) && !s.closest('#tracker-menu') && s.id !== 'tabs' && s.id !== 'global-search-scope')
         .map(s => s.id ? '#' + s.id : '#' + s.parentElement.closest('[id]').id + ' .card-sort-select')""")
     assert any("card-sort-select" in i for i in ids), (view, ids)
     assert ids, view
     # #ill-law included since short law names (2026-12-06, laws.json "short").
     for sel in ids:
-        for value, text, width in page.evaluate(_MEASURE, sel)["opts"]:
+        for value, text, width, off in page.evaluate(_MEASURE, sel)["opts"]:
+            # A greyed-out (zero-count) option can't be picked, so it is never
+            # shown closed (dropdown polish 2026-12-07).
+            if off:
+                continue
             page.select_option(sel, value)
             m = page.evaluate(_MEASURE, sel)
-            w = dict((v, wd) for v, _t, wd in m["opts"])[value]
-            # The brief's rule: option text width plus a 28px arrow allowance fits clientWidth.
-            assert w + 28 <= m["client"], (view, sel, text, w, m["client"])
+            w = dict((v, wd) for v, _t, wd, _o in m["opts"])[value]
+            # The text fits the select's text area (clientWidth less its padding,
+            # which holds the caret); bold when the filter is on (final review 2026-12-07).
+            assert w <= m["avail"], (view, sel, text, w, m["avail"])
+        # Back to the first option, so the next dropdown's options aren't
+        # narrowed (and greyed out) by this one's last pick.
+        page.select_option(sel, index=0)
     page.context.close()
 
 
@@ -470,5 +466,227 @@ def test_count_line_round_trip(browser, site_url, view):
                         [count_id, list_id])
     assert out["same"] and out["home"] and out["before"], out
     assert out["text"].split()[0].isdigit(), out
+    assert errors == []
+    page.context.close()
+
+
+# ---- Dropdown polish (2026-12-07), Task 1: option text ----
+
+def test_picked_zero_option_stays_enabled(browser, site_url):
+    page, errors = _tracker(browser, site_url, "dai")
+    stage = page.evaluate("() => [...document.querySelector('#status-filter').options].find(o => o.value && !o.disabled).value")
+    page.select_option("#status-filter", stage)
+    page.fill("#search", "zzqqxx-no-match")
+    page.wait_for_function("searchTerm === 'zzqqxx-no-match'")
+    opt = page.evaluate("s => { const o = [...document.querySelector('#status-filter').options].find(o => o.value === s); return [o.disabled, o.selected]; }", stage)
+    assert opt == [False, True]
+    assert errors == []
+    page.context.close()
+
+
+def test_status_sort_words_match_order(browser, site_url):
+    page, errors = _tracker(browser, site_url, "dai")
+    sel = "#tab-controls .card-sort-select"
+    texts = dict(page.eval_on_selector_all(sel + " option", "os => os.map(o => [o.value, o.textContent])"))
+    assert texts["status:asc"] == "Status: reversed first"
+    assert texts["status:desc"] == "Status: not yet challenged first"
+    stage_of_first = """() => { const cfg = TRACKERS.dai, id = document.querySelector('#entries .entry-cardmode').dataset.entryId;
+      return cfg.data.find(e => e[cfg.idField] === id).status_stage; }"""
+    ranked = "() => TRACKERS.dai.data.map(e => e.status_stage).sort((a, b) => STATUS_STAGES.findIndex(s => s.name === a) - STATUS_STAGES.findIndex(s => s.name === b))"
+    page.select_option(sel, "status:asc")
+    assert page.evaluate(stage_of_first) == page.evaluate(ranked)[0]
+    page.select_option(sel, "status:desc")
+    assert page.evaluate(stage_of_first) == page.evaluate(ranked)[-1]
+    assert errors == []
+    page.context.close()
+
+
+# ---- Dropdown polish (2026-12-07), Task 2: labeled fields, on state, one look, layout ----
+
+FIELDS = {"govservices": {"#filter": "Domain", "#tab-controls .card-sort-select": "Sort"},
+          "prosecution": {"#filter": "Where it stands", "#group-mode": "View"},
+          "dai": {"#filter": "Category", "#status-filter": "Where it stands", "#group-mode": "View"},
+          "communitytopics": {"#filter": "Verdict"}}
+_LABEL = "sel => { const f = document.querySelector(sel).closest('.dd-field'); return f && !f.hidden ? f.dataset.label : null; }"
+
+
+@pytest.mark.parametrize("key", list(FIELDS))
+def test_every_dropdown_has_a_label(browser, site_url, key):
+    page, errors = _open_view(browser, site_url, "topics" if key == "communitytopics" else key, DESKTOP)
+    for sel, label in FIELDS[key].items():
+        assert page.evaluate(_LABEL, sel) == label, (key, sel)
+    assert errors == []
+    page.context.close()
+
+
+def test_view_labels(browser, site_url):
+    for view, want in {"harms": {"#harms-kind": "Kind", "#harms-certainty": "Certainty"},
+                       "illegality": {"#ill-label": "Label", "#ill-status": "Where it stands", "#ill-tracker": "Tracker", "#ill-law": "Law"},
+                       "records": {"#headlines-status-filter": "Where it stands"}}.items():
+        page, errors = _open_view(browser, site_url, view, DESKTOP)
+        for sel, label in want.items():
+            assert page.evaluate(_LABEL, sel) == label, (view, sel)
+        assert errors == []
+        page.context.close()
+
+
+def test_active_filter_looks_on(browser, site_url):
+    page, errors = _tracker(browser, site_url, "govservices")
+    on = "sel => document.querySelector(sel).closest('.dd-field').classList.contains('dd-on')"
+    assert not page.evaluate(on, "#filter")
+    value = page.evaluate("() => [...document.querySelector('#filter').options].find(o => o.value && !o.disabled).value")
+    page.select_option("#filter", value)
+    assert page.evaluate(on, "#filter")
+    assert page.locator("#filter").evaluate("s => s.closest('.dd-field').querySelector('.dd-on-mark').offsetParent !== null")
+    page.select_option("#tab-controls .card-sort-select", "updated:asc")
+    assert not page.evaluate(on, "#tab-controls .card-sort-select")
+    assert errors == []
+    page.context.close()
+
+
+def test_field_label_follows_tracker(browser, site_url):
+    page, errors = _tracker(browser, site_url, "govservices")
+    value = page.evaluate("() => [...document.querySelector('#filter').options].find(o => o.value && !o.disabled).value")
+    page.select_option("#filter", value)
+    page.evaluate("switchToTracker('prosecution')")
+    page.wait_for_selector("#entries .entry-cardmode")
+    assert page.evaluate(_LABEL, "#filter") == "Where it stands"
+    on = page.evaluate("() => document.querySelector('#filter').closest('.dd-field').classList.contains('dd-on')")
+    assert on == (page.input_value("#filter") != "")
+    assert errors == []
+    page.context.close()
+
+
+def test_hidden_select_hides_field(browser, site_url):
+    page, errors = _tracker(browser, site_url, "govservices")
+    assert page.evaluate(_LABEL, "#group-mode") is None  # GSR has no View dropdown: no orphan label
+    assert page.locator("#group-mode").evaluate("s => s.closest('.dd-field').offsetParent") is None
+    assert errors == []
+    page.context.close()
+
+
+def test_search_clear_inside_box(browser, site_url):
+    page, errors = _tracker(browser, site_url, "dai")
+    page.fill("#search", "ice")
+    box = page.locator("#search").bounding_box(); x = page.locator("#search-clear-btn").bounding_box()
+    assert box["x"] < x["x"] and x["x"] + x["width"] <= box["x"] + box["width"] + 1
+    assert errors == []
+    page.context.close()
+
+
+@pytest.mark.parametrize("ctx,font,height", [(PHONE, "16px", 46), (DESKTOP, None, None)], ids=["390", "1440"])
+def test_select_type_size(browser, site_url, ctx, font, height):
+    page, errors = _tracker(browser, site_url, "dai", "?cards=1", **ctx)
+    st = page.locator("#filter").evaluate("s => [getComputedStyle(s).fontSize, getComputedStyle(s).fontFamily, s.getBoundingClientRect().height]")
+    if font:
+        assert st[0] == font and "Georgia" in st[1] and round(st[2]) == height
+    else:
+        assert "monospace" in st[1]
+    assert errors == []
+    page.context.close()
+
+
+@pytest.mark.parametrize("ctx", [DESKTOP, PHONE], ids=["1440", "390"])
+@pytest.mark.parametrize("view", ["dai", "harms", "illegality"])
+def test_rows_fill_their_width(browser, site_url, view, ctx):
+    """Both edges of every control row are flush: the fields of each visual
+    line span the row's content box (within 2px)."""
+    page, errors = _open_view(browser, site_url, view, ctx)
+    gaps = page.evaluate("""() => [...document.querySelectorAll('.dd-field')].filter(f => f.offsetParent).map(f => {
+        const row = f.parentElement.getBoundingClientRect(), r = f.getBoundingClientRect();
+        const line = [...f.parentElement.children].filter(c => c.offsetParent && Math.abs(c.getBoundingClientRect().top - r.top) < 2);
+        return [Math.min(...line.map(c => c.getBoundingClientRect().left)) - row.left, row.right - Math.max(...line.map(c => c.getBoundingClientRect().right))]; })""")
+    assert gaps, view
+    assert all(abs(a) <= 2 and abs(b) <= 2 for a, b in gaps), (view, gaps)
+    assert errors == []
+    page.context.close()
+
+
+# ---- Dropdown polish (2026-12-07), Task 3: filter chips and Clear filters ----
+
+_CHIPS = "sel => [...document.querySelectorAll(sel + ' .filter-chip')].map(c => c.textContent.replace('✕', '').trim())"
+
+
+def test_tracker_chips_and_clear(browser, site_url):
+    page, errors = _tracker(browser, site_url, "govservices")
+    assert page.evaluate(_CHIPS, "#count") == []
+    value = page.evaluate("() => [...document.querySelector('#filter').options].find(o => o.value === 'funding_redirection').value")
+    page.select_option("#filter", value)
+    assert page.evaluate(_CHIPS, "#count") == ["Domain: Funding redirection"]
+    stage = page.evaluate("() => [...document.querySelector('#status-filter').options].find(o => o.value && !o.disabled).value")
+    page.select_option("#status-filter", stage)
+    assert len(page.evaluate(_CHIPS, "#count")) == 2
+    page.click("#count .filter-chip[data-clear='filter']")
+    assert page.input_value("#filter") == "" and page.input_value("#status-filter") == stage
+    # Focus moves to the next chip (the status one, now the only chip).
+    assert page.evaluate("document.activeElement.classList.contains('filter-chip')")
+    page.click("#count .filter-clear-all")
+    assert page.input_value("#status-filter") == "" and page.evaluate(_CHIPS, "#count") == []
+    assert page.locator("#count .filter-clear-all").count() == 0
+    # None left: focus goes to the row's first dropdown.
+    assert page.evaluate("document.activeElement.id") == "filter"
+    assert errors == []
+    page.context.close()
+
+
+def test_clear_filters_keeps_search_and_sort(browser, site_url):
+    page, errors = _tracker(browser, site_url, "dai")
+    page.fill("#search", "ice")
+    page.wait_for_function("searchTerm === 'ice' && entriesFullFor('dai')", timeout=30000)
+    page.select_option("#tab-controls .card-sort-select", "updated:asc")
+    page.select_option("#group-mode", "agency")
+    stage = page.evaluate("() => [...document.querySelector('#status-filter').options].find(o => o.value && !o.disabled).value")
+    page.select_option("#status-filter", stage)
+    page.click("#count .filter-clear-all")
+    assert page.input_value("#status-filter") == ""
+    assert page.input_value("#search") == "ice"
+    assert page.input_value("#tab-controls .card-sort-select") == "updated:asc"
+    assert page.input_value("#group-mode") == "agency"
+    assert errors == []
+    page.context.close()
+
+
+def test_records_chip_survives_load_more(browser, site_url):
+    page, errors = _open_view(browser, site_url, "records", DESKTOP)
+    stage = page.evaluate("() => [...document.querySelector('#headlines-status-filter').options].find(o => o.value && !o.disabled).value")
+    page.select_option("#headlines-status-filter", stage)
+    chips = page.evaluate(_CHIPS, "#headlines-count")
+    assert len(chips) == 1 and chips[0].startswith("Where it stands: ")
+    page.evaluate("renderHeadlinesView(true)")
+    assert page.evaluate(_CHIPS, "#headlines-count") == chips
+    page.click("#headlines-count .filter-chip")
+    assert page.input_value("#headlines-status-filter") == "" and page.evaluate(_CHIPS, "#headlines-count") == []
+    assert errors == []
+    page.context.close()
+
+
+@pytest.mark.parametrize("view,sel,line", [("harms", "#harms-kind", ".harms-list .filter-chip-line"),
+                                           ("illegality", "#ill-label", ".ill-view .filter-chip-line")])
+def test_chip_line_views(browser, site_url, view, sel, line):
+    page, errors = _open_view(browser, site_url, view, DESKTOP)
+    assert not page.locator(line).is_visible()
+    value = page.evaluate("s => [...document.querySelector(s).options].find(o => o.value && !o.disabled).value", sel)
+    page.select_option(sel, value)
+    assert page.locator(line).is_visible() and len(page.evaluate(_CHIPS, line)) == 1
+    if view == "illegality":
+        assert page.evaluate(_CHIPS, line)[0] in ("Label: Criminal", "Label: Civil")
+    page.click(line + " .filter-chip")
+    assert page.input_value(sel) == "" and not page.locator(line).is_visible()
+    assert errors == []
+    page.context.close()
+
+
+# ---- Dropdown polish final review (2026-12-07) ----
+
+@pytest.mark.parametrize("frag,wait", [("#illegality", "#ill-status"), ("#harms", "#harms-kind")])
+def test_old_layout_harms_illegality_sort_unchanged(browser, site_url, frag, wait):
+    """?cards=0: Harms and Possible illegality keep the bare sort select with
+    its old "Sort: X, words" text; no labeled field leaks in."""
+    page, errors = _open(browser, site_url, "?cards=0" + frag)
+    page.wait_for_selector(wait)
+    page.wait_for_timeout(300)
+    assert page.locator(".dd-field").count() == 0
+    texts = page.eval_on_selector_all(".card-sort-select option", "os => os.map(o => o.textContent)")
+    assert texts and all(t.startswith("Sort: ") for t in texts), texts
     assert errors == []
     page.context.close()
