@@ -81,3 +81,10 @@ test("slugOptionLabel turns underscores into spaces and capitalizes the first le
 test("slugOptionLabel returns a value without underscores unchanged", () => {
   assert.equal(slugOptionLabel("environmental"), "environmental");
 });
+
+test("slugOptionLabel turns a non-string into text instead of throwing", () => {
+  // 12-06 review minor: the old code called value.indexOf on anything.
+  assert.equal(slugOptionLabel(2026), "2026");
+  assert.equal(slugOptionLabel(null), "");
+  assert.equal(slugOptionLabel(undefined), "");
+});

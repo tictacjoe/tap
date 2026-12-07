@@ -19,15 +19,6 @@ function extractFunction(source, name) {
 
 const source = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 
-function rowSortKeySource() {
-  const m = source.slice(source.indexOf("function rowSortKey"));
-  let depth = 0;
-  for (let j = m.indexOf("{"); j < m.length; j++) {
-    if (m[j] === "{") depth++;
-    if (m[j] === "}" && --depth === 0) return m.slice(0, j + 1);
-  }
-  throw new Error("rowSortKey not found");
-}
 const combined =
   extractFunction(source, "escape-html") + "\n" +
   extractFunction(source, "highlight-matches") + "\n" +
@@ -37,8 +28,7 @@ const combined =
   extractFunction(source, "status-stage") + "\n" +
   extractFunction(source, "card-head") + "\n" +
   extractFunction(source, "filter-options") + "\n" +
-  // rowSortKey is a plain function (no marker region): take it by brace matching.
-  rowSortKeySource() + "\n" +
+  extractFunction(source, "row-sort-key") + "\n" +
   extractFunction(source, "harms-list");
 const api = (0, eval)(`${combined}\n({ collectHarms, buildHarmsListHtml });`);
 

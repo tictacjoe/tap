@@ -1713,8 +1713,6 @@
   .status-key { margin: 0 0 0.5rem; font-size: 0.72rem; line-height: 1.45; color: var(--ink-soft); }
   .status-key[hidden] { display: none; }
   /* Cards mode: the link that folds the key (2026-12-04). */
-  .status-key-toggle { display: block; margin: 0 0 0.4rem; padding: 0; border: 0; background: none; font: inherit; font-size: 0.78rem; color: var(--ink-soft); text-decoration: underline; cursor: pointer; }
-  .status-key-toggle:hover { color: var(--ink); }
   .card-status-term { cursor: help; }
   /* Plain text (Joe, 2026-11-20 rev 2): no symbols, no stage colors,
      "Name - meaning" in priority order. Spread over three columns, read
@@ -2317,7 +2315,6 @@
     html.cards-mode #entries .search-group,
     html.cards-mode #tab-controls,
     html.cards-mode #status-key-tab,
-    html.cards-mode main > .status-key-toggle,
     html.cards-mode #count,
     html.cards-mode #entries .harms-list,
     html.cards-mode #entries .ill-view,
@@ -2327,10 +2324,6 @@
       margin-left: auto;
       margin-right: auto;
     }
-    /* A block button shrinks to its text, so auto margins would center the
-       status-key link (tracker tab, Records, Who page): give it the
-       column's width, text at the left. */
-    html.cards-mode .status-key-toggle { width: 100%; text-align: left; }
   }
 
   /* Who view (cards redesign phase 4): #who is the full Who's responsible
@@ -3652,6 +3645,7 @@ const ROW_SORTS = {
 };
 let rowSortDir = "desc";
 
+/* row-sort-key:start */
 /* Sort key for one entry under a column sort. Missing values return null
    and always sort last, whichever the direction. */
 function rowSortKey(entry, cfg, key) {
@@ -3676,6 +3670,7 @@ function rowSortKey(entry, cfg, key) {
   if (key === "harm") return g ? text(g.harm.who) : null;
   return null;
 }
+/* row-sort-key:end */
 
 function compareRowSort(a, b, cfg, key, dir) {
   const ka = rowSortKey(a, cfg, key), kb = rowSortKey(b, cfg, key);
@@ -4397,14 +4392,9 @@ function effectiveFilterField(cfg) {
 function updateStatusKey(idOrEl, show) {
   const el = typeof idOrEl === "string" ? document.getElementById(idOrEl) : idOrEl;
   if (!el) return;
-  const id = el.id;
   if (CARDS_ON) {
     // Cards mode has no key box and no link to one: the dropdown rows and
-    // the Who buttons carry each stage's meaning. Hide the box and drop any
-    // toggle a view left behind.
-    const toggle = el.parentElement && [...el.parentElement.children].find(c =>
-      c.classList.contains("status-key-toggle") && c.getAttribute("aria-controls") === id);
-    if (toggle) toggle.remove();
+    // the Who buttons carry each stage's meaning.
     el.hidden = true;
     return;
   }
@@ -4797,8 +4787,9 @@ function renderHeadlinesView(appendOnly) {
     if (headlinesTrackerFilter) {
       items = items.filter(i => i.tracker === headlinesTrackerFilter);
     }
-    if (CARDS_ON && headlinesStatusFilterOn()) {
+    if (CARDS_ON && headlinesStatusFilterOn() && !appendOnly) {
       // Counts over the curated items listed here, before the stage pick.
+      // Load more changes neither the items nor the pick: keep the list.
       const counts = {};
       items.forEach(i => { if (i.statusStage) counts[i.statusStage] = (counts[i.statusStage] || 0) + 1; });
       const sel = document.getElementById("headlines-status-filter");
@@ -5051,7 +5042,7 @@ const REPORTING_SORTS = {
 };
 function buildReportingSortBar() {
   return buildCardSortBar(() => { headlinesRenderLimit = RENDER_STEP; renderHeadlinesView(); }, {
-    sorts: REPORTING_SORTS,
+    sorts: REPORTING_SORTS, label: "Sort reporting posts",
     get: () => headlinesSortValue.startsWith("alpha")
       ? { key: "alpha", dir: headlinesSortValue === "alpha-desc" ? "desc" : "asc" }
       : { key: "date", dir: headlinesSortValue === "date-asc" ? "asc" : "desc" },
@@ -7717,7 +7708,8 @@ function buildHarmsListHtml(trackers, abbr, names, cards = false, ill = null, ki
   const activeCert = cards && GLANCE_CERTAINTIES.includes(opts.certainty) ? opts.certainty : "";
   const sort = (cards && opts.sort && HARMS_SORTS[opts.sort.key]) ? opts.sort : { key: "certainty", dir: "asc" };
   const rows = allRows.filter(r => (!activeKind || r.kind === activeKind) && (!activeCert || r.certainty === activeCert));
-  const kindSelectHtml = '<div class="ill-controls harms-controls"><select id="harms-kind" aria-label="Filter by kind">' +
+  // Classic layout's Kind dropdown (cards mode builds its own below).
+  const kindSelectHtml = () => '<div class="ill-controls harms-controls"><select id="harms-kind" aria-label="Filter by kind">' +
     '<option value=""' + (activeKind ? '' : ' selected') + '>All kinds (' + allRows.length + ')</option>' +
     kindCounts.map(([k, n]) => '<option value="' + k + '"' + (k === activeKind ? ' selected' : '') + '>' +
       escapeHtml(GLANCE_HARM_LABELS[k]) + ' (' + n + ')</option>').join("") +
@@ -7820,7 +7812,7 @@ function buildHarmsListHtml(trackers, abbr, names, cards = false, ill = null, ki
   } else {
     html += totalHtml +
       '<dl class="harms-key">' + GLANCE_CERTAINTIES.map(c =>
-        '<dt>' + cap(c) + '</dt><dd>' + escapeHtml(HARM_CERTAINTY_KEY[c]) + '</dd>').join("") + '</dl>' + kindSelectHtml;
+        '<dt>' + cap(c) + '</dt><dd>' + escapeHtml(HARM_CERTAINTY_KEY[c]) + '</dd>').join("") + '</dl>' + kindSelectHtml();
   }
   [1, 2, 3].forEach(tier => {
     const inTier = rows.filter(r => r.tier === tier);
@@ -9791,17 +9783,17 @@ function filterOptionsHtml(allLabel, allCount, options, current) {
 /* The six stages as dropdown rows, in STATUS_STAGES order. name is the
    short reader-facing name, value the stored status_stage value. A missing
    count is 0. */
+const STAGE_SHORT_NAMES = {
+  "Reversed or withdrawn": "Reversed",
+  "Court ruled": "Court ruled",
+  "In court": "In court",
+  "Finding issued": "Finding issued",
+  "Under investigation": "Under investigation",
+  "Unchallenged": "No formal challenge yet",
+};
 function stageFilterOptions(counts) {
-  const SHORT = {
-    "Reversed or withdrawn": "Reversed",
-    "Court ruled": "Court ruled",
-    "In court": "In court",
-    "Finding issued": "Finding issued",
-    "Under investigation": "Under investigation",
-    "Unchallenged": "No formal challenge yet",
-  };
   return STATUS_STAGES.map(s => {
-    const row = { value: s.name, name: SHORT[s.name], count: counts[s.name] || 0 };
+    const row = { value: s.name, name: STAGE_SHORT_NAMES[s.name], count: counts[s.name] || 0 };
     if (STAGE_MEANINGS[s.name]) row.meaning = STAGE_MEANINGS[s.name];
     return row;
   });
@@ -9815,8 +9807,10 @@ function stageOptionText(stage) {
 }
 
 /* A readable label for a slug value: "consumer_safety" becomes
-   "Consumer safety". A value with no underscore comes back unchanged. */
+   "Consumer safety". A value with no underscore comes back unchanged;
+   a non-string (a number, null) comes back as text, never a throw. */
 function slugOptionLabel(value) {
+  if (typeof value !== "string") return value == null ? "" : String(value);
   if (value.indexOf("_") === -1) return value;
   const spaced = value.replace(/_/g, " ");
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
@@ -9854,15 +9848,28 @@ function trackerEntryMatches(e, cfg, f) {
   return matchesSearch && matchesFilter && matchesStatus;
 }
 
+/* The tracker's entries that pass the tab search alone (all of them with no
+   search). Kept for the last (data array, term) pair, so one render's
+   dropdown counts and its list share one search pass: the search builds
+   each entry's haystack, the costly part, while the two picks are cheap. */
+let trackerSearchCache = { data: null, term: null, base: null };
+function trackerSearchBase(cfg) {
+  if (!searchTerm) return cfg.data;
+  const c = trackerSearchCache;
+  if (c.data !== cfg.data || c.term !== searchTerm) {
+    trackerSearchCache = { data: cfg.data, term: searchTerm,
+      base: cfg.data.filter(e => trackerEntryMatches(e, cfg, { term: searchTerm, filter: "", status: "" })) };
+  }
+  return trackerSearchCache.base;
+}
+
 /* Faceted counts for a tracker view's two dropdowns (cards mode): each
    count is how many entries the view would show if that option were
    chosen, with the search and the other dropdown's pick still applied.
    {stage, filter}, each {total, counts: {value: n}}; total is the "All"
    row's count. The search is tested once per entry, not once per facet. */
 function trackerFacetCounts(cfg, field) {
-  const base = searchTerm
-    ? cfg.data.filter(e => trackerEntryMatches(e, cfg, { term: searchTerm, filter: "", status: "" }))
-    : cfg.data;
+  const base = trackerSearchBase(cfg);
   const facet = (dropKey, valueOf) => {
     const f = { term: "", filter: filterValue, status: statusStageFilter };
     f[dropKey] = "";
@@ -10243,8 +10250,9 @@ function renderEntries() {
 
   // Cards: counts follow the search and the other pick, so rebuild the dropdowns.
   if (cardControlsFor(cfg)) renderFilterOptions(cfg);
-  const pick = { term: searchTerm, filter: filterValue, status: statusStageFilter };
-  let filtered = cfg.data.filter(e => trackerEntryMatches(e, cfg, pick));
+  // The search pass is shared with the dropdown counts (trackerSearchBase).
+  const pick = { term: "", filter: filterValue, status: statusStageFilter };
+  let filtered = trackerSearchBase(cfg).filter(e => trackerEntryMatches(e, cfg, pick));
 
   // An explicit sort choice overrides each tracker's default ordering
   // below. "added" (date_added) is always a plain YYYY-MM-DD stamped
@@ -10466,7 +10474,8 @@ function buildCardSortBar(onChange, opts) {
   const sel = document.createElement("select");
   lastCardSortBar = sel;
   sel.className = "card-sort-select";
-  sel.setAttribute("aria-label", "Sort entries");
+  // Names what the view lists: entries, unless a view says otherwise.
+  sel.setAttribute("aria-label", o.label || "Sort entries");
   const cur = get();
   sel.innerHTML = Object.keys(sorts).filter(key => !omit.includes(key)).map(key => {
     const first = sorts[key].first;
@@ -11381,7 +11390,7 @@ function mountIllegalitySortBar() {
   const row = document.querySelector("#entries .ill-view .ill-controls");
   if (!row) return;
   placeCardSort(row, buildCardSortBar(() => { renderIllegalityResults(); mountIllegalitySortBar(); }, {
-    sorts: ILL_CARD_SORTS, get: () => illegalityCardSort, set: v => { illegalityCardSort = v; } }));
+    sorts: ILL_CARD_SORTS, label: "Sort possible illegality", get: () => illegalityCardSort, set: v => { illegalityCardSort = v; } }));
 }
 
 // Cards: refresh each dropdown's option counts after a filter or search
@@ -11426,7 +11435,7 @@ function renderIllegalityResults() {
   const box = document.querySelector("#entries .ill-results");
   if (!box) return;
   box.innerHTML = buildIllegalityResultsHtml(illegalityShownRows(), illegalityCounts(illegalityAllRows), HEADLINE_TRACKER_ABBR,
-    { key: illegalityState.sort, dir: illegalityState.dir }, illegalityOpen, CARDS_ON);
+    CARDS_ON ? null : { key: illegalityState.sort, dir: illegalityState.dir }, illegalityOpen, CARDS_ON);
   bindIllegalityRows(box);
   if (CARDS_ON) refreshIllegalityOptions();
 }
@@ -11728,7 +11737,7 @@ function renderDispatch() {
       if (again) again.focus();
     });
     placeCardSort(entriesEl.querySelector(".harms-controls"), buildCardSortBar(renderDispatch, {
-      sorts: HARMS_SORTS, get: () => harmsSort, set: v => { harmsSort = v; } }));
+      sorts: HARMS_SORTS, label: "Sort harms", get: () => harmsSort, set: v => { harmsSort = v; } }));
     // Tracker tag buttons open that tracker's page; Back returns here at the
     // same scroll position (same history steps as a harm link, no entry id).
     entriesEl.querySelectorAll(".harm-tracker[data-goto-tracker]").forEach(btn => {

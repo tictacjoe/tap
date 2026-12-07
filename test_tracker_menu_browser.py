@@ -814,3 +814,18 @@ def test_menu_stays_open_across_redraw(browser, site_url):
     assert page.locator("#tracker-menu-list").is_hidden()
     assert errors == []
     page.context.close()
+
+
+@pytest.mark.parametrize("query", ["?cards=1", "?cards=0"])
+def test_tour_reporting_step_sorts_by_activity(browser, site_url, query):
+    """12-06 review minor: the tour's Reporting step picks "Most recent
+    activity" in #sort-order; the dropdown must still be there and shown."""
+    page, errors = _page(browser, site_url, query=query)
+    page.evaluate("TapDemoTour.start(7)")
+    assert page.locator("#demo-title").inner_text() == "Reporting"
+    page.wait_for_function("activeTracker === 'tracker' && document.getElementById('sort-order').value === 'activity'",
+                           timeout=60000)
+    assert page.locator("#sort-order").is_visible()
+    page.evaluate("TapDemoTour.stop()")
+    assert errors == []
+    page.context.close()

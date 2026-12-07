@@ -360,3 +360,115 @@ def test_no_closed_truncation(browser, site_url, view):
             # The brief's rule: option text width plus a 28px arrow allowance fits clientWidth.
             assert w + 28 <= m["client"], (view, sel, text, w, m["client"])
     page.context.close()
+
+
+# ---- 12-06 review minors (done 2026-12-07) ----
+
+def test_category_option_counts(browser, site_url):
+    """Each domain option's count is how many entries that domain holds
+    (no search, no stage pick), and All's count is the tracker total."""
+    page, errors = _tracker(browser, site_url, "govservices")
+    shown = page.evaluate("""() => [...document.querySelector('#filter').options]
+      .map(o => [o.value, +o.textContent.split('(').pop().replace(')', '')])""")
+    want = page.evaluate("""() => { const cfg = TRACKERS.govservices, f = effectiveFilterField(cfg), c = {};
+      cfg.data.forEach(e => { const v = filterBaseValue(e[f]); if (v) c[v] = (c[v] || 0) + 1; });
+      return [c, cfg.data.length]; }""")
+    assert shown[0] == ["", want[1]]
+    assert dict(shown[1:]) == want[0]
+    assert errors == []
+    page.context.close()
+
+
+def test_records_status_option_counts_and_load_more(browser, site_url):
+    """Records' stage counts match the curated since-2025 items, and Load
+    more (appendOnly) leaves the dropdown's options as they were."""
+    page, errors = _open(browser, site_url, "")
+    page.evaluate("showAllTrackers()")
+    page.wait_for_selector("#headlines-view .entry-cardmode")
+    shown = page.evaluate("""() => [...document.querySelector('#headlines-status-filter').options]
+      .map(o => [o.value, +o.textContent.split('(').pop().replace(')', '')])""")
+    want = page.evaluate("""() => { const keys = headlinesCuratedKeys(), c = {};
+      const items = buildHeadlineItems().filter(i => extractFirstDate(i.date) >= 20250101 && keys.includes(i.tracker));
+      items.forEach(i => { if (i.statusStage) c[i.statusStage] = (c[i.statusStage] || 0) + 1; });
+      return [c, items.length]; }""")
+    assert shown[0] == ["", want[1]]
+    assert all(n == want[0].get(v, 0) for v, n in shown[1:]), (shown, want)
+    kept = page.evaluate("""() => { const sel = document.getElementById('headlines-status-filter');
+      const first = sel.options[1]; renderHeadlinesView(true); return sel.options[1] === first; }""")
+    assert kept
+    assert errors == []
+    page.context.close()
+
+
+@pytest.mark.parametrize("view,label", [("dai", "Sort entries"), ("records", "Sort entries"),
+                                        ("harms", "Sort harms"), ("illegality", "Sort possible illegality")])
+def test_sort_dropdown_names_its_list(browser, site_url, view, label):
+    page, errors = _open_view(browser, site_url, view, DESKTOP)
+    assert page.get_attribute(ORDER_CASES[view][2], "aria-label") == label
+    assert errors == []
+    page.context.close()
+
+
+def test_reporting_sort_dropdown_label(browser, site_url):
+    page, errors = _reporting_feed(browser, site_url)
+    assert page.get_attribute(_RSORT, "aria-label") == "Sort reporting posts"
+    assert errors == []
+    page.context.close()
+
+
+def test_tracker_search_runs_once_per_render(browser, site_url):
+    """The tab search builds each entry's haystack once per render, shared by
+    the dropdown counts and the list (was: twice)."""
+    page, errors = _tracker(browser, site_url, "dai", "?cards=1")
+    page.fill("#search", "ice")
+    page.wait_for_function("entriesFullFor('dai') && searchTerm === 'ice'", timeout=30000)
+    calls = page.evaluate("""() => { const real = visibleSearchText; let n = 0;
+      visibleSearchText = (...a) => { n++; return real(...a); };
+      trackerSearchCache = { data: null, term: null, base: null };
+      try { renderEntries(); } finally { visibleSearchText = real; }
+      return [n, TRACKERS.dai.data.length]; }""")
+    assert calls[0] == calls[1], calls
+    assert errors == []
+    page.context.close()
+
+
+def test_topics_reverse_keeps_blanks_last(browser, site_url):
+    """User Topics, each reversible sort: an entry with no value for the
+    sorted field stays after every entry that has one."""
+    page, errors = _open_view(browser, site_url, "topics", DESKTOP)
+    page.evaluate("""() => { const cfg = TRACKERS.communitytopics;
+      const blank = Object.assign({}, cfg.data[0], { [cfg.idField]: 'zz-blank-test', [cfg.dateAddedField]: '', last_verified: '' });
+      TRACKERS.communitytopics.data = cfg.data.concat([blank]); renderEntries(); }""")
+    for key in ("added", "verified"):
+        page.select_option("#tab-controls .card-sort-select", key + ":asc")
+        order = page.evaluate("""key => { const cfg = TRACKERS.communitytopics;
+          const by = new Map(cfg.data.map(e => [e[cfg.idField], e]));
+          const field = key === 'added' ? cfg.dateAddedField : 'last_verified';
+          return [...document.querySelectorAll('#entries .entry[data-entry-id]')]
+            .map(d => [d.dataset.entryId, by.get(d.dataset.entryId)[field] || '']); }""", key)
+        vals = [v for _i, v in order if v]
+        assert vals == sorted(vals), key
+        # Blanks (real ones too: some topics have no last_verified) form the
+        # tail, in their own order, and the injected blank is among them.
+        tail = order[len(vals):]
+        assert all(not v for _i, v in tail), (key, order)
+        assert "zz-blank-test" in [i for i, _v in tail], key
+    assert errors == []
+    page.context.close()
+
+
+@pytest.mark.parametrize("view", ["dai", "records"])
+def test_count_line_round_trip(browser, site_url, view):
+    """parkCountLine's round trip: a count line that ended up inside its list
+    comes back above the list, the same element, still counting."""
+    page, errors = _open_view(browser, site_url, view, DESKTOP)
+    count_id, list_id = ("count", "entries") if view == "dai" else ("headlines-count", "headlines-view")
+    out = page.evaluate("""([cid, lid]) => { const c = document.getElementById(cid), l = document.getElementById(lid);
+      l.appendChild(c); renderDispatch();
+      return { same: document.getElementById(cid) === c, home: c.parentNode === l.parentNode && !l.contains(c),
+               before: !!(c.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING), text: c.textContent }; }""",
+                        [count_id, list_id])
+    assert out["same"] and out["home"] and out["before"], out
+    assert out["text"].split()[0].isdigit(), out
+    assert errors == []
+    page.context.close()
