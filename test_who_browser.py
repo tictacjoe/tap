@@ -590,6 +590,53 @@ def test_who_rail_narrow_desktop(browser, site_url, width):
     page.context.close()
 
 
+def test_who_rail_fits_short_window(browser, site_url):
+    """Deferred minor (phase4-roles): on a short desktop window the sticky
+    rail was taller than the viewport, so its bottom (See all) was out of
+    reach until the page ended. It is now capped to the window and scrolls
+    on its own."""
+    page = _front(browser, site_url, viewport={"width": 1280, "height": 420})
+    page.wait_for_selector("#front-who .who-btn")
+    fit = page.evaluate("""() => { const f = document.getElementById('front-who');
+      const cs = getComputedStyle(f);
+      return {h: f.getBoundingClientRect().height, top: parseFloat(cs.top) || 0,
+              vh: innerHeight, overflow: cs.overflowY,
+              scrolls: f.scrollHeight > f.clientHeight}; }""")
+    assert fit["h"] + fit["top"] <= fit["vh"], fit
+    assert fit["overflow"] == "auto" and fit["scrolls"], fit
+    page.locator("#front-who a.who-see-all").scroll_into_view_if_needed()
+    assert page.locator("#front-who a.who-see-all").is_visible()
+    page.context.close()
+
+
+def test_front_cards_rows_follow_the_markup(browser, site_url):
+    """Deferred minor (phase4-roles): the grid's row count was hard-coded to
+    the 7 Records children, so an eighth would fall outside the rail's span.
+    setFrontCardsRows counts the children instead."""
+    page = _front(browser, site_url, viewport={"width": 1280, "height": 800})
+    page.wait_for_selector("#front-who .who-btn")
+    spans = page.evaluate("""() => { const w = document.getElementById('headlines-wrap');
+      w.appendChild(document.createElement('div'));
+      setFrontCardsRows(w);
+      return {rows: w.style.gridTemplateRows, children: w.children.length,
+              end: getComputedStyle(document.getElementById('front-who')).gridRowEnd}; }""")
+    # Explicit rows: one auto row per Records child (all but the rail), then
+    # the 1fr filler, so the rail's 1 / -1 span covers every child. (Computed
+    # gridTemplateRows would also count implicit rows, so it can't tell.)
+    assert spans["rows"] == "repeat(%d, auto) 1fr" % (spans["children"] - 1), spans
+    assert spans["end"] == "-1", spans
+    page.context.close()
+
+
+def test_who_role_whitespace_only_is_empty(browser, site_url):
+    """Deferred minor (phase4-roles): a whitespace-only role rendered an
+    empty role line; whoRole trims it."""
+    page = _front(browser, site_url)
+    assert page.evaluate("""() => { RESPONSIBLE_NAMES = {x: {role: '   '}, y: {role: ' AG '}};
+      return [whoRole('x'), whoRole('y')]; }""") == ["", "AG"]
+    page.context.close()
+
+
 def test_who_top8_and_switch(browser, site_url):
     page = _front(browser, site_url)
     assert page.locator("#front-who h2").inner_text() == "Who's responsible"

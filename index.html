@@ -2415,6 +2415,11 @@
       position: sticky;
       top: 3rem;
       margin-bottom: 0;
+      /* Never taller than the window, so a short desktop window can still
+         reach See all: the rail scrolls on its own (no popups inside to clip). */
+      max-height: calc(100vh - 3.5rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
     #front-who .who-grid { grid-template-columns: minmax(0, 1fr); }
   }
@@ -11458,7 +11463,8 @@ let RESPONSIBLE_NAMES = {};
 
 function whoRole(slug) {
   const n = RESPONSIBLE_NAMES[slug];
-  return (n && typeof n.role === "string") ? n.role : "";
+  // Trimmed: a whitespace-only role must not render an empty role line.
+  return (n && typeof n.role === "string") ? n.role.trim() : "";
 }
 
 // The Who page on screen as a history state (Back lands here). side and
@@ -11916,7 +11922,20 @@ if (CARDS_ON) {
   document.getElementById("search-mode-box").classList.add("search-empty-clear");
   document.getElementById("search-mode-box").classList.add("search-large");
   // The two-column grid exists only for the Who rail.
-  if (FRONT_WHO_ON) document.getElementById("headlines-wrap").classList.add("front-cards");
+  if (FRONT_WHO_ON) {
+    const wrap = document.getElementById("headlines-wrap");
+    wrap.classList.add("front-cards");
+    setFrontCardsRows(wrap);
+  }
+}
+
+/* One auto row per Records child of #headlines-wrap, then a 1fr filler row
+   that takes the rail's extra height, so the rail (grid-row 1 / -1) spans
+   them all however many children the markup has. The CSS repeat(7, auto)
+   is only the no-script fallback. A count line parked inside its list just
+   leaves one empty auto row. */
+function setFrontCardsRows(wrap) {
+  wrap.style.gridTemplateRows = "repeat(" + Math.max(1, wrap.children.length - 1) + ", auto) 1fr";
 }
 
 // Who pages' role lines (cards redesign phase 4; cards mode only). Same

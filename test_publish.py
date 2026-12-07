@@ -935,6 +935,29 @@ def test_names_payload_slug_collision_raises():
     assert "A.B." in str(err.value) and "A B" in str(err.value)
 
 
+def test_names_payload_whitespace_role_is_empty():
+    # A role of only spaces passes validate_responsible (it is non-empty),
+    # but would render an empty role line; publish trims it to "".
+    names = {"Pam Bondi": {"sort": "Bondi", "kind": "person", "role": "   ", "aliases": []}}
+    assert responsible_names_payload(names, {"Pam Bondi"})["pam-bondi"]["role"] == ""
+
+
+def test_publish_slug_collision_stops_before_any_data_is_written(tmp_path):
+    # Deferred minor (phase4-roles): the collision used to surface only after
+    # every tracker file was written. Now the whole name list is checked up
+    # front, so a colliding name stops the run with nothing written.
+    w, s = _e2e_dirs(tmp_path, {})
+    names_path = w / "tracker" / "responsible_names.json"
+    names = json.loads(names_path.read_text())
+    names["Aakash-Singh"] = {"sort": "singh2", "kind": "person", "aliases": []}
+    names_path.unlink()  # the symlink to the real file
+    names_path.write_text(json.dumps(names))
+    r = _run_publish(w, s)
+    assert r.returncode == 1
+    assert "responsible slug collision 'aakash-singh'" in r.stdout
+    assert list((s / "data").rglob("*.json")) == []
+
+
 # --- at_issue publish guard (At issue for all trackers, 2026-12-03) ---
 from publish import load_at_issue_checker
 

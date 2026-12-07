@@ -113,7 +113,7 @@ def responsible_names_payload(names: dict, used: set) -> dict:
         owner[slug] = display
         info = names[display]
         payload[slug] = {"display": display, "kind": info["kind"], "sort": info["sort"],
-                         "role": info.get("role") or ""}
+                         "role": (info.get("role") or "").strip()}
     return payload
 
 
@@ -597,6 +597,19 @@ def main():
     except (ImportError, ValueError) as exc:
         print(f"ERROR: cannot load validate_responsible from {working / 'tracker'}: {exc}")
         sys.exit(1)
+
+    # Slug collisions across the WHOLE name list, checked before anything is
+    # written. The names-file step below only sees names on published
+    # entries and runs after the tracker files are already on disk, so a
+    # collision found there would leave a half-published site.
+    if (working / "tracker" / "responsible_names.json").exists():
+        from validate_responsible import load_names
+        try:
+            all_names = load_names(working)
+            responsible_names_payload(all_names, set(all_names))
+        except ValueError as exc:
+            print(f"ERROR: {exc}")
+            sys.exit(1)
 
     try:
         check_at_issue = load_at_issue_checker(working)
