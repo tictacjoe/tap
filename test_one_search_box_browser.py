@@ -261,6 +261,45 @@ def test_oneliners_hidden_in_scoped_view(site_url, browser):
         context.close()
 
 
+def test_advanced_count_skips_hidden_oneliners(site_url, browser):
+    # Deferred minor 3 (2026-12-07): a 1-liners setting left on is hidden in
+    # a scoped view, so the Advanced label must not count it there.
+    context, page = _open(browser, site_url)
+    try:
+        page.click("#search-advanced-btn")
+        page.check("#global-oneliner")
+        assert page.locator("#search-advanced-btn").inner_text().startswith("Advanced (1)")
+        _pick(page, "dai")
+        assert page.locator("#search-advanced-btn").inner_text().startswith("Advanced ▾")
+        page.check("#global-regex")
+        assert page.locator("#search-advanced-btn").inner_text().startswith("Advanced (1)")
+        page.evaluate("showAllTrackers()")
+        assert page.locator("#search-advanced-btn").inner_text().startswith("Advanced (2)")
+    finally:
+        context.close()
+
+
+def test_tour_reporting_step_drops_hidden_word(site_url, browser):
+    # Deferred minor 2 (2026-12-07): the demo tour's Reporting step empties the
+    # box, so a word typed earlier in a scoped tracker must not keep filtering
+    # the Reporting card view out of sight.
+    context, page = _open(browser, site_url)
+    try:
+        page.evaluate(_ALL_LOADED)
+        page.evaluate("selectDatabaseTab('tracker')")
+        page.wait_for_timeout(400)
+        clean = _count(page)
+        _pick(page, "dai")
+        _type(page, "Noem")
+        page.evaluate("selectDatabaseTab('tracker')")
+        page.wait_for_timeout(400)
+        assert page.locator("#global-search").input_value() == ""
+        assert page.evaluate("searchTerm") == ""
+        assert _count(page) == clean
+    finally:
+        context.close()
+
+
 def test_who_go_in_scoped_view(site_url, browser):
     context, page = _open(browser, site_url)
     try:
@@ -331,7 +370,10 @@ def test_illegality_one_box(site_url, browser):
             assert page.locator(sel).is_visible(), sel
         link = page.locator("#entries .ill-results .search-elsewhere")
         assert link.count() == 1
-        assert re.match(r"^\d+ across all trackers →$", link.inner_text().strip()), link.inner_text()
+        # Reporting matches are named too (deferred minor 1, Joe 2026-12-07).
+        rep = page.evaluate("searchReportingMatches('Hegseth').length")
+        assert rep > 0
+        assert re.match(r"^\d+ across all trackers, plus %d in Reporting →$" % rep, link.inner_text().strip()), link.inner_text()
     finally:
         context.close()
 
@@ -369,7 +411,13 @@ def test_illegality_law_name_no_false_count(site_url, browser):
         _type(page, name)
         rows = page.locator("#entries .ill-row").count()
         assert rows > 0
-        assert page.locator("#entries .ill-results .search-elsewhere").count() == 0, name
+        # No all-tracker number; Reporting matches, never on this view, are still named.
+        link = page.locator("#entries .ill-results .search-elsewhere")
+        rep = page.evaluate("(n) => searchReportingMatches(n).length", name)
+        if rep:
+            assert link.inner_text().strip() == "%d in Reporting →" % rep, (name, link.inner_text())
+        else:
+            assert link.count() == 0, name
     finally:
         context.close()
 
@@ -405,6 +453,67 @@ def test_back_after_widen_restores_scope(site_url, browser):
     finally:
         context.close()
 
+
+
+def test_widen_open_card_back_twice_phone(site_url, browser):
+    """Deferred minor 4 (2026-12-07): on a phone an opened result card is a
+    full-screen history step, so widen -> open -> Back closes the card on the
+    all-tracker results, and a second Back returns to the scoped tracker."""
+    context, page = _open(browser, site_url, width=390, height=844, phone=True)
+    try:
+        page.evaluate(_ALL_LOADED)
+        _pick(page, "dai")
+        _type(page, "Noem")
+        scoped_count = _count(page)
+        page.click("#count .search-elsewhere")
+        page.wait_for_timeout(800)
+        widened = _count(page)
+        assert re.match(r"^\d+ result\(s\) across", widened), widened
+        card = page.locator('#entries section[data-group="curated"] .entry-cardmode').first
+        card.locator(".card-what").first.click()
+        page.wait_for_timeout(800)
+        assert page.locator("#entries .entry-cardmode.open").count() == 1
+        page.go_back()
+        page.wait_for_timeout(1000)
+        assert page.locator("#entries .entry-cardmode.open").count() == 0
+        assert page.input_value("#global-search") == "Noem"
+        assert _count(page) == widened
+        page.go_back()
+        page.wait_for_timeout(1000)
+        assert page.evaluate("activeTracker") == "dai"
+        assert page.input_value("#global-search") == "Noem"
+        assert _count(page) == scoped_count
+    finally:
+        context.close()
+
+
+def test_elsewhere_clause_waits_for_full_entries(site_url, browser):
+    """Deferred minor 4 (2026-12-07): until another tracker's full entries
+    arrive (search reads their body text) the clause says it is checking,
+    never a count short of that tracker's matches."""
+    context = browser.new_context(viewport={"width": 1280, "height": 900})
+    try:
+        page = context.new_page()
+
+        def slow(route):
+            page.wait_for_timeout(3000)
+            route.continue_()
+        page.route("**/data/deregulation.json", slow)
+        page.goto(site_url)
+        page.wait_for_selector("#tracker-menu-btn")
+        page.wait_for_timeout(800)
+        page.evaluate("ensureFullEntries('dai')")
+        _pick(page, "dai")
+        _type(page, "Noem")
+        assert "checking other trackers…" in _count(page), _count(page)
+        page.wait_for_function("() => !/checking other trackers/.test(document.getElementById('count').textContent)", timeout=15000)
+        page.evaluate(_ALL_LOADED)
+        page.wait_for_timeout(600)
+        other = page.evaluate("""() => { const f = curatedSearchMatches('Noem', false);
+            return f.curated.concat(f.claim).filter(m => m.cfg !== TRACKERS.dai).length; }""")
+        assert ("%d more in other trackers" % other) in _count(page), (other, _count(page))
+    finally:
+        context.close()
 
 def test_menu_all_trackers_is_widen(site_url, browser):
     context, page = _open(browser, site_url)

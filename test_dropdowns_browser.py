@@ -691,3 +691,49 @@ def test_old_layout_harms_illegality_sort_unchanged(browser, site_url, frag, wai
     assert texts and all(t.startswith("Sort: ") for t in texts), texts
     assert errors == []
     page.context.close()
+
+
+# ---- Dropdown polish deferred minors (Joe, 2026-12-07) ----
+
+# Each visible row's visual lines (children whose heights overlap), as
+# [gap at left, gap at right, how many controls] against the row's box.
+_LINES = """sel => [...document.querySelectorAll(sel)].filter(r => r.offsetParent).map(row => {
+  const rb = row.getBoundingClientRect(), lines = [];
+  for (const k of [...row.children].filter(c => c.offsetParent).map(c => c.getBoundingClientRect())) {
+    const l = lines.find(l => l.some(o => k.top < o.bottom - 1 && o.top < k.bottom - 1));
+    if (l) l.push(k); else lines.push([k]);
+  }
+  return lines.map(l => [Math.round(Math.min(...l.map(k => k.left)) - rb.left),
+                         Math.round(rb.right - Math.max(...l.map(k => k.right))), l.length]); })"""
+
+
+@pytest.mark.parametrize("ctx", [DESKTOP, PHONE], ids=["1440", "390"])
+def test_cla_group_by_status_shares_a_row(browser, site_url, ctx):
+    """CLA: the "Group by status" checkbox shares a row with a
+    dropdown (beside View) instead of taking a row of its own, centered on
+    that dropdown's select; every row stays flush."""
+    page, errors = _open_view(browser, site_url, "prosecution", ctx)
+    got = page.evaluate("""() => {
+      const box = document.getElementById('status-group-label').getBoundingClientRect();
+      const sels = [...document.querySelectorAll('#tab-controls .dd-field > select')].filter(s => s.offsetParent)
+        .map(s => s.getBoundingClientRect()).filter(r => r.top < box.bottom && box.top < r.bottom);
+      return { n: sels.length, off: sels.length ? Math.abs((box.top + box.height / 2) - (sels[0].top + sels[0].height / 2)) : null };
+    }""")
+    assert got["n"] >= 1 and got["off"] <= 2, got
+    lines = page.evaluate(_LINES, "#tab-controls")
+    assert all(abs(a) <= 2 and abs(b) <= 2 for row in lines for a, b, _ in row), lines
+    assert errors == []
+    page.context.close()
+
+
+@pytest.mark.parametrize("ctx", [DESKTOP, PHONE], ids=["1440", "390"])
+def test_lone_sort_fills_its_row(browser, site_url, ctx):
+    """A Sort on a row of its own looks the same everywhere: on search results
+    (.card-sort-bar) it fills the row, as a lone Sort in a controls row does."""
+    page, errors = _open(browser, site_url, "?cards=1", **ctx)
+    page.fill("#global-search", "Noem")
+    page.wait_for_selector("#entries .card-sort-bar .dd-sort")
+    lines = page.evaluate(_LINES, "#entries .card-sort-bar")
+    assert lines and all(abs(a) <= 2 and abs(b) <= 2 for row in lines for a, b, _ in row), lines
+    assert errors == []
+    page.context.close()
