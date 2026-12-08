@@ -53,6 +53,10 @@ test("elsewhere clause", () => {
   assert.equal(elsewhereClause({ otherN: 0, repN: 5, hereN: 3 }), "5 in Reporting →");
   assert.equal(elsewhereClause({ otherN: 0, repN: 0, hereN: 3 }), "");
   assert.equal(elsewhereClause({ otherN: 40, repN: 0, hereN: 6, acrossAll: true }), "40 across all trackers →");
+  // Possible illegality names Reporting too (deferred minor 1, Joe 2026-12-07).
+  assert.equal(elsewhereClause({ otherN: 40, repN: 150, hereN: 6, acrossAll: true }), "40 across all trackers, plus 150 in Reporting →");
+  assert.equal(elsewhereClause({ otherN: 0, repN: 150, hereN: 6, acrossAll: true }), "150 in Reporting →");
+  assert.equal(elsewhereClause({ otherN: 40, repN: 0, hereN: 6, acrossAll: true, repFailed: true }), "40 across all trackers (Reporting unavailable) →");
   assert.equal(elsewhereClause({ otherN: 0, repN: 0, hereN: 3, pending: true }), "checking other trackers…");
   // A failed load is said, never counted as zero (final review 2026-12-07).
   assert.equal(elsewhereClause({ otherN: 0, repN: 0, hereN: 3, failed: true }), "couldn't check other trackers");

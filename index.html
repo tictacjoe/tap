@@ -2305,9 +2305,9 @@
     box-shadow: inset 4px 0 0 var(--brass); font-weight: 600;
   }
   html.cards-mode .dd-field > select:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
-  /* A sort-only row (search results, a Who page): the field keeps its own width. */
+  /* A sort-only row (search results, a Who page) fills its width like every
+     control row, so a lone Sort looks the same wherever it sits. */
   html.cards-mode .card-sort-bar { display: flex; }
-  html.cards-mode .card-sort-bar > .dd-field { flex: 0 1 auto; }
   /* The search box takes a full row, its ✕ inside the box's right edge. */
   html.cards-mode .search-field { position: relative; display: flex; flex: 1 1 100%; min-width: 0; }
   html.cards-mode .search-field > input[type="text"] { flex: 1 1 auto; min-width: 0; width: 100%; box-sizing: border-box; padding-right: 2.2rem; }
@@ -2323,7 +2323,9 @@
   html.cards-mode .search-elsewhere-part { flex-basis: 100%; }
   html.cards-mode .search-elsewhere-sep { display: none; }
   .search-elsewhere { color: var(--return-link); text-decoration: underline; }
-  html.cards-mode .controls > .regex-toggle { flex: 1 1 100%; }
+  /* "Group by status" (CLA) takes only its own width, beside Sort, centered
+     on the select ((29px select - 19px checkbox) / 2; a phone wraps it). */
+  html.cards-mode .controls > .regex-toggle { flex: 0 0 auto; margin-bottom: 0.4rem; }
   /* Filter chips (dropdown polish 2026-12-07): in the count line on tracker
      tabs and Records, in a chip line under the controls on Harms and
      Possible illegality. A chip's ✕ clears that filter; Clear filters, all. */
@@ -2349,6 +2351,7 @@
        (final review 2026-12-07); the brass border, tint and "● on" say it. */
     html.cards-mode .dd-on > select { font-weight: normal; }
     html.cards-mode .dd-field::after { bottom: 15px; }
+    html.cards-mode .controls > .regex-toggle { margin-bottom: 13.5px; } /* (46 - 19) / 2 */
   }
   /* iOS focus-zoom floor (2026-12-07): iOS Safari zooms the page in when a
      focused field is under 16px, and the 80% root size makes every rem
@@ -9881,13 +9884,14 @@ function filterOptionsHtml(allCount, options, current) {
 
 /* Sentence case for display: "Funding Redirection" -> "Funding redirection".
    A word whose letters are all capitals (2+ letters: DHS, ICE, EPA) is an
-   acronym and stays; every other word is lowered, including after a / or &
+   acronym and stays, as does a one-capital code with a number (I-9, W-2); every other word is lowered, including after a / or &
    inside the word ("Staff/Office" -> "staff/office"); then the first
    character is upper-cased. Display only: stored values never change. */
 function sentenceCase(text) {
   const out = String(text == null ? "" : text).split(" ").map(w => {
     const letters = w.replace(/[^A-Za-z]/g, "");
-    return letters.length >= 2 && letters === letters.toUpperCase() ? w : w.toLowerCase();
+    const caps = letters !== "" && letters === letters.toUpperCase();
+    return caps && (letters.length >= 2 || /\d/.test(w)) ? w : w.toLowerCase();
   }).join(" ");
   return out.charAt(0).toUpperCase() + out.slice(1);
 }
@@ -11407,14 +11411,14 @@ function scopedSearchActive() {
 
 // Matches for the word outside the view showing. hereKey: the scoped
 // tracker's key, or null on Possible illegality (which spans every tracker:
-// otherN is then the all-tracker total, and Reporting is not named there, so
-// it is not waited for). A single wait re-draws only the clause when the
+// otherN is then the all-tracker total). Reporting is named on every scoped
+// view, Possible illegality included (Joe 2026-12-07). A single wait re-draws only the clause when the
 // other trackers' full entries arrive (refreshElsewhereClause), never the cards.
 let elsewhereWaitPending = false;
 function elsewhereLoadState(hereKey) {
   const waitKeys = visibleTrackerKeys(TRACKERS).filter(k => k !== "tracker" && FULL_ENTRY_FILES[k]);
   const wait = searchWaitHtml(waitKeys);
-  const needRep = !!hereKey;
+  const needRep = true;
   if (needRep && !reportingLoaded && !reportingFailed) ensureReporting(); // onReportingLoaded refreshes the clause
   if (wait === SEARCH_LOADING_HTML && !elsewhereWaitPending) {
     elsewhereWaitPending = true;
@@ -11448,7 +11452,7 @@ function elsewhereCountsNow(term, useRegex, hereKey) {
   const here = hereKey ? TRACKERS[hereKey] : null;
   return {
     otherN: here ? all.filter(m => m.cfg !== here).length : all.length,
-    repN: hereKey ? searchReportingMatches(term).length : 0,
+    repN: searchReportingMatches(term).length,
   };
 }
 
@@ -11511,8 +11515,11 @@ function drawElsewhere(lineEl, opts) {
       refreshElsewhereClause();
     }, ELSEWHERE_DELAY_MS);
   }
-  const show = c.pending || c.failed || !opts.minOther || c.otherN > opts.minOther;
-  appendElsewhereLink(lineEl, show ? elsewhereClause({ ...c, hereN: opts.hereN, acrossAll: !!opts.acrossAll }) : "");
+  // minOther: an all-tracker number no bigger than the rows shown is left
+  // out (law names are read only here), but Reporting is still named.
+  const cc = { ...c, hereN: opts.hereN, acrossAll: !!opts.acrossAll };
+  if (!c.pending && !c.failed && opts.minOther && c.otherN <= opts.minOther) cc.otherN = 0;
+  appendElsewhereLink(lineEl, elsewhereClause(cc));
   lastElsewhere = { lineEl, opts, view: activeTracker, term, regex };
 }
 
@@ -11548,6 +11555,7 @@ function updateSearchScopeUi() {
   const oneLiner = document.getElementById("global-oneliner").closest("label");
   // .regex-toggle sets display, so the hidden attribute alone would not hide it.
   if (oneLiner) oneLiner.style.display = isScopedSearchView(activeTracker, TRACKERS, ILLEGALITY_VIEW) ? "none" : "";
+  updateAdvancedBtn();
 }
 
 // "Go to <name>'s page" above results when the word is exactly a person's
@@ -11721,9 +11729,8 @@ function elsewhereClause(c) {
   if (c.pending) return "checking other trackers…";
   // A failed load is said, never counted as fewer matches (final review).
   if (c.failed) return "couldn't check other trackers";
-  if (c.acrossAll) return c.otherN ? c.otherN + " across all trackers →" : "";
   const parts = [];
-  if (c.otherN) parts.push(c.otherN + (c.hereN ? " more" : "") + " in other trackers");
+  if (c.otherN) parts.push(c.otherN + (c.acrossAll ? " across all trackers" : (c.hereN ? " more" : "") + " in other trackers"));
   if (c.repN) parts.push((parts.length ? "plus " : "") + c.repN + " in Reporting");
   if (c.repFailed) return parts.length ? parts.join(", ") + " (Reporting unavailable) →" : "Reporting unavailable";
   return parts.length ? parts.join(", ") + " →" : "";
@@ -12280,7 +12287,10 @@ function renderDispatch() {
   // results for a word.
   updateSearchScopeUi();
   const scoped = scopedSearchActive();
-  if (CARDS_ON && isScopedSearchView(activeTracker, TRACKERS, ILLEGALITY_VIEW) && activeTracker !== ILLEGALITY_VIEW) searchTerm = term;
+  // In cards the box is the only search input: searchTerm mirrors it on a
+  // scoped tracker and is empty elsewhere, so a word typed in one tracker
+  // can't linger out of sight (e.g. the demo tour's Reporting step).
+  if (CARDS_ON && TRACKERS[activeTracker]) searchTerm = scoped ? term : "";
   if (CARDS_ON && activeTracker === ILLEGALITY_VIEW) illegalityState.term = term;
 
   if (term && !scoped) {
@@ -12824,7 +12834,10 @@ window.addEventListener("popstate", (e) => {
    an active mode. */
 function updateAdvancedBtn() {
   const btn = document.getElementById("search-advanced-btn");
-  const n = ["global-oneliner", "global-regex"].filter(id => document.getElementById(id).checked).length;
+  const n = ["global-oneliner", "global-regex"].filter(id => {
+    const box = document.getElementById(id), label = box.closest("label");
+    return box.checked && !(label && label.style.display === "none");
+  }).length;
   btn.textContent = "Advanced" + (n ? " (" + n + ")" : "") + " \u25be";
 }
 document.getElementById("search-advanced-btn").addEventListener("click", () => {

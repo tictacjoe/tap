@@ -118,6 +118,12 @@ test("sentenceCase lowers later words, keeps all-caps words", () => {
   assert.equal(sentenceCase("crypto"), "Crypto");
 });
 
+test("sentenceCase keeps a one-letter code with a number (deferred minor, 2026-12-07)", () => {
+  assert.equal(sentenceCase("Workplace I-9 Audits"), "Workplace I-9 audits");
+  assert.equal(sentenceCase("Missing W-2 And 1099 Forms"), "Missing W-2 and 1099 forms");
+  assert.equal(sentenceCase("Sold A Stake"), "Sold a stake");
+});
+
 test("filterChipsHtml: nothing for no chips", () => assert.equal(filterChipsHtml([]), ""));
 test("filterChipsHtml: one chip per filter, then Clear filters, escaped", () => {
   const html = filterChipsHtml([{ id: "filter", label: "Domain", name: "Funding redirection" },
