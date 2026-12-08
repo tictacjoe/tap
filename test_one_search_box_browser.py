@@ -372,3 +372,69 @@ def test_illegality_law_name_no_false_count(site_url, browser):
         assert page.locator("#entries .ill-results .search-elsewhere").count() == 0, name
     finally:
         context.close()
+
+
+# ---- Task 5: widen, history and Back ----
+
+def test_back_after_widen_restores_scope(site_url, browser):
+    context, page = _open(browser, site_url)
+    try:
+        page.evaluate(_ALL_LOADED)
+        _pick(page, "dai")
+        stage = page.evaluate("""() => TRACKERS.dai.data.find(e =>
+            trackerEntryMatches(e, TRACKERS.dai, { term: "Noem", filter: "", status: "", regex: false }) && e.status_stage).status_stage""")
+        page.select_option("#status-filter", stage)
+        page.wait_for_timeout(300)
+        _type(page, "Noem")
+        scoped_count = _count(page)
+        page.click("#count .search-elsewhere")
+        page.wait_for_timeout(800)
+        assert _menu_text(page).startswith("All trackers")
+        assert page.input_value("#global-search") == "Noem"
+        assert re.match(r"^\d+ result\(s\) across", _count(page)), _count(page)
+        page.go_back()
+        page.wait_for_timeout(1000)
+        assert page.evaluate("activeTracker") == "dai"
+        assert page.input_value("#global-search") == "Noem"
+        assert page.input_value("#status-filter") == stage
+        assert _count(page) == scoped_count
+        page.go_forward()
+        page.wait_for_timeout(1000)
+        assert _menu_text(page).startswith("All trackers")
+        assert re.match(r"^\d+ result\(s\) across", _count(page)), _count(page)
+    finally:
+        context.close()
+
+
+def test_menu_all_trackers_is_widen(site_url, browser):
+    context, page = _open(browser, site_url)
+    try:
+        page.evaluate(_ALL_LOADED)
+        _pick(page, "deregulation")
+        _type(page, "EPA")
+        _pick(page, "all")
+        assert re.match(r"^\d+ result\(s\) across", _count(page)), _count(page)
+        page.go_back()
+        page.wait_for_timeout(1000)
+        assert page.evaluate("activeTracker") == "deregulation"
+        assert page.input_value("#global-search") == "EPA"
+    finally:
+        context.close()
+
+
+def test_also_in_link_scopes(site_url, browser):
+    context, page = _open(browser, site_url)
+    try:
+        page.evaluate(_ALL_LOADED)
+        _pick(page, "prosecution")
+        page.select_option("#group-mode", "individual")
+        page.wait_for_timeout(600)
+        link = page.locator("#entries .also-in-cross").first
+        target, official = link.get_attribute("data-tracker"), link.get_attribute("data-official")
+        link.click()
+        page.wait_for_timeout(1000)
+        assert page.evaluate("activeTracker") == target
+        assert page.input_value("#global-search") == official
+        assert re.match(r"^(\d+ of \d+ (entries|matches) shown|No matches in )", _count(page)), _count(page)
+    finally:
+        context.close()

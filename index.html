@@ -5072,13 +5072,19 @@ function renderFrontWho() {
 function captureSearchOrRecordsPlace(onRecords) {
   const gTerm = document.getElementById("global-search").value;
   if (gTerm.trim()) {
-    return {
+    const st = {
       type: "search",
       term: gTerm,
       regex: document.getElementById("global-regex").checked,
       oneliner: document.getElementById("global-oneliner").checked,
       scrollY: window.scrollY,
     };
+    // One search box: a scoped search is that view, its word and its picks.
+    if (scopedSearchActive()) Object.assign(st, {
+      scope: activeTracker, filter: filterValue, status: statusStageFilter, sortValue, groupMode,
+      cardSort: { ...cardSort }, illegality: activeTracker === ILLEGALITY_VIEW ? { ...illegalityState } : null,
+    });
+    return st;
   }
   return onRecords ? captureHeadlinesSnapshot() : null;
 }
@@ -9579,7 +9585,7 @@ function setTrackerChoice(value) {
   // Uncurated reporting would only show the same all-tracker results, so a
   // pick of either empties the box as before (spec 2026-12-07 goal 4).
   if (value === HARMS_VIEW || value === "tracker") clearGlobalSearchBox();
-  if (value === ALL_TRACKERS_VIEW) showAllTrackers();
+  if (value === ALL_TRACKERS_VIEW) widenSearch();
   else if (value === "tracker") showReportingFeed();
   else switchToTracker(value);
 }
@@ -10428,8 +10434,13 @@ function renderGroupedEntries(entries, cfg, container, keyFn, sortGroups, cardOp
       e.preventDefault();
       e.stopPropagation();
       goToTrackerHome(also.dataset.tracker);
-      searchTerm = also.dataset.official;
-      document.getElementById("search").value = searchTerm;
+      if (CARDS_ON) {
+        // One search box: the name scopes the target tracker from the big box.
+        document.getElementById("global-search").value = also.dataset.official;
+      } else {
+        searchTerm = also.dataset.official;
+        document.getElementById("search").value = searchTerm;
+      }
       renderDispatch();
     }));
     const body = div.querySelector(".official-group-body");
@@ -11485,8 +11496,16 @@ function refreshElsewhereClause() {
   drawElsewhere(l.lineEl, l.opts);
 }
 
-// Widens a scoped search to every tracker, keeping the word.
+// Widens a scoped search to every tracker, keeping the word. The scoped
+// place (view, word, filters) is stamped on the current history step first,
+// so Back returns to it (spec anti-goal 3).
 function widenSearch() {
+  if (scopedSearchActive()) {
+    history.replaceState(captureSearchOrRecordsPlace(false), "", location.href);
+    history.pushState({ type: "search", term: document.getElementById("global-search").value,
+      regex: document.getElementById("global-regex").checked,
+      oneliner: document.getElementById("global-oneliner").checked, scrollY: 0 }, "", location.pathname + location.search);
+  }
   showAllTrackers();
 }
 
@@ -12683,8 +12702,21 @@ window.addEventListener("popstate", (e) => {
     document.getElementById("global-regex").checked = !!e.state.regex;
     document.getElementById("global-oneliner").checked = !!e.state.oneliner;
     updateAdvancedBtn();
-    // One search box: this step is an all-tracker search, so its view is an
-    // everything view (the jump from it may have left a tracker showing).
+    // One search box: a scoped step brings back its view and picks; any
+    // other step is an all-tracker search, so its view is an everything view
+    // (the jump from it may have left a tracker showing).
+    if (CARDS_ON && e.state.scope && isScopedSearchView(e.state.scope, TRACKERS, ILLEGALITY_VIEW)) {
+      activeTracker = e.state.scope;
+      filterValue = e.state.filter || "";
+      statusStageFilter = e.state.status || "";
+      sortValue = e.state.sortValue || "";
+      groupMode = e.state.groupMode || defaultGroupModeFor(activeTracker);
+      if (e.state.cardSort && CARD_SORTS[e.state.cardSort.key]) cardSort = { ...e.state.cardSort };
+      if (e.state.illegality) illegalityState = { ...e.state.illegality };
+      renderDispatch();
+      requestAnimationFrame(() => window.scrollTo(0, e.state.scrollY || 0));
+      return;
+    }
     if (CARDS_ON && isScopedSearchView(activeTracker, TRACKERS, ILLEGALITY_VIEW)) activeTracker = "headlines";
     // A search started on the Harms view carries #harms: come back to Harms
     // underneath it, so clearing the search lands there again.
