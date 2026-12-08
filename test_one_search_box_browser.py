@@ -473,3 +473,65 @@ def test_reporting_group_grows_in_place(site_url, browser):
         assert page.locator(group + " button.search-group-show-all").count() == 0
     finally:
         context.close()
+
+
+# ---- Final review fixes ----
+
+def test_back_from_illegality_row_keeps_word(site_url, browser):
+    """Review issue 1: a row opened from a Possible illegality search, then
+    Back, brings back the word and the narrowed rows (as main did)."""
+    context, page = _open(browser, site_url)
+    try:
+        page.evaluate(_ALL_LOADED)
+        _pick(page, "illegality")
+        _type(page, "Hegseth")
+        rows = page.locator("#entries .ill-row").count()
+        assert rows > 0
+        page.locator("#entries .ill-row .ill-entry-link").first.click()
+        page.wait_for_timeout(1000)
+        assert page.evaluate("activeTracker") != "illegality"
+        page.go_back()
+        page.wait_for_timeout(1200)
+        assert page.evaluate("activeTracker") == "illegality"
+        assert page.input_value("#global-search") == "Hegseth"
+        assert page.locator("#entries .ill-row").count() == rows
+    finally:
+        context.close()
+
+
+def test_elsewhere_clause_deferred(site_url, browser):
+    """Review issue 2: a keystroke in a scoped view draws the list and count
+    without running the all-tracker search; the clause fills in shortly after,
+    once, for the last word typed."""
+    context, page = _open(browser, site_url)
+    try:
+        page.evaluate(_ALL_LOADED)
+        _pick(page, "govservices")
+        calls = page.evaluate("""() => { const real = curatedSearchMatches; window.__osbCalls = [];
+          curatedSearchMatches = (t, r) => { window.__osbCalls.push(t); return real(t, r); };
+          const box = document.getElementById('global-search');
+          for (const w of ['N', 'No', 'Noe', 'Noem']) { box.value = w; box.dispatchEvent(new Event('input')); }
+          return window.__osbCalls.length; }""")
+        assert calls == 0, "the all-tracker search ran during typing"
+        assert "checking other trackers…" in _count(page), _count(page)
+        page.wait_for_function("/more in other trackers|in other trackers|in Reporting/.test(document.getElementById('count').textContent)", timeout=5000)
+        assert page.evaluate("window.__osbCalls") == ["Noem"]
+    finally:
+        context.close()
+
+
+def test_elsewhere_clause_says_when_data_failed(site_url, browser):
+    """Review issue 3: a failed load is said, not counted as fewer matches."""
+    for blocked, want in [("**/data/tracker.json", "(Reporting unavailable)"),
+                          ("**/data/prosecution.json", "couldn't check other trackers")]:
+        context = browser.new_context(viewport={"width": 1280, "height": 900})
+        try:
+            page = context.new_page()
+            page.route(blocked, lambda route: route.abort())
+            page.goto(site_url, wait_until="networkidle")
+            page.wait_for_timeout(1200)
+            _pick(page, "dai")
+            _type(page, "Noem")
+            page.wait_for_function("(w) => document.getElementById('count').textContent.includes(w)", arg=want, timeout=8000)
+        finally:
+            context.close()

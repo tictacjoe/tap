@@ -11407,40 +11407,48 @@ function scopedSearchActive() {
 
 // Matches for the word outside the view showing. hereKey: the scoped
 // tracker's key, or null on Possible illegality (which spans every tracker:
-// otherN is then the all-tracker total). pending while the other trackers'
-// full entries or Reporting are still loading; a single wait re-draws only
-// the clause when they arrive (refreshElsewhereClause), never the cards.
+// otherN is then the all-tracker total, and Reporting is not named there, so
+// it is not waited for). A single wait re-draws only the clause when the
+// other trackers' full entries arrive (refreshElsewhereClause), never the cards.
 let elsewhereWaitPending = false;
-function elsewhereCounts(term, useRegex, hereKey) {
+function elsewhereLoadState(hereKey) {
   const waitKeys = visibleTrackerKeys(TRACKERS).filter(k => k !== "tracker" && FULL_ENTRY_FILES[k]);
-  const fullWait = searchWaitHtml(waitKeys) === SEARCH_LOADING_HTML;
-  if (!reportingLoaded && !reportingFailed) ensureReporting(); // onReportingLoaded refreshes the clause
-  if (fullWait && !elsewhereWaitPending) {
+  const wait = searchWaitHtml(waitKeys);
+  const needRep = !!hereKey;
+  if (needRep && !reportingLoaded && !reportingFailed) ensureReporting(); // onReportingLoaded refreshes the clause
+  if (wait === SEARCH_LOADING_HTML && !elsewhereWaitPending) {
     elsewhereWaitPending = true;
     Promise.all(waitKeys.map(k => ensureFullEntries(k))).then(() => {
       elsewhereWaitPending = false;
       refreshElsewhereClause();
     });
   }
-  if (fullWait || (!reportingLoaded && !reportingFailed)) return { otherN: 0, repN: 0, pending: true };
-  // The answer doesn't change with the view's filters or sort: keep the last
-  // one, so a dropdown pick doesn't re-run the all-tracker search.
-  const key = [term, useRegex, hereKey, reportingLoaded].join("\u0001");
-  if (elsewhereCache.key === key) return elsewhereCache.value;
-  const value = elsewhereCountsNow(term, useRegex, hereKey);
-  elsewhereCache = { key, value };
-  return value;
+  return {
+    pending: wait === SEARCH_LOADING_HTML || (needRep && !reportingLoaded && !reportingFailed),
+    failed: wait === SEARCH_FAILED_HTML,
+    repFailed: needRep && reportingFailed,
+  };
 }
+
+// The counts for one (word, regex, view), kept: the answer doesn't change
+// with the view's filters or sort, so a dropdown pick reuses it.
 let elsewhereCache = { key: null, value: null };
+function elsewhereKey(term, useRegex, hereKey) {
+  return [term, useRegex, hereKey, reportingLoaded].join("\u0001");
+}
+function elsewhereCounts(term, useRegex, hereKey) {
+  const key = elsewhereKey(term, useRegex, hereKey);
+  if (elsewhereCache.key !== key) elsewhereCache = { key, value: elsewhereCountsNow(term, useRegex, hereKey) };
+  return elsewhereCache.value;
+}
 function elsewhereCountsNow(term, useRegex, hereKey) {
   const found = curatedSearchMatches(term, useRegex);
-  if (found.regexError) return { otherN: 0, repN: 0, pending: false };
+  if (found.regexError) return { otherN: 0, repN: 0 };
   const all = found.curated.concat(found.claim);
   const here = hereKey ? TRACKERS[hereKey] : null;
   return {
     otherN: here ? all.filter(m => m.cfg !== here).length : all.length,
     repN: hereKey ? searchReportingMatches(term).length : 0,
-    pending: false,
   };
 }
 
@@ -11478,11 +11486,32 @@ function appendElsewhereLink(lineEl, clause) {
 // Draws the clause for the scoped view now showing and remembers it.
 // opts: {hereKey, hereN, acrossAll, minOther}; minOther (Possible illegality,
 // Joe 2026-12-07): show the clause only when otherN is greater than it.
+// The all-tracker search behind the clause costs a few hundred ms per word
+// (final review 2026-12-07), so a keystroke draws "checking other trackers…"
+// and the count runs once typing pauses, for the last word only.
+const ELSEWHERE_DELAY_MS = 200;
+let elsewhereTimer = null;
 function drawElsewhere(lineEl, opts) {
   const term = document.getElementById("global-search").value.trim();
   const regex = trackerSearchRegex();
-  const c = elsewhereCounts(term, regex, opts.hereKey);
-  const show = c.pending || !opts.minOther || c.otherN > opts.minOther;
+  const st = elsewhereLoadState(opts.hereKey);
+  let c;
+  if (st.pending) c = { pending: true };
+  else if (st.failed) c = { failed: true };
+  else if (elsewhereCache.key === elsewhereKey(term, regex, opts.hereKey)) c = { ...elsewhereCache.value, repFailed: st.repFailed };
+  else {
+    c = { pending: true };
+    const view = activeTracker;
+    clearTimeout(elsewhereTimer);
+    elsewhereTimer = setTimeout(() => {
+      elsewhereTimer = null;
+      if (!scopedSearchActive() || activeTracker !== view || trackerSearchRegex() !== regex ||
+          document.getElementById("global-search").value.trim() !== term) return;
+      elsewhereCounts(term, regex, opts.hereKey);
+      refreshElsewhereClause();
+    }, ELSEWHERE_DELAY_MS);
+  }
+  const show = c.pending || c.failed || !opts.minOther || c.otherN > opts.minOther;
   appendElsewhereLink(lineEl, show ? elsewhereClause({ ...c, hereN: opts.hereN, acrossAll: !!opts.acrossAll }) : "");
   lastElsewhere = { lineEl, opts, view: activeTracker, term, regex };
 }
@@ -11690,10 +11719,13 @@ function scopedCountText(c) {
 /* elsewhere-clause:start */
 function elsewhereClause(c) {
   if (c.pending) return "checking other trackers…";
+  // A failed load is said, never counted as fewer matches (final review).
+  if (c.failed) return "couldn't check other trackers";
   if (c.acrossAll) return c.otherN ? c.otherN + " across all trackers →" : "";
   const parts = [];
   if (c.otherN) parts.push(c.otherN + (c.hereN ? " more" : "") + " in other trackers");
   if (c.repN) parts.push((parts.length ? "plus " : "") + c.repN + " in Reporting");
+  if (c.repFailed) return parts.length ? parts.join(", ") + " (Reporting unavailable) →" : "Reporting unavailable";
   return parts.length ? parts.join(", ") + " →" : "";
 }
 /* elsewhere-clause:end */
@@ -12009,8 +12041,13 @@ function bindIllegalityRows(root) {
       e.preventDefault();
       const target = resolveEntryTarget(a.dataset.trackerKey, a.dataset.id, TRACKERS, MOVED_IDS);
       if (!target) return;
-      illegalityLinkHistory(target.key, a.dataset.id, window.scrollY).forEach(step =>
-        step.op === "push" ? history.pushState(step.state, "", step.url) : history.replaceState(step.state, "", step.url));
+      // One search box: with a word in the box, the step Back returns to is
+      // the scoped search (word, picks, scroll), not the bare view.
+      const place = scopedSearchActive() ? captureSearchOrRecordsPlace(false) : null;
+      illegalityLinkHistory(target.key, a.dataset.id, window.scrollY).forEach(step => {
+        const state = place && step.op === "replace" ? place : step.state;
+        step.op === "push" ? history.pushState(state, "", step.url) : history.replaceState(state, "", step.url);
+      });
       goToTrackerHome(target.key);
       openCardById(a.dataset.id);
     });
