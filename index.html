@@ -11443,6 +11443,61 @@ function searchReportingMatches(term) {
   );
 }
 
+/* One search box (spec 2026-12-07, cards layout). What the Tracker menu shows
+   decides what the box searches: a scoped view (one curated tracker,
+   Claim-checks, Possible illegality) narrows itself; every other view (home,
+   All trackers, Harms, Uncurated reporting, a Who page) searches everything.
+   "tracker" is the Reporting card view, an everything view. */
+/* scoped-search-view:start */
+function isScopedSearchView(view, trackers, illegalityView) {
+  if (!view) return false;
+  if (view === illegalityView) return true;
+  return view !== "tracker" && Object.prototype.hasOwnProperty.call(trackers, view);
+}
+/* scoped-search-view:end */
+
+/* The box's placeholder says its scope: "Search Corporate Deregulation" in a
+   scoped view, the everything wording elsewhere (shorter on a phone). */
+/* search-placeholder-for:start */
+function searchPlaceholderFor(view, trackers, labels, phone) {
+  const illegalityView = "illegality";
+  if (isScopedSearchView(view, trackers, illegalityView)) {
+    const label = view === illegalityView ? (labels && labels.illegality) : trackers[view].label;
+    return "Search " + label;
+  }
+  return phone ? "Name, agency or topic" : "Search a person, agency or topic";
+}
+/* search-placeholder-for:end */
+
+/* Count line of a scoped view with a word in the box. hereN: entries the word
+   matches in this view; shownN: what the dropdown filters leave of them;
+   totalN: entries in the view. Never says "No matches in <view>" when the word
+   matches here but a filter hides them (search never hides a match). */
+/* scoped-count-text:start */
+function scopedCountText(c) {
+  if (c.hereN === 0) return "No matches in " + c.label;
+  if (!c.filtersOn) return c.shownN + " of " + c.totalN + " entries shown";
+  if (c.shownN === 0) return "No matches with these filters (" + c.hereN + " in " + c.label + ")";
+  return c.shownN + " of " + c.hereN + " matches shown";
+}
+/* scoped-count-text:end */
+
+/* The "what is elsewhere" clause after a scoped count (no leading " · "):
+   otherN matches in the other curated trackers and Claim-checks, repN in
+   Reporting. acrossAll (Possible illegality, which spans every tracker): the
+   all-tracker total instead. pending: the other trackers or Reporting are
+   still loading, so a zero would be a guess. "" when nothing is elsewhere. */
+/* elsewhere-clause:start */
+function elsewhereClause(c) {
+  if (c.pending) return "checking other trackers…";
+  if (c.acrossAll) return c.otherN ? c.otherN + " across all trackers →" : "";
+  const parts = [];
+  if (c.otherN) parts.push(c.otherN + (c.hereN ? " more" : "") + " in other trackers");
+  if (c.repN) parts.push((parts.length ? "plus " : "") + c.repN + " in Reporting");
+  return parts.length ? parts.join(", ") + " →" : "";
+}
+/* elsewhere-clause:end */
+
 // The count line for global search results. The one place its wording lives: used by the
 // normal render and by the in-place update when Reporting arrives (applyReportingArrivalToSearch).
 function globalCountText(term, useRegex, useOneLiners, curatedN, claimN, repN) {
