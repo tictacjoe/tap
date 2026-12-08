@@ -11747,12 +11747,29 @@ function appendReportingSearchGroup(container, reportingMatches, term) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "search-group-show-all";
-    btn.textContent = CARDS_ON
-      ? "Show all " + reportingMatches.length + " uncurated reports"
-      : "Show all " + reportingMatches.length + " in the Reporting database";
-    btn.addEventListener("click", () => jumpToReportingSearch(term));
     more.appendChild(btn);
     section.appendChild(more);
+    if (CARDS_ON) {
+      // One search box (2026-12-07): the group grows here, 50 at a time, and
+      // the reader stays on the results (cards already open stay open).
+      let shown = SEARCH_REPORTING_CAP;
+      const label = () => {
+        const left = items.length - shown;
+        return left > SEARCH_REPORTING_CAP ? "Show " + SEARCH_REPORTING_CAP + " more uncurated reports"
+          : "Show the last " + left + " uncurated report" + (left === 1 ? "" : "s");
+      };
+      btn.textContent = label();
+      btn.addEventListener("click", () => {
+        items.slice(shown, shown + SEARCH_REPORTING_CAP).forEach(item =>
+          more.before(buildReportingCard(item, item.sortDate || item.date, hl)));
+        shown += SEARCH_REPORTING_CAP;
+        if (shown >= items.length) more.remove();
+        else btn.textContent = label();
+      });
+    } else {
+      btn.textContent = "Show all " + reportingMatches.length + " in the Reporting database";
+      btn.addEventListener("click", () => jumpToReportingSearch(term));
+    }
   }
 }
 

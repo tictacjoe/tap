@@ -438,3 +438,38 @@ def test_also_in_link_scopes(site_url, browser):
         assert re.match(r"^(\d+ of \d+ (entries|matches) shown|No matches in )", _count(page)), _count(page)
     finally:
         context.close()
+
+
+# ---- Task 6: the Reporting group grows in place ----
+
+def test_reporting_group_grows_in_place(site_url, browser):
+    context, page = _open(browser, site_url)
+    try:
+        page.evaluate(_ALL_LOADED)
+        _type(page, "Noem")
+        group = '#entries section[data-group="reporting"]'
+        total = page.evaluate("searchReportingMatches('Noem').length")
+        assert total > 100, total
+        cards = page.locator(group + " .reporting-card")
+        assert cards.count() == 50
+        first = cards.first
+        first.locator(".reporting-what").click()
+        assert first.locator(".reporting-what").get_attribute("aria-expanded") == "true"
+        btn = page.locator(group + " button.search-group-show-all")
+        assert btn.inner_text() == "Show 50 more uncurated reports"
+        btn.click()
+        page.wait_for_timeout(500)
+        assert page.locator(group + " .reporting-card").count() == 100
+        assert page.locator(group + " .reporting-card").first.locator(".reporting-what").get_attribute("aria-expanded") == "true"
+        assert _menu_text(page).startswith("All trackers")
+        assert page.input_value("#global-search") == "Noem"
+        # Clicking until the end shows every match and drops the button.
+        for _ in range(total // 50 + 1):
+            if not page.locator(group + " button.search-group-show-all").count():
+                break
+            page.locator(group + " button.search-group-show-all").click()
+            page.wait_for_timeout(150)
+        assert page.locator(group + " .reporting-card").count() == total
+        assert page.locator(group + " button.search-group-show-all").count() == 0
+    finally:
+        context.close()
