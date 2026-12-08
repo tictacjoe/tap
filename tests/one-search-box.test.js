@@ -30,7 +30,11 @@ test("scoped views: curated trackers, Claim-checks and Possible illegality", () 
 test("placeholder names the scope", () => {
   const T = { deregulation: { label: "Corporate Deregulation" } };
   assert.equal(searchPlaceholderFor("deregulation", T, { illegality: "Possible illegality" }, false), "Search Corporate Deregulation");
-  assert.equal(searchPlaceholderFor("illegality", T, { illegality: "Possible illegality" }, true), "Search Possible illegality");
+  assert.equal(searchPlaceholderFor("illegality", T, { illegality: "Possible illegality" }, false), "Search Possible illegality");
+  // A phone box fits ~21 characters: longer scoped placeholders fall back.
+  assert.equal(searchPlaceholderFor("illegality", T, { illegality: "Possible illegality" }, true), "Search these entries");
+  assert.equal(searchPlaceholderFor("deregulation", T, {}, true), "Search this tracker");
+  assert.equal(searchPlaceholderFor("dai", { dai: { label: "DHS and ICE" } }, {}, true), "Search DHS and ICE");
   assert.equal(searchPlaceholderFor("headlines", T, {}, false), "Search a person, agency or topic");
   assert.equal(searchPlaceholderFor("harms", T, {}, true), "Name, agency or topic");
 });

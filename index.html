@@ -2315,6 +2315,14 @@
     position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%); margin: 0;
   }
   html.cards-mode .ill-controls > input[type="search"] { flex: 1 1 100%; min-width: 0; box-sizing: border-box; }
+  /* One search box (2026-12-07): the big box is the only search box in cards;
+     the tab search field stays in the DOM (old-layout code paths) but hidden. */
+  html.cards-mode #tab-controls .search-field, html.cards-mode #search, html.cards-mode #search-clear-btn { display: none !important; }
+  /* The "what is elsewhere" clause takes its own row under the count (its
+     " · " separator is for the old flow and screen readers' text only). */
+  html.cards-mode .search-elsewhere-part { flex-basis: 100%; }
+  html.cards-mode .search-elsewhere-sep { display: none; }
+  .search-elsewhere { color: var(--return-link); text-decoration: underline; }
   html.cards-mode .controls > .regex-toggle { flex: 1 1 100%; }
   /* Filter chips (dropdown polish 2026-12-07): in the count line on tracker
      tabs and Records, in a chip line under the controls on Harms and
@@ -9566,7 +9574,10 @@ function clearGlobalSearchBox() {
 }
 
 function setTrackerChoice(value) {
-  clearGlobalSearchBox();
+  // One search box: a scoped view or All trackers keeps the word; Harms and
+  // Uncurated reporting would only show the same all-tracker results, so a
+  // pick of either empties the box as before (spec 2026-12-07 goal 4).
+  if (value === HARMS_VIEW || value === "tracker") clearGlobalSearchBox();
   if (value === ALL_TRACKERS_VIEW) showAllTrackers();
   else if (value === "tracker") showReportingFeed();
   else switchToTracker(value);
@@ -9585,7 +9596,7 @@ let closeTrackerMenu = null;
 function renderTrackerMenu() {
   const wrap = document.getElementById("tracker-menu");
   if (!wrap) return;
-  const searching = document.getElementById("global-search").value.trim() !== "";
+  const searching = document.getElementById("global-search").value.trim() !== "" && !scopedSearchActive();
   const current = searching ? ALL_TRACKERS_VIEW : trackerMenuValue(activeTracker, headlinesFeed, TRACKERS);
   const items = trackerMenuItems(TRACKERS, reportingOptionText());
   const chosen = items.find(it => !it.divider && it.value === current) || null;
@@ -10434,10 +10445,20 @@ function renderGroupedEntries(entries, cfg, container, keyFn, sortGroups, cardOp
 /* True inside one curated tracker's own list (not search results): there the
    tracker chip and the Tracker sort say nothing. */
 function isSingleTrackerList() {
-  return !!TRACKERS[activeTracker] && document.getElementById("global-search").value.trim() === "";
+  return !!TRACKERS[activeTracker] && (document.getElementById("global-search").value.trim() === "" || scopedSearchActive());
 }
 
+// The list, then (one search box) a scoped view's "Go to <name>'s page" link
+// above it when the word is exactly a person's name.
 function renderEntries() {
+  renderEntriesList();
+  if (!scopedSearchActive()) return;
+  const whoGo = buildWhoGo(searchTerm.trim(), trackerSearchRegex());
+  const container = document.getElementById("entries");
+  if (whoGo) container.prepend(whoGo);
+}
+
+function renderEntriesList() {
   dropCardFullscreen();
   const cfg = TRACKERS[activeTracker];
   const single = isSingleTrackerList(); // read once: it checks the search box
@@ -10475,11 +10496,19 @@ function renderEntries() {
         // Re-render only if this tracker is still shown with a tab search
         // (not cleared, not taken over by global search). Another tracker
         // the reader switched to has its own wait.
-        if (!searchTerm || document.getElementById("global-search").value.trim()) return;
+        if (!searchTerm || (document.getElementById("global-search").value.trim() && !scopedSearchActive())) return;
         if (activeTracker === waitKey) renderDispatch();
       });
     }
     return;
+  }
+
+  // One search box: an invalid pattern shows the regex error and no list.
+  if (CARDS_ON) {
+    const bad = !!searchTerm && trackerSearchRegex() && matchesTerm("", searchTerm, true) === null;
+    document.getElementById("regex-error").textContent = bad
+      ? "Invalid regular expression \u2014 showing no results until the pattern is fixed." : "";
+    if (bad) { container.innerHTML = ""; countEl.textContent = ""; return; }
   }
 
   // Cards: counts follow the search and the other pick, so rebuild the dropdowns.
@@ -10572,9 +10601,13 @@ function renderEntries() {
   const RENDER_CAP = cfg.kind === "tracker" ? 300 : Math.max(300, cfg.data.length);
   const toRender = filtered.slice(0, RENDER_CAP);
 
+  const scopedWord = CARDS_ON && !!searchTerm && scopedSearchActive();
   countEl.textContent = filtered.length > RENDER_CAP
     ? toRender.length + " shown of " + filtered.length + " entries — search or filter to narrow further"
-    : filtered.length + " of " + cfg.data.length + " entries shown";
+    : scopedWord
+      ? scopedCountText({ hereN: trackerSearchBase(cfg).length, shownN: filtered.length, totalN: cfg.data.length,
+          filtersOn: !!(filterValue || statusStageFilter), label: cfg.label })
+      : filtered.length + " of " + cfg.data.length + " entries shown";
   // Cards: the active filters as chips (dropdown polish 2026-12-07). Clearing
   // resets dropdown filters only, never the search, sort or View.
   if (cardControlsFor(cfg)) showFilterChips(countEl, [document.getElementById("filter"), document.getElementById("status-filter")], ids => {
@@ -10582,6 +10615,8 @@ function renderEntries() {
     if (ids.includes("status-filter")) statusStageFilter = "";
     renderEntries();
   });
+  // One search box: what else TAP has for the word, after the chips.
+  if (scopedWord) drawElsewhere(countEl, { hereKey: activeTracker, hereN: trackerSearchBase(cfg).length });
 
   if (filtered.length === 0 && cfg.data.length === 0 && ["trumpfamily", "dai"].includes(cfg.trackerKey)) {
     // TFS and DAI shipped empty: no search or filter is involved, so don't suggest changing one.
@@ -11350,6 +11385,136 @@ function curatedSearchMatches(term, useRegex) {
   return { curated, claim, regexError };
 }
 
+/* ---- One search box (spec 2026-12-07, cards layout) ----
+   The box narrows a scoped view (see isScopedSearchView) and the count line
+   says what else TAP has for the word. */
+function scopedSearchActive() {
+  return CARDS_ON && isScopedSearchView(activeTracker, TRACKERS, ILLEGALITY_VIEW) &&
+    document.getElementById("global-search").value.trim() !== "";
+}
+
+// Matches for the word outside the view showing. hereKey: the scoped
+// tracker's key, or null on Possible illegality (which spans every tracker:
+// otherN is then the all-tracker total). pending while the other trackers'
+// full entries or Reporting are still loading; a single wait re-draws only
+// the clause when they arrive (refreshElsewhereClause), never the cards.
+let elsewhereWaitPending = false;
+function elsewhereCounts(term, useRegex, hereKey) {
+  const waitKeys = visibleTrackerKeys(TRACKERS).filter(k => k !== "tracker" && FULL_ENTRY_FILES[k]);
+  const fullWait = searchWaitHtml(waitKeys) === SEARCH_LOADING_HTML;
+  if (!reportingLoaded && !reportingFailed) ensureReporting(); // onReportingLoaded refreshes the clause
+  if (fullWait && !elsewhereWaitPending) {
+    elsewhereWaitPending = true;
+    Promise.all(waitKeys.map(k => ensureFullEntries(k))).then(() => {
+      elsewhereWaitPending = false;
+      refreshElsewhereClause();
+    });
+  }
+  if (fullWait || (!reportingLoaded && !reportingFailed)) return { otherN: 0, repN: 0, pending: true };
+  // The answer doesn't change with the view's filters or sort: keep the last
+  // one, so a dropdown pick doesn't re-run the all-tracker search.
+  const key = [term, useRegex, hereKey, reportingLoaded].join("\u0001");
+  if (elsewhereCache.key === key) return elsewhereCache.value;
+  const value = elsewhereCountsNow(term, useRegex, hereKey);
+  elsewhereCache = { key, value };
+  return value;
+}
+let elsewhereCache = { key: null, value: null };
+function elsewhereCountsNow(term, useRegex, hereKey) {
+  const found = curatedSearchMatches(term, useRegex);
+  if (found.regexError) return { otherN: 0, repN: 0, pending: false };
+  const all = found.curated.concat(found.claim);
+  const here = hereKey ? TRACKERS[hereKey] : null;
+  return {
+    otherN: here ? all.filter(m => m.cfg !== here).length : all.length,
+    repN: hereKey ? searchReportingMatches(term).length : 0,
+    pending: false,
+  };
+}
+
+// The last scoped count line drawn, so a late arrival can redo its clause.
+let lastElsewhere = null;
+// Appends " · <clause>" to lineEl, the clause as a link that widens the
+// search to every tracker (plain text while it is still "checking").
+// Replaces the clause an earlier call left there.
+function appendElsewhereLink(lineEl, clause) {
+  const old = lineEl.querySelector(".search-elsewhere-part");
+  if (old) old.remove();
+  if (!clause) return;
+  const part = document.createElement("span");
+  part.className = "search-elsewhere-part";
+  const sep = document.createElement("span");
+  sep.className = "search-elsewhere-sep";
+  sep.textContent = " · ";
+  part.appendChild(sep);
+  if (/→$/.test(clause)) {
+    const a = document.createElement("a");
+    a.href = "#";
+    a.className = "search-elsewhere";
+    a.textContent = clause;
+    a.addEventListener("click", (e) => { e.preventDefault(); widenSearch(); });
+    part.appendChild(a);
+  } else {
+    const s = document.createElement("span");
+    s.className = "search-elsewhere-pending";
+    s.textContent = clause;
+    part.appendChild(s);
+  }
+  lineEl.appendChild(part);
+}
+
+// Draws the clause for the scoped view now showing and remembers it.
+// opts: {hereKey, hereN, acrossAll, minOther}; minOther (Possible illegality,
+// Joe 2026-12-07): show the clause only when otherN is greater than it.
+function drawElsewhere(lineEl, opts) {
+  const term = document.getElementById("global-search").value.trim();
+  const regex = trackerSearchRegex();
+  const c = elsewhereCounts(term, regex, opts.hereKey);
+  const show = c.pending || !opts.minOther || c.otherN > opts.minOther;
+  appendElsewhereLink(lineEl, show ? elsewhereClause({ ...c, hereN: opts.hereN, acrossAll: !!opts.acrossAll }) : "");
+  lastElsewhere = { lineEl, opts, view: activeTracker, term, regex };
+}
+
+// Re-draws only the clause when other trackers or Reporting arrive, if the
+// same scoped view and word are still showing (open cards stay as they are).
+function refreshElsewhereClause() {
+  const l = lastElsewhere;
+  if (!l || !scopedSearchActive() || !l.lineEl.isConnected || l.view !== activeTracker ||
+      l.term !== document.getElementById("global-search").value.trim() || l.regex !== trackerSearchRegex()) return;
+  drawElsewhere(l.lineEl, l.opts);
+}
+
+// Widens a scoped search to every tracker, keeping the word.
+function widenSearch() {
+  showAllTrackers();
+}
+
+// The box's placeholder and the Advanced panel follow the view: 1-liners
+// only changes all-tracker results, so it is hidden in a scoped view.
+function updateSearchScopeUi() {
+  if (!CARDS_ON) return;
+  const phone = window.matchMedia("(max-width: 600px)").matches;
+  document.getElementById("global-search").placeholder =
+    searchPlaceholderFor(activeTracker, TRACKERS, { illegality: "Possible illegality" }, phone);
+  const oneLiner = document.getElementById("global-oneliner").closest("label");
+  // .regex-toggle sets display, so the hidden attribute alone would not hide it.
+  if (oneLiner) oneLiner.style.display = isScopedSearchView(activeTracker, TRACKERS, ILLEGALITY_VIEW) ? "none" : "";
+}
+
+// "Go to <name>'s page" above results when the word is exactly a person's
+// name (not in regex mode: there the word is a pattern). null otherwise.
+function buildWhoGo(term, useRegex) {
+  if (!CARDS_ON || useRegex) return null;
+  const who = whoExactMatch(term, curatedWhoIndex());
+  if (!who) return null;
+  const p = document.createElement("p");
+  p.className = "who-go";
+  p.innerHTML = '<a class="who-link" href="#' + WHO_VIEW + '/' + encodeURIComponent(who.slug) +
+    '" data-slug="' + escapeHtml(who.slug) + '">Go to ' + escapeHtml(who.display) + '’s page</a>';
+  wireWhoLinks(p);
+  return p;
+}
+
 function renderGlobalResults(term, useRegex, useOneLiners, useImpactSort) {
   const container = document.getElementById("entries");
   updateStatusKey("status-key-tab", false);
@@ -11410,18 +11575,8 @@ function renderGlobalResults(term, useRegex, useOneLiners, useImpactSort) {
 
   // Cards: a name typed exactly offers its Who page above the results. Not in
   // regex mode: there the term is a pattern, not a name.
-  let whoGo = null;
-  if (CARDS_ON && !useRegex) {
-    const who = whoExactMatch(term, curatedWhoIndex());
-    if (who) {
-      whoGo = document.createElement("p");
-      whoGo.className = "who-go";
-      whoGo.innerHTML = '<a class="who-link" href="#' + WHO_VIEW + '/' + encodeURIComponent(who.slug) +
-        '" data-slug="' + escapeHtml(who.slug) + '">Go to ' + escapeHtml(who.display) + '\u2019s page</a>';
-      wireWhoLinks(whoGo);
-      container.appendChild(whoGo);
-    }
-  }
+  const whoGo = buildWhoGo(term, useRegex);
+  if (whoGo) container.appendChild(whoGo);
 
   if (tapTotal === 0 && reportingMatches.length === 0) {
     if (reportingLoaded) {
@@ -11477,13 +11632,18 @@ function isScopedSearchView(view, trackers, illegalityView) {
 /* scoped-search-view:end */
 
 /* The box's placeholder says its scope: "Search Corporate Deregulation" in a
-   scoped view, the everything wording elsewhere (shorter on a phone). */
+   scoped view, the everything wording elsewhere (shorter on a phone). A phone
+   box shows ~21 characters (deferred minor, 2026-12-05): a longer scoped
+   placeholder falls back to "Search this tracker" ("Search these entries" on
+   Possible illegality, its old box's wording). */
 /* search-placeholder-for:start */
 function searchPlaceholderFor(view, trackers, labels, phone) {
   const illegalityView = "illegality";
   if (isScopedSearchView(view, trackers, illegalityView)) {
     const label = view === illegalityView ? (labels && labels.illegality) : trackers[view].label;
-    return "Search " + label;
+    const text = "Search " + label;
+    if (phone && text.length > 21) return view === illegalityView ? "Search these entries" : "Search this tracker";
+    return text;
   }
   return phone ? "Name, agency or topic" : "Search a person, agency or topic";
 }
@@ -12016,8 +12176,14 @@ function renderDispatch() {
   syncIllegalityHash();
   // And a #who hash is cleared once the Who view is left (cards only).
   syncWhoHash();
+  // One search box (cards): the placeholder and Advanced follow the view, and
+  // a scoped view searches itself; only everything views show all-tracker
+  // results for a word.
+  updateSearchScopeUi();
+  const scoped = scopedSearchActive();
+  if (CARDS_ON && isScopedSearchView(activeTracker, TRACKERS, ILLEGALITY_VIEW) && activeTracker !== ILLEGALITY_VIEW) searchTerm = term;
 
-  if (term) {
+  if (term && !scoped) {
     tabsEl.style.display = "none";
     mainEl.style.display = "";
     controlsEl.style.display = "none";
@@ -12266,11 +12432,9 @@ if (CARDS_ON) {
   // there, so it isn't cut off mid-word (deferred minor, 2026-12-05).
   const gs = document.getElementById("global-search");
   const phoneMq = window.matchMedia("(max-width: 600px)");
-  const setSearchPlaceholder = () => {
-    gs.placeholder = phoneMq.matches ? "Name, agency or topic" : "Search a person, agency or topic";
-  };
-  setSearchPlaceholder();
-  phoneMq.addEventListener("change", setSearchPlaceholder);
+  // The placeholder follows the view too (one search box): updateSearchScopeUi.
+  updateSearchScopeUi();
+  phoneMq.addEventListener("change", updateSearchScopeUi);
   document.getElementById("search-mode-box").classList.add("search-empty-clear");
   document.getElementById("search-mode-box").classList.add("search-large");
   // The two-column grid exists only for the Who rail.
@@ -12492,6 +12656,9 @@ window.addEventListener("popstate", (e) => {
     document.getElementById("global-regex").checked = !!e.state.regex;
     document.getElementById("global-oneliner").checked = !!e.state.oneliner;
     updateAdvancedBtn();
+    // One search box: this step is an all-tracker search, so its view is an
+    // everything view (the jump from it may have left a tracker showing).
+    if (CARDS_ON && isScopedSearchView(activeTracker, TRACKERS, ILLEGALITY_VIEW)) activeTracker = "headlines";
     // A search started on the Harms view carries #harms: come back to Harms
     // underneath it, so clearing the search lands there again.
     if (harmsHashAction(location.hash, activeTracker, "load") === "open") activeTracker = HARMS_VIEW;
@@ -12702,7 +12869,7 @@ let reportingPromise = null;
 function reportingViewActive() {
   return activeTracker === "tracker"
     || (activeTracker === "headlines" && headlinesFeed === "reporting")
-    || document.getElementById("global-search").value.trim() !== "";
+    || (document.getElementById("global-search").value.trim() !== "" && !scopedSearchActive());
 }
 
 // Empty-state HTML shown in a Reporting list view until the data has arrived (or failed).
@@ -12734,6 +12901,7 @@ function onReportingLoaded() {
   feedTab.textContent = withLoadCount("Uncurated reporting", reportingLoaded ? reportingFeedCount() : null, reportingFailed);
   // The Records category filter needs the loaded items for its options.
   if (headlinesFeed === "reporting") renderHeadlinesControls();
+  refreshElsewhereClause(); // one search box: a scoped count line's Reporting part
   if (!reportingViewActive()) return;
   if (document.getElementById("global-search").value.trim() !== "" && applyReportingArrivalToSearch()) return;
   renderDispatch();

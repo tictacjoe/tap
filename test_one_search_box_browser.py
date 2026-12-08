@@ -89,3 +89,221 @@ def test_matchers_agree(site_url, browser):
             assert sum(t for _, t in got.values()) > 0, f"{term!r} matched nothing anywhere; pick another term"
     finally:
         context.close()
+
+
+# ---- Task 3: scoped search in tracker views ----
+
+def _pick(page, value):
+    page.click("#tracker-menu-btn")
+    page.click(f'.tracker-menu-opt[data-value="{value}"]')
+    page.wait_for_timeout(500)
+
+
+def _type(page, text):
+    page.fill("#global-search", text)
+    page.wait_for_timeout(900)
+
+
+def _menu_text(page):
+    return page.locator("#tracker-menu-btn").inner_text().strip()
+
+
+def _count(page):
+    return page.locator("#count").inner_text().strip()
+
+
+_VISIBLE_INPUTS = """() => [...document.querySelectorAll('input[type=text],input[type=search]')]
+  .filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'
+               && !e.closest('form') && !e.closest('.suggest-modal'))
+  .map(e => e.id)"""
+
+LABELS = {"deregulation": "Corporate Deregulation", "prosecution": "Cabinet-Level Accountability",
+          "govservices": "Government Service Redirection", "trumpfamily": "Trump Family",
+          "dai": "DHS and ICE", "communitytopics": "Claim-checks"}
+
+
+@pytest.mark.parametrize("phone", [False, True], ids=["desktop", "phone"])
+def test_one_box_in_tracker(site_url, browser, phone):
+    context, page = _open(browser, site_url, *((390, 844) if phone else (1280, 900)), phone=phone)
+    try:
+        for key, label in LABELS.items():
+            _pick(page, key)
+            assert page.evaluate(_VISIBLE_INPUTS) == ["global-search"], key
+            want = "Search " + label
+            if phone and len(want) > 21:
+                want = "Search this tracker"
+            assert page.get_attribute("#global-search", "placeholder") == want
+        _pick(page, "all")
+        assert page.get_attribute("#global-search", "placeholder") in (
+            "Search a person, agency or topic", "Name, agency or topic")
+    finally:
+        context.close()
+
+
+def test_scoped_keeps_place(site_url, browser):
+    context, page = _open(browser, site_url)
+    try:
+        page.evaluate(_ALL_LOADED)
+        _pick(page, "dai")
+        # A Where it stands pick that "Noem" entries have, made before typing.
+        stage = page.evaluate("""() => TRACKERS.dai.data.find(e =>
+            trackerEntryMatches(e, TRACKERS.dai, { term: "Noem", filter: "", status: "", regex: false }) && e.status_stage).status_stage""")
+        page.select_option("#status-filter", stage)
+        page.wait_for_timeout(400)
+        _type(page, "Noem")
+        assert _menu_text(page).startswith("DHS and ICE")
+        assert page.locator("#status-filter").is_visible()
+        assert page.locator("#status-filter").input_value() == stage
+        assert re.match(r"^\d+ of \d+ (entries|matches) shown", _count(page)), _count(page)
+        n = page.locator("#entries .entry-cardmode").count()
+        assert n > 0
+        hay = page.evaluate("""() => [...document.querySelectorAll('#entries .entry-cardmode')].map(c => c.dataset.entryId)""")
+        ok = page.evaluate("""(ids) => ids.every(id => { const e = TRACKERS.dai.data.find(x => x.id === id);
+            return e && trackerEntryMatches(e, TRACKERS.dai, { term: "Noem", filter: "", status: "", regex: false }); })""", hay)
+        assert ok
+    finally:
+        context.close()
+
+
+def test_count_adds_up(site_url, browser):
+    context, page = _open(browser, site_url)
+    try:
+        page.evaluate(_ALL_LOADED)
+        _pick(page, "dai")
+        _type(page, "Noem")
+        text = _count(page)
+        m = re.match(r"^(\d+) of \d+ entries shown\s*·?\s*(\d+) more in other trackers", text)
+        assert m, text
+        here, more = int(m.group(1)), int(m.group(2))
+        _pick(page, "all")
+        assert page.input_value("#global-search") == "Noem"
+        g = re.match(r"^(\d+) result\(s\) across", _count(page))
+        assert g, _count(page)
+        assert int(g.group(1)) == here + more
+    finally:
+        context.close()
+
+
+def test_filtered_to_zero_says_filters(site_url, browser):
+    context, page = _open(browser, site_url)
+    try:
+        page.evaluate(_ALL_LOADED)
+        # A tracker, a word it has, and a Domain/Category value with entries
+        # but none matching the word.
+        found = page.evaluate("""() => {
+          for (const key of ["deregulation", "govservices", "prosecution", "dai"]) {
+            const cfg = TRACKERS[key], field = effectiveFilterField(cfg);
+            const values = [...new Set(cfg.data.map(e => filterBaseValue(e[field])).filter(Boolean))];
+            for (const term of ["EPA", "Noem", "Hegseth", "Musk"]) {
+              const m = (f) => cfg.data.filter(e => trackerEntryMatches(e, cfg, { term, filter: f, status: "", regex: false })).length;
+              if (!m("")) continue;
+              const v = values.find(v => m(v) === 0);
+              if (v) return { key, term, value: v };
+            }
+          }
+          return null;
+        }""")
+        assert found, "need a tracker domain with no matches for one of the words"
+        _pick(page, found["key"])
+        page.select_option("#filter", found["value"])
+        page.wait_for_timeout(400)
+        _type(page, found["term"])
+        assert _count(page).startswith("No matches with these filters ("), _count(page)
+    finally:
+        context.close()
+
+
+def test_menu_pick_keeps_word(site_url, browser):
+    context, page = _open(browser, site_url)
+    try:
+        page.evaluate(_ALL_LOADED)
+        _pick(page, "dai")
+        _type(page, "Noem")
+        _pick(page, "prosecution")
+        assert page.input_value("#global-search") == "Noem"
+        assert _menu_text(page).startswith("Cabinet-Level Accountability")
+        assert re.match(r"^(\d+ of \d+ (entries|matches) shown|No matches in )", _count(page)), _count(page)
+        _pick(page, "harms")
+        assert page.input_value("#global-search") == ""
+        assert _menu_text(page).startswith("Harms")
+    finally:
+        context.close()
+
+
+def _regex_on(page):
+    page.click("#search-advanced-btn")
+    page.check("#global-regex")
+    page.wait_for_timeout(300)
+
+
+def test_invalid_regex_scoped(site_url, browser):
+    context, page = _open(browser, site_url)
+    try:
+        _pick(page, "deregulation")
+        _regex_on(page)
+        _type(page, "(")
+        assert page.locator("#regex-error").inner_text().strip() != ""
+        assert page.locator("#entries .entry-cardmode").count() == 0
+        assert _count(page) == ""
+    finally:
+        context.close()
+
+
+def test_oneliners_hidden_in_scoped_view(site_url, browser):
+    context, page = _open(browser, site_url)
+    try:
+        page.click("#search-advanced-btn")
+        assert page.locator("#global-oneliner").is_visible()
+        _pick(page, "dai")
+        assert not page.locator("#global-oneliner").is_visible()
+        assert page.locator("#global-regex").is_visible()
+    finally:
+        context.close()
+
+
+def test_who_go_in_scoped_view(site_url, browser):
+    context, page = _open(browser, site_url)
+    try:
+        page.evaluate(_ALL_LOADED)
+        _pick(page, "dai")
+        _type(page, "Kristi Noem")
+        link = page.locator("#entries .who-go a")
+        assert link.count() == 1
+        assert link.inner_text().strip() == "Go to Kristi Noem’s page"
+    finally:
+        context.close()
+
+
+def test_elsewhere_clause_waits_for_data(site_url, browser):
+    context = browser.new_context(viewport={"width": 1280, "height": 900})
+    try:
+        page = context.new_page()
+
+        def slow(route):
+            page.wait_for_timeout(3000)
+            route.continue_()
+        page.route("**/data/tracker.json", slow)
+        page.goto(site_url)
+        page.wait_for_selector("#tracker-menu-btn")
+        page.wait_for_timeout(800)
+        _pick(page, "dai")
+        _type(page, "Noem")
+        assert "checking other trackers…" in _count(page), _count(page)
+        page.locator("#entries .entry-cardmode .card-head .card-what").first.click()
+        page.wait_for_function("() => /in Reporting/.test(document.getElementById('count').textContent)", timeout=10000)
+        assert page.locator("#entries .entry-cardmode.open").count() == 1
+    finally:
+        context.close()
+
+
+def test_old_layout_unchanged(site_url, browser):
+    context, page = _open(browser, site_url + "?cards=0")
+    try:
+        page.evaluate("""() => { const s = document.getElementById('tabs'); s.value = 'deregulation';
+                                 s.dispatchEvent(new Event('change', {bubbles: true})); }""")
+        page.wait_for_timeout(600)
+        assert page.locator("#search").is_visible()
+        _type(page, "EPA")
+        assert re.match(r"^\d+ result\(s\) across", _count(page)), _count(page)
+    finally:
+        context.close()
