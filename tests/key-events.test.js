@@ -65,8 +65,8 @@ test("rail: one li per event in array order", () => {
 test("rail: turning point gets key-event-turning", () => {
   const html = buildKeyEventsRailHtml({ key_events: [ev("2026-01-02", "A"), ev("2026-02-03", "B", { turning_point: true })] }, hl);
   assert.equal((html.match(/key-event-turning/g) || []).length, 1);
-  assert.ok(html.includes('<li class="key-event key-event-turning">'));
-  assert.ok(html.includes('<li class="key-event">'));
+  assert.ok(/<li class="key-event key-event-turning" data-fact="key_events\/\d+">/.test(html));
+  assert.ok(/<li class="key-event" data-fact="key_events\/\d+">/.test(html));
 });
 
 test("rail: data-sources round-trips", () => {

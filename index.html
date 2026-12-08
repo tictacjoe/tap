@@ -4133,7 +4133,7 @@ function buildCardHeadHtml(entry, cfg, sortKey, hl, todayNum, ill, opts) {
       '</div>' +
       '<span class="card-col-started">' + (startedText ? mark(sortKey === "started", escapeHtml(startedText)) : '') + '</span>' +
       '<span class="card-col-updated">' + (updatedText ? mark(sortKey === "updated", escapeHtml(updatedText)) : '') + '</span>' +
-      '<button type="button" class="card-what" aria-expanded="false">' + hl(g ? g.what : (entry[cfg.titleField] || "Untitled")) + '</button>' +
+      '<button type="button" class="card-what"' + (g ? ' data-fact="glance/what"' : '') + ' aria-expanded="false">' + hl(g ? g.what : (entry[cfg.titleField] || "Untitled")) + '</button>' +
       line("card-resp", "Who", resp && mark(sortKey === "responsible", hl(resp))) +
       line("card-harm", "Harms", harm && hl(harm)) +
       line("card-issue", "At issue", atIssueHtml(entry, cfg, hl, true, ill)) +
@@ -4152,6 +4152,10 @@ function buildCardHeadHtml(entry, cfg, sortKey, hl, todayNum, ill, opts) {
    caller's summary HTML. No chip, headline or glance `who` line:
    the summary used to read as if the reader already knew who acted. Each
    part is left out when empty. */
+function openedSummarySection(cfg) {
+  return cfg && cfg.kind === "prosecution" ? "incident_summary" : "what_changed";
+}
+
 function openedSummaryText(entry, cfg) {
   const s = (entry && entry.section_summaries) || {};
   return (cfg && cfg.kind === "prosecution" ? s.incident_summary : s.what_changed) || "";
@@ -4205,7 +4209,9 @@ function buildOpenedIllegalityCardHtml(id, data, hl) {
   const items = sortByLegalStatus(list).map(v => {
     const law = laws[v.law] || {};
     const label = ILLEGALITY_LABEL_TEXT[law.label] || "";
-    return '<li><b>' + escapeHtml(legalStatusLabel(v)) + ': ' + hl(law.name || v.law) + '</b>' +
+    // data-fact: the TAP Guide's pointer, by the item's index in illegality.json
+    // (sortByLegalStatus copies the list, so the objects are the data's own).
+    return '<li data-fact="illegality/' + list.indexOf(v) + '"><b>' + escapeHtml(legalStatusLabel(v)) + ': ' + hl(law.name || v.law) + '</b>' +
       (law.cite ? ' (' + hl(law.cite) + ')' : '') +
       (label ? ' <span class="ill-label">' + escapeHtml(label) + '</span>' : '') +
       (v.who ? '<p>' + hl(v.who) + '</p>' : '') +
@@ -4223,7 +4229,7 @@ function buildOpenedEntryHtml(entry, cfg, term, useRegex) {
   const id = entry[cfg.idField];
   // No Harm card (F7, Joe 2026-12-03): the top block's Harms line carries it.
   const afterStory = buildOpenedIllegalityCardHtml(id, ILLEGALITY_DATA, hl);
-  return buildOpenedTopHtml(entry, cfg, hl, summaryLineHtml(openedSummaryText(entry, cfg), term, useRegex), ILLEGALITY_DATA) +
+  return buildOpenedTopHtml(entry, cfg, hl, summaryLineHtml(openedSummaryText(entry, cfg), term, useRegex, openedSummarySection(cfg)), ILLEGALITY_DATA) +
     buildOpenedTimelineHtml(entry, hl) +
     '<div class="opened-sections">' +
     buildDetailHtml(entry, cfg, term, useRegex, { row: true, cards: true, afterStory }) +
@@ -5875,8 +5881,11 @@ function safeHref(url) {
 /* safe-href:end */
 
 /* summary-line:start */
-function summaryLineHtml(summary, term, useRegex) {
-  return summary ? '<p class="field-summary">' + highlightMatches(summary, term, useRegex) + '</p>' : '';
+/* section (optional): the section_summaries key, marked as data-fact for the
+   TAP Guide ("section_summaries/<section>"). */
+function summaryLineHtml(summary, term, useRegex, section) {
+  const fact = section ? ' data-fact="section_summaries/' + escapeHtml(section) + '"' : '';
+  return summary ? '<p class="field-summary"' + fact + '>' + highlightMatches(summary, term, useRegex) + '</p>' : '';
 }
 /* summary-line:end */
 
@@ -6334,9 +6343,10 @@ function buildKeyEventsRailHtml(entry, hl) {
   var events = entry && entry.key_events;
   if (!events || !events.length) return "";
   var prev = null;
-  var items = events.map(function (e) {
+  var items = events.map(function (e, i) {
     var cls = "key-event" + (e.turning_point ? " key-event-turning" : "");
-    var li = '<li class="' + cls + '">' +
+    // data-fact: the TAP Guide's pointer to this event (its index in the data).
+    var li = '<li class="' + cls + '" data-fact="key_events/' + i + '">' +
       '<a href="#" class="key-event-link" data-sources="' + escapeHtml(JSON.stringify(e.sources || [])) + '">' +
       '<span class="key-event-date">' + escapeHtml(formatKeyEventDate(e.date, prev)) + "</span>" +
       '<span class="key-event-text">' + hl(e.text) + "</span></a></li>";
@@ -6384,7 +6394,7 @@ function storyCardHtml(entry, field, storyHtml, summaryText, hl, term, useRegex,
     return '<div class="field-group entry-main-card opened-story">' + story + '</div>' + (opts.afterStory || "");
   }
   return '<div class="field-group entry-main-card">' + whatHappenedLabelHtml(entry) + '<div class="field-value">' +
-    summaryLineHtml(summaryText, term, useRegex) + buildKeyEventsRailHtml(entry, hl) + story + '</div></div>';
+    summaryLineHtml(summaryText, term, useRegex, field) + buildKeyEventsRailHtml(entry, hl) + story + '</div></div>';
 }
 /* full-story-disclosure:end */
 
@@ -6606,7 +6616,7 @@ function buildConfidenceNoteHtml(entry, hl, summary, collapsible, caveat, summar
   const hasUpdates = !!(part && Array.isArray(part.updates) && part.updates.length);
   const base = hasUpdates ? part.base : (entry.confidence_note || "").trim();
   const updates = hasUpdates ? sortUpdatesNewestFirst(part.updates) : [];
-  const summaryLine = summary(entry.section_summaries?.confidence_note);
+  const summaryLine = summary(entry.section_summaries?.confidence_note, "confidence_note");
   // No "as of <last_verified>" here since 2026-09-29: a review date is
   // bookkeeping (Joe). The one visible freshness line is next to the
   // "Request an update" button (buildUpdateRequestHtml).
@@ -6924,7 +6934,7 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
   // (say) a confidence note or a source name would filter the entry in
   // but never show the reader why.
   const hl = (text) => highlightMatches(stripProcessLabels(text), term, useRegex);
-  const summary = (text) => summaryLineHtml(text, term, useRegex);
+  const summary = (text, section) => summaryLineHtml(text, term, useRegex, section);
   // Cards mode (?cards=1, F8 and F10, Joe 2026-12-03): Estimated impact gets
   // its own card after Status (splitImpact closes Status's card and opens
   // the next), and the figures card is "By the numbers", one flat list.
@@ -6944,16 +6954,16 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
   // section_summaries.status skim; entries without one keep the full status.
   // Cabinet-Level entries not yet merged (narrative_combined false) use it too
   // (Joe, 2026-11-19: skim lines instead of a full Braid merge).
-  const skimThenMore = (skim, fullHtml, label) => {
-    if (!skim || !fullHtml) return summary(skim) + fullHtml;
+  const skimThenMore = (skim, fullHtml, label, section) => {
+    if (!skim || !fullHtml) return summary(skim, section) + fullHtml;
     const open = fullHtml.indexOf("<mark") !== -1 ? " open" : "";
-    return summary(skim) + '<details class="full-story skim-more"' + open + '><summary>' + label + '</summary>' + fullHtml + '</details>';
+    return summary(skim, section) + '<details class="full-story skim-more"' + open + '><summary>' + label + '</summary>' + fullHtml + '</details>';
   };
   // Cards mode (F11, Joe 2026-12-03): the Estimated impact card is already a
   // fold of its own, so it shows the skim line and the full text together,
   // with no "More on the impact" toggle inside it.
-  const impactHtml = (skim, full) => cardsMode ? summary(skim) + hl(full)
-    : skimThenMore(skim, hl(full), "More on the impact");
+  const impactHtml = (skim, full) => cardsMode ? summary(skim, "estimated_impact") + hl(full)
+    : skimThenMore(skim, hl(full), "More on the impact", "estimated_impact");
   // Cards mode (F12, Joe 2026-12-03): the impact caveat sits at the end of the
   // Estimated impact card instead of in the Confidence note. A plain
   // paragraph, not a .field-label, so the fold title stays "Estimated impact".
@@ -6970,8 +6980,8 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
   const statusOpen = () => dropStatus ? '<div class="field-group entry-main-card">'
     : '<div class="field-group entry-main-card"><div class="field-label">Status</div><div class="field-value">' + statusHtml() + '</div>' + splitImpact;
   const statusHtml = () => cardsMode
-    ? summary(entry.section_summaries?.status) + buildFieldTimelineHtml(entry, "status", hl)
-    : skimThenMore(entry.section_summaries?.status, buildFieldTimelineHtml(entry, "status", hl), "More on the status");
+    ? summary(entry.section_summaries?.status, "status") + buildFieldTimelineHtml(entry, "status", hl)
+    : skimThenMore(entry.section_summaries?.status, buildFieldTimelineHtml(entry, "status", hl), "More on the status", "status");
 
   if (cfg.kind === "deregulation") {
     // "What happened" (renamed from "What changed" 2026-09-21, Joe's call),
@@ -7668,7 +7678,7 @@ function buildGlanceHeadHtml(entry, cfg, opts) {
   })();
   return '<div class="entry-head">' +
     '<div class="entry-title-block">' +
-      '<p class="entry-title glance-line">' + (opts.chipHtml || "") + who + hl(g.what) + (opts.shareBtnHtml || "") + '</p>' +
+      '<p class="entry-title glance-line" data-fact="glance/what">' + (opts.chipHtml || "") + who + hl(g.what) + (opts.shareBtnHtml || "") + '</p>' +
       // "Harm status" (not "Certainty"): documented/projected/alleged are genuine
       // confidence levels, but averted means the harm never happened (blocked before
       // it took effect) -- an outcome, not a confidence level. "Harm status" reads
@@ -12823,6 +12833,65 @@ window.addEventListener("popstate", (e) => {
     requestAnimationFrame(() => { setTopBarCompact(y); window.scrollTo(0, y); });
   }
 });
+
+/* guide-hooks:start */
+/* Hooks for the TAP Guide (tap-data guide/, 2026-12-08). The guided copy of
+   the site, served by the guide's own nginx, drives navigation and finds
+   facts through window.TAPGuideHooks. Nothing here draws anything or runs on
+   its own: on the public site nobody calls these, and the page is unchanged.
+   Facts are found by the data-fact markers the entry builders add
+   ("<field>/<key>", e.g. "key_events/3"); see the guide plan's Shared
+   definitions. */
+(function () {
+  const viewListeners = [];
+  function notifyView(view) {
+    viewListeners.forEach(cb => {
+      try { cb(view); } catch (err) { console.error("TAPGuideHooks listener", err); }
+    });
+  }
+  function viewOf(state) {
+    const s = state || {};
+    return { type: s.type || null, tracker: s.tracker || null, id: s.id || null, slug: s.type === "who" ? (s.slug || "") : null };
+  }
+  function entryElement(id) {
+    return document.querySelector('#entries .entry[data-entry-id="' + CSS.escape(String(id)) + '"]');
+  }
+  // Registered after the site's own popstate handler, so the view has
+  // already been restored when listeners hear about it.
+  window.addEventListener("popstate", (e) => notifyView(viewOf(e.state)));
+  window.TAPGuideHooks = {
+    // Opens an entry's card in its tracker. Back returns to where the
+    // visitor was (the same stamp-then-push as a headline click).
+    openEntry(tracker, id) {
+      if (!TRACKERS[tracker] || !id) return false;
+      closeCardFullscreen();
+      history.replaceState(whoReturnPlace(document.querySelector("#entries .entry.open")), "", location.href);
+      history.pushState({ type: "entry", tracker, id }, "", location.href);
+      goToTrackerHome(tracker);
+      const opened = openCardById(id) !== false;
+      notifyView({ type: "entry", tracker, id, slug: null });
+      return opened;
+    },
+    // Opens a Who page (empty slug: the Who index).
+    openWho(slug) {
+      if (typeof slug !== "string") return false;
+      openWho(slug, whoReturnPlace(document.querySelector("#entries .entry.open")), location.href);
+      notifyView({ type: "who", tracker: null, id: null, slug });
+      return true;
+    },
+    entryElement,
+    // The element holding one fact of an entry, or null.
+    findFact(id, factPath) {
+      const entry = entryElement(id);
+      return entry ? entry.querySelector('[data-fact="' + CSS.escape(String(factPath)) + '"]') : null;
+    },
+    // callback({type, tracker, id, slug}) after any guide navigation or Back/Forward.
+    onViewChange(callback) {
+      if (typeof callback === "function") viewListeners.push(callback);
+    },
+  };
+})();
+/* guide-hooks:end */
 
 /* intro-and-advanced:start */
 /* The intro strip ("What it tracks / Curated vs. Reporting / How to use it")

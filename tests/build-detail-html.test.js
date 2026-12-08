@@ -130,9 +130,9 @@ test("deregulation with summaries", () => {
   const result = buildDetailHtml(entry, cfg);
 
   // Check that summary lines are present and come before the paragraph text
-  assert(result.includes('<p class="field-summary">Repealed outright.</p>'), "should include what_changed summary");
-  assert(result.includes('<p class="field-summary">Costs rise for workers.</p>'), "should include estimated_impact summary");
-  assert(result.includes('<p class="field-summary">Well-sourced.</p>'), "should include confidence_note summary");
+  assert(result.includes('<p class="field-summary" data-fact="section_summaries/what_changed">Repealed outright.</p>'), "should include what_changed summary");
+  assert(result.includes('<p class="field-summary" data-fact="section_summaries/estimated_impact">Costs rise for workers.</p>'), "should include estimated_impact summary");
+  assert(result.includes('<p class="field-summary" data-fact="section_summaries/confidence_note">Well-sourced.</p>'), "should include confidence_note summary");
 
   // Verify they appear in the right order relative to their content
   const whatChangedIndex = result.indexOf("Repealed outright");
@@ -194,9 +194,9 @@ test("govservices with summaries", () => {
   const result = buildDetailHtml(entry, cfg);
 
   // Check that summary lines are present
-  assert(result.includes('<p class="field-summary">Major staffing reduction.</p>'), "should include what_changed summary");
-  assert(result.includes('<p class="field-summary">Processing will slow significantly.</p>'), "should include estimated_impact summary");
-  assert(result.includes('<p class="field-summary">Multiple sources confirm.</p>'), "should include confidence_note summary");
+  assert(result.includes('<p class="field-summary" data-fact="section_summaries/what_changed">Major staffing reduction.</p>'), "should include what_changed summary");
+  assert(result.includes('<p class="field-summary" data-fact="section_summaries/estimated_impact">Processing will slow significantly.</p>'), "should include estimated_impact summary");
+  assert(result.includes('<p class="field-summary" data-fact="section_summaries/confidence_note">Multiple sources confirm.</p>'), "should include confidence_note summary");
 
   // Verify they appear in the right order relative to their content
   const whatChangedIndex = result.indexOf("Major staffing reduction");
@@ -248,8 +248,8 @@ test("prosecution with summaries", () => {
   const result = buildDetailHtml(entry, cfg);
 
   // Check that summary lines are present
-  assert(result.includes('<p class="field-summary">Allegedly submitted fraudulent documents.</p>'), "should include incident_summary summary");
-  assert(result.includes('<p class="field-summary">Based on witness accounts and documents.</p>'), "should include confidence_note summary");
+  assert(result.includes('<p class="field-summary" data-fact="section_summaries/incident_summary">Allegedly submitted fraudulent documents.</p>'), "should include incident_summary summary");
+  assert(result.includes('<p class="field-summary" data-fact="section_summaries/confidence_note">Based on witness accounts and documents.</p>'), "should include confidence_note summary");
 
   // Verify they appear in the right order relative to their content
   const incidentIndex = result.indexOf("Allegedly submitted fraudulent documents");
@@ -814,7 +814,7 @@ test("prosecution Confidence note's skim-line summary stays visible outside the 
     section_summaries: { confidence_note: "Short skim condensation." },
   };
   const html = buildDetailHtml(entry, { kind: "prosecution" });
-  const summaryLineIdx = html.indexOf('<p class="field-summary">Short skim condensation.</p>');
+  const summaryLineIdx = html.indexOf('<p class="field-summary" data-fact="section_summaries/confidence_note">Short skim condensation.</p>');
   const detailsIdx = html.indexOf('<details class="field-toggle">');
   const detailsEndIdx = html.indexOf('</details>', detailsIdx);
   assert(summaryLineIdx !== -1, "skim-line summary should render");
@@ -1148,7 +1148,7 @@ test("the one-line Confidence summary is left as it was (already fully bold), no
     section_summaries: { what_changed: "a", estimated_impact: "b", confidence_note: "HIGH overall." },
   };
   const result = buildDetailHtml(entry, { kind: "deregulation" });
-  assert(result.includes('<p class="field-summary">HIGH overall.</p>'), "summary line should not gain a nested <strong>");
+  assert(result.includes('<p class="field-summary" data-fact="section_summaries/confidence_note">HIGH overall.</p>'), "summary line should not gain a nested <strong>");
 });
 
 test("a search term that matches a bolded rating still highlights inside the bold", () => {
@@ -1738,13 +1738,13 @@ for (const kind of ["govservices", "deregulation"]) {
   test(`${kind} puts the full impact text behind a toggle when a skim line exists (2026-11-19)`, () => {
     const entry = { ...entryWith({ summary: "Long impact text." }), section_summaries: { estimated_impact: "Skim." } };
     const html = buildDetailHtml(entry, { kind });
-    assert(html.includes('<p class="field-summary">Skim.</p><details class="full-story skim-more"><summary>More on the impact</summary>Long impact text.</details>'));
+    assert(html.includes('<p class="field-summary" data-fact="section_summaries/estimated_impact">Skim.</p><details class="full-story skim-more"><summary>More on the impact</summary>Long impact text.</details>'));
   });
 
   test(`${kind} Status card: skim line, full status behind "More on the status" (2026-11-19)`, () => {
     const entry = { ...entryWith({ summary: "I." }), status: "Full status text.", section_summaries: { status: "Status skim." } };
     const html = buildDetailHtml(entry, { kind });
-    assert(html.includes('<div class="field-label">Status</div><div class="field-value"><p class="field-summary">Status skim.</p><details class="full-story skim-more"><summary>More on the status</summary><p>Full status text.</p></details></div>'));
+    assert(html.includes('<div class="field-label">Status</div><div class="field-value"><p class="field-summary" data-fact="section_summaries/status">Status skim.</p><details class="full-story skim-more"><summary>More on the status</summary><p>Full status text.</p></details></div>'));
   });
 
   test(`${kind} Status card without a skim shows the full status as before`, () => {
@@ -2023,7 +2023,7 @@ test("prosecution (not merged) Status card: skim line, full status behind the to
   const entry = { offense_category: "Fraud", incident_summary: "First part.", status: "Full status prose.",
     section_summaries: { status: "Status skim." }, cause: "The pattern." };
   const result = buildDetailHtml(entry, { kind: "prosecution" });
-  assert(result.includes('<div class="field-label">Status</div><div class="field-value"><p class="field-summary">Status skim.</p><details class="full-story skim-more"><summary>More on the status</summary><p>Full status prose.</p></details></div>'));
+  assert(result.includes('<div class="field-label">Status</div><div class="field-value"><p class="field-summary" data-fact="section_summaries/status">Status skim.</p><details class="full-story skim-more"><summary>More on the status</summary><p>Full status prose.</p></details></div>'));
 });
 
 test("prosecution (not merged) Status card without a skim shows the full status", () => {
@@ -2083,7 +2083,7 @@ test("cards mode: no Institution card (F9), By the numbers label (F10)", () => {
 test("cards mode: Estimated impact shows skim and full text, no More on the impact toggle (F11)", () => {
   const e = { ...F_ENTRY, section_summaries: { estimated_impact: "Skim." } };
   const cards = buildDetailHtml(e, { kind: "govservices" }, "", false, { row: true, cards: true });
-  assert.ok(cards.includes('<div class="field-label">Estimated impact</div><div class="field-value"><p class="field-summary">Skim.</p>Delayed processing times.</div>'));
+  assert.ok(cards.includes('<div class="field-label">Estimated impact</div><div class="field-value"><p class="field-summary" data-fact="section_summaries/estimated_impact">Skim.</p>Delayed processing times.</div>'));
   assert.doesNotMatch(cards, /More on the impact/);
   assert.match(buildDetailHtml(e, { kind: "govservices" }), /More on the impact/);
 });
@@ -2106,7 +2106,7 @@ test("cards mode: Status shows skim and full status, no More on the status toggl
   for (const kind of ["govservices", "deregulation"]) {
     const e = { ...F_ENTRY, status: "Full status text.", section_summaries: { status: "Status skim." } };
     const cards = buildDetailHtml(e, { kind }, "", false, { row: true, cards: true });
-    assert.ok(cards.includes('<div class="field-label">Status</div><div class="field-value"><p class="field-summary">Status skim.</p><p>Full status text.</p></div>'), kind);
+    assert.ok(cards.includes('<div class="field-label">Status</div><div class="field-value"><p class="field-summary" data-fact="section_summaries/status">Status skim.</p><p>Full status text.</p></div>'), kind);
     assert.doesNotMatch(cards, /More on the status/, kind);
     assert.match(buildDetailHtml(e, { kind }), /More on the status/, kind + " (no cards)");
   }
@@ -2143,7 +2143,7 @@ test("cards mode: Confidence note summary sits inside the closed box, not after 
     assert.ok(inside.includes("Well sourced."), kind);
     assert.equal(cards.split("Well sourced.").length - 1, 1, kind);
     const old = buildDetailHtml(e, { kind });
-    assert.match(old, /<\/details><p class="field-summary">Well sourced\.<\/p>/, kind + " (no cards)");
+    assert.match(old, /<\/details><p class="field-summary" data-fact="section_summaries\/confidence_note">Well sourced\.<\/p>/, kind + " (no cards)");
   }
 });
 
