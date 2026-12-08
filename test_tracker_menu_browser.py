@@ -219,16 +219,18 @@ def test_each_choice_lands(browser, site_url):
     page.context.close()
 
 
-def test_pick_during_search_clears(browser, site_url):
-    """Review Focus 1."""
+def test_pick_during_search_keeps_word(browser, site_url):
+    """Review Focus 1. One search box (2026-12-07): a tracker pick keeps the
+    word and narrows to that tracker."""
     page, errors = _page(browser, site_url)
     page.fill("#global-search", "EPA")
     page.wait_for_timeout(600)
     assert page.locator("#tracker-menu").is_visible()
     assert _btn_text(page).startswith("All trackers")
     _pick(page, "deregulation")
-    assert page.input_value("#global-search") == ""
+    assert page.input_value("#global-search") == "EPA"
     assert page.evaluate("activeTracker") == "deregulation"
+    assert _btn_text(page).startswith("Corporate Deregulation")
     assert page.locator("#tab-controls").is_visible()
     assert errors == []
     page.context.close()
@@ -501,6 +503,7 @@ def test_no_database_wording(browser, site_url):
     assert "database" not in _ui_text(page)
     _pick(page, "deregulation")
     assert "database" not in _ui_text(page)
+    _pick(page, "all")  # one search box: a tracker narrows itself; All trackers searches everything
     page.fill("#global-search", "EPA")
     page.wait_for_function("reportingLoaded === true || reportingFailed === true", timeout=60000)
     page.wait_for_timeout(800)
@@ -732,7 +735,7 @@ def test_home_link_keyboard(browser, site_url):
     page, errors = _page(browser, site_url)
     _pick(page, "deregulation")
     page.fill("#global-search", "EPA")
-    page.wait_for_function("document.getElementById('count').textContent.includes('\"EPA\"')")
+    page.wait_for_function("scopedSearchActive() && /shown/.test(document.getElementById('count').textContent)")
     page.evaluate("window.__samePage = true")
     page.focus("#home-link")
     page.keyboard.press("Enter")

@@ -416,7 +416,7 @@ def test_tracker_search_runs_once_per_render(browser, site_url):
     """The tab search builds each entry's haystack once per render, shared by
     the dropdown counts and the list (was: twice)."""
     page, errors = _tracker(browser, site_url, "dai", "?cards=1")
-    page.fill("#search", "ice")
+    page.fill("#global-search", "ice")  # one search box (2026-12-07)
     page.wait_for_function("entriesFullFor('dai') && searchTerm === 'ice'", timeout=30000)
     calls = page.evaluate("""() => { const real = visibleSearchText; let n = 0;
       visibleSearchText = (...a) => { n++; return real(...a); };
@@ -476,7 +476,7 @@ def test_picked_zero_option_stays_enabled(browser, site_url):
     page, errors = _tracker(browser, site_url, "dai")
     stage = page.evaluate("() => [...document.querySelector('#status-filter').options].find(o => o.value && !o.disabled).value")
     page.select_option("#status-filter", stage)
-    page.fill("#search", "zzqqxx-no-match")
+    page.fill("#global-search", "zzqqxx-no-match")
     page.wait_for_function("searchTerm === 'zzqqxx-no-match'")
     opt = page.evaluate("s => { const o = [...document.querySelector('#status-filter').options].find(o => o.value === s); return [o.disabled, o.selected]; }", stage)
     assert opt == [False, True]
@@ -566,9 +566,10 @@ def test_hidden_select_hides_field(browser, site_url):
 
 
 def test_search_clear_inside_box(browser, site_url):
+    # One search box (2026-12-07): the tracker's search is the big box.
     page, errors = _tracker(browser, site_url, "dai")
-    page.fill("#search", "ice")
-    box = page.locator("#search").bounding_box(); x = page.locator("#search-clear-btn").bounding_box()
+    page.fill("#global-search", "ice")
+    box = page.locator("#search-mode-box").bounding_box(); x = page.locator("#global-search-clear-btn").bounding_box()
     assert box["x"] < x["x"] and x["x"] + x["width"] <= box["x"] + box["width"] + 1
     assert errors == []
     page.context.close()
@@ -631,7 +632,7 @@ def test_tracker_chips_and_clear(browser, site_url):
 
 def test_clear_filters_keeps_search_and_sort(browser, site_url):
     page, errors = _tracker(browser, site_url, "dai")
-    page.fill("#search", "ice")
+    page.fill("#global-search", "ice")  # one search box (2026-12-07)
     page.wait_for_function("searchTerm === 'ice' && entriesFullFor('dai')", timeout=30000)
     page.select_option("#tab-controls .card-sort-select", "updated:asc")
     page.select_option("#group-mode", "agency")
@@ -639,7 +640,7 @@ def test_clear_filters_keeps_search_and_sort(browser, site_url):
     page.select_option("#status-filter", stage)
     page.click("#count .filter-clear-all")
     assert page.input_value("#status-filter") == ""
-    assert page.input_value("#search") == "ice"
+    assert page.input_value("#global-search") == "ice"
     assert page.input_value("#tab-controls .card-sort-select") == "updated:asc"
     assert page.input_value("#group-mode") == "agency"
     assert errors == []
