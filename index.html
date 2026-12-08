@@ -10054,15 +10054,21 @@ function renderStatusFilter(cfg, facets) {
 }
 
 /* Does one entry pass a tracker view's search, filter and status picks?
-   f = {term, filter, status}; an empty one is not applied. The count
-   facets below drop one pick at a time through this same test. */
+   f = {term, filter, status, regex}; an empty one is not applied. The count
+   facets below drop one pick at a time through this same test. Cards
+   layout (one search box, 2026-12-07): the search reads the same text with
+   the same regex setting as all-tracker search (curatedSearchMatches), so a
+   scoped count plus "N more in other trackers" adds up. An invalid regex
+   matches nothing (matchesTerm returns null). */
 function trackerEntryMatches(e, cfg, f) {
   // No search: skip building the haystack. matchesTerm() would return
   // true anyway, but visibleSearchText() runs stripProcessLabels()'s
   // regexes over every entry -- 14,000+ for Reporting -- and that froze
   // the tab for seconds on a slow machine every time Records opened an
   // entry (2026-11-01).
-  const matchesSearch = !f.term || matchesTerm(visibleSearchText(e, cfg), f.term, false);
+  const matchesSearch = !f.term || (CARDS_ON
+    ? matchesTerm(visibleSearchText(e, cfg, { responsible: true }), f.term, !!f.regex) === true
+    : matchesTerm(visibleSearchText(e, cfg), f.term, false));
   const matchesFilter = !f.filter || filterBaseValue(e[effectiveFilterField(cfg)]) === f.filter;
   const matchesStatus = !f.status || e.status_stage === f.status;
   return matchesSearch && matchesFilter && matchesStatus;
@@ -10072,13 +10078,19 @@ function trackerEntryMatches(e, cfg, f) {
    search). Kept for the last (data array, term) pair, so one render's
    dropdown counts and its list share one search pass: the search builds
    each entry's haystack, the costly part, while the two picks are cheap. */
-let trackerSearchCache = { data: null, term: null, base: null };
+let trackerSearchCache = { data: null, term: null, regex: false, base: null };
+// The box's regex setting applies to a tracker's own search in cards only
+// (the old layout's tab search box has no regex).
+function trackerSearchRegex() {
+  return CARDS_ON && document.getElementById("global-regex").checked;
+}
 function trackerSearchBase(cfg) {
   if (!searchTerm) return cfg.data;
   const c = trackerSearchCache;
-  if (c.data !== cfg.data || c.term !== searchTerm) {
-    trackerSearchCache = { data: cfg.data, term: searchTerm,
-      base: cfg.data.filter(e => trackerEntryMatches(e, cfg, { term: searchTerm, filter: "", status: "" })) };
+  const regex = trackerSearchRegex();
+  if (c.data !== cfg.data || c.term !== searchTerm || c.regex !== regex) {
+    trackerSearchCache = { data: cfg.data, term: searchTerm, regex,
+      base: cfg.data.filter(e => trackerEntryMatches(e, cfg, { term: searchTerm, filter: "", status: "", regex })) };
   }
   return trackerSearchCache.base;
 }
@@ -11318,6 +11330,26 @@ function renderSearchCards(section, matches, term, useRegex) {
   });
 }
 
+/* All-tracker search over every visible curated tracker and Claim-checks
+   (Reporting is searched separately, plain text, own group). The one place
+   that matching lives: the results page and a scoped view's "N more in other
+   trackers" count both read it. */
+function curatedSearchMatches(term, useRegex) {
+  const curated = [], claim = [];
+  let regexError = false;
+  visibleTrackerKeys(TRACKERS).forEach(key => {
+    if (key === "tracker") return;
+    const cfg = TRACKERS[key];
+    cfg.data.forEach(entry => {
+      const haystack = visibleSearchText(entry, cfg, { responsible: CARDS_ON });
+      const result = matchesTerm(haystack, term, useRegex);
+      if (result === null) { regexError = true; return; }
+      if (result) (key === "communitytopics" ? claim : curated).push({ entry, cfg, sourceLabel: cfg.label });
+    });
+  });
+  return { curated, claim, regexError };
+}
+
 function renderGlobalResults(term, useRegex, useOneLiners, useImpactSort) {
   const container = document.getElementById("entries");
   updateStatusKey("status-key-tab", false);
@@ -11345,23 +11377,11 @@ function renderGlobalResults(term, useRegex, useOneLiners, useImpactSort) {
     return;
   }
 
-  let curatedMatches = [];
-  let claimMatches = [];
-  let hadRegexError = false;
+  const found = curatedSearchMatches(term, useRegex);
+  const curatedMatches = found.curated;
+  const claimMatches = found.claim;
 
-  // Reporting is searched separately below (plain text, own group).
-  visibleTrackerKeys(TRACKERS).forEach(key => {
-    if (key === "tracker") return;
-    const cfg = TRACKERS[key];
-    cfg.data.forEach(entry => {
-      const haystack = visibleSearchText(entry, cfg, { responsible: CARDS_ON });
-      const result = matchesTerm(haystack, term, useRegex);
-      if (result === null) { hadRegexError = true; return; }
-      if (result) (key === "communitytopics" ? claimMatches : curatedMatches).push({ entry, cfg, sourceLabel: cfg.label });
-    });
-  });
-
-  if (hadRegexError) {
+  if (found.regexError) {
     errorEl.textContent = "Invalid regular expression — showing no results until the pattern is fixed.";
     container.innerHTML = "";
     countEl.textContent = "";
@@ -11735,14 +11755,14 @@ function setIllegalitySort(next) {
   renderIllegalityResults();
 }
 
-/* The rows the current illegalityState shows, sorted. Per-tracker search is
-   plain text site-wide (no regex toggle), so here too. */
+/* The rows the current illegalityState shows, sorted. The search follows the
+   box's regex setting in cards (one search box); plain text in the old layout. */
 function illegalityShownRows() {
   const sortArgs = CARDS_ON ? illegalityCardSortArgs(illegalityCardSort) : [illegalityState.sort, illegalityState.dir];
   return sortIllegalityRows(filterIllegalityRows(illegalityAllRows, {
     label: illegalityState.label, status: illegalityState.status,
     tracker: illegalityState.tracker, law: illegalityState.law,
-    term: illegalityState.term.trim(), regex: false,
+    term: illegalityState.term.trim(), regex: trackerSearchRegex(),
   }), sortArgs[0], sortArgs[1]);
 }
 
