@@ -8201,7 +8201,8 @@ function buildIllegalityHtml(rows, counts, progress, abbr, controls) {
       ["Either", "describes the law, not the case: it does not mean anyone was charged or sued"],
     ].map(([t, d]) => '<dt>' + escapeHtml(t) + '</dt><dd>' + escapeHtml(d) + '</dd>').join("") + '</dl>') +
     '<div class="ill-controls">' +
-    '<input type="search" id="ill-search" placeholder="Search these entries" aria-label="Search these entries" value="' + escapeHtml(c.term || "") + '">' +
+    // One search box (2026-12-07): cards search this view from the big box.
+    (c.cards ? '' : '<input type="search" id="ill-search" placeholder="Search these entries" aria-label="Search these entries" value="' + escapeHtml(c.term || "") + '">') +
     (c.cards ? cardSelects : (
     select("ill-label", "Label", "All labels", [["criminal", ILLEGALITY_LABEL_TEXT.criminal], ["civil", ILLEGALITY_LABEL_TEXT.civil]], c.label) +
     select("ill-status", "Where it stands", "Where it stands: all", ILLEGALITY_STATUS_ORDER.map(s => [s, stageLabel(s)]), c.status) +
@@ -11815,6 +11816,7 @@ function renderIllegalityView() {
   labelDropdowns([["ill-label", "Label", true], ["ill-status", "Where it stands", true],
     ["ill-tracker", "Tracker", true], ["ill-law", "Law", true]]);
   showIllegalityChips();
+  drawIllegalitySearchExtras(); // one search box: elsewhere line above the rows
 
   // Controls are bound once here; their handlers only touch the results.
   [["ill-label", "label"], ["ill-status", "status"], ["ill-tracker", "tracker"], ["ill-law", "law"]]
@@ -11934,6 +11936,30 @@ function renderIllegalityResults() {
     CARDS_ON ? null : { key: illegalityState.sort, dir: illegalityState.dir }, illegalityOpen, CARDS_ON);
   bindIllegalityRows(box);
   if (CARDS_ON) refreshIllegalityOptions();
+  drawIllegalitySearchExtras();
+}
+
+/* One search box (cards): above the rows, a regex error, the "Go to <name>'s
+   page" link, and "N across all trackers ->". The view's own search also
+   reads law names, cites, who and why, which all-tracker search does not, so
+   the line shows only when N is greater than the entries listed here (Joe
+   2026-12-07): never a smaller "across all trackers" than the view shows. */
+function drawIllegalitySearchExtras() {
+  const box = document.querySelector("#entries .ill-results");
+  if (!CARDS_ON || !box || !scopedSearchActive()) return;
+  const term = illegalityState.term.trim(), regex = trackerSearchRegex();
+  const bad = regex && matchesTerm("", term, true) === null;
+  document.getElementById("regex-error").textContent = bad
+    ? "Invalid regular expression \u2014 showing no results until the pattern is fixed." : "";
+  if (bad) return;
+  const shown = new Set(illegalityShownRows().map(r => r.key + "/" + r.id)).size;
+  const line = document.createElement("p");
+  line.className = "ill-elsewhere";
+  box.prepend(line);
+  drawElsewhere(line, { hereKey: null, hereN: shown, acrossAll: true, minOther: shown });
+  if (!line.childNodes.length) line.remove();
+  const whoGo = buildWhoGo(term, regex);
+  if (whoGo) box.prepend(whoGo);
 }
 
 /* Row cards inside `root`: tracker color, and the click-through. A click
@@ -12182,6 +12208,7 @@ function renderDispatch() {
   updateSearchScopeUi();
   const scoped = scopedSearchActive();
   if (CARDS_ON && isScopedSearchView(activeTracker, TRACKERS, ILLEGALITY_VIEW) && activeTracker !== ILLEGALITY_VIEW) searchTerm = term;
+  if (CARDS_ON && activeTracker === ILLEGALITY_VIEW) illegalityState.term = term;
 
   if (term && !scoped) {
     tabsEl.style.display = "none";

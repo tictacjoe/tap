@@ -307,3 +307,68 @@ def test_old_layout_unchanged(site_url, browser):
         assert re.match(r"^\d+ result\(s\) across", _count(page)), _count(page)
     finally:
         context.close()
+
+
+# ---- Task 4: Possible illegality uses the one box ----
+
+_ILL_ROWS_FOR = """([term, regex]) => filterIllegalityRows(illegalityAllRows, { term, regex }).length"""
+
+
+def test_illegality_one_box(site_url, browser):
+    context, page = _open(browser, site_url)
+    try:
+        page.evaluate(_ALL_LOADED)
+        _pick(page, "illegality")
+        assert page.locator("#ill-search").count() == 0
+        assert page.evaluate(_VISIBLE_INPUTS) == ["global-search"]
+        assert page.get_attribute("#global-search", "placeholder") == "Search Possible illegality"
+        _type(page, "Hegseth")
+        assert _menu_text(page).startswith("Possible illegality")
+        rows = page.locator("#entries .ill-row").count()
+        assert rows > 0
+        assert rows == page.evaluate(_ILL_ROWS_FOR, ["Hegseth", False])
+        for sel in ("#ill-label", "#ill-status", "#ill-tracker", "#ill-law"):
+            assert page.locator(sel).is_visible(), sel
+        link = page.locator("#entries .ill-results .search-elsewhere")
+        assert link.count() == 1
+        assert re.match(r"^\d+ across all trackers →$", link.inner_text().strip()), link.inner_text()
+    finally:
+        context.close()
+
+
+def test_illegality_regex(site_url, browser):
+    context, page = _open(browser, site_url)
+    try:
+        page.evaluate(_ALL_LOADED)
+        _pick(page, "illegality")
+        _regex_on(page)
+        _type(page, "Hegseth")
+        one = page.locator("#entries .ill-row").count()
+        _type(page, "Hegseth|Noem")
+        both = page.locator("#entries .ill-row").count()
+        assert both > one > 0
+    finally:
+        context.close()
+
+
+def test_illegality_law_name_no_false_count(site_url, browser):
+    """Possible illegality also searches law names, which all-tracker search
+    does not read: never show an "across all trackers" number no bigger than
+    the rows already shown (Joe 2026-12-07)."""
+    context, page = _open(browser, site_url)
+    try:
+        page.evaluate(_ALL_LOADED)
+        _pick(page, "illegality")
+        # A law name the view finds in more entries than all-tracker search does.
+        name = page.evaluate("""() => {
+          const names = [...new Set(illegalityAllRows.flatMap(r => r.violations.map(v => v.name)).filter(Boolean))];
+          return names.find(n => { const rows = filterIllegalityRows(illegalityAllRows, { term: n }).length;
+            const all = curatedSearchMatches(n, false); const n2 = all.curated.length + all.claim.length; return rows > 0 && n2 > 0 && n2 <= rows; }) || null;
+        }""")
+        assert name, "need a law name all-tracker search undercounts"
+        _type(page, name)
+        rows = page.locator("#entries .ill-row").count()
+        assert rows > 0
+        assert page.locator("#entries .ill-results .search-elsewhere").count() == 0, name
+    finally:
+        context.close()

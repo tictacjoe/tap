@@ -444,7 +444,7 @@ def test_cards_mode_zero_count_option_stays_selectable(browser, site_url):
     # Picked first, then narrowed to 0 by the search: the pick stays enabled and selected.
     page.select_option("#ill-law", "")
     page.select_option("#ill-label", "civil")
-    page.fill("#ill-search", "Criminal fixture reason")
+    page.fill("#global-search", "Criminal fixture reason")  # one search box (2026-12-07)
     page.wait_for_timeout(400)
     assert page.eval_on_selector_all("#ill-label option", "os => os.map(o => o.textContent)")[2] == "Civil: court order, not prosecution (0)"
     assert not page.locator('#ill-label option[value="civil"]').is_disabled()
@@ -460,7 +460,7 @@ def test_cards_mode_toggle_survives_rerender(browser, site_url):
     page.locator(f"{card} .ill-toggle-card").click()
     assert page.locator(f"{card} .ill-toggle-card").inner_text() == "\u25BE Hide laws"
     assert page.locator(f"{card} .ill-details").is_visible()
-    page.click("#ill-search")
+    page.click("#global-search")  # one search box (2026-12-07)
     page.keyboard.type("zebra", delay=20)
     for _ in range(5):
         page.keyboard.press("Backspace")
