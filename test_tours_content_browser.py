@@ -371,6 +371,21 @@ WAVE5_CHECKS = {
         ("broader-pattern", "scroll-to"): [_target_says("broader-pattern", "[TAP Analysis, not sourced]"),
                                            _target_says("broader-pattern", "No official finding has linked the deal")],
     },
+    "tracker-dai": {
+        ("result-count", "open-tracker"): [("DHS and ICE is the view",
+                                            "return activeTracker === 'dai';")],
+        ("view-mode", "group-by"): [("the View is a DHS and ICE list (by agency or by official)",
+                                     "const s = document.querySelector('#group-mode'); "
+                                     "return !!s && (s.value === 'agency' || s.value === 'official');")],
+        ("entry", "open-entry"): [_entry_says("210 court orders"), _entry_says("143"), _entry_says("Texas")],
+        ("illegality", "scroll-to"): [_target_holds("illegality", "Violation found"),
+                                      _target_holds("illegality", "DOJ disputes the characterization"),
+                                      _target_holds("illegality", "no ICE official was held in contempt")],
+        ("by-the-numbers", "scroll-to"): [_target_holds("entry", "Human toll"),
+                                          _target_says("by-the-numbers", "96 court orders"),
+                                          _target_says("by-the-numbers", "113 additional orders"), _target_says("by-the-numbers", "97 orders in 66"),
+                                          _target_says("by-the-numbers", "Chief Judge Schiltz, D. Minn.")],
+    },
 }
 
 CONTENT_CHECKS = {"getting-started": GETTING_STARTED_CHECKS, **WAVE3_CHECKS, **WAVE4_CHECKS, **WAVE5_CHECKS}
