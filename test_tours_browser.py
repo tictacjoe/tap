@@ -102,10 +102,40 @@ def test_entry_and_fact_targets(page):
 
 
 def test_open_tracker_switches_view(page):
+    sel = "document.querySelector('#tracker-menu-opt-prosecution').getAttribute('aria-selected')"
     page.evaluate("TAPTour.runAction({name:'open-tracker', args:['prosecution']}, {})")
     page.wait_for_timeout(500)
-    assert page.evaluate("document.getElementById('tracker-menu-current').textContent").lower().startswith("prosecution") or \
-        page.evaluate("document.querySelector('#tracker-menu-opt-prosecution').getAttribute('aria-selected')") == "true"
+    assert page.evaluate(sel) == "true"
+    # Switch away, then confirm it was not selected and the action selects it again.
+    page.evaluate("TAPTour.runAction({name:'open-tracker', args:['all']}, {})")
+    page.wait_for_timeout(500)
+    assert page.evaluate(sel) == "false"
+    page.evaluate("TAPTour.runAction({name:'open-tracker', args:['prosecution']}, {})")
+    page.wait_for_timeout(500)
+    assert page.evaluate(sel) == "true"
+
+
+def test_second_typing_supersedes_first(page):
+    page.evaluate("TAPTour.runAction({name:'type-search', args:['Abrego Garcia']}, {})")
+    page.wait_for_timeout(150)
+    page.evaluate("TAPTour.runAction({name:'type-search', args:['EPA']}, {})")
+    page.wait_for_timeout(1500)
+    assert page.input_value("#global-search") == "EPA"
+
+
+def test_clear_search_cancels_typing(page):
+    page.evaluate("TAPTour.runAction({name:'type-search', args:['Abrego Garcia']}, {})")
+    page.wait_for_timeout(150)
+    page.evaluate("TAPTour.runAction({name:'clear-search', args:[]}, {})")
+    page.wait_for_timeout(1500)
+    assert page.input_value("#global-search") == ""
+
+
+def test_open_entry_unknown_returns_quickly(page):
+    ms = page.evaluate("""async () => { const t = performance.now();
+        await TAPTour.runAction({name:'open-entry', args:['nope/nothing']}, {});
+        return performance.now() - t; }""")
+    assert ms < 1000
 
 
 def test_clear_search_and_unknown_action(page):
@@ -128,7 +158,8 @@ def test_load_injects_data_without_fetching(page):
 
 def test_ensure_loaded_missing_file_is_null_and_fetches_once(page):
     requests = []
-    page.on("request", lambda r: requests.append(r.url))
+    # Force a 404 so this stays true once tours/tours.json really exists.
+    page.route("**/tours/tours.json", lambda route: (requests.append(route.request.url), route.fulfill(status=404, body="")))
     assert page.evaluate("TAPTour.ensureLoaded()") is None
     assert page.evaluate("TAPTour.ensureLoaded()") is None
     assert len([u for u in requests if "tours/tours.json" in u]) == 1

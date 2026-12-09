@@ -46,6 +46,11 @@
     return dataPromise;
   }
 
+  // Typing generation token: bumped by every type-search / clear-search and by
+  // cancelTyping(), so an older typing loop notices it is stale and stops.
+  let typingGen = 0;
+  function cancelTyping() { typingGen++; }
+
   // ------------------------------------------------------ 2. target registry
   // The entry card a step is about: the one named by ctx.id, else the card
   // that is currently open.
@@ -108,9 +113,14 @@
       if (args && args[0]) {
         const slash = args[0].indexOf("/");
         if (slash > 0) { tracker = args[0].slice(0, slash); id = args[0].slice(slash + 1); }
+        else console.warn("TAPTour: open-entry arg should be tracker/id, got", args[0]);
       }
       if (!tracker || !id || !window.TAPGuideHooks) return;
-      window.TAPGuideHooks.openEntry(tracker, id);
+      // openEntry returns false (unknown tracker, entry missing): don't wait.
+      if (!window.TAPGuideHooks.openEntry(tracker, id)) {
+        console.warn("TAPTour: open-entry could not open", tracker, id);
+        return;
+      }
       // Cards open synchronously, or after a lazy detail load; poll up to 3 s.
       for (let i = 0; i < 60; i++) {
         const el = window.TAPGuideHooks.entryElement(id);
@@ -125,6 +135,7 @@
     "type-search": async (args) => {
       const box = byId("global-search");
       if (!box) return;
+      const gen = ++typingGen;
       const text = (args && args[0]) || "";
       const fire = () => box.dispatchEvent(new Event("input", { bubbles: true }));
       box.value = "";
@@ -136,6 +147,7 @@
       }
       for (const ch of text) {
         await sleep(60);
+        if (gen !== typingGen) return; // superseded or cancelled
         box.value += ch;
         fire();
       }
@@ -145,6 +157,7 @@
     "clear-search": async () => {
       const box = byId("global-search");
       if (!box) return;
+      cancelTyping();
       box.value = "";
       box.dispatchEvent(new Event("input", { bubbles: true }));
     },
@@ -189,5 +202,5 @@
 
   // ------------------------------------------------------------ public API
   // Later tasks add start/next/back/stop, the menu and markers here.
-  window.TAPTour = { registry, load, ensureLoaded, findTarget, runAction };
+  window.TAPTour = { registry, load, ensureLoaded, findTarget, runAction, cancelTyping };
 })();
