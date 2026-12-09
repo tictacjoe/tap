@@ -27,13 +27,13 @@ action: group-by official
 target: entry
 action: open-entry
 
-This entry: during Operation Metro Surge, Minnesota's chief federal judge, Patrick Schiltz, found that ICE violated 210 court orders in 143 habeas cases, extending detentions and stranding people in Texas.
+This entry: during Operation Metro Surge, ICE violated court orders in Minnesota habeas cases, extending detentions and stranding people in Texas. Patrick Schiltz, then the state's chief federal judge, later found 210 violated orders in 143 cases.
 
 ## Possible illegality
 target: illegality
 action: scroll-to
 
-**Possible illegality** reads **Violation found**, because Chief Judge Schiltz made that finding. It also gives the other side: DOJ disputes the characterization, and no ICE official was held in contempt.
+**Possible illegality** reads **Violation found**, because Judge Schiltz, then chief judge, made that finding. It also gives the other side: DOJ disputes the characterization, and no ICE official was held in contempt.
 
 ## The numbers
 target: by-the-numbers

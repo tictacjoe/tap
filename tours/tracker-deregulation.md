@@ -27,19 +27,19 @@ action: set-sort started:desc
 target: entry
 action: open-entry
 
-This entry is the repeal of the CFPB's $5 cap on bank overdraft fees. Not every rollback breaks a law, and TAP does not pretend otherwise: here the **At issue** line says **no legal claim**.
+This entry is the repeal of the CFPB's $5 cap on bank overdraft fees. Not every rollback draws a legal challenge: here the **At issue** line says **no legal claim**, because no lawsuit, investigation or watchdog finding has been found yet.
 
 ## Estimated impact
 target: estimated-impact
 action: scroll-to
 
-**Estimated impact** says who gains and who pays. A projected figure must cite the analysis that produced it: here the CFPB's own estimate of about $5 billion a year in consumer savings that the repeal gives up. Read the **Caveat** at the bottom of the card: that figure and OMB's opposite projection are each side's own projection, not an independent estimate.
+**Estimated impact** says who gains and who pays. A projected figure must cite the analysis that produced it: here the CFPB's own estimate of up to $5 billion a year in consumer savings that the repeal gives up. Read the **Caveat** at the bottom of the card: that figure and OMB's opposite projection are each side's own projection, not an independent estimate.
 
 ## By the numbers
 target: by-the-numbers
 action: scroll-to
 
-**By the numbers** lists the key figures, each with its source: the $5 cap, the banks it covered (over $10 billion in assets), and a +6.2% rise in overdraft revenue at the top 20 consumer banks, 2025 over 2023, from the National Consumer Law Center, an advocacy group.
+**By the numbers** lists the key figures, each with its source: the $5 cap, the banks and credit unions it covered (over $10 billion in assets), and a +6.2% rise in overdraft revenue at the top 20 consumer banks, 2025 over 2023, from the National Consumer Law Center, an advocacy group.
 
 ## The other trackers
 target: tracker-tabs

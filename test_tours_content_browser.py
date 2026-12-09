@@ -374,9 +374,8 @@ WAVE5_CHECKS = {
     "tracker-dai": {
         ("result-count", "open-tracker"): [("DHS and ICE is the view",
                                             "return activeTracker === 'dai';")],
-        ("view-mode", "group-by"): [("the View is a DHS and ICE list (by agency or by official)",
-                                     "const s = document.querySelector('#group-mode'); "
-                                     "return !!s && (s.value === 'agency' || s.value === 'official');")],
+        ("view-mode", "group-by", "agency"): [_select_is("#group-mode", "agency")],
+        ("view-mode", "group-by", "official"): [_select_is("#group-mode", "official")],
         ("entry", "open-entry"): [_entry_says("210 court orders"), _entry_says("143"), _entry_says("Texas"), _entry_says("Schiltz")],
         ("illegality", "scroll-to"): [_target_holds("illegality", "Violation found"),
                                       _target_holds("illegality", "DOJ disputes the characterization"),
@@ -395,6 +394,47 @@ def test_wave5_checks_have_tours():
     """Every tour with wave 5 content checks exists, so its checks run."""
     missing = sorted(set(WAVE5_CHECKS) - set(ALL_SLUGS))
     assert missing == [], f"content checks for tours that do not exist: {missing}"
+
+
+def _step_keys(step):
+    """The content-check keys that select `step`: (target, action) and
+    (target, action, first action argument)."""
+    action = step["action"]["name"] if step["action"] else None
+    args = (step["action"] or {}).get("args") or []
+    keys = [(step["target"], action)]
+    if args:
+        keys.append((step["target"], action, args[0]))
+    return keys
+
+
+def _checks_for(slug, step):
+    """The content checks for one step of tour `slug`, from every key that selects it."""
+    checks = CONTENT_CHECKS.get(slug, {})
+    return [c for k in _step_keys(step) for c in checks.get(k, [])]
+
+
+def test_check_keys_match_a_step():
+    """Every content-check key names a step its tour has, so no check is dead.
+    A key is (target, action) or, to tell two steps with the same target and
+    action apart, (target, action, first action argument)."""
+    dead = []
+    for slug, checks in CONTENT_CHECKS.items():
+        steps = TOURS[slug]["steps"]
+        for key in checks:
+            if not any(key in _step_keys(s) for s in steps):
+                dead.append((slug, key))
+    assert dead == [], f"content checks that match no step: {dead}"
+
+
+def test_dai_view_steps_check_their_own_option():
+    """Review: one (view-mode, group-by) check accepting agency OR official let a
+    broken 'List by official' step pass. Each View step checks its own option."""
+    steps = [s for s in TOURS["tracker-dai"]["steps"] if s["target"] == "view-mode"]
+    names = [[what for what, _ in _checks_for("tracker-dai", s)] for s in steps]
+    assert len(names) == 2
+    assert all(len(n) == 1 for n in names), names
+    assert "agency" in names[0][0] and "official" not in names[0][0], names
+    assert "official" in names[1][0] and "agency" not in names[1][0], names
 
 
 def _play(page, slug):
@@ -420,8 +460,7 @@ def _play(page, slug):
                                   [step["target"], _ctx(tour, step)])
             assert found, f"{where}: target {step['target']!r} not found"
         # The step's outcome, for tours that have content checks (above).
-        action = step["action"]["name"] if step["action"] else None
-        for what, body in CONTENT_CHECKS.get(slug, {}).get((step["target"], action), []):
+        for what, body in _checks_for(slug, step):
             ok = page.evaluate("([body, ctx]) => new Function('ctx', body)(ctx)",
                                [body, _ctx(tour, step)])
             assert ok, f"{where}: expected {what}"
@@ -529,8 +568,13 @@ def test_tracker_tour_after_other_tracker_view(page):
 
 def test_tracker_tour_from_filtered_list(page):
     """Review focus 2: Government Service Redirection is narrowed to a stage
-    that hides the showcase entry before its tour starts; first-result and
-    the showcase entry must still be found (_play checks every step)."""
+    that hides the showcase entry before its tour starts; the tour must still
+    play every step and find the showcase entry (_play checks every step).
+
+    What this covers: a filter left on. The tour's open-tracker step resets
+    the stage filter (switchToTracker), so the narrowing is gone by step 1.
+    It does not cover a search word left in the box, which open-tracker keeps:
+    that case is an open call for Joe (wave 5 final review, Important 1)."""
     showcase = TOURS["tracker-govservices"]["entry"]["id"]
     page.evaluate("TAPTour.runAction({name: 'open-tracker', args: ['govservices']}, {})")
     page.wait_for_timeout(500)

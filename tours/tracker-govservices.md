@@ -21,7 +21,7 @@ The first filter picks the kind of change: staff and office cuts, funding redire
 target: sort
 action: set-sort status:asc
 
-**Status: reversed first** puts the cuts that were undone or withdrawn on top, then those a court has ruled on, and so on down to those no one has formally challenged.
+**Status: reversed first** puts the cuts that were undone or withdrawn on top, then those a court has ruled on, and so on down to those with no formal challenge found yet.
 
 ## One entry
 target: entry

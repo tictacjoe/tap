@@ -27,7 +27,7 @@ This entry: Amazon paid a reported $40 million for a film and follow-up series a
 target: entry-at-issue
 action: scroll-to
 
-**At issue** reads **no legal claim**. TAP does not dress up lawful conduct as an alleged violation; here the concern is that the First Lady was paid by a company with business before the government. The entry calls it lawful but concerning: no agency has alleged or found a violation.
+**At issue** reads **no legal claim**: no lawsuit, investigation or watchdog finding over this deal has been found yet. Here the concern is that the First Lady was paid by a company with business before the government. The entry calls it lawful but concerning: no agency has alleged or found a violation.
 
 ## The money
 target: by-the-numbers
