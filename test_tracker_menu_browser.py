@@ -748,38 +748,6 @@ def test_home_link_keyboard(browser, site_url):
     page.context.close()
 
 
-def test_tour_titles_and_teardown(browser, site_url):
-    """Cards mode: the tour's search and filter steps say tracker, not
-    database; Escape ends the tour and its teardown goes home via #home-link."""
-    page, errors = _page(browser, site_url)
-    page.evaluate("TapDemoTour.start(1)")
-    assert page.locator("#demo-card").is_visible()
-    assert page.locator("#demo-title").inner_text() == "Real-Time Cross-Tracker Search"
-    page.wait_for_function("document.getElementById('global-search').value === 'EPA'")
-    page.evaluate("TapDemoTour.start(3)")
-    assert page.locator("#demo-title").inner_text() == "Filter & Sort Any Tracker"
-    page.wait_for_function("activeTracker === 'deregulation'")
-    page.wait_for_timeout(900)  # let the step's own timed filter/sort steps finish
-    page.keyboard.press("Escape")
-    page.wait_for_function("activeTracker === 'headlines'")
-    assert not page.locator("#demo-card").is_visible()
-    assert page.input_value("#global-search") == ""
-    assert _btn_text(page).startswith("All trackers")
-    assert page.url.endswith("?cards=1")
-    assert errors == []
-    page.context.close()
-
-
-def test_tour_titles_old_layout(browser, site_url):
-    page, errors = _page(browser, site_url, query="?cards=0")
-    page.evaluate("TapDemoTour.start(1)")
-    assert page.locator("#demo-title").inner_text() == "Real-Time Cross-Database Search"
-    page.wait_for_function("document.getElementById('global-search').value === 'EPA'")
-    page.evaluate("TapDemoTour.stop()")
-    assert errors == []
-    page.context.close()
-
-
 @pytest.mark.parametrize("query,tail", [("?cards=1", "Other trackers are unaffected."),
                                         ("?cards=0", "Other databases are unaffected.")])
 def test_load_error_banner_wording(browser, site_url, query, tail):
@@ -815,20 +783,5 @@ def test_menu_stays_open_across_redraw(browser, site_url):
     # A closed list stays closed through a redraw.
     page.evaluate("renderTrackerMenu()")
     assert page.locator("#tracker-menu-list").is_hidden()
-    assert errors == []
-    page.context.close()
-
-
-@pytest.mark.parametrize("query", ["?cards=1", "?cards=0"])
-def test_tour_reporting_step_sorts_by_activity(browser, site_url, query):
-    """12-06 review minor: the tour's Reporting step picks "Most recent
-    activity" in #sort-order; the dropdown must still be there and shown."""
-    page, errors = _page(browser, site_url, query=query)
-    page.evaluate("TapDemoTour.start(7)")
-    assert page.locator("#demo-title").inner_text() == "Reporting"
-    page.wait_for_function("activeTracker === 'tracker' && document.getElementById('sort-order').value === 'activity'",
-                           timeout=60000)
-    assert page.locator("#sort-order").is_visible()
-    page.evaluate("TapDemoTour.stop()")
     assert errors == []
     page.context.close()

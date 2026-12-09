@@ -718,10 +718,210 @@
     return { running: player.running, slug: player.slug, step: player.index };
   }
 
+  // ------------------------------------------------- 5. button, menu, URL
+  // The "Take the Tour" button in the top bar opens #tour-menu: a panel
+  // under the button on desktop, a bottom sheet at phone width (tour.css).
+
+  // Menu groups, in display order, with their labels (spec 6.2).
+  const GROUPS = [
+    ["start", "Start here"],
+    ["reading", "Reading an entry"],
+    ["finding", "Finding things"],
+    ["using", "Using what you find"],
+    ["taking-part", "Taking part"],
+    ["audience", "Tours for…"],
+  ];
+  const PINNED_SLUG = "getting-started";
+
+  const menu = { el: null, open: false };
+
+  // "~N min": a quarter of a minute a step, never less than one minute.
+  const minutes = tour => Math.max(1, Math.round(tour.steps.length * 0.25));
+
+  // One clickable row: title, goal and time. `pinned` adds the star.
+  function menuRow(tour, pinned) {
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "tour-menu-row" + (pinned ? " tour-menu-pinned" : "");
+    row.dataset.slug = tour.slug;
+    // textContent only: titles and goals come from tours.json as plain text.
+    const title = document.createElement("span");
+    title.className = "tour-menu-title";
+    title.textContent = (pinned ? "★ " : "") + tour.title;
+    row.appendChild(title);
+    if (pinned) {
+      const tag = document.createElement("span");
+      tag.className = "tour-menu-tag";
+      tag.textContent = "start here";
+      row.appendChild(tag);
+    }
+    const goal = document.createElement("span");
+    goal.className = "tour-menu-goal";
+    goal.textContent = tour.goal || "";
+    row.appendChild(goal);
+    const time = document.createElement("span");
+    time.className = "tour-menu-time";
+    time.textContent = "~" + minutes(tour) + " min";
+    row.appendChild(time);
+    row.addEventListener("click", () => {
+      closeMenu(true);   // focus goes back to the button, so the tour hands it back there on exit
+      start(tour.slug);
+    });
+    return row;
+  }
+
+  // Fills the panel body from tours.json data (or the "unavailable" note).
+  function fillMenu(body, data) {
+    body.textContent = "";
+    if (!data || !Array.isArray(data.tours)) {
+      const p = document.createElement("p");
+      p.className = "tour-menu-empty";
+      p.textContent = "Tours are unavailable right now.";
+      body.appendChild(p);
+      return;
+    }
+    const tours = data.tours.filter(t => t && !t.hidden && Array.isArray(t.steps) && t.steps.length);
+    // Pinned first row: Getting started, else the first tour of group "start".
+    const pinned = tours.find(t => t.slug === PINNED_SLUG) || tours.find(t => t.group === "start");
+    if (pinned) body.appendChild(menuRow(pinned, true));
+    const rest = tours.filter(t => t !== pinned);
+    // Known groups in order, then any unknown group key (shown under its key).
+    const known = new Set(GROUPS.map(g => g[0]));
+    const order = GROUPS.concat(
+      [...new Set(rest.map(t => t.group).filter(g => !known.has(g)))].map(g => [g, g]));
+    for (const [key, label] of order) {
+      const list = rest.filter(t => t.group === key);   // tours.json is already sorted
+      if (!list.length) continue;                       // empty groups are not shown
+      const det = document.createElement("details");    // collapsed by default
+      det.className = "tour-menu-group";
+      const sum = document.createElement("summary");
+      sum.textContent = label;
+      det.appendChild(sum);
+      for (const t of list) det.appendChild(menuRow(t, false));
+      body.appendChild(det);
+    }
+    if (!body.firstChild) fillMenu(body, null);
+  }
+
+  function ensureMenuEl() {
+    if (menu.el) return menu.el;
+    const el = document.createElement("div");
+    el.id = "tour-menu";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-label", "Take a tour");
+    el.hidden = true;
+    el.innerHTML =
+      '<div class="tour-menu-head">' +
+      '  <h2 class="tour-menu-heading">Take a tour</h2>' +
+      '  <button id="tour-menu-close" class="tour-close" type="button" aria-label="Close tour menu">✕</button>' +
+      "</div>" +
+      '<div class="tour-menu-body"></div>';
+    el.querySelector("#tour-menu-close").addEventListener("click", () => closeMenu(true));
+    document.body.appendChild(el);
+    menu.el = el;
+    return el;
+  }
+
+  // Desktop: the panel hangs under the button, right edges aligned. Phone
+  // width: tour.css makes it a bottom sheet, so the inline offsets go.
+  function placeMenu() {
+    const el = menu.el, btn = byId("take-tour-btn");
+    if (!el || !btn) return;
+    if (window.innerWidth <= PHONE_MAX) {
+      el.style.top = el.style.left = el.style.right = "";
+      return;
+    }
+    const r = btn.getBoundingClientRect();
+    el.style.top = Math.round(r.bottom + 6) + "px";
+    el.style.left = "auto";
+    el.style.right = Math.max(EDGE, Math.round(window.innerWidth - r.right)) + "px";
+  }
+
+  // Escape closes the menu (focus back to the button); capture phase, so
+  // the site's own Escape handling does not also fire.
+  function onMenuKey(e) {
+    if (e.key !== "Escape" || e.defaultPrevented) return;
+    e.preventDefault();
+    e.stopPropagation();
+    closeMenu(true);
+  }
+
+  // A press outside the panel closes it. The button is excluded: its own
+  // click handler toggles, and (because this listener is added during the
+  // opening click) excluding it also keeps the opening click from closing it.
+  function onMenuOutside(e) {
+    const btn = byId("take-tour-btn");
+    if (menu.el.contains(e.target) || (btn && btn.contains(e.target))) return;
+    closeMenu(false);
+  }
+
+  async function openMenu() {
+    const el = ensureMenuEl();
+    if (menu.open) return;
+    menu.open = true;
+    el.hidden = false;
+    const btn = byId("take-tour-btn");
+    if (btn) btn.setAttribute("aria-expanded", "true");
+    placeMenu();
+    document.addEventListener("keydown", onMenuKey, true);
+    document.addEventListener("pointerdown", onMenuOutside, true);
+    window.addEventListener("resize", placeMenu);
+    const body = el.querySelector(".tour-menu-body");
+    body.textContent = "Loading…";
+    const data = await ensureLoaded();
+    if (!menu.open) return;            // closed while the file was loading
+    fillMenu(body, data);
+    const first = el.querySelector(".tour-menu-row") || el.querySelector("#tour-menu-close");
+    if (first) first.focus({ preventScroll: true });
+  }
+
+  // restoreFocus: Escape, the X and a row click send focus back to the button;
+  // an outside click leaves focus where the visitor just put it.
+  function closeMenu(restoreFocus) {
+    if (!menu.open) return;
+    menu.open = false;
+    menu.el.hidden = true;
+    document.removeEventListener("keydown", onMenuKey, true);
+    document.removeEventListener("pointerdown", onMenuOutside, true);
+    window.removeEventListener("resize", placeMenu);
+    const btn = byId("take-tour-btn");
+    if (btn) {
+      btn.setAttribute("aria-expanded", "false");
+      if (restoreFocus) btn.focus({ preventScroll: true });
+    }
+  }
+
+  // Page start-up: wire the button and act on ?tour= (read once, now).
+  function init() {
+    const btn = byId("take-tour-btn");
+    // The site's own flag (a top-level const in the page script, which ran
+    // before this deferred file); the URL is the fallback if it is absent.
+    const cardsOn = typeof CARDS_ON !== "undefined"
+      ? CARDS_ON : new URLSearchParams(location.search).get("cards") !== "0";
+    if (!cardsOn) {               // tours cover the cards layout only
+      if (btn) { btn.hidden = true; btn.style.display = "none"; }
+      return;
+    }
+    if (btn) btn.addEventListener("click", () => (menu.open ? closeMenu(true) : openMenu()));
+
+    const param = new URLSearchParams(location.search).get("tour");
+    if (!param) return;
+    const slug = param === "1" ? PINNED_SLUG : param;
+    const go = async () => {
+      if (param === "menu") { openMenu(); return; }
+      // Unknown slug, or no tour data: fall back to the menu.
+      if (!(await start(slug))) openMenu();
+    };
+    // Let the page finish loading first, so the first step finds its data.
+    if (document.readyState === "complete") go();
+    else window.addEventListener("load", go, { once: true });
+  }
+  init();
+
   // ------------------------------------------------------------ public API
-  // Later tasks add the menu and markers here.
+  // Later tasks add the markers here.
   window.TAPTour = {
     registry, load, ensureLoaded, findTarget, runAction, cancelTyping,
-    start, next, back, stop, state,
+    start, next, back, stop, state, openMenu, closeMenu,
   };
 })();

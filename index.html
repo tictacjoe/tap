@@ -74,7 +74,7 @@
   /* Root font size (2026-09-19, Joe): at 100% browser zoom the site read
      larger than it needed to, and only got its 3-column entry layout after
      zooming out to 80%. Nearly everything here is sized in rem (the only
-     px font sizes are the self-contained .demo-* tour popover, fixed-size
+     px font sizes are the self-contained tour card, fixed-size
      by design), so scaling the root rescales the text AND the rem-based
      layout -- the 68rem 3-column threshold, the 34em column caps -- in
      step, which is exactly what a browser zoom-out does. 80% matches
@@ -2493,163 +2493,6 @@
     #front-who .who-grid { grid-template-columns: minmax(0, 1fr); }
   }
 
-  /* ================= DEMO MODE & GUIDED TOUR ================= */
-  .demo-spotlight {
-    position: absolute;
-    pointer-events: none;
-    border: 2px solid var(--brass);
-    box-shadow: 0 0 0 9999px rgba(29, 34, 32, 0.55), 0 0 20px rgba(150, 118, 44, 0.4);
-    border-radius: 6px;
-    transition: all 0.4s ease-in-out;
-    z-index: 1000;
-  }
-
-  .demo-card {
-    position: fixed;
-    top: 24px;
-    left: 24px;
-    width: 420px;
-    max-width: calc(100vw - 48px);
-    background: rgba(29, 34, 32, 0.82);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    color: var(--paper-card);
-    border: none;
-    border-radius: 10px;
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
-    padding: 24px 26px;
-    z-index: 1001;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    box-sizing: border-box;
-    animation: demoSlideUp 0.2s ease-out;
-    transition: top 0.3s ease-in-out, left 0.3s ease-in-out;
-  }
-
-  @keyframes demoSlideUp {
-    from { opacity: 0; transform: translateY(-8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  /* Small triangle pointer connecting the card back to the spotlighted
-     element -- orientation flips to match whichever side of the target
-     the card was placed on (see positionCardAndSpotlight in the JS). */
-  .demo-card-arrow {
-    position: absolute;
-    width: 0;
-    height: 0;
-    left: 24px;
-    border-left: 9px solid transparent;
-    border-right: 9px solid transparent;
-  }
-  .demo-card-arrow.arrow-down {
-    bottom: -9px;
-    border-top: 9px solid var(--brass);
-  }
-  .demo-card-arrow.arrow-up {
-    top: -9px;
-    border-bottom: 9px solid var(--brass);
-  }
-
-  .demo-card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-  }
-
-  .demo-step-badge {
-    font-family: ui-monospace, 'SF Mono', monospace;
-    font-size: 11px;
-    color: var(--brass-light);
-    background: none;
-    padding: 0;
-    border: none;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    opacity: 0.75;
-  }
-
-  .demo-close-btn {
-    background: transparent;
-    border: none;
-    color: var(--ink-faint);
-    font-size: 16px;
-    cursor: pointer;
-    padding: 0 4px;
-    line-height: 1;
-    opacity: 0.6;
-  }
-  .demo-close-btn:hover { color: var(--paper-card); opacity: 1; }
-
-  .demo-title {
-    font-size: 25px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    color: var(--paper-card);
-    margin: 0 0 10px 0;
-    line-height: 1.25;
-  }
-
-  .demo-desc {
-    font-size: 16px;
-    color: rgba(255, 255, 255, 0.82);
-    line-height: 1.55;
-    margin: 0 0 18px 0;
-    font-weight: 400;
-  }
-
-  .demo-progress-bar-bg {
-    height: 2px;
-    background: rgba(255, 255, 255, 0.12);
-    margin-bottom: 16px;
-    overflow: hidden;
-  }
-
-  .demo-progress-bar-fill {
-    height: 100%;
-    width: 0%;
-    background: var(--brass-light);
-    transition: width 0.1s linear;
-  }
-
-  .demo-actions {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .demo-action-btn {
-    background: none;
-    border: none;
-    color: rgba(255, 255, 255, 0.55);
-    padding: 5px 4px;
-    font-size: 13px;
-    cursor: pointer;
-    font-family: inherit;
-    transition: color 0.15s;
-  }
-  .demo-action-btn:hover {
-    color: var(--paper-card);
-    background: none;
-  }
-
-  .demo-action-btn.primary {
-    background: var(--brass);
-    color: var(--ink);
-    font-weight: 600;
-    padding: 7px 16px;
-    border-radius: 20px;
-  }
-  .demo-action-btn.primary:hover {
-    background: var(--brass-light);
-    color: var(--ink);
-  }
-
-  .demo-nav-btn {
-    font-size: 13px;
-  }
-
   footer.site-footer {
     max-width: 880px;
     margin: 3rem auto 2rem;
@@ -2678,13 +2521,15 @@
 <div class="top-bar" id="top-bar">
   <span class="top-bar-updated" id="top-bar-updated"></span>
   <nav class="top-bar-links" aria-label="Site">
+    <!-- Guided tours (2026-12-08): tour.js wires this up and shows the menu;
+         it hides the button with ?cards=0. -->
+    <button id="take-tour-btn" class="nav-action-btn" type="button" aria-haspopup="dialog" aria-expanded="false">Take the Tour</button>
     <a class="nav-action-btn" id="top-bar-about" href="about.html">About</a>
     <!-- How-to-subscribe page (2026-11-23; built from SUBSCRIBE.md by
          build_legal_pages.py), which links on to the RSS feed.xml. -->
     <a class="nav-action-btn" id="top-bar-subscribe" href="subscribe.html" title="Get new TAP entries in a feed reader (RSS)">Subscribe</a>
     <button id="suggest-claim-link" class="nav-action-btn" type="button" title="Suggest a topic or submit a claim for TAP to check">Suggest a topic</button>
     <button id="start-over-btn" class="nav-action-btn" type="button" title="Clear search/filters and return to the default view">↻ Start Over</button>
-    <button id="demo-tour-btn" class="nav-action-btn" type="button" title="Start automated or interactive video walkthrough tour" hidden>▶ Demo Tour</button>
   </nav>
 </div>
 
@@ -9487,8 +9332,8 @@ function wireEvidenceDrawers(container, entry, cfg, term, useRegex) {
 // still reset since each tracker's filter dropdown has a different,
 // tracker-specific set of options (domain vs. status category etc.)
 // that wouldn't carry over meaningfully. Shared by the dropdown's own
-// change handler and by selectDatabaseTab() (used by the hidden demo
-// tour to drive the dropdown programmatically).
+// change handler and by selectDatabaseTab() (used by the guided tours
+// to drive the dropdown programmatically).
 function switchToTracker(key) {
   activeTracker = key;
   if (key === HARMS_VIEW) { harmsKind = ""; harmsCertainty = ""; harmsSort = { key: "certainty", dir: "asc" }; }
@@ -9529,7 +9374,7 @@ function showReportingFeed() {
 function selectDatabaseTab(key) {
   if (CARDS_ON) {
     if (!TRACKERS[key]) return;
-    // Reporting opens its own card view here (the demo tour's Reporting step
+    // Reporting opens its own card view here (a tour's Reporting step
     // needs #count and #sort-order); a menu pick of it opens the Records feed.
     if (key === "tracker") { clearGlobalSearchBox(); switchToTracker(key); }
     else setTrackerChoice(key);
@@ -12300,7 +12145,7 @@ function renderDispatch() {
   const scoped = scopedSearchActive();
   // In cards the box is the only search input: searchTerm mirrors it on a
   // scoped tracker and is empty elsewhere, so a word typed in one tracker
-  // can't linger out of sight (e.g. the demo tour's Reporting step).
+  // can't linger out of sight (e.g. a tour's Reporting step).
   if (CARDS_ON && TRACKERS[activeTracker]) searchTerm = scoped ? term : "";
   if (CARDS_ON && activeTracker === ILLEGALITY_VIEW) illegalityState.term = term;
 
@@ -13402,436 +13247,6 @@ async function loadAllData() {
 // file has arrived (Reporting is separate: see ensureReporting).
 const curatedDataPromise = loadAllData();
 
-/* ====================================================================
-   DEMO MODE / GUIDED TOUR CONTROLLER
-   Provides hands-free auto-play for video recording and step-by-step
-   interactive tours of TAP's core capabilities.
-==================================================================== */
-
-const TapDemoTour = (() => {
-  let currentStep = 0;
-  let isRunning = false;
-  let isPaused = false;
-  let timer = null;
-  let repositionTimers = [];
-  let progressInterval = null;
-  let progressPct = 0;
-  const STEP_DURATION = 8500; // ms per step in auto-play mode
-
-  const steps = [
-    {
-      title: "The Accountability Project (TAP)",
-      desc: "Consolidates thousands of daily government actions into structured, code-vetted records where nothing is asserted without citation.",
-      target: () => document.querySelector(".masthead"),
-      action: async () => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-    },
-    {
-      title: CARDS_ON ? "Real-Time Cross-Tracker Search" : "Real-Time Cross-Database Search",
-      desc: "Instant query engine searches across Corporate Deregulation, Cabinet Accountability, Service Redirections, and Reporting simultaneously.",
-      target: () => document.getElementById("search-mode-box"),
-      action: async () => {
-        const searchInput = document.getElementById("global-search");
-        if (!searchInput) return;
-        searchInput.focus();
-        searchInput.value = "";
-        const query = "EPA";
-        for (let i = 0; i < query.length; i++) {
-          await new Promise(r => setTimeout(r, 120));
-          searchInput.value += query[i];
-          searchInput.dispatchEvent(new Event("input", { bubbles: true }));
-        }
-      }
-    },
-    {
-      title: "Rapid Briefing Scanner",
-      desc: "Toggle 1-Liners mode to condense extensive dossiers into instant summary rows — ideal for rapid scanning during hearing preparation.",
-      target: () => document.getElementById("search-advanced-btn"),
-      action: async () => {
-        const advPanel = document.getElementById("search-advanced-panel");
-        if (advPanel && advPanel.hidden) document.getElementById("search-advanced-btn").click();
-        const oneLiner = document.getElementById("global-oneliner");
-        if (oneLiner && !oneLiner.checked) {
-          oneLiner.checked = true;
-          oneLiner.dispatchEvent(new Event("change", { bubbles: true }));
-        }
-        await new Promise(r => setTimeout(r, 400));
-        window.scrollBy({ top: 180, behavior: "smooth" });
-      }
-    },
-    {
-      title: CARDS_ON ? "Filter & Sort Any Tracker" : "Filter & Sort Any Database",
-      desc: "Narrow results by domain, status, or category, then sort by biggest impact, most recent activity, or newest additions -- every tracker exposes its own relevant filters.",
-      target: () => document.getElementById("tab-controls"),
-      action: async () => {
-        const oneLiner = document.getElementById("global-oneliner");
-        if (oneLiner && oneLiner.checked) {
-          oneLiner.checked = false;
-          oneLiner.dispatchEvent(new Event("change", { bubbles: true }));
-        }
-        const globalSearch = document.getElementById("global-search");
-        if (globalSearch) {
-          globalSearch.value = "";
-          globalSearch.dispatchEvent(new Event("input", { bubbles: true }));
-        }
-        selectDatabaseTab("deregulation");
-        await new Promise(r => setTimeout(r, 200));
-        const filterSelect = document.getElementById("filter");
-        if (filterSelect) {
-          const hasEnvironmental = Array.from(filterSelect.options).some(o => o.value === "environmental");
-          filterSelect.value = hasEnvironmental ? "environmental" : (filterSelect.options[1]?.value || "");
-          filterSelect.dispatchEvent(new Event("change", { bubbles: true }));
-        }
-        await new Promise(r => setTimeout(r, 200));
-        const sortSelect = document.getElementById("sort-order");
-        if (sortSelect) {
-          sortSelect.value = "impact";
-          sortSelect.dispatchEvent(new Event("change", { bubbles: true }));
-        }
-        await new Promise(r => setTimeout(r, 300));
-        document.getElementById("tab-controls")?.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-    },
-    {
-      title: "Four-Part Evidentiary Structure",
-      desc: "Every Cabinet-Level Accountability entry is structured into Claim, Policy Driver / Root Cause, Anticipated Defense, and TAP's Fact-Based Rebuttal with direct statutory citations.",
-      target: () => document.querySelector(".entry"),
-      action: async () => {
-        const filterSelect = document.getElementById("filter");
-        if (filterSelect && filterSelect.value) {
-          filterSelect.value = "";
-          filterSelect.dispatchEvent(new Event("change", { bubbles: true }));
-        }
-        selectDatabaseTab("prosecution");
-        await new Promise(r => setTimeout(r, 200));
-        // This tab lands on flat individual cards (the next step switches to
-        // the grouped view) -- set them explicitly anyway so a single .entry
-        // is directly clickable here even if the view was changed earlier.
-        const groupSelect = document.getElementById("group-mode");
-        if (groupSelect) {
-          groupSelect.value = "";
-          groupSelect.dispatchEvent(new Event("change", { bubbles: true }));
-        }
-        await new Promise(r => setTimeout(r, 300));
-        const firstEntry = document.querySelector(".entry");
-        if (firstEntry) {
-          firstEntry.scrollIntoView({ behavior: "smooth", block: "center" });
-          if (!firstEntry.classList.contains("open")) openEntryCard(firstEntry);
-        }
-      }
-    },
-    {
-      title: "List by Individual",
-      desc: "Consolidate every entry tied to the same official into one collapsible profile -- useful for building a complete record on a single person ahead of a hearing or oversight letter.",
-      target: () => document.getElementById("group-mode"),
-      action: async () => {
-        const groupSelect = document.getElementById("group-mode");
-        if (groupSelect) {
-          groupSelect.value = "individual";
-          groupSelect.dispatchEvent(new Event("change", { bubbles: true }));
-        }
-        await new Promise(r => setTimeout(r, 300));
-        window.scrollBy({ top: 120, behavior: "smooth" });
-      }
-    },
-    {
-      title: "Government Service Redirection",
-      desc: "Tracks government services, offices, and programs that were cut, defunded, or redirected -- filter by domain, like Research Suppression or Funding Redirection, to focus on one kind of rollback.",
-      target: () => document.getElementById("tab-controls"),
-      action: async () => {
-        selectDatabaseTab("govservices");
-        await new Promise(r => setTimeout(r, 300));
-        const filterSelect = document.getElementById("filter");
-        if (filterSelect) {
-          const hasDomain = Array.from(filterSelect.options).some(o => o.value === "protection_rollback");
-          filterSelect.value = hasDomain ? "protection_rollback" : (filterSelect.options[1]?.value || "");
-          filterSelect.dispatchEvent(new Event("change", { bubbles: true }));
-        }
-        await new Promise(r => setTimeout(r, 300));
-        document.getElementById("tab-controls")?.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-    },
-    {
-      title: "Reporting",
-      desc: "A high-volume news-scrape tracker with over 13,000 entries -- every article ingested since Inauguration Day, searchable and sortable by most recent activity.",
-      target: () => document.getElementById("count"),
-      action: async () => {
-        selectDatabaseTab("tracker");
-        await new Promise(r => setTimeout(r, 300));
-        const sortSelect = document.getElementById("sort-order");
-        if (sortSelect) {
-          sortSelect.value = "activity";
-          sortSelect.dispatchEvent(new Event("change", { bubbles: true }));
-        }
-        await new Promise(r => setTimeout(r, 200));
-        document.getElementById("count")?.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-    },
-    {
-      title: "Community-Submitted Topics",
-      desc: "Every topic submitted through Claim-Check lands here first, rated Confirmed, Partially Confirmed, Unable to Verify, or Misleading as Stated -- topics that check out get promoted into TAP's main trackers.",
-      target: () => document.getElementById("filter"),
-      action: async () => {
-        selectDatabaseTab("communitytopics");
-        await new Promise(r => setTimeout(r, 300));
-        const filterSelect = document.getElementById("filter");
-        if (filterSelect) {
-          const hasConfirmed = Array.from(filterSelect.options).some(o => o.value === "confirmed");
-          filterSelect.value = hasConfirmed ? "confirmed" : "";
-          filterSelect.dispatchEvent(new Event("change", { bubbles: true }));
-        }
-        await new Promise(r => setTimeout(r, 200));
-        document.getElementById("tab-controls")?.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-    },
-    {
-      title: "Community Sourcing & Open Methodology",
-      desc: "Submit new topics directly into our automated triage pipeline. Full verification standards and technical process guides are published openly under Docs.",
-      target: () => document.getElementById("top-bar"),
-      action: async () => {
-        const suggestBtn = document.getElementById("suggest-claim-link");
-        if (suggestBtn) {
-          suggestBtn.click();
-          await new Promise(r => setTimeout(r, 2200));
-          const closeBtn = document.getElementById("suggest-close-btn");
-          if (closeBtn) closeBtn.click();
-        }
-        const navActions = document.getElementById("top-bar");
-        if (navActions) navActions.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-    }
-  ];
-
-  // Positions the spotlight over targetEl, then docks the narration card
-  // directly against it (below by default, flipping above when there's
-  // not enough room beneath), with a small triangle arrow connecting the
-  // two. Falls back to a fixed top-left card with no arrow when a step
-  // has no target element.
-  function positionCardAndSpotlight(targetEl) {
-    const spotlight = document.getElementById("demo-spotlight");
-    const card = document.getElementById("demo-card");
-    const arrow = document.getElementById("demo-card-arrow");
-    if (!card) return;
-
-    if (!targetEl) {
-      if (spotlight) spotlight.style.display = "none";
-      if (arrow) arrow.style.display = "none";
-      card.style.top = "24px";
-      card.style.left = "24px";
-      return;
-    }
-
-    const rect = targetEl.getBoundingClientRect();
-    const scrollY = window.pageYOffset || document.documentElement.scrollTop;
-    const scrollX = window.pageXOffset || document.documentElement.scrollLeft;
-
-    if (spotlight) {
-      spotlight.style.display = "block";
-      spotlight.style.top = `${rect.top + scrollY - 6}px`;
-      spotlight.style.left = `${rect.left + scrollX - 6}px`;
-      spotlight.style.width = `${rect.width + 12}px`;
-      spotlight.style.height = `${rect.height + 12}px`;
-    }
-
-    const margin = 16;
-    const cardW = card.offsetWidth || 380;
-    const cardH = card.offsetHeight || 200;
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const spaceAbove = rect.top;
-    const placeBelow = spaceBelow >= cardH + margin || spaceBelow >= spaceAbove;
-
-    let top = placeBelow ? rect.bottom + margin : rect.top - cardH - margin;
-    top = Math.max(8, Math.min(top, window.innerHeight - cardH - 8));
-
-    let left = rect.left + rect.width / 2 - cardW / 2;
-    left = Math.max(12, Math.min(left, window.innerWidth - cardW - 12));
-
-    card.style.top = `${top}px`;
-    card.style.left = `${left}px`;
-
-    if (arrow) {
-      arrow.style.display = "block";
-      arrow.classList.remove("arrow-up", "arrow-down");
-      arrow.classList.add(placeBelow ? "arrow-up" : "arrow-down");
-      const arrowCenter = rect.left + rect.width / 2;
-      let arrowLeft = arrowCenter - left - 9;
-      arrowLeft = Math.max(14, Math.min(arrowLeft, cardW - 32));
-      arrow.style.left = `${arrowLeft}px`;
-    }
-  }
-
-  function renderStep() {
-    clearTimers();
-    const step = steps[currentStep];
-    const card = document.getElementById("demo-card");
-    const badge = document.getElementById("demo-step-badge");
-    const title = document.getElementById("demo-title");
-    const desc = document.getElementById("demo-desc");
-    const prevBtn = document.getElementById("demo-prev-btn");
-    const nextBtn = document.getElementById("demo-next-btn");
-
-    if (!card) return;
-    card.style.display = "block";
-    if (badge) badge.textContent = `Step ${currentStep + 1} of ${steps.length}`;
-    if (title) title.textContent = step.title;
-    if (desc) desc.textContent = step.desc;
-    if (prevBtn) prevBtn.disabled = currentStep === 0;
-    if (nextBtn) nextBtn.textContent = currentStep === steps.length - 1 ? "Finish ✓" : "Next ▶";
-
-    if (step.action) step.action();
-
-    // Positioned twice: an early pass so the spotlight/card appear
-    // promptly, then a corrective pass once each step's own async
-    // work -- tab switches, typed search, smooth-scrollIntoView calls --
-    // has actually settled. Without the second pass, a still-animating
-    // scroll leaves the card anchored to the target's pre-scroll
-    // position, which on a long scroll (e.g. the Reporting tracker)
-    // means it lands overlapping the target instead of beside it.
-    const reposition = () => {
-      const targetEl = step.target ? step.target() : null;
-      positionCardAndSpotlight(targetEl);
-    };
-    repositionTimers.push(setTimeout(reposition, 250));
-    repositionTimers.push(setTimeout(reposition, 700));
-
-    if (!isPaused) {
-      startProgressTimer();
-    }
-  }
-
-  function startProgressTimer() {
-    progressPct = 0;
-    const bar = document.getElementById("demo-progress-bar-fill");
-    const startTime = Date.now();
-    progressInterval = setInterval(() => {
-      const elapsed = Date.now() - startTime;
-      progressPct = Math.min(100, (elapsed / STEP_DURATION) * 100);
-      if (bar) bar.style.width = `${progressPct}%`;
-      if (elapsed >= STEP_DURATION) {
-        clearInterval(progressInterval);
-        if (currentStep < steps.length - 1) {
-          currentStep++;
-          renderStep();
-        } else {
-          stop();
-        }
-      }
-    }, 50);
-  }
-
-  function clearTimers() {
-    if (timer) clearTimeout(timer);
-    repositionTimers.forEach(id => clearTimeout(id));
-    repositionTimers = [];
-    if (progressInterval) clearInterval(progressInterval);
-    const bar = document.getElementById("demo-progress-bar-fill");
-    if (bar) bar.style.width = "0%";
-  }
-
-  function next() {
-    if (currentStep < steps.length - 1) {
-      currentStep++;
-      renderStep();
-    } else {
-      stop();
-    }
-  }
-
-  function prev() {
-    if (currentStep > 0) {
-      currentStep--;
-      renderStep();
-    }
-  }
-
-  function togglePause() {
-    isPaused = !isPaused;
-    const pauseBtn = document.getElementById("demo-pause-btn");
-    if (isPaused) {
-      clearTimers();
-      if (pauseBtn) pauseBtn.textContent = "▶ Resume";
-    } else {
-      if (pauseBtn) pauseBtn.textContent = "⏸ Pause";
-      startProgressTimer();
-    }
-  }
-
-  function start(startIndex = 0) {
-    isRunning = true;
-    isPaused = false;
-    currentStep = startIndex;
-    const pauseBtn = document.getElementById("demo-pause-btn");
-    if (pauseBtn) pauseBtn.textContent = "⏸ Pause";
-    renderStep();
-  }
-
-  function stop() {
-    isRunning = false;
-    clearTimers();
-    const card = document.getElementById("demo-card");
-    const spotlight = document.getElementById("demo-spotlight");
-    if (card) card.style.display = "none";
-    if (spotlight) spotlight.style.display = "none";
-
-    // Clean teardown: reset search & filters
-    const startOverBtn = document.getElementById(CARDS_ON ? "home-link" : "start-over-btn");
-    if (startOverBtn) startOverBtn.click();
-  }
-
-  function init() {
-    const launchBtn = document.getElementById("demo-tour-btn");
-    if (launchBtn) launchBtn.addEventListener("click", () => start(0));
-
-    const closeBtn = document.getElementById("demo-close-btn");
-    if (closeBtn) closeBtn.addEventListener("click", stop);
-
-    const nextBtn = document.getElementById("demo-next-btn");
-    if (nextBtn) nextBtn.addEventListener("click", next);
-
-    const prevBtn = document.getElementById("demo-prev-btn");
-    if (prevBtn) prevBtn.addEventListener("click", prev);
-
-    const pauseBtn = document.getElementById("demo-pause-btn");
-    if (pauseBtn) pauseBtn.addEventListener("click", togglePause);
-
-    // Keyboard controls
-    window.addEventListener("keydown", (e) => {
-      if (!isRunning) {
-        if (e.shiftKey && (e.key === "D" || e.key === "d")) {
-          e.preventDefault();
-          start(0);
-        }
-        return;
-      }
-      if (e.key === "Escape") {
-        stop();
-      } else if (e.key === "ArrowRight") {
-        next();
-      } else if (e.key === "ArrowLeft") {
-        prev();
-      } else if (e.key === " ") {
-        e.preventDefault();
-        togglePause();
-      }
-    });
-
-    // Auto-launch via URL query param: ?tour=1 or ?demo=1
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("tour") === "1" || params.get("demo") === "1") {
-      setTimeout(() => start(0), 600);
-    }
-  }
-
-  return { init, start, stop, next, prev };
-})();
-
-// Initialize on DOM load
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", TapDemoTour.init);
-} else {
-  TapDemoTour.init();
-}
 </script>
 <script src="tour.js" defer></script>
 <script data-goatcounter="https://tap-site.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -13846,26 +13261,6 @@ if (document.readyState === "loading") {
     <button type="button" class="listen-stop">Stop</button>
   </div>
   <div class="listen-bar-note">Keep your screen on while listening.</div>
-</div>
-<div id="demo-spotlight" class="demo-spotlight" style="display: none;"></div>
-<div id="demo-card" class="demo-card" style="display: none;" role="region" aria-label="Guided Tour">
-  <div class="demo-card-header">
-    <span id="demo-step-badge" class="demo-step-badge">Step 1 of 10</span>
-    <button id="demo-close-btn" class="demo-close-btn" type="button" title="Exit Tour (Esc)">✕</button>
-  </div>
-  <div class="demo-progress-bar-bg">
-    <div id="demo-progress-bar-fill" class="demo-progress-bar-fill"></div>
-  </div>
-  <h3 id="demo-title" class="demo-title"></h3>
-  <p id="demo-desc" class="demo-desc"></p>
-  <div class="demo-actions">
-    <div style="display: flex; gap: 4px;">
-      <button id="demo-prev-btn" class="demo-action-btn demo-nav-btn" type="button" title="Previous Step (Left Arrow)">◀ Prev</button>
-      <button id="demo-pause-btn" class="demo-action-btn demo-nav-btn" type="button" title="Pause/Resume Auto-Play (Space)">⏸ Pause</button>
-    </div>
-    <button id="demo-next-btn" class="demo-action-btn primary" type="button" title="Next Step (Right Arrow)">Next ▶</button>
-  </div>
-  <div id="demo-card-arrow" class="demo-card-arrow arrow-up"></div>
 </div>
 </body>
 </html>

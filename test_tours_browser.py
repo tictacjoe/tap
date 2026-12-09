@@ -547,3 +547,182 @@ def test_unknown_slug_returns_false(page):
     assert page.evaluate("TAPTour.start('nope')") is False
     assert page.evaluate("TAPTour.state()") == {"running": False, "slug": None, "step": 0}
     assert page.query_selector("#tour-card") is None
+
+
+# ===================================================================
+# Task 4: the Take the Tour button, the menu, and the ?tour= URL.
+# The menu tests route tours/tours.json to the fixture data so they do not
+# depend on the real tours; the "json missing" test routes it to a 404.
+# ===================================================================
+def _serve_fixture(page_or_context):
+    """Answer requests for tours/tours.json with the fixture tours."""
+    page_or_context.route("**/tours/tours.json", lambda route: route.fulfill(
+        status=200, content_type="application/json", body=FIXTURE_TOURS))
+
+
+def _fresh(browser, site_url, query="", serve=True, viewport=None):
+    """A new page on the site with tours.json served from the fixtures."""
+    context = browser.new_context(viewport=viewport or {"width": 1440, "height": 900})
+    page = context.new_page()
+    if serve:
+        _serve_fixture(page)
+    page.goto(site_url + "/index.html" + query, wait_until="networkidle")
+    page.wait_for_timeout(1200)
+    return page
+
+
+@pytest.fixture
+def menu_page(browser, site_url):
+    page = _fresh(browser, site_url)
+    yield page
+    page.context.close()
+
+
+def test_button_in_top_bar(page):
+    btn = page.locator("#take-tour-btn")
+    assert btn.is_visible()
+    assert btn.inner_text().strip() == "Take the Tour"
+    assert page.get_attribute("#take-tour-btn", "aria-haspopup") == "dialog"
+    assert page.locator("#demo-tour-btn").count() == 0
+    assert "TapDemoTour" not in page.content()
+
+
+def test_menu_lists_groups(menu_page):
+    page = menu_page
+    page.click("#take-tour-btn")
+    menu = page.locator("#tour-menu")
+    menu.wait_for(state="visible")
+    assert page.get_attribute("#tour-menu", "role") == "dialog"
+    assert page.get_attribute("#tour-menu", "aria-label") == "Take a tour"
+    assert "Take a tour" in menu.inner_text()
+    first = page.locator("#tour-menu .tour-menu-row").first
+    first.wait_for()                                  # the list is filled in once tours.json arrives
+    assert "start here" in first.inner_text()
+    assert "★" in first.inner_text()
+    assert "Basic fixture tour" in first.inner_text()
+    assert "~1 min" in first.inner_text()      # 3 steps -> max(1, round(0.75)) = 1
+    assert "Skip fixture tour" not in menu.inner_text()  # hidden: yes
+    # The pinned tour is not repeated, and its group, now empty, is not shown.
+    assert page.locator("#tour-menu details").count() == 0
+
+
+def test_menu_click_starts_tour(menu_page):
+    page = menu_page
+    page.click("#take-tour-btn")
+    page.locator("#tour-menu .tour-menu-row").first.click()
+    page.wait_for_function("TAPTour.state().running")
+    assert page.evaluate("TAPTour.state().slug") == "basic"
+    assert page.locator("#tour-menu").is_hidden()
+
+
+def test_menu_closes_on_escape_x_outside(menu_page):
+    page = menu_page
+    # Escape closes and returns focus to the button.
+    page.click("#take-tour-btn")
+    page.locator("#tour-menu").wait_for(state="visible")  # the opening click did not close it
+    page.keyboard.press("Escape")
+    assert page.locator("#tour-menu").is_hidden()
+    assert page.evaluate("document.activeElement.id") == "take-tour-btn"
+    # The X button.
+    page.click("#take-tour-btn")
+    page.click("#tour-menu-close")
+    assert page.locator("#tour-menu").is_hidden()
+    assert page.evaluate("document.activeElement.id") == "take-tour-btn"
+    # A click elsewhere on the page.
+    page.click("#take-tour-btn")
+    page.mouse.click(5, 600)
+    assert page.locator("#tour-menu").is_hidden()
+    # The button toggles it.
+    page.click("#take-tour-btn")
+    page.click("#take-tour-btn")
+    assert page.locator("#tour-menu").is_hidden()
+
+
+def test_menu_groups_when_no_getting_started(browser, site_url):
+    """With no getting-started tour, the first 'start' tour is pinned; other
+    tours sit in collapsed <details> in the constraints' group order."""
+    data = json.loads(FIXTURE_TOURS)
+    extra = dict(data["tours"][0], slug="finder", title="Finder tour", group="finding", order=1)
+    data["tours"].append(extra)
+    context = browser.new_context(viewport={"width": 1440, "height": 900})
+    page = context.new_page()
+    page.route("**/tours/tours.json", lambda r: r.fulfill(
+        status=200, content_type="application/json", body=json.dumps(data)))
+    page.goto(site_url + "/index.html", wait_until="networkidle")
+    page.wait_for_timeout(1200)
+    page.click("#take-tour-btn")
+    page.locator("#tour-menu .tour-menu-row").first.wait_for()  # list filled
+    det = page.locator("#tour-menu details")
+    assert det.count() == 1
+    assert det.first.get_attribute("open") is None
+    assert "Finding things" in det.first.locator("summary").inner_text()
+    assert "Finder tour" in det.first.text_content()  # collapsed: not in inner_text
+    context.close()
+
+
+def test_menu_when_json_missing(browser, site_url):
+    context = browser.new_context(viewport={"width": 1440, "height": 900})
+    page = context.new_page()
+    page.route("**/tours/tours.json", lambda route: route.fulfill(status=404, body=""))
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(site_url + "/index.html", wait_until="networkidle")
+    page.wait_for_timeout(1200)
+    page.click("#take-tour-btn")
+    page.locator("#tour-menu").wait_for(state="visible")
+    assert "Tours are unavailable right now." in page.inner_text("#tour-menu")
+    assert errors == []
+    context.close()
+
+
+def test_menu_fits_phone(browser, site_url):
+    page = _fresh(browser, site_url, viewport={"width": 390, "height": 844})
+    page.click("#take-tour-btn")
+    page.locator("#tour-menu").wait_for(state="visible")
+    rect = page.evaluate("(() => { const r = document.getElementById('tour-menu').getBoundingClientRect();"
+                         " return {l: r.left, r: r.right, t: r.top, b: r.bottom}; })()")
+    assert rect["l"] >= 0 and rect["r"] <= 390 and rect["b"] <= 844 and rect["t"] >= 0
+    # Its own scroll: overflow-y is auto/scroll, so a tall list scrolls inside it.
+    assert page.evaluate("getComputedStyle(document.getElementById('tour-menu')).overflowY") in ("auto", "scroll")
+    page.context.close()
+
+
+def test_url_tour_slug_starts(browser, site_url):
+    page = _fresh(browser, site_url, "?tour=basic")
+    page.wait_for_function("TAPTour.state().running", timeout=20000)
+    assert page.evaluate("TAPTour.state().slug") == "basic"
+    page.context.close()
+
+
+def test_url_hidden_slug_starts(browser, site_url):
+    page = _fresh(browser, site_url, "?tour=skip")
+    page.wait_for_function("TAPTour.state().running", timeout=20000)
+    assert page.evaluate("TAPTour.state().slug") == "skip"
+    page.context.close()
+
+
+def test_url_unknown_slug_opens_menu(browser, site_url):
+    page = _fresh(browser, site_url, "?tour=nope")
+    page.locator("#tour-menu").wait_for(state="visible", timeout=20000)
+    assert page.evaluate("TAPTour.state().running") is False
+    page.context.close()
+
+
+def test_url_menu_opens_menu(browser, site_url):
+    page = _fresh(browser, site_url, "?tour=menu")
+    page.locator("#tour-menu").wait_for(state="visible", timeout=20000)
+    page.context.close()
+
+
+def test_url_tour_1_without_getting_started_opens_menu(browser, site_url):
+    page = _fresh(browser, site_url, "?tour=1")   # fixtures have no getting-started
+    page.locator("#tour-menu").wait_for(state="visible", timeout=20000)
+    page.context.close()
+
+
+def test_cards_0_hides_button(browser, site_url):
+    page = _fresh(browser, site_url, "?cards=0&tour=basic")
+    assert page.locator("#take-tour-btn").is_hidden()
+    page.wait_for_timeout(1500)
+    assert page.evaluate("TAPTour.state().running") is False
+    page.context.close()

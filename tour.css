@@ -163,3 +163,66 @@
     to { opacity: 1; }
   }
 }
+
+/* ------------------------------------------------- Take the Tour menu */
+/* Desktop: a panel under the button (tour.js sets top/right). */
+#tour-menu {
+  position: fixed;
+  z-index: 9000; /* above the site's layers, below a running tour (10000) */
+  box-sizing: border-box;
+  width: 360px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;         /* a long list scrolls inside the panel */
+  overscroll-behavior: contain;
+  padding: 0.7rem 0.9rem 0.8rem;
+  background: var(--paper-card, #F7F8F2);
+  color: var(--ink, #1D2220);
+  border: 1px solid var(--rule-strong, #A9AC9A);
+  border-top: 3px solid var(--brass, #96762C);
+  border-radius: 6px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  line-height: 1.4;
+}
+#tour-menu[hidden] { display: none; }
+.tour-menu-head { display: flex; align-items: center; justify-content: space-between; }
+.tour-menu-heading { margin: 0 0 0.4rem; font-size: 1.05rem; }
+.tour-menu-empty { margin: 0.5rem 0; }
+.tour-menu-row {
+  display: block;
+  width: 100%;
+  margin: 0 0 0.4rem;
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--rule, #C9CCBC);
+  border-radius: 5px;
+  cursor: pointer;
+}
+.tour-menu-row:hover { background: rgba(150, 118, 44, 0.12); }
+.tour-menu-row:focus-visible { outline: 2px solid var(--ink, #1D2220); outline-offset: 2px; }
+.tour-menu-pinned { border-color: var(--brass, #96762C); }
+.tour-menu-title { display: block; font-weight: 600; }
+.tour-menu-tag { font-size: 0.75rem; color: var(--brass, #96762C); }
+.tour-menu-goal { display: block; font-size: 0.88rem; }
+.tour-menu-time { display: block; font-size: 0.78rem; opacity: 0.75; }
+.tour-menu-group { margin: 0 0 0.4rem; }
+.tour-menu-group > summary { cursor: pointer; font-weight: 600; padding: 0.3rem 0; }
+
+/* Phone width: a bottom sheet with its own scroll. !important beats the
+   offsets tour.js sets inline for the desktop panel. */
+@media (max-width: 640px) {
+  #tour-menu {
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0;
+    width: auto;
+    max-width: none;
+    max-height: 75vh;
+    border-radius: 10px 10px 0 0;
+  }
+}
