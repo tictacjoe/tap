@@ -596,7 +596,7 @@
       ],
       "name": "group-by"
      },
-     "html": "<p><strong>View</strong> switches to <strong>List by individual</strong>, which gathers the entries under each official named in them. Open a name to see that person&#x27;s entries in this tracker.</p>",
+     "html": "<p><strong>View</strong> switches to <strong>List by individual</strong>, which groups the entries by the lead official named in each one. Open a name to see the entries filed under that person.</p>",
      "target": "view-mode",
      "title": "List by individual"
     },
@@ -905,7 +905,7 @@
       ],
       "name": "group-by"
      },
-     "html": "<p>This tracker&#x27;s <strong>View</strong> has a second choice: <strong>List by individual</strong> gathers the entries under each official named in them. Open a name to see that person&#x27;s entries here.</p>",
+     "html": "<p>This tracker&#x27;s <strong>View</strong> has a second choice: <strong>List by individual</strong> groups the entries by the lead official named in each one. Open a name to see the entries filed under that person.</p>",
      "target": "view-mode",
      "title": "List by individual"
     },
@@ -914,7 +914,7 @@
       "args": [],
       "name": "open-entry"
      },
-     "html": "<p>This entry: Defense Secretary Pete Hegseth sent Guard troops and Marines to Los Angeles, and a federal judge found that the deployment broke the Posse Comitatus Act. Its <strong>Status</strong> reads <strong>Court ruled</strong>.</p>",
+     "html": "<p>This entry: President Trump called the California Guard into federal service, and Defense Secretary Pete Hegseth sent Guard troops and Marines to Los Angeles. A federal judge found that the deployment broke the Posse Comitatus Act. Its <strong>Status</strong> reads <strong>Court ruled</strong>.</p>",
      "target": "entry",
      "title": "One entry"
     },
@@ -923,7 +923,7 @@
       "args": [],
       "name": "scroll-to"
      },
-     "html": "<p><strong>Possible illegality</strong> names the law and who is said to have broken it. This one reads <strong>Violation found</strong> because a judge ruled after a trial, and it says the ruling is stayed on appeal. Lawful conduct, like a pardon or a firing, is labeled an accountability concern instead, never an alleged violation.</p>",
+     "html": "<p><strong>Possible illegality</strong> names the law and who is said to have broken it. This one reads <strong>Violation found</strong> because a judge ruled after a trial, and it says the court&#x27;s injunction is stayed on appeal. Lawful conduct, like a pardon or a firing, is labeled an accountability concern instead, never an alleged violation.</p>",
      "target": "illegality",
      "title": "Possible illegality"
     },
@@ -944,6 +944,86 @@
     }
    ],
    "title": "Cabinet-Level Accountability"
+  },
+  {
+   "entry": {
+    "id": "national-park-service-staffing-crisis-trump2",
+    "tracker": "govservices"
+   },
+   "goal": "What government capacity was cut or moved, and what it cost the public",
+   "group": "trackers",
+   "hidden": true,
+   "order": 3,
+   "slug": "tracker-govservices",
+   "steps": [
+    {
+     "action": {
+      "args": [
+       "govservices"
+      ],
+      "name": "open-tracker"
+     },
+     "html": "<p><strong>Government Service Redirection</strong> asks what government capacity was suppressed, defunded or reassigned, and what oversight bodies or courts found.</p>",
+     "target": "result-count",
+     "title": "What this tracker asks"
+    },
+    {
+     "action": {
+      "args": [
+       "staff_office_cuts"
+      ],
+      "name": "set-filter"
+     },
+     "html": "<p>The first filter picks the kind of change: staff and office cuts, funding redirection, research suppression, halted data collection and more. Here it is set to <strong>Staff/office cuts</strong>. <strong>Where it stands</strong> narrows by stage, as on every tracker.</p>",
+     "target": "filters",
+     "title": "Narrow by kind of change"
+    },
+    {
+     "action": {
+      "args": [
+       "status:asc"
+      ],
+      "name": "set-sort"
+     },
+     "html": "<p><strong>Status: reversed first</strong> puts the cuts that were undone or withdrawn on top, then those a court has ruled on, and so on down to those no one has formally challenged.</p>",
+     "target": "sort",
+     "title": "Reversed first"
+    },
+    {
+     "action": {
+      "args": [],
+      "name": "open-entry"
+     },
+     "html": "<p>This entry: the National Park Service lost about 24% of its permanent staff. A judge ruled the probationary firings unlawful but restored no jobs.</p>",
+     "target": "entry",
+     "title": "One entry"
+    },
+    {
+     "action": {
+      "args": [],
+      "name": "scroll-to"
+     },
+     "html": "<p><strong>Estimated impact</strong> says what the lost capacity means for the public: here, all 13 lifeguard positions at Assateague Island sat vacant. The <strong>Caveat</strong> at the bottom weighs the evidence: Interior&#x27;s own collected data contradicted its public denial, and members of Congress disagreed about whether the parks could be staffed.</p>",
+     "target": "estimated-impact",
+     "title": "Estimated impact"
+    },
+    {
+     "action": {
+      "args": [],
+      "name": "scroll-to"
+     },
+     "html": "<p><strong>By the numbers</strong> gives each figure with its source: 24% of permanent staff (about 4,000 people) from a National Parks Conservation Association analysis of Interior data; grounds staff near Washington down from about 200 to 20, from The Washington Post. This tracker leans more on investigative and mainstream reporting than the others, because primary documents are often thinner for this kind of change.</p>",
+     "target": "by-the-numbers",
+     "title": "By the numbers"
+    },
+    {
+     "action": null,
+     "html": "<p><strong>Browse by tracker</strong> switches to another tracker. Each one has its own tour: press <strong>Take the Tour</strong> and look under <strong>Tracker by tracker</strong>.</p>",
+     "target": "tracker-tabs",
+     "title": "The other trackers"
+    }
+   ],
+   "title": "Government Service Redirection"
   },
   {
    "entry": {
