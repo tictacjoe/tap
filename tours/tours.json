@@ -798,6 +798,86 @@
   },
   {
    "entry": {
+    "id": "cfpb-overdraft-fee-cap-repeal-2025",
+    "tracker": "deregulation"
+   },
+   "goal": "What rule was rolled back, who wanted it, and what it costs",
+   "group": "trackers",
+   "hidden": true,
+   "order": 1,
+   "slug": "tracker-deregulation",
+   "steps": [
+    {
+     "action": {
+      "args": [
+       "deregulation"
+      ],
+      "name": "open-tracker"
+     },
+     "html": "<p><strong>Corporate Deregulation</strong> asks what public health, environmental, labor or financial rule was rolled back, which interests lobbied for it, and what the estimated impact is.</p>",
+     "target": "result-count",
+     "title": "What this tracker asks"
+    },
+    {
+     "action": {
+      "args": [
+       "financial"
+      ],
+      "name": "set-filter"
+     },
+     "html": "<p>This tracker has two filters. The first picks the kind of rule: environmental, consumer safety, labor, financial and more. Here it is set to <strong>Financial</strong>. The second, <strong>Where it stands</strong>, narrows by stage, from <strong>No formal challenge yet</strong> to <strong>Court ruled</strong>.</p>",
+     "target": "filters",
+     "title": "Narrow by kind of rule"
+    },
+    {
+     "action": {
+      "args": [
+       "started:desc"
+      ],
+      "name": "set-sort"
+     },
+     "html": "<p><strong>Sort</strong> reorders the list. <strong>Started: newest first</strong> puts the most recent rollbacks on top.</p>",
+     "target": "sort",
+     "title": "Newest rollbacks first"
+    },
+    {
+     "action": {
+      "args": [],
+      "name": "open-entry"
+     },
+     "html": "<p>This entry is the repeal of the CFPB&#x27;s $5 cap on bank overdraft fees. Not every rollback breaks a law, and TAP does not pretend otherwise: here the <strong>At issue</strong> line says <strong>no legal claim</strong>.</p>",
+     "target": "entry",
+     "title": "One rollback"
+    },
+    {
+     "action": {
+      "args": [],
+      "name": "scroll-to"
+     },
+     "html": "<p><strong>Estimated impact</strong> says who gains and who pays. A projected figure must cite the analysis that produced it: here the CFPB&#x27;s own estimate of about $5 billion a year in consumer savings that the repeal gives up. Open the <strong>Caveat</strong>: that figure and OMB&#x27;s opposite projection are each side&#x27;s own projection, not an independent estimate.</p>",
+     "target": "estimated-impact",
+     "title": "Estimated impact"
+    },
+    {
+     "action": {
+      "args": [],
+      "name": "scroll-to"
+     },
+     "html": "<p><strong>By the numbers</strong> lists the key figures, each with its source: the $5 cap, the banks it covered (over $10 billion in assets), and a +6.2% rise in overdraft revenue at the top 20 banks, from the National Consumer Law Center, an advocacy group.</p>",
+     "target": "by-the-numbers",
+     "title": "By the numbers"
+    },
+    {
+     "action": null,
+     "html": "<p><strong>Browse by tracker</strong> switches to another tracker. Each one has its own tour: press <strong>Take the Tour</strong> and look under <strong>Tracker by tracker</strong>.</p>",
+     "target": "tracker-tabs",
+     "title": "The other trackers"
+    }
+   ],
+   "title": "Corporate Deregulation"
+  },
+  {
+   "entry": {
     "id": "bondi-james-vindictive-prosecution-2025-2026",
     "tracker": "prosecution"
    },

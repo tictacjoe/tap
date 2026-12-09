@@ -303,7 +303,44 @@ WAVE4_CHECKS = {
     },
 }
 
-CONTENT_CHECKS = {"getting-started": GETTING_STARTED_CHECKS, **WAVE3_CHECKS, **WAVE4_CHECKS}
+# Wave 5 (2026-12-09): one tour per tracker. Same idea: the page state each
+# list action promises, and each fact the card text states about the showcase
+# entry. Parts that may be collapsed (an Estimated impact's Caveat) are read
+# with textContent, which includes closed sections.
+def _sort_is(value):
+    return (f"the sort is {value!r}",
+            f"const t = TAPTour.findTarget('sort', {{}}); const s = t && t.querySelector('select'); "
+            f"return !!s && s.value === {value!r};")
+
+
+def _target_holds(target, words):
+    return (f"the {target} part holds {words!r}, open or closed (the tour text says so)",
+            f"const t = TAPTour.findTarget({target!r}, ctx); return !!t && t.textContent.includes({words!r});")
+
+
+WAVE5_CHECKS = {
+    "tracker-deregulation": {
+        ("result-count", "open-tracker"): [("Corporate Deregulation is the view",
+                                            "return activeTracker === 'deregulation';")],
+        ("filters", "set-filter"): [_select_is("#filter", "financial")],
+        ("sort", "set-sort"): [_sort_is("started:desc")],
+        ("entry", "open-entry"): [_entry_says("overdraft"), _target_says("entry-at-issue", "no legal claim")],
+        ("estimated-impact", "scroll-to"): [_target_holds("estimated-impact", "$5 billion"),
+                                            _target_holds("estimated-impact", "Caveat:"),
+                                            _target_holds("estimated-impact", "own projection")],
+        ("by-the-numbers", "scroll-to"): [_target_says("by-the-numbers", "$10 billion"),
+                                          _target_says("by-the-numbers", "+6.2%"),
+                                          _target_says("by-the-numbers", "National Consumer Law Center")],
+    },
+}
+
+CONTENT_CHECKS = {"getting-started": GETTING_STARTED_CHECKS, **WAVE3_CHECKS, **WAVE4_CHECKS, **WAVE5_CHECKS}
+
+
+def test_wave5_checks_have_tours():
+    """Every tour with wave 5 content checks exists, so its checks run."""
+    missing = sorted(set(WAVE5_CHECKS) - set(ALL_SLUGS))
+    assert missing == [], f"content checks for tours that do not exist: {missing}"
 
 
 def _play(page, slug):
