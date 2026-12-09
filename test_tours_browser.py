@@ -179,13 +179,20 @@ def test_load_injects_data_without_fetching(page):
     assert not [u for u in requests if "tours.json" in u]
 
 
-def test_ensure_loaded_missing_file_is_null_and_fetches_once(page):
+def test_ensure_loaded_missing_file_is_null_and_fetches_once(browser, site_url):
+    # Since Task 5 the page itself fetches tours.json once it is idle (for the
+    # "?" markers), so the 404 route must be in place before the page loads;
+    # the idle fetch and later ensureLoaded() calls then share ONE request.
     requests = []
-    # Force a 404 so this stays true once tours/tours.json really exists.
+    context = browser.new_context(viewport={"width": 1440, "height": 900})
+    page = context.new_page()
     page.route("**/tours/tours.json", lambda route: (requests.append(route.request.url), route.fulfill(status=404, body="")))
+    page.goto(site_url + "/index.html", wait_until="networkidle")
+    page.wait_for_timeout(2500)  # past the 1.5 s idle fallback
     assert page.evaluate("TAPTour.ensureLoaded()") is None
     assert page.evaluate("TAPTour.ensureLoaded()") is None
     assert len([u for u in requests if "tours/tours.json" in u]) == 1
+    context.close()
 
 
 # ===================================================================
@@ -725,4 +732,176 @@ def test_cards_0_hides_button(browser, site_url):
     assert page.locator("#take-tour-btn").is_hidden()
     page.wait_for_timeout(1500)
     assert page.evaluate("TAPTour.state().running") is False
+    page.context.close()
+
+
+# ===================================================================
+# Task 5: "?" explanation markers (spec 6.6). Markers need the
+# explanations, so these tests inject the fixture data with
+# TAPTour.load() and call TAPTour.refreshMarkers() instead of waiting
+# for the idle-time load. Fixture explanations: entry-status (tour:
+# basic), search-box, confidence-note, sources, tracker-tabs.
+# ===================================================================
+def _markers(page, name=None):
+    sel = ".tour-help" + (f'[data-help="{name}"]' if name else "")
+    return page.locator(sel).count()
+
+
+def _open_abrego(page):
+    page.evaluate(f"TAPGuideHooks.openEntry('prosecution', '{ABREGO}')")
+    page.wait_for_selector("#entries .entry.open .opened-status", timeout=10000)
+    page.evaluate("TAPTour.refreshMarkers()")
+    page.wait_for_timeout(300)
+
+
+def _prime_markers(page):
+    page.evaluate(f"TAPTour.load({FIXTURE_TOURS})")
+    page.evaluate("TAPTour.refreshMarkers()")
+
+
+def test_search_box_marker_present(page):
+    _prime_markers(page)
+    assert _markers(page, "search-box") == 1
+    # Inside the search box, and a real button with the spec's label.
+    m = page.locator('#search-mode-box .tour-help[data-help="search-box"]')
+    assert m.count() == 1
+    assert m.inner_text().strip() == "?"
+    assert m.get_attribute("aria-label") == "What's this: search-box"
+
+
+def test_tracker_marker_present_and_survives_menu_redraw(page):
+    _prime_markers(page)
+    assert _markers(page, "tracker-tabs") == 1
+    # The site redraws #tracker-menu from scratch (innerHTML = ""): the
+    # marker is re-added, once.
+    page.evaluate("document.getElementById('tracker-menu').innerHTML = ''")
+    page.wait_for_timeout(500)
+    assert _markers(page, "tracker-tabs") == 1
+
+
+def test_entry_markers_only_in_open_entry(page):
+    _prime_markers(page)
+    for name in ("entry-status", "confidence-note", "sources"):
+        assert _markers(page, name) == 0
+    _open_abrego(page)
+    for name in ("entry-status", "confidence-note", "sources"):
+        assert page.locator(f'#entries .entry.open .tour-help[data-help="{name}"]').count() == 1
+
+
+def test_list_cards_have_no_markers(page):
+    _prime_markers(page)
+    page.fill("#global-search", "EPA")
+    page.wait_for_timeout(800)
+    page.evaluate("TAPTour.refreshMarkers()")
+    assert page.locator("#entries .entry:not(.open) .tour-help").count() == 0
+
+
+def test_marker_opens_and_closes_popover(page):
+    _prime_markers(page)
+    page.click('.tour-help[data-help="search-box"]')
+    pop = page.locator("#tour-help-pop")
+    assert pop.is_visible()
+    assert pop.get_attribute("role") == "dialog"
+    assert "search-box" in pop.inner_text()
+    assert "Type a name or topic here." in pop.inner_text()
+    assert pop.locator("button.tour-help-go").count() == 0  # tour: none -> no button
+    page.keyboard.press("Escape")
+    assert not pop.is_visible()
+    # An outside click closes it too, and a second click on the marker toggles.
+    page.click('.tour-help[data-help="search-box"]')
+    assert pop.is_visible()
+    page.click('.tour-help[data-help="search-box"]')
+    assert not pop.is_visible()
+    page.click('.tour-help[data-help="search-box"]')
+    page.mouse.click(5, 400)
+    assert not pop.is_visible()
+
+
+def test_marker_click_does_not_trigger_target(page):
+    # The sources marker sits inside a <summary>: clicking it must not toggle
+    # the card; the tracker marker must not open the tracker list.
+    _prime_markers(page)
+    _open_abrego(page)
+    before = page.evaluate("document.querySelector('#entries .entry.open details.field-toggle')?.open ?? null")
+    page.click('#entries .entry.open .tour-help[data-help="sources"]')
+    after = page.evaluate("document.querySelector('#entries .entry.open details.field-toggle')?.open ?? null")
+    assert before == after
+    page.keyboard.press("Escape")
+    page.click('.tour-help[data-help="tracker-tabs"]')
+    assert page.get_attribute("#tracker-menu-btn", "aria-expanded") == "false"
+
+
+def test_popover_tour_link_starts_tour(page):
+    _prime_markers(page)
+    _open_abrego(page)
+    page.click('#entries .entry.open .tour-help[data-help="entry-status"]')
+    page.click("#tour-help-pop button.tour-help-go")
+    page.wait_for_timeout(800)
+    assert page.evaluate("TAPTour.state().slug") == "basic"
+    assert not page.is_visible("#tour-help-pop")
+
+
+def test_markers_hidden_during_tour(page):
+    _prime_markers(page)
+    assert page.is_visible('.tour-help[data-help="search-box"]')
+    page.evaluate("TAPTour.start('basic', 0)")
+    page.wait_for_timeout(800)
+    assert not page.is_visible('.tour-help[data-help="search-box"]')
+
+
+def test_no_duplicate_markers_after_rerender(page):
+    _prime_markers(page)
+    _open_abrego(page)
+    page.evaluate(f"TAPGuideHooks.openEntry('prosecution', '{ABREGO}')")  # already open: re-render
+    page.evaluate("TAPTour.refreshMarkers(); TAPTour.refreshMarkers()")
+    # Close it by opening another view, then reopen.
+    page.fill("#global-search", "EPA")
+    page.wait_for_timeout(600)
+    _open_abrego(page)
+    for name in ("search-box", "entry-status", "confidence-note", "sources"):
+        assert _markers(page, name) == 1, name
+
+
+def test_popover_and_menu_close_each_other(page):
+    _prime_markers(page)
+    page.click('.tour-help[data-help="search-box"]')
+    assert page.is_visible("#tour-help-pop")
+    page.click("#take-tour-btn")
+    page.wait_for_timeout(300)
+    assert page.is_visible("#tour-menu") and not page.is_visible("#tour-help-pop")
+    page.click('.tour-help[data-help="search-box"]')
+    assert page.is_visible("#tour-help-pop") and not page.is_visible("#tour-menu")
+
+
+def test_escape_closes_popover_but_not_tour(page):
+    _prime_markers(page)
+    page.click('.tour-help[data-help="search-box"]')
+    page.evaluate("TAPTour.start('basic', 0)")  # starting a tour closes the popover
+    page.wait_for_timeout(800)
+    assert not page.is_visible("#tour-help-pop")
+    assert page.evaluate("TAPTour.state().slug") == "basic"
+
+
+def test_marker_not_read_by_site_text_logic(page):
+    # The accordion-fold names (index.html reads .field-label text) must not
+    # include the "?".
+    _prime_markers(page)
+    _open_abrego(page)
+    text = page.evaluate("document.querySelector('#entries .entry.open .opened-fold')?.textContent || ''")
+    assert "?" not in text
+
+
+def test_phone_popover_is_bottom_sheet(phone_page):
+    _prime_markers(phone_page)
+    phone_page.click('.tour-help[data-help="search-box"]')
+    box = phone_page.locator("#tour-help-pop").bounding_box()
+    assert box["y"] + box["height"] >= 844 - 2 and box["x"] <= 1 and box["width"] >= 388
+
+
+def test_cards_0_has_no_markers(browser, site_url):
+    page = _fresh(browser, site_url, "?cards=0")
+    page.evaluate(f"TAPTour.load({FIXTURE_TOURS})")
+    page.evaluate("TAPTour.refreshMarkers && TAPTour.refreshMarkers()")
+    page.wait_for_timeout(300)
+    assert page.locator(".tour-help").count() == 0
     page.context.close()

@@ -4111,7 +4111,7 @@ function foldOpenedSections(detailEl) {
         // Label text without its "(click an event ...)" hint; a real
         // parenthetical such as "(not a finding)" stays.
         const c = l.cloneNode(true);
-        c.querySelectorAll(".field-label-hint").forEach(h => h.remove());
+        c.querySelectorAll(".field-label-hint, .tour-help").forEach(h => h.remove());
         return c.textContent.replace(/\s+/g, " ").trim();
       })
       .filter(Boolean);

@@ -29,10 +29,23 @@
 
   // ------------------------------------------------------- 1. data loading
   let dataPromise = null; // cached promise: tours.json is fetched at most once
+  let injected = false;   // true once a test (or caller) supplied data with load()
+  let explanations = {};  // target -> {title, html, tour}; feeds the "?" markers (section 6)
+
+  // Keeps the explanations of the loaded data and redraws the markers. A
+  // fetch that finishes after load() injected other data must not overwrite
+  // it, hence the `injected` check in ensureLoaded.
+  function setExplanations(data) {
+    explanations = (data && data.explanations && typeof data.explanations === "object")
+      ? data.explanations : {};
+    refreshMarkers();
+  }
 
   // Tests inject fixture data here; ensureLoaded() then never fetches.
   function load(data) {
     dataPromise = Promise.resolve(data);
+    injected = true;
+    setExplanations(data);
   }
 
   // Resolves to the parsed tours.json, or null on ANY failure (offline, 404,
@@ -41,7 +54,8 @@
     if (!dataPromise) {
       dataPromise = fetch(TOURS_URL)
         .then(r => (r.ok ? r.json() : null))
-        .catch(() => null);
+        .catch(() => null)
+        .then(d => { if (!injected) setExplanations(d); return d; });
     }
     return dataPromise;
   }
@@ -652,6 +666,7 @@
       ? data.tours.find(t => t.slug === slug) : null;
     if (!tour || !Array.isArray(tour.steps) || !tour.steps.length) return false;
     if (player.running) stop("navigate"); // one tour at a time; no event for it
+    closeHelp(false);                      // a "?" popover never stays up under a tour
 
     player.returnFocus = document.activeElement;
     player.tour = tour;
@@ -858,6 +873,7 @@
   async function openMenu() {
     const el = ensureMenuEl();
     if (menu.open) return;
+    closeHelp(false);              // the popover and the menu are never open together
     menu.open = true;
     el.hidden = false;
     const btn = byId("take-tour-btn");
@@ -891,6 +907,234 @@
     }
   }
 
+  // --------------------------------------------------- 6. "?" markers
+  // Small "?" buttons that explain a part of the page (spec 6.6). Page-level
+  // targets (search-box, tracker-tabs) get one while they are on screen;
+  // entry-level targets get one only inside the open entry, never on list
+  // cards. Each marker is appended INSIDE its target, so it moves with the
+  // page. refreshMarkers() is idempotent: it makes the page match the
+  // wanted set (one marker per target, none that are stale), so it is safe
+  // to call from a MutationObserver and from view-change hooks.
+
+  let markersOn = false;  // set by init(); stays false with ?cards=0
+  const help = { pop: null, marker: null, open: false };  // the popover state
+
+  // Page-level targets: where the marker goes. `host` must be visible.
+  // Entry-level: see entryAnchor.
+  function pageAnchor(name) {
+    if (name === "search-box") {
+      const box = byId("search-mode-box");
+      // End of the search box's row (after the Advanced button).
+      return box ? { host: box, before: null } : null;
+    }
+    if (name === "tracker-tabs") {
+      const wrap = byId("tracker-menu");
+      if (!wrap) return null;
+      // On the "Browse by tracker" heading's line, as a sibling of the
+      // heading (not inside it: the heading's text also names the menu
+      // button through aria-labelledby, and a "?" there would become part
+      // of that name). It comes first in the DOM and tour.css floats it to
+      // the right edge, so it sits at the end of the heading line without
+      // adding a line of its own.
+      const title = byId("tracker-menu-title");
+      return { host: wrap, before: title || wrap.firstChild };
+    }
+    return null;
+  }
+
+  const ENTRY_TARGETS = ["entry-status", "entry-at-issue", "confidence-note", "sources", "illegality"];
+
+  // Entry-level targets: the end of the first line or heading. The two
+  // one-line facts (Status, At issue) get it at the end of the line; the
+  // field groups get it at the end of their label (the heading).
+  function entryAnchor(name) {
+    const open = document.querySelector("#entries .entry.open");
+    if (!open) return null;
+    const el = findTarget(name, {});
+    if (!el || !open.contains(el)) return null;
+    if (name === "entry-status" || name === "entry-at-issue") {
+      return { host: el, before: null };
+    }
+    const label = el.querySelector(".field-label");
+    return label ? { host: label, before: null } : null;
+  }
+
+  function anchorFor(name) {
+    const a = ENTRY_TARGETS.includes(name) ? entryAnchor(name) : pageAnchor(name);
+    // Never place a marker in something that is not on screen (the tracker
+    // menu stays hidden until the site draws it).
+    if (a && a.host.getClientRects().length === 0 && !ENTRY_TARGETS.includes(name)) return null;
+    return a;
+  }
+
+  function makeMarker(name, ex) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "tour-help";
+    b.dataset.help = name;
+    b.textContent = "?";
+    b.setAttribute("aria-label", "What's this: " + (ex.title || name));
+    b.setAttribute("aria-haspopup", "dialog");
+    return b;
+  }
+
+  function refreshMarkers() {
+    if (!markersOn) return;
+    clearTimeout(markerTimer);
+    // Markers whose explanation is gone, or that sit in a closed/list card.
+    document.querySelectorAll(".tour-help").forEach(m => {
+      if (!explanations[m.dataset.help] || m.closest("#entries .entry:not(.open)")) removeMarker(m);
+    });
+    for (const name of Object.keys(explanations)) {
+      const ex = explanations[name];
+      if (!ex || !(ENTRY_TARGETS.includes(name) || name === "search-box" || name === "tracker-tabs")) continue;
+      const a = anchorFor(name);
+      const have = [...document.querySelectorAll('.tour-help[data-help="' + name + '"]')];
+      // Keep one marker that is already where it belongs; drop the rest.
+      const keep = a && have.find(m => m.parentNode === a.host);
+      have.forEach(m => { if (m !== keep) removeMarker(m); });
+      if (a && !keep) a.host.insertBefore(makeMarker(name, ex), a.before && a.before.parentNode === a.host ? a.before : null);
+    }
+  }
+
+  function removeMarker(m) {
+    if (help.marker === m) closeHelp(false);
+    m.remove();
+  }
+
+  // Debounced refresh for the observers (150 ms, spec 6.6).
+  let markerTimer = 0;
+  function scheduleMarkers() {
+    if (!markersOn) return;
+    clearTimeout(markerTimer);
+    markerTimer = setTimeout(refreshMarkers, 150);
+  }
+
+  // ---- the popover
+  function ensureHelpEl() {
+    if (help.pop) return help.pop;
+    const el = document.createElement("div");
+    el.id = "tour-help-pop";
+    el.setAttribute("role", "dialog");
+    el.tabIndex = -1;
+    el.hidden = true;
+    document.body.appendChild(el);
+    help.pop = el;
+    return el;
+  }
+
+  // Beside the marker: under it (above if there is no room), kept inside the
+  // window. At phone width tour.css makes it a bottom sheet instead.
+  function placeHelp() {
+    const el = help.pop, m = help.marker;
+    if (!el || !m || !help.open) return;
+    if (window.innerWidth <= PHONE_MAX) { el.style.top = el.style.left = ""; return; }
+    const r = m.getBoundingClientRect();
+    const w = el.offsetWidth, h = el.offsetHeight;
+    const left = clamp(r.left - 12, EDGE, window.innerWidth - w - EDGE);
+    let top = r.bottom + 8;
+    if (top + h > window.innerHeight - EDGE) top = Math.max(EDGE, r.top - h - 8);
+    el.style.left = Math.round(left) + "px";
+    el.style.top = Math.round(top) + "px";
+  }
+
+  function onHelpKey(e) {
+    // While a tour runs its own Escape handler owns the key.
+    if (e.key !== "Escape" || e.defaultPrevented || player.running) return;
+    e.preventDefault();
+    e.stopPropagation();
+    closeHelp(true);
+  }
+  function onHelpOutside(e) {
+    // The markers toggle themselves in their click handler.
+    if (help.pop.contains(e.target) || (e.target.closest && e.target.closest(".tour-help"))) return;
+    closeHelp(false);
+  }
+
+  function openHelp(marker) {
+    const name = marker.dataset.help, ex = explanations[name];
+    if (!ex) return;
+    closeMenu(false);            // the menu and the popover are never open together
+    closeHelp(false);
+    const el = ensureHelpEl();
+    el.textContent = "";
+    const h = document.createElement("h2");
+    h.className = "tour-help-title";
+    h.textContent = ex.title || name;      // titles are plain text
+    el.setAttribute("aria-label", ex.title || name);
+    const body = document.createElement("div");
+    body.className = "tour-help-body";
+    body.innerHTML = ex.html || "";        // pre-sanitised by build_tours.py
+    el.append(h, body);
+    if (ex.tour) {
+      const go = document.createElement("button");
+      go.type = "button";
+      go.className = "tour-help-go";
+      go.textContent = "Take the tour on this";
+      go.addEventListener("click", () => { closeHelp(true); start(ex.tour); });
+      el.appendChild(go);
+    }
+    help.marker = marker;
+    help.open = true;
+    el.hidden = false;
+    marker.setAttribute("aria-expanded", "true");
+    placeHelp();
+    document.addEventListener("keydown", onHelpKey, true);
+    document.addEventListener("pointerdown", onHelpOutside, true);
+    window.addEventListener("resize", placeHelp);
+    window.addEventListener("scroll", placeHelp, true);
+    el.focus({ preventScroll: true });
+  }
+
+  function closeHelp(restoreFocus) {
+    if (!help.open) return;
+    help.open = false;
+    help.pop.hidden = true;
+    document.removeEventListener("keydown", onHelpKey, true);
+    document.removeEventListener("pointerdown", onHelpOutside, true);
+    window.removeEventListener("resize", placeHelp);
+    window.removeEventListener("scroll", placeHelp, true);
+    const m = help.marker;
+    help.marker = null;
+    if (m) {
+      m.removeAttribute("aria-expanded");
+      if (restoreFocus && m.isConnected) m.focus({ preventScroll: true });
+    }
+  }
+
+  // One delegated click handler for every marker (they come and go).
+  function onMarkerClick(e) {
+    const m = e.target.closest && e.target.closest(".tour-help");
+    if (!m) return;
+    // The marker sits inside things that react to clicks (a <summary>, an
+    // entry card, the search box): it must not trigger any of them.
+    e.preventDefault();
+    e.stopPropagation();
+    if (help.open && help.marker === m) closeHelp(true); else openHelp(m);
+  }
+
+  // Idle-time start: load tours.json once the page has settled (spec 10.3),
+  // which hands the explanations to setExplanations, then watch for the page
+  // changing under the markers.
+  function initMarkers() {
+    markersOn = true;
+    document.addEventListener("click", onMarkerClick, true);
+    const idle = () => ensureLoaded();
+    if (window.requestIdleCallback) requestIdleCallback(idle, { timeout: 1500 });
+    else setTimeout(idle, 1500);
+
+    const obs = new MutationObserver(scheduleMarkers);
+    const entries = byId("entries"), tmenu = byId("tracker-menu");
+    // Cards opening/closing (class) and their detail being built (children).
+    if (entries) obs.observe(entries, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+    // The site redraws the tracker menu from scratch (and un-hides it later).
+    if (tmenu) obs.observe(tmenu, { childList: true, attributes: true, attributeFilter: ["hidden"] });
+    if (window.TAPGuideHooks && window.TAPGuideHooks.onViewChange) {
+      window.TAPGuideHooks.onViewChange(scheduleMarkers);
+    }
+    window.addEventListener("popstate", scheduleMarkers);
+  }
+
   // Page start-up: wire the button and act on ?tour= (read once, now).
   function init() {
     const btn = byId("take-tour-btn");
@@ -903,6 +1147,7 @@
       return;
     }
     if (btn) btn.addEventListener("click", () => (menu.open ? closeMenu(true) : openMenu()));
+    initMarkers();
 
     const param = new URLSearchParams(location.search).get("tour");
     if (!param) return;
@@ -922,6 +1167,6 @@
   // Later tasks add the markers here.
   window.TAPTour = {
     registry, load, ensureLoaded, findTarget, runAction, cancelTyping,
-    start, next, back, stop, state, openMenu, closeMenu,
+    start, next, back, stop, state, openMenu, closeMenu, refreshMarkers,
   };
 })();
