@@ -349,7 +349,7 @@ WAVE5_CHECKS = {
                                             "return activeTracker === 'govservices';")],
         ("filters", "set-filter"): [_select_is("#filter", "staff_office_cuts")],
         ("sort", "set-sort"): [_sort_is("status:asc")],
-        ("entry", "open-entry"): [_entry_says("24%"), _entry_says("restored no jobs")],
+        ("entry", "open-entry"): [_entry_says("24%"), _target_holds("illegality", "Office of Personnel Management unlawfully directed"), _target_holds("illegality", "not rehiring"), _target_holds("illegality", "appeal is pending")],
         ("estimated-impact", "scroll-to"): [_target_holds("estimated-impact", "all 13 lifeguard positions"),
                                             _target_holds("estimated-impact", "Caveat:"),
                                             _target_holds("estimated-impact", "own collected data against its own public messaging")],
@@ -357,6 +357,19 @@ WAVE5_CHECKS = {
                                           _target_says("by-the-numbers", "National Parks Conservation Association"),
                                           _target_says("by-the-numbers", "~200 -> 20"),
                                           _target_says("by-the-numbers", "The Washington Post")],
+    },
+    "tracker-trumpfamily": {
+        ("result-count", "open-tracker"): [("Trump Family is the view",
+                                            "return activeTracker === 'trumpfamily';")],
+        ("view-mode", "group-by"): [_select_is("#group-mode", "family")],
+        ("entry", "open-entry"): [_entry_says("$40M"), _entry_says("Amazon and Bezos deny")],
+        ("entry-at-issue", "scroll-to"): [_target_says("entry-at-issue", "no legal claim")],
+        ("by-the-numbers", "scroll-to"): [_target_holds("entry", "Financial stake"),
+                                          _target_says("by-the-numbers", "$40 million"),
+                                          _target_says("by-the-numbers", "$10.71 million"),
+                                          _target_says("by-the-numbers", "financial disclosure")],
+        ("broader-pattern", "scroll-to"): [_target_says("broader-pattern", "[TAP Analysis, not sourced]"),
+                                           _target_says("broader-pattern", "No official finding has linked the deal")],
     },
 }
 

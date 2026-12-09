@@ -994,7 +994,7 @@
       "args": [],
       "name": "open-entry"
      },
-     "html": "<p>This entry: the National Park Service lost about 24% of its permanent staff. A judge ruled the probationary firings unlawful but restored no jobs.</p>",
+     "html": "<p>This entry: the National Park Service lost about 24% of its permanent staff. A judge later ruled that the Office of Personnel Management unlawfully directed the probationary firings, but ordered records corrected, not rehiring; an appeal is pending.</p>",
      "target": "entry",
      "title": "One entry"
     },
@@ -1012,7 +1012,7 @@
       "args": [],
       "name": "scroll-to"
      },
-     "html": "<p><strong>By the numbers</strong> gives each figure with its source: 24% of permanent staff (about 4,000 people) from a National Parks Conservation Association analysis of Interior data; grounds staff near Washington down from about 200 to 20, from The Washington Post. This tracker leans more on investigative and mainstream reporting than the others, because primary documents are often thinner for this kind of change.</p>",
+     "html": "<p><strong>By the numbers</strong> gives each figure with its source: 24% of permanent staff (about 4,000 people) from a National Parks Conservation Association analysis of Interior data; grounds staff near Washington down from about 200 to 20, from The Washington Post. This tracker leans more on investigative and mainstream reporting than Corporate Deregulation or Cabinet-Level Accountability do, because primary documents are often thinner for this kind of change.</p>",
      "target": "by-the-numbers",
      "title": "By the numbers"
     },
@@ -1024,6 +1024,84 @@
     }
    ],
    "title": "Government Service Redirection"
+  },
+  {
+   "entry": {
+    "id": "melania-amazon-documentary-deal-2025-2026",
+    "tracker": "trumpfamily"
+   },
+   "goal": "Family business that touches government power, and the money involved",
+   "group": "trackers",
+   "hidden": true,
+   "order": 4,
+   "slug": "tracker-trumpfamily",
+   "steps": [
+    {
+     "action": {
+      "args": [
+       "trumpfamily"
+      ],
+      "name": "open-tracker"
+     },
+     "html": "<p><strong>Trump Family</strong> follows Trump family business dealings that touch government power: who in the family, which business, which official act, and the money involved.</p>",
+     "target": "result-count",
+     "title": "What this tracker asks"
+    },
+    {
+     "action": {
+      "args": [
+       "family"
+      ],
+      "name": "group-by"
+     },
+     "html": "<p>This tracker&#x27;s <strong>View</strong> offers <strong>List by family member</strong>. An entry appears under each family member named in it, so a deal involving two of them is listed under both.</p>",
+     "target": "view-mode",
+     "title": "List by family member"
+    },
+    {
+     "action": {
+      "args": [],
+      "name": "open-entry"
+     },
+     "html": "<p>This entry: Amazon paid $40 million for a film about Melania Trump, most of it reportedly to her, while the company had business before the administration. Lawmakers asked if it was pay-to-play; Amazon and Bezos deny it.</p>",
+     "target": "entry",
+     "title": "One entry"
+    },
+    {
+     "action": {
+      "args": [],
+      "name": "scroll-to"
+     },
+     "html": "<p><strong>At issue</strong> reads <strong>no legal claim</strong>. TAP does not dress up lawful conduct as an alleged violation; here the concern is a conflict of interest, and the entry says so.</p>",
+     "target": "entry-at-issue",
+     "title": "No legal claim"
+    },
+    {
+     "action": {
+      "args": [],
+      "name": "scroll-to"
+     },
+     "html": "<p>Trump Family entries carry a <strong>Financial stake</strong> card, just above, on the money that reaches the family. <strong>By the numbers</strong> gives each figure with its source: the $40 million fee comes from press reports, while the one documented payment is the $10.71 million the President&#x27;s financial disclosure lists.</p>",
+     "target": "by-the-numbers",
+     "title": "The money"
+    },
+    {
+     "action": {
+      "args": [],
+      "name": "scroll-to"
+     },
+     "html": "<p><strong>Broader Pattern</strong> is marked <strong>[TAP Analysis, not sourced]</strong>: TAP&#x27;s own reading of how this fits other payments that reach the family. It ends by saying no official finding has linked the deal to any government action on Amazon.</p>",
+     "target": "broader-pattern",
+     "title": "Broader Pattern"
+    },
+    {
+     "action": null,
+     "html": "<p><strong>Browse by tracker</strong> switches to another tracker. Each one has its own tour: press <strong>Take the Tour</strong> and look under <strong>Tracker by tracker</strong>.</p>",
+     "target": "tracker-tabs",
+     "title": "The other trackers"
+    }
+   ],
+   "title": "Trump Family"
   },
   {
    "entry": {

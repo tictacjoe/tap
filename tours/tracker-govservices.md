@@ -27,7 +27,7 @@ action: set-sort status:asc
 target: entry
 action: open-entry
 
-This entry: the National Park Service lost about 24% of its permanent staff. A judge ruled the probationary firings unlawful but restored no jobs.
+This entry: the National Park Service lost about 24% of its permanent staff. A judge later ruled that the Office of Personnel Management unlawfully directed the probationary firings, but ordered records corrected, not rehiring; an appeal is pending.
 
 ## Estimated impact
 target: estimated-impact
@@ -39,7 +39,7 @@ action: scroll-to
 target: by-the-numbers
 action: scroll-to
 
-**By the numbers** gives each figure with its source: 24% of permanent staff (about 4,000 people) from a National Parks Conservation Association analysis of Interior data; grounds staff near Washington down from about 200 to 20, from The Washington Post. This tracker leans more on investigative and mainstream reporting than the others, because primary documents are often thinner for this kind of change.
+**By the numbers** gives each figure with its source: 24% of permanent staff (about 4,000 people) from a National Parks Conservation Association analysis of Interior data; grounds staff near Washington down from about 200 to 20, from The Washington Post. This tracker leans more on investigative and mainstream reporting than Corporate Deregulation or Cabinet-Level Accountability do, because primary documents are often thinner for this kind of change.
 
 ## The other trackers
 target: tracker-tabs
