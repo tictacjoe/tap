@@ -61,7 +61,8 @@ def page(browser, site_url):
 def test_registry_lists_names(page):
     reg = page.evaluate("TAPTour.registry()")
     assert {"none", "search-box", "entry-status", "sources", "confidence-note"} <= set(reg["targets"])
-    assert {"open-entry", "type-search", "clear-search", "open-tracker", "scroll-to"} == set(reg["actions"])
+    assert {"open-entry", "type-search", "clear-search", "open-tracker", "scroll-to",
+            "set-filter", "set-sort", "group-by", "open-who"} == set(reg["actions"])
 
 
 def test_open_entry_then_find_sources(page):
@@ -193,6 +194,114 @@ def test_open_tracker_switches_view(page):
     page.evaluate("TAPTour.runAction({name:'open-tracker', args:['prosecution']}, {})")
     page.wait_for_timeout(500)
     assert page.evaluate(sel) == "true"
+
+
+# ------------------------------------------------- wave 3 (2026-12-09)
+# Page-level targets and the list actions the finding/using tours drive.
+
+def _act(page, name, arg=None, ctx="{}"):
+    args = f"['{arg}']" if arg is not None else "[]"
+    page.evaluate(f"TAPTour.runAction({{name:'{name}', args:{args}}}, {ctx})")
+    page.wait_for_timeout(600)
+
+
+def _text(page, name, ctx="{}"):
+    return page.evaluate(f"(() => {{ const el = TAPTour.findTarget('{name}', {ctx}); "
+                         f"return el ? el.innerText : null; }})()")
+
+
+# (view set-up JS, target, text the target must contain)
+WAVE3_PAGE_TARGETS = [
+    ("", "updated-date", "Updated"),
+    ("", "subscribe", "Subscribe"),
+    ("", "filters", "WHERE IT STANDS"),
+    ("", "sort", "SORT"),
+    ("", "result-count", "records"),
+    ("setTrackerChoice('prosecution')", "filters", "WHERE IT STANDS"),
+    ("setTrackerChoice('prosecution')", "view-mode", "VIEW"),
+    ("setTrackerChoice('prosecution')", "result-count", "entries shown"),
+    ("setTrackerChoice('harms')", "filters", "KIND"),
+    ("setTrackerChoice('harms')", "sort", "SORT"),
+    ("setTrackerChoice('harms')", "result-count", "harms"),
+    ("setTrackerChoice('harms')", "harms-tiers", "LIFE AND HEALTH"),
+    ("setTrackerChoice('tracker')", "reporting-label", "Uncurated reporting"),
+    ("TAPGuideHooks.openWho('pam-bondi')", "who-head", "Pam Bondi"),
+    ("TAPGuideHooks.openWho('pam-bondi')", "filters", "All ("),
+    ("TAPGuideHooks.openWho('pam-bondi')", "sort", "SORT"),
+]
+
+
+@pytest.mark.parametrize("setup,name,text", WAVE3_PAGE_TARGETS,
+                         ids=[f"{r[1]}@{r[0][:30] or 'home'}" for r in WAVE3_PAGE_TARGETS])
+def test_wave3_page_targets(page, setup, name, text):
+    if setup:
+        page.evaluate(setup)
+        page.wait_for_timeout(1500)
+    found = _text(page, name)
+    assert found is not None, name
+    assert text.lower() in found.lower()
+
+
+def test_first_result_is_a_visible_card(page):
+    for setup in ["", "setTrackerChoice('prosecution')", "setTrackerChoice('harms')",
+                  "TAPGuideHooks.openWho('pam-bondi')"]:
+        if setup:
+            page.evaluate(setup)
+            page.wait_for_timeout(1500)
+        ok = page.evaluate("(() => { const el = TAPTour.findTarget('first-result', {});"
+                           " return !!el && el.classList.contains('entry') && el.getClientRects().length > 0; })()")
+        assert ok, setup or "home"
+
+
+def test_set_filter_on_a_tracker(page):
+    _act(page, "open-tracker", "prosecution")
+    _act(page, "set-filter", "Court ruled")
+    assert page.input_value("#filter") == "Court ruled"
+    shown = page.evaluate("[...document.querySelectorAll('#entries .entry')].filter(e => e.getClientRects().length).length")
+    total = page.evaluate("[...document.querySelector('#filter').options].find(o => o.value === 'Court ruled').textContent")
+    assert f"({shown})" in total
+    _act(page, "set-filter", "all")
+    assert page.input_value("#filter") == ""
+
+
+def test_set_filter_on_harms_picks_the_right_dropdown(page):
+    _act(page, "open-tracker", "harms")
+    certs = page.evaluate("[...document.querySelectorAll('#harms-certainty option')].map(o => o.value)")
+    want = [v for v in certs if v][0]
+    _act(page, "set-filter", want)
+    assert page.input_value("#harms-certainty") == want
+    assert page.input_value("#harms-kind") == ""
+
+
+def test_set_filter_on_a_who_page(page):
+    _act(page, "open-who", "pam-bondi")
+    _act(page, "set-filter", "Court ruled")
+    assert page.evaluate("document.querySelector('.who-status-btn[aria-pressed=\"true\"]').dataset.stage") == "Court ruled"
+
+
+def test_set_sort(page):
+    _act(page, "open-tracker", "prosecution")
+    _act(page, "set-sort", "status:asc")
+    assert page.evaluate("TAPTour.findTarget('sort', {}).querySelector('select').value") == "status:asc"
+    _act(page, "open-tracker", "harms")
+    _act(page, "set-sort", "updated:desc")
+    assert page.evaluate("TAPTour.findTarget('sort', {}).querySelector('select').value") == "updated:desc"
+
+
+def test_group_by(page):
+    _act(page, "open-tracker", "prosecution")
+    _act(page, "group-by", "individual")
+    assert page.input_value("#group-mode") == "individual"
+    _act(page, "group-by", "entries")
+    assert page.input_value("#group-mode") == ""
+
+
+def test_open_who(page):
+    _act(page, "open-who", "pam-bondi")
+    page.wait_for_timeout(600)
+    assert "Pam Bondi" in (_text(page, "who-head") or "")
+    _act(page, "open-who", "")  # the index of everyone
+    assert page.evaluate("!!document.querySelector('#entries .who-grid')")
 
 
 def test_second_typing_supersedes_first(page):

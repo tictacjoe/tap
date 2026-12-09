@@ -80,8 +80,18 @@ The target says what the spotlight points at.
 24. `estimated-impact` : the Estimated impact card, including its Caveat.
 25. `by-the-numbers` : the By the numbers card.
 26. `verdict` : a Claim-check's verdict (Confirmed, Partially confirmed, and so on).
+27. `filters` : the filter controls of the list showing now: a tracker's or the home list's Where it stands row, the Harms Kind and Certainty row, the Possible illegality row, or a Who page's status buttons.
+28. `sort` : the Sort dropdown of the list showing now.
+29. `view-mode` : a tracker's View dropdown (Individual entries, List by individual).
+30. `result-count` : the line saying how many entries (or harms) are shown.
+31. `first-result` : the first card in the list showing now.
+32. `updated-date` : the "Updated" date in the top bar.
+33. `subscribe` : the Subscribe button in the top bar.
+34. `who-head` : the top of an official's or agency's page (name, role, trackers).
+35. `harms-tiers` : the first ranked group on the Harms view.
+36. `reporting-label` : the Uncurated reporting heading over the Reporting list.
 
-Targets 18 to 26 exist only on entries that have that part; for example `anticipated-defense` is on Cabinet-Level entries, `estimated-impact` and `by-the-numbers` on entries with impact figures, and `verdict` on Claim-checks. Pick a showcase entry that has every part the tour points at. The `open-tracker` action also takes `illegality`, which opens the Possible illegality view.
+Targets 27 to 36 are page-level: they find the part in whatever view is showing, so set the view first (`open-tracker`, `open-who`). Targets 18 to 26 exist only on entries that have that part; for example `anticipated-defense` is on Cabinet-Level entries, `estimated-impact` and `by-the-numbers` on entries with impact figures, and `verdict` on Claim-checks. Pick a showcase entry that has every part the tour points at. The `open-tracker` action also takes `illegality`, which opens the Possible illegality view.
 
 A step whose target is not found on the page is skipped.
 
@@ -94,6 +104,10 @@ An action sets the page up before the step is shown. Every action starts from wh
 3. `open-tracker <tracker>` : picks a tracker in the Browse by tracker menu.
 4. `open-entry [tracker/id]` : opens an entry card; with no argument it opens the tour's `entry:`.
 5. `scroll-to` : scrolls the target into view. If it is in a closed section, that section is opened.
+6. `set-filter <value>` : picks a value in the showing list's filters, e.g. `set-filter Court ruled`, or `set-filter documented` on Harms (it finds the dropdown that offers the value). It matches the option's stored value, not its label: `Unchallenged`, not `No formal challenge yet`; `Reversed or withdrawn`, not `Reversed`. On a Who page it presses that status button. `set-filter all` sets every filter back to All.
+7. `set-sort <key:dir>` : picks a sort, e.g. `set-sort updated:desc` (Updated: newest first) or `set-sort status:asc`.
+8. `group-by <mode>` : a tracker's View: `individual` (List by individual) or `entries` (Individual entries); trackers with more View choices (Trump Family, DHS and ICE) also take those values, e.g. `family`, `agency`, `official`.
+9. `open-who [slug]` : opens an official's or agency's page, e.g. `open-who pam-bondi`; with no slug, the Who's responsible index.
 
 ## Preview a tour
 

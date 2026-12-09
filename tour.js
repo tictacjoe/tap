@@ -138,6 +138,26 @@
     return null;
   }
 
+  // Wave 3 (2026-12-09): page-level parts of whatever list view is showing.
+  // Several views keep a hidden copy of their controls (a stale sort
+  // dropdown, the tracker row while Records shows), so these finders return
+  // the first match that is actually on screen.
+  const shown = el => !!el && el.getClientRects().length > 0;
+  function firstShown(selectors) {
+    for (const s of selectors) {
+      for (const el of document.querySelectorAll(s)) if (shown(el)) return el;
+    }
+    return null;
+  }
+  // The filter controls of the current view: a tracker's row (#tab-controls),
+  // Records' row on the home page (#headlines-controls), the Harms and
+  // Possible illegality rows, or a Who page's status buttons.
+  const CONTROL_ROWS = ["#tab-controls", "#headlines-controls", ".harms-controls",
+    ".ill-controls", "#entries .who-page .who-status"];
+  const controlsRow = () => firstShown(CONTROL_ROWS);
+  // The visible Sort field (label plus dropdown).
+  const sortField = () => firstShown([".dd-sort"]);
+
   // name -> function(ctx) returning an Element or null. 'fact:<f>/<k>' is
   // handled separately in findTarget because its name is a pattern.
   const TARGETS = {
@@ -167,6 +187,17 @@
     "estimated-impact": labelledCard("Estimated impact"),
     "by-the-numbers": labelledCard("By the numbers"),
     "verdict": claimVerdict,
+    // Wave 3 (2026-12-09): list views, the Who page and the top bar.
+    "filters": controlsRow,
+    "sort": sortField,
+    "view-mode": () => { const s = byId("group-mode"); return shown(s) ? s.closest(".dd-field") || s : null; },
+    "result-count": () => firstShown(["#count", "#headlines-count", "#entries .harms-total"]),
+    "first-result": () => firstShown(["#entries .entry", "#headlines-view .entry"]),
+    "updated-date": bySel("#top-bar-updated"),
+    "subscribe": bySel("#top-bar-subscribe"),
+    "who-head": () => firstShown(["#entries .who-head"]),
+    "harms-tiers": () => firstShown(["#entries .harms-tier"]),
+    "reporting-label": () => firstShown(["#reporting-feed-label"]),
   };
 
   // Returns the Element for a target name, or null (unknown name, or the
@@ -314,6 +345,92 @@
       // Instant, not smooth: the player re-places (and may scroll) right
       // after the action, and a smooth scroll still running would fight it.
       if (el) el.scrollIntoView({ block: "center", behavior: "instant" });
+    },
+
+    // Wave 3 (2026-12-09). These change a dropdown the way a visitor's pick
+    // does: set its value and fire one bubbling 'change', which the site's
+    // own handler hears and redraws the list for. A value the view does not
+    // offer does nothing (a warning only), and a dropdown already on the
+    // value is left alone, so Back re-running a step does not redraw twice.
+
+    // set-filter <value>: picks <value> in the current view's filter
+    // dropdowns (controlsRow): the first one that offers it, so on Harms
+    // "documented" lands in Certainty and a kind in Kind. On a Who page it
+    // presses the status button for that stage. `all` puts every filter of
+    // the view back to All. The view's Sort and View dropdowns are not
+    // filters and are never touched.
+    "set-filter": async (args) => {
+      const raw = (args && args[0]) || "";
+      const want = raw.toLowerCase() === "all" ? "" : raw;
+      const row = controlsRow();
+      if (!row) return;
+      const btn = [...row.querySelectorAll(".who-status-btn")].find(b => b.dataset.stage === want);
+      if (btn) {
+        if (btn.getAttribute("aria-pressed") !== "true") btn.click();
+        return;
+      }
+      // Re-query after each change: the site redraws the row on change, so
+      // a reference taken before it would point at a detached dropdown.
+      const filterSelects = () => [...(controlsRow() || row).querySelectorAll("select")]
+        .filter(s => !s.classList.contains("card-sort-select") && s.id !== "group-mode" && shown(s));
+      if (want === "") {
+        for (let guard = 0; guard < 5; guard++) {
+          const s = filterSelects().find(x => x.value !== "");
+          if (!s) return;
+          s.value = "";
+          s.dispatchEvent(new Event("change", { bubbles: true }));
+          await twoFrames();
+        }
+        return;
+      }
+      const s = filterSelects().find(x => [...x.options].some(o => o.value === want));
+      if (!s) { console.warn("TAPTour: set-filter: no filter offers", raw); return; }
+      if (s.value === want) return;
+      s.value = want;
+      s.dispatchEvent(new Event("change", { bubbles: true }));
+    },
+
+    // set-sort <key:dir>: picks that option in the visible Sort dropdown,
+    // e.g. updated:desc ("Updated: newest first") or status:asc.
+    "set-sort": async (args) => {
+      const want = (args && args[0]) || "";
+      const field = sortField();
+      const s = field && field.querySelector("select");
+      if (!s || ![...s.options].some(o => o.value === want)) {
+        console.warn("TAPTour: set-sort: no sort", want);
+        return;
+      }
+      if (s.value === want) return;
+      s.value = want;
+      s.dispatchEvent(new Event("change", { bubbles: true }));
+    },
+
+    // group-by <mode>: a tracker's View dropdown. `individual` is "List by
+    // individual"; `entries` is "Individual entries" (the default).
+    "group-by": async (args) => {
+      const mode = (args && args[0]) || "";
+      const want = mode === "entries" ? "" : mode;
+      const s = byId("group-mode");
+      if (!shown(s) || ![...s.options].some(o => o.value === want)) {
+        console.warn("TAPTour: group-by: no view", mode);
+        return;
+      }
+      if (s.value === want) return;
+      s.value = want;
+      s.dispatchEvent(new Event("change", { bubbles: true }));
+    },
+
+    // open-who <slug>: one official's (or agency's) page, through the guide
+    // hook, the path a click on a Who: name takes. No slug: the index of
+    // everyone. Waits up to 3 s for the page to be drawn.
+    "open-who": async (args) => {
+      const slug = (args && args[0]) || "";
+      if (!window.TAPGuideHooks || typeof window.TAPGuideHooks.openWho !== "function") return;
+      window.TAPGuideHooks.openWho(slug);
+      for (let i = 0; i < 60; i++) {
+        if (document.querySelector(slug ? "#entries .who-page" : "#entries .who-grid")) return;
+        await sleep(50);
+      }
     },
   };
 

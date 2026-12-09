@@ -216,7 +216,54 @@ GETTING_STARTED_CHECKS = {
          "return document.getElementById('global-search').value === '';"),
     ],
 }
-CONTENT_CHECKS = {"getting-started": GETTING_STARTED_CHECKS}
+# Wave 3 (2026-12-09): the page state each list action promises, and the
+# showcase-entry facts the tour text names. Same (target, action) keys.
+def _entry_says(words):
+    return (f"the showcase entry's card mentions {words!r} (the tour text says so)",
+            "const e = TAPGuideHooks.entryElement(ctx.id); return !!e && e.classList.contains('open') && "
+            f"e.innerText.includes({words!r});")
+
+
+def _select_is(selector, value):
+    return (f"{selector} is set to {value!r}",
+            f"const s = document.querySelector({selector!r}); return !!s && s.value === {value!r};")
+
+
+WAVE3_CHECKS = {
+    "filter-sort": {
+        ("tracker-tabs", "open-tracker"): [("Cabinet-Level Accountability is the view",
+                                            "return activeTracker === 'prosecution';")],
+        ("filters", "set-filter"): [_select_is("#filter", "")],
+        ("result-count", "set-filter"): [_select_is("#filter", "Court ruled")],
+        ("sort", "set-sort"): [("the sort is Status, reversed first",
+                                "return TAPTour.findTarget('sort', {}).querySelector('select').value === 'status:asc';")],
+        ("view-mode", "group-by"): [_select_is("#group-mode", "individual")],
+        ("first-result", "group-by"): [_select_is("#group-mode", "")],
+    },
+    "biggest-harms": {
+        ("filters", "set-filter"): [("a Harms filter is set or cleared as the step says",
+                                     "const k = document.querySelector('#harms-kind').value, "
+                                     "c = document.querySelector('#harms-certainty').value; "
+                                     "return (c === 'documented' && (k === '' || k === 'physical')) || (k === '' && c === '');")],
+    },
+    "whats-new": {
+        ("first-result", "set-sort"): [("the home list is sorted Updated: newest first",
+                                        "return TAPTour.findTarget('sort', {}).querySelector('select').value === 'updated:desc' && "
+                                        "!!document.querySelector('#headlines-view .entry');")],
+    },
+    "one-official": {
+        ("who-head", "open-who"): [("Pam Bondi's page is showing",
+                                    "return TAPTour.findTarget('who-head', {}).innerText.includes('Pam Bondi');")],
+        ("filters", "set-filter"): [("the Court ruled button is pressed",
+                                     "const b = document.querySelector('.who-status-btn[aria-pressed=\"true\"]'); "
+                                     "return !!b && b.dataset.stage === 'Court ruled';")],
+        ("entry", "open-entry"): [_entry_says("Letitia James")],
+    },
+    "share": {("entry", "open-entry"): [_entry_says("Comey")]},
+    "out-of-date": {("entry", "open-entry"): [_entry_says("Endangerment Finding")]},
+}
+
+CONTENT_CHECKS = {"getting-started": GETTING_STARTED_CHECKS, **WAVE3_CHECKS}
 
 
 def _play(page, slug):
