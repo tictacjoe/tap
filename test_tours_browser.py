@@ -290,6 +290,16 @@ def test_close_sends_step_number(page):
 def test_missing_target_step_is_skipped(page):
     _start(page, "skip")
     assert _count(page) == "Step 1 of 3"
+    # Record every title and body the card shows from here on: the skipped
+    # step ("Missing") must never appear, not even for a moment.
+    page.evaluate("""() => {
+        window.__titles = [];
+        const card = document.getElementById('tour-card');
+        new MutationObserver(() => window.__titles.push(
+            document.getElementById('tour-card-title').textContent + ' | ' +
+            document.getElementById('tour-card-body').textContent))
+          .observe(card, {childList: true, characterData: true, subtree: true});
+    }""")
     page.click("#tour-next")
     page.wait_for_timeout(800)
     assert _count(page) == "Step 3 of 3"
@@ -298,20 +308,35 @@ def test_missing_target_step_is_skipped(page):
     page.wait_for_timeout(800)
     assert _count(page) == "Step 1 of 3"
     assert page.evaluate("TAPTour.state().step") == 0
+    seen = page.evaluate("window.__titles")
+    assert seen and not [t for t in seen if "Missing" in t or "does not exist" in t]
 
 
-# Where the card and spotlight should sit for the current step, worked out
+# Where the card and spotlight should sit for a small target, worked out
 # from the target's rect the way the player docks (spec 6.3): spotlight =
-# target rect plus 6 px padding; card centred under (or over) the target,
-# kept 12 px inside the window.
+# target rect plus 6 px padding (PAD); card stacked 14 px (GAP) below or
+# above the target, centred on it and kept 12 px (EDGE) inside the window,
+# then slid sideways off the TAP home link (#home-link, an exit) if it
+# would sit on it. Keep these numbers in step with tour.js.
 _GEOMETRY = """(name) => {
   const t = TAPTour.findTarget(name, {}).getBoundingClientRect();
   const c = document.getElementById('tour-card').getBoundingClientRect();
   const s = document.getElementById('tour-spotlight').getBoundingClientRect();
-  const want = Math.max(12, Math.min(t.left + t.width / 2 - c.width / 2, innerWidth - c.width - 12));
-  return {cardLeft: c.left, wantLeft: want, cardTop: c.top, cardBottom: c.bottom,
-          tTop: t.top, tBottom: t.bottom, sTop: s.top, sLeft: s.left, tLeft: t.left};
+  let want = Math.max(12, Math.min(t.left + t.width / 2 - c.width / 2, innerWidth - c.width - 12));
+  const home = document.getElementById('home-link');
+  const h = home && home.getBoundingClientRect();
+  const hit = (l, r, top, b) => h && h.width && l < h.right && r > h.left && top < h.bottom && b > h.top;
+  if (hit(want, want + c.width, c.top, c.bottom)) {
+    want = h.right + 14 + c.width <= innerWidth - 12 ? h.right + 14 : h.left - 14 - c.width;
+  }
+  return {cardLeft: c.left, cardRight: c.right, wantLeft: want, cardTop: c.top, cardBottom: c.bottom,
+          tTop: t.top, tBottom: t.bottom, tLeft: t.left, tRight: t.right, sTop: s.top, sLeft: s.left,
+          home: h ? {left: h.left, right: h.right, top: h.top, bottom: h.bottom} : null};
 }"""
+
+
+def _intersects(a, b):
+    return a["left"] < b["right"] and a["right"] > b["left"] and a["top"] < b["bottom"] and a["bottom"] > b["top"]
 
 
 def _assert_docked(g):
@@ -321,16 +346,23 @@ def _assert_docked(g):
     below = abs(g["cardTop"] - (g["tBottom"] + 14)) <= 2
     above = abs(g["cardBottom"] - (g["tTop"] - 14)) <= 2
     assert below or above
+    card = {"left": g["cardLeft"], "right": g["cardRight"], "top": g["cardTop"], "bottom": g["cardBottom"]}
+    target = {"left": g["tLeft"], "right": g["tRight"], "top": g["tTop"], "bottom": g["tBottom"]}
+    assert not _intersects(card, target)
+    if g["home"]:
+        assert not _intersects(card, g["home"])  # the exit link stays clear
 
 
 def test_card_follows_target_after_resize(page):
     _start(page)
-    _assert_docked(page.evaluate(_GEOMETRY, "top-bar"))
+    first = page.evaluate(_GEOMETRY, "top-bar")
+    _assert_docked(first)
     page.set_viewport_size({"width": 1000, "height": 800})
     page.wait_for_timeout(300)
     g = page.evaluate(_GEOMETRY, "top-bar")
     _assert_docked(g)
-    assert g["cardLeft"] < 500  # moved: at 1440 wide it was centred near 720
+    # It really moved: 1440 -> 1000 wide shifts the centred top bar by 220 px.
+    assert abs(g["cardLeft"] - first["cardLeft"]) > 100
 
 
 def test_spotlight_follows_target_on_scroll(page):
@@ -341,6 +373,56 @@ def test_spotlight_follows_target_on_scroll(page):
     g = page.evaluate(_GEOMETRY, "search-box")
     assert abs(g["sTop"] - (g["tTop"] - 6)) <= 2
     assert g["sTop"] != before
+
+
+# A tour made in the test (no fixture file): step 1 opens the Abrego entry
+# and spotlights the whole card (about 590 x 960 px, taller than the
+# window); step 2 spotlights its Sources box, a small target inside it.
+TALL_TOUR = json.dumps({"version": 1, "explanations": {}, "tours": [{
+    "slug": "tall", "title": "Tall", "goal": "g", "group": "start", "order": 9,
+    "hidden": True, "entry": {"tracker": "prosecution", "id": ABREGO},
+    "steps": [
+        {"title": "Entry", "target": "entry", "action": {"name": "open-entry", "args": []}, "html": "<p>Entry.</p>"},
+        {"title": "Sources", "target": "sources", "action": {"name": "scroll-to", "args": []}, "html": "<p>Sources.</p>"},
+    ]}]})
+
+_RECTS = """(name) => {
+  const ctx = {tracker: 'prosecution', id: '%s'};
+  const j = e => { const r = e.getBoundingClientRect(); return {left: r.left, right: r.right, top: r.top, bottom: r.bottom}; };
+  return {t: j(TAPTour.findTarget(name, ctx)), c: j(document.getElementById('tour-card')),
+          bar: j(document.getElementById('top-bar')), h: innerHeight};
+}""" % ABREGO
+
+
+@pytest.mark.parametrize("width,height", [(1440, 900), (1000, 800)])
+def test_tall_target_card_keeps_heading_clear(browser, site_url, width, height):
+    context = browser.new_context(viewport={"width": width, "height": height})
+    page = context.new_page()
+    try:
+        page.goto(site_url + "/index.html", wait_until="networkidle")
+        page.wait_for_timeout(1200)
+        page.evaluate(f"TAPTour.load({TALL_TOUR})")
+        assert page.evaluate("TAPTour.start('tall')") is True
+        page.wait_for_timeout(900)
+        g = page.evaluate(_RECTS, "entry")
+        t, c = g["t"], g["c"]
+        assert t["bottom"] - t["top"] > g["h"]  # really taller than the window
+        # The entry's top (its heading) is in view, below the sticky top bar...
+        assert g["bar"]["bottom"] - 1 <= t["top"] <= g["h"] - 120
+        # ...and the card never covers its top 120 px.
+        heading = dict(t, bottom=t["top"] + 120)
+        assert not _intersects(c, heading)
+        if width == 1440:
+            # Room at the side: docked beside, touching the target nowhere.
+            assert not _intersects(c, t)
+        # Step 2, a small target that fits: no overlap at all.
+        page.click("#tour-next")
+        page.wait_for_timeout(900)
+        g = page.evaluate(_RECTS, "sources")
+        assert not _intersects(g["c"], g["t"])
+        assert 0 <= g["t"]["top"] and g["t"]["bottom"] <= g["h"]
+    finally:
+        context.close()
 
 
 def test_back_button_closes_tour(page):
@@ -366,8 +448,9 @@ def test_start_over_closes_tour(page):
     page.wait_for_timeout(200)
     assert page.evaluate("TAPTour.state().running") is False
     assert page.query_selector("#tour-card") is None
-    # Step 3 (target none) centres the card, so the title link is clear to click.
-    _start(page, "basic", 2)
+    # Step 1 docks the card under the top bar; it must leave the TAP title
+    # (the home link, an exit) uncovered, so a real click reaches it.
+    _start(page)
     page.click("#home-link")
     page.wait_for_timeout(200)
     assert page.evaluate("TAPTour.state().running") is False
@@ -381,11 +464,17 @@ def test_phone_card_does_not_cover_target(phone_page):
         if i:
             page.click("#tour-next")
             _settle_typing(page)
+        name = "search-box" if i else "top-bar"
         card = page.evaluate("document.getElementById('tour-card').getBoundingClientRect().toJSON()")
-        spot = page.evaluate("document.getElementById('tour-spotlight').getBoundingClientRect().toJSON()")
+        target = page.evaluate(f"TAPTour.findTarget('{name}', {{}}).getBoundingClientRect().toJSON()")
         assert abs(card["bottom"] - 844) <= 1  # a bottom sheet
         assert card["width"] == 390
-        assert spot["height"] > 0 and spot["bottom"] <= card["top"]
+        # The target itself (not the spotlight, which place() cuts at the
+        # sheet) sits wholly above the sheet. Both targets fit the band
+        # between top bar and sheet; a target taller than that band can't,
+        # and then only its top part shows (see placePhone in tour.js).
+        assert target["height"] > 0 and target["top"] >= 0
+        assert target["bottom"] <= card["top"]
 
 
 def test_unknown_slug_returns_false(page):

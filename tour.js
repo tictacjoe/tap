@@ -174,7 +174,9 @@
     "scroll-to": async (args, ctx) => {
       const name = (args && args[0]) || (ctx && ctx.target);
       const el = name && findTarget(name, ctx);
-      if (el) el.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
+      // Instant, not smooth: the player re-places (and may scroll) right
+      // after the action, and a smooth scroll still running would fight it.
+      if (el) el.scrollIntoView({ block: "center", behavior: "instant" });
     },
   };
 
@@ -223,6 +225,7 @@
     timers: [],         // the 250 ms / 700 ms positioning passes
     frame: 0,           // pending requestAnimationFrame for scroll/resize
     els: null,          // the card and spotlight elements while running
+    dock: null,         // desktop dock mode last used: below/above/left/right/overlap
     returnFocus: null,  // where focus was before the tour, restored on exit
   };
 
@@ -318,6 +321,39 @@
 
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
 
+  // Scrolls the window so the target's top edge lands at `want` (window
+  // px). If the window alone can't get it there (the target sits inside an
+  // inner scroll box, e.g. a full-screen card), lets the browser scroll that
+  // box first, then corrects the window again. Always instant: it honours
+  // prefers-reduced-motion and the card lands at once. Returns the new rect.
+  function scrollTargetTo(el, want) {
+    let r = el.getBoundingClientRect();
+    window.scrollBy({ top: r.top - want, behavior: "instant" });
+    r = el.getBoundingClientRect();
+    if (Math.abs(r.top - want) > 2 && (r.bottom < 0 || r.top > window.innerHeight)) {
+      el.scrollIntoView({ block: "start", inline: "nearest", behavior: "instant" });
+      r = el.getBoundingClientRect();
+      window.scrollBy({ top: r.top - want, behavior: "instant" });
+      r = el.getBoundingClientRect();
+    }
+    return r;
+  }
+
+  // How much of a tall target's top must stay uncovered when the card has
+  // no room anywhere else: its heading lives there.
+  const KEEP_TOP = 120;
+
+  // Exits the card must never sit on: the TAP title link in the masthead
+  // (cards layout). The sticky top bar is kept clear by minTop instead.
+  function exitRects() {
+    const home = byId("home-link");
+    if (!home) return [];
+    const r = home.getBoundingClientRect();
+    return r.width && r.bottom > 0 && r.top < window.innerHeight ? [r] : [];
+  }
+  const overlaps = (a, b) =>
+    a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+
   // Positions the spotlight and docks the card. allowScroll is true only in
   // the passes after a step's action (not in the scroll/resize passes), so
   // the player's own scrolling can never feed back into itself.
@@ -341,61 +377,137 @@
     card.classList.remove("tour-centred");
     spot.hidden = false;
 
-    // The band of the window the target must sit in: below the sticky top
-    // bar (unless the target is in it) and, on a phone, above the sheet.
+    // minTop: the bottom of the sticky top bar, which the card and the
+    // target should stay below (0 when the target is in the bar itself).
     const bar = byId("top-bar");
     const minTop = bar && !bar.contains(el) && !el.contains(bar)
       ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
-    if (phone) card.style.top = card.style.left = ""; // the sheet's CSS places it
-    const maxBottom = phone ? card.getBoundingClientRect().top : vh;
 
     let r = el.getBoundingClientRect();
-    const lo = minTop + PAD, hi = maxBottom - PAD;
-    const outside = () => r.top < lo || r.bottom > hi;
-    if (allowScroll && outside()) {
-      // First let the browser scroll any inner box (e.g. a full-screen
-      // card), then nudge the window so the target sits in the band:
-      // centred if it fits, else its top at the top of the band. Instant,
-      // so it honours prefers-reduced-motion and the card lands at once.
-      el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
-      r = el.getBoundingClientRect();
-      if (outside()) {
-        const want = r.height <= hi - lo ? lo + (hi - lo - r.height) / 2 : lo;
-        window.scrollBy({ top: r.top - want, behavior: "instant" });
-        r = el.getBoundingClientRect();
-      }
+    if (phone) {
+      r = placePhone(el, r, minTop, allowScroll);
+    } else {
+      r = placeDesktop(el, r, minTop, allowScroll);
     }
 
     // Spotlight: the target plus padding, in window coordinates (it is
     // position: fixed, like the card, so both move together on scroll).
-    // On a phone it is cut off at the sheet so the sheet never covers it.
+    // On a phone it is cut off at the sheet so the sheet never hides it.
     const sTop = r.top - PAD;
-    const sBottom = phone ? Math.min(r.bottom + PAD, maxBottom) : r.bottom + PAD;
+    const sBottom = phone
+      ? Math.min(r.bottom + PAD, card.getBoundingClientRect().top)
+      : r.bottom + PAD;
     spot.style.top = sTop + "px";
     spot.style.left = (r.left - PAD) + "px";
     spot.style.width = (r.width + 2 * PAD) + "px";
     spot.style.height = Math.max(0, sBottom - sTop) + "px";
+  }
 
-    if (phone) { // bottom sheet: no docking, no arrow
-      arrow.hidden = true;
-      return;
+  // Phone (<= 640px): the card is a bottom sheet placed by CSS. The target
+  // is scrolled into the band between the top bar and the sheet: centred if
+  // it fits there, else with its top at the top of the band. Limit: a
+  // target taller than the band (e.g. a whole entry card) can't fit, so its
+  // lower part runs under the sheet; the spotlight is cut at the sheet's
+  // edge so the visible part is what's lit, and the target's top shows.
+  function placePhone(el, r, minTop, allowScroll) {
+    const { card, arrow } = player.els;
+    card.style.top = card.style.left = "";
+    arrow.hidden = true; // no docking, so no arrow
+    const lo = minTop + PAD, hi = card.getBoundingClientRect().top - PAD;
+    if (allowScroll && (r.top < lo || r.bottom > hi)) {
+      const want = r.height <= hi - lo ? lo + (hi - lo - r.height) / 2 : lo;
+      r = scrollTargetTo(el, want);
+    }
+    return r;
+  }
+
+  // Desktop: dock the card so it never covers its target. In order:
+  //  1. stacked: below the target, or above it, when target + card fit in
+  //     the window one over the other (scrolling the pair into view if
+  //     needed, target first);
+  //  2. beside: to the right (else left) of a target too tall to stack,
+  //     when there is room at the side;
+  //  3. overlap: otherwise the card sits at the bottom of the window over
+  //     the target's lower part, with the target's top KEEP_TOP px (its
+  //     heading) kept in view and uncovered.
+  // Then the card is nudged sideways off the TAP home link (an exit).
+  function placeDesktop(el, r, minTop, allowScroll) {
+    const { card, arrow } = player.els;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const cardW = card.offsetWidth, cardH = card.offsetHeight;
+    const cardMin = minTop + 8, cardMax = vh - 8; // the card's allowed band
+    const lo = minTop;                            // the target's top limit
+
+    const belowOK = () => r.top >= lo - 1 && r.bottom + GAP + cardH <= cardMax;
+    const aboveOK = () => r.top - GAP - cardH >= cardMin && r.bottom <= vh;
+    const rightOK = () => vw - EDGE - (r.right + GAP) >= cardW;
+    const leftOK = () => r.left - GAP - EDGE >= cardW;
+    const centredLeft = () => clamp(r.left + r.width / 2 - cardW / 2, EDGE, vw - cardW - EDGE);
+
+    let mode;
+    const stackFits = r.height + GAP + cardH <= cardMax - lo;
+    if (stackFits) {
+      if (belowOK()) mode = "below";
+      else if (aboveOK()) mode = "above";
+      else if (allowScroll) {
+        // Bring target + card into view together, centred as a pair.
+        r = scrollTargetTo(el, lo + (cardMax - lo - (r.height + GAP + cardH)) / 2);
+        mode = belowOK() ? "below" : aboveOK() ? "above" : null;
+      }
+    }
+    if (!mode) {
+      // Too tall to stack (or the visitor has scrolled it part-way off):
+      // keep its top in view; scroll there if it isn't.
+      if (allowScroll && (r.top < lo - 1 || r.top > vh - KEEP_TOP - cardH)) {
+        r = scrollTargetTo(el, lo + PAD);
+      }
+      if (rightOK() || leftOK()) mode = rightOK() ? "right" : "left";
+      else mode = "overlap";
     }
 
-    // Dock the card below the target; above it when it doesn't fit below
-    // and there's more room above (the old demo tour's rule).
-    const cardW = card.offsetWidth, cardH = card.offsetHeight;
-    const spaceBelow = vh - r.bottom, spaceAbove = r.top - minTop;
-    const below = spaceBelow >= cardH + GAP || spaceBelow >= spaceAbove;
-    const top = clamp(below ? r.bottom + GAP : r.top - GAP - cardH, 8, vh - cardH - 8);
-    const left = clamp(r.left + r.width / 2 - cardW / 2, EDGE, vw - cardW - EDGE);
+    let top, left;
+    if (mode === "below") { top = r.bottom + GAP; left = centredLeft(); }
+    else if (mode === "above") { top = r.top - GAP - cardH; left = centredLeft(); }
+    else if (mode === "right" || mode === "left") {
+      top = clamp(r.top, cardMin, cardMax - cardH);
+      left = mode === "right" ? r.right + GAP : r.left - GAP - cardW;
+    } else {
+      // overlap: as low as possible, never above the target's kept top.
+      top = Math.max(cardMax - cardH, r.top + KEEP_TOP + GAP, cardMin);
+      left = centredLeft();
+    }
+
+    // Keep the exit link clear: slide the card right of it, else left of
+    // it, else drop it below. Stacked modes keep their vertical band, so
+    // the slide can't move the card onto the target.
+    exitRects().forEach(x => {
+      const box = { top, left, right: left + cardW, bottom: top + cardH };
+      if (!overlaps(box, x)) return;
+      if (x.right + GAP + cardW <= vw - EDGE) left = x.right + GAP;
+      else if (x.left - GAP - cardW >= EDGE) left = x.left - GAP - cardW;
+      else top = x.bottom + GAP;
+    });
     card.style.top = top + "px";
     card.style.left = left + "px";
 
-    // The arrow points from the card at the target's middle.
-    arrow.hidden = false;
-    arrow.classList.toggle("tour-arrow-up", below);
-    arrow.classList.toggle("tour-arrow-down", !below);
-    arrow.style.left = clamp(r.left + r.width / 2 - left - 9, 14, cardW - 32) + "px";
+    // The arrow points from the card at the target: at its middle when
+    // stacked, at its top part when beside it; none when overlapping.
+    arrow.className = "tour-card-arrow";
+    arrow.style.left = arrow.style.top = "";
+    if (mode === "overlap") {
+      arrow.hidden = true;
+    } else {
+      arrow.hidden = false;
+      if (mode === "below" || mode === "above") {
+        arrow.classList.add(mode === "below" ? "tour-arrow-up" : "tour-arrow-down");
+        arrow.style.left = clamp(r.left + r.width / 2 - left - 9, 14, cardW - 32) + "px";
+      } else {
+        arrow.classList.add(mode === "right" ? "tour-arrow-left" : "tour-arrow-right");
+        arrow.style.top = clamp(Math.max(r.top, cardMin) + 20 - top, 14, cardH - 32) + "px";
+      }
+    }
+    player.dock = mode; // read by tests and handy when debugging
+    return r;
   }
 
   function clearTimers() {
@@ -417,22 +529,33 @@
     if (dir < 0) cancelTyping();
     const steps = player.tour.steps;
     const from = player.index;
+    // While the action runs, the card keeps the step it shows and is marked
+    // busy. The new text is rendered only once the step is confirmed, so a
+    // skipped step's text is never shown or read out (spec 6.3 item 6:
+    // "skipped silently"). player.index is the step being shown or set up,
+    // so Next/Back pressed meanwhile move on from it.
+    const { card } = player.els;
+    card.setAttribute("aria-busy", "true");
+    card.classList.add("tour-busy");
     let i = index;
     for (;;) {
       if (i >= steps.length) { stop("finish"); return; }
       if (i < 0) { i = from; dir = 0; } // re-show it; its action re-runs too
       player.index = i;
-      render(i);
       const step = steps[i];
       await runAction(step.action, ctxFor(step));
       if (gen !== player.nav || !player.running) return; // superseded or stopped
       if (dir === 0 || step.target === "none" || currentTarget()) break;
-      i += dir; // target missing: skip silently (spec 6.3 item 6)
+      i += dir; // target missing: skip silently
     }
+    render(i);
+    card.classList.add("tour-ready"); // hidden until its first step is rendered
+    card.removeAttribute("aria-busy");
+    card.classList.remove("tour-busy");
     place(true);
     player.els.next.focus({ preventScroll: true });
     // Two more passes once the page has settled (lazy loads, smooth
-    // scrolls started by the action), as the old tour did.
+    // content that grows after the action), as the old tour did.
     player.timers.push(setTimeout(() => place(true), 250));
     player.timers.push(setTimeout(() => place(true), 700));
   }
@@ -556,6 +679,7 @@
       prev.focus({ preventScroll: true });
     }
     player.returnFocus = null;
+    player.dock = null;
     player.tour = null;
     player.slug = null;
     player.index = 0;

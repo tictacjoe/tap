@@ -40,6 +40,14 @@
   line-height: 1.45;
 }
 
+/* Until its first step is rendered the card is empty and unplaced, so it
+   stays invisible (tour.js adds .tour-ready). */
+#tour-card:not(.tour-ready) { visibility: hidden; }
+
+/* While a step's action runs (e.g. typing a search), the card still shows
+   the step it was on, slightly faded; it is also aria-busy. */
+#tour-card.tour-busy .tour-card-text { opacity: 0.6; }
+
 /* A step whose target is 'none': the card sits in the middle. */
 #tour-card.tour-centred {
   top: 50%;
@@ -136,6 +144,16 @@
 .tour-card-arrow[hidden] { display: none; }
 .tour-card-arrow.tour-arrow-up { top: -12px; border-bottom: 9px solid var(--brass, #96762C); }
 .tour-card-arrow.tour-arrow-down { bottom: -10px; border-top: 9px solid var(--rule-strong, #A9AC9A); }
+/* Docked beside a tall target: the arrow points sideways at it. */
+.tour-card-arrow.tour-arrow-left,
+.tour-card-arrow.tour-arrow-right {
+  border-left: none;
+  border-right: none;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+}
+.tour-card-arrow.tour-arrow-left { left: -10px; border-right: 9px solid var(--rule-strong, #A9AC9A); }
+.tour-card-arrow.tour-arrow-right { right: -10px; border-left: 9px solid var(--rule-strong, #A9AC9A); }
 
 /* ------------------------------------------------------------- motion */
 @media (prefers-reduced-motion: no-preference) {
