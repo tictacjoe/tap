@@ -3,7 +3,6 @@ goal: Send TAP a topic or claim to check, and see what happens to it
 group: taking-part
 order: 1
 entry: communitytopics/climate-change-not-real-claim-2026
-hidden: yes
 
 ## Suggest a topic
 target: suggest-topic

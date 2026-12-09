@@ -3,7 +3,6 @@ goal: What the legal labels mean, and how an allegation differs from a finding
 group: reading
 order: 1
 entry: prosecution/noem-perjury-referral-2026
-hidden: yes
 
 ## An allegation, not a finding
 target: entry

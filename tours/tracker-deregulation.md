@@ -3,7 +3,6 @@ goal: What rule was rolled back, who wanted it, and what it costs
 group: trackers
 order: 1
 entry: deregulation/cfpb-overdraft-fee-cap-repeal-2025
-hidden: yes
 
 ## What this tracker asks
 target: result-count

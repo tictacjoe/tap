@@ -3,7 +3,6 @@ goal: Read the officials' best defense and how the record answers it
 group: reading
 order: 2
 entry: prosecution/hegseth-boat-strike-kill-order-2025-09
-hidden: yes
 
 ## A disputed order
 target: entry

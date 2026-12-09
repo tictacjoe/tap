@@ -3,7 +3,6 @@ goal: Read impact figures and tell a documented count from a projection
 group: reading
 order: 4
 entry: govservices/hhs-early-2025-workforce-purge-hiv-office-elimination
-hidden: yes
 
 ## What was lost
 target: entry

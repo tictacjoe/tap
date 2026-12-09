@@ -3,7 +3,6 @@ goal: Immigration enforcement, the officials directing it, and the courts
 group: trackers
 order: 5
 entry: dai/ice-minnesota-metro-surge-court-order-violations-2026
-hidden: yes
 
 ## What this tracker asks
 target: result-count

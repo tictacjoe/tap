@@ -3,7 +3,6 @@ goal: Rechecks, corrections, and what Status and Confidence promise
 group: reading
 order: 7
 entry: govservices/cja-defender-services-funding-shortfall-2025
-hidden: yes
 
 ## Built to be checked
 target: none

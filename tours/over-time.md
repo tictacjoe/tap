@@ -3,7 +3,6 @@ goal: See what happened when, what changed since, and when TAP last checked
 group: reading
 order: 3
 entry: prosecution/trump-cnn-msnow-politico-white-house-ban-2026
-hidden: yes
 
 ## A story still moving
 target: entry

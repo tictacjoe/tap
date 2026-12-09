@@ -3,7 +3,6 @@ goal: See how one entry connects to others in a pattern
 group: reading
 order: 5
 entry: govservices/obbba-medicaid-chip-lawfully-present-immigrant-cutoff-2026
-hidden: yes
 
 ## One action
 target: entry

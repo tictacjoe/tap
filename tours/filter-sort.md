@@ -2,7 +2,6 @@ title: Filter and sort like a researcher
 goal: Narrow a tracker by where things stand, sort it, and list it by official
 group: finding
 order: 1
-hidden: yes
 
 ## Pick a tracker
 target: tracker-tabs

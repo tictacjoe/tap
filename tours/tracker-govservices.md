@@ -3,7 +3,6 @@ goal: What government capacity was cut or moved, and what it cost the public
 group: trackers
 order: 3
 entry: govservices/national-park-service-staffing-crisis-trump2
-hidden: yes
 
 ## What this tracker asks
 target: result-count

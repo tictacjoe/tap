@@ -3,7 +3,6 @@ goal: Family business that touches government power, and the money involved
 group: trackers
 order: 4
 entry: trumpfamily/melania-amazon-documentary-deal-2025-2026
-hidden: yes
 
 ## What this tracker asks
 target: result-count

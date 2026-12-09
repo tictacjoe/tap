@@ -2,7 +2,6 @@ title: Biggest harms
 goal: See who was hurt across every tracker, worst harms first, and how sure each one is
 group: finding
 order: 3
-hidden: yes
 
 ## One list of harms
 target: result-count

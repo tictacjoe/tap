@@ -3,7 +3,6 @@ goal: Check something you heard, and see what to do if TAP doesn't have it
 group: reading
 order: 6
 entry: communitytopics/snap-benefits-losses-nationwide-2026
-hidden: yes
 
 ## Search the claim
 target: search-box

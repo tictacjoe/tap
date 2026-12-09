@@ -3,7 +3,6 @@ goal: Gather one official's record, narrow it, read the defense and rebuttal, an
 group: using
 order: 1
 entry: prosecution/bondi-james-vindictive-prosecution-2025-2026
-hidden: yes
 
 ## Who's responsible
 target: search-results

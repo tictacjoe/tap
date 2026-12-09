@@ -3,7 +3,6 @@ goal: Send someone a link that opens exactly the entry you mean
 group: using
 order: 2
 entry: prosecution/doj-maurene-comey-firing-2025-2026
-hidden: yes
 
 ## Find the entry
 target: entry

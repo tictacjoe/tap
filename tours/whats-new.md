@@ -2,7 +2,6 @@ title: What's new
 goal: See what changed lately, and get new entries in a feed reader
 group: finding
 order: 4
-hidden: yes
 
 ## When TAP last changed
 target: updated-date

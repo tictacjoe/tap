@@ -3,7 +3,6 @@ goal: What top officials did, framed to legal standards, with both sides' case
 group: trackers
 order: 2
 entry: prosecution/hegseth-la-guard-federalization-posse-comitatus-2025
-hidden: yes
 
 ## What this tracker asks
 target: result-count

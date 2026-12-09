@@ -2,7 +2,6 @@ title: The trackers, and Reporting vs. the curated record
 goal: What each tracker covers, and how the curated entries differ from Reporting
 group: finding
 order: 2
-hidden: yes
 
 ## Six trackers
 target: tracker-tabs

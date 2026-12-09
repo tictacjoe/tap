@@ -3,7 +3,6 @@ goal: Ask TAP to recheck an entry, and what happens after you do
 group: taking-part
 order: 2
 entry: deregulation/endangerment-finding-rescission-trump2
-hidden: yes
 
 ## Stories keep moving
 target: entry
