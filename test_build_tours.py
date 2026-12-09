@@ -130,3 +130,21 @@ def test_publish_warns_but_succeeds(tmp_path, capsys):
     (tmp_path / "tours" / "bad.md").write_text("bogus: 1\n")
     publish.publish_tours(tmp_path, dry_run=False)  # must not raise
     assert "WARNING:" in capsys.readouterr().out
+
+
+def test_publish_tours_survives_unexpected_error(tmp_path, capsys, monkeypatch):
+    import publish
+    shutil.copytree(FIX / "tours", tmp_path / "tours")
+    def boom(site, data):
+        raise KeyError("boom")
+    monkeypatch.setattr(build_tours, "published_problems", boom)
+    publish.publish_tours(tmp_path, dry_run=False)  # must not raise
+    assert "WARNING: tours check failed" in capsys.readouterr().out
+
+
+def test_publish_tours_dry_run_writes_nothing(tmp_path, capsys):
+    import publish
+    shutil.copytree(FIX / "tours", tmp_path / "tours")
+    publish.publish_tours(tmp_path, dry_run=True)
+    assert not (tmp_path / "tours" / "tours.json").exists()
+    assert "tours built" in capsys.readouterr().out

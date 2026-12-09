@@ -14,7 +14,7 @@ fi
 # 1. tours.json must match the Markdown tour files.
 # 2. Tour unit tests and the content browser tests must pass.
 if ! python3 build_tours.py --check || \
-   ! pytest -q test_build_tours.py test_tours_content_browser.py; then
+   ! python3 -m pytest -q test_build_tours.py test_tours_content_browser.py; then
   echo "Tour checks failed: fix them, or push with --no-verify to override."
   exit 1
 fi

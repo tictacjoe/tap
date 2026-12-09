@@ -581,12 +581,13 @@ def publish_tours(site: Path, dry_run: bool = False) -> None:
         data = build_tours.build(tours_dir)
         if not dry_run:
             build_tours.write(tours_dir)
+        print(f"  {len(data['tours'])} tours built")
+        for problem in build_tours.published_problems(site, data):
+            print(f"  WARNING: {problem}")
     except build_tours.TourFileError as e:
         print(f"  WARNING: {e}")
-        return
-    print(f"  {len(data['tours'])} tours built")
-    for problem in build_tours.published_problems(site, data):
-        print(f"  WARNING: {problem}")
+    except Exception as e:  # never let tours break a publish that already wrote data
+        print(f"  WARNING: tours check failed: {e}")
 
 
 def main():
