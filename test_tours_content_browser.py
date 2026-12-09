@@ -1,0 +1,255 @@
+"""Guided tours: the REAL tour content, played in a real browser (2026-12-08).
+
+test_tours_browser.py tests the tour player with small fixture tours that it
+injects (or routes in place of tours/tours.json). This file is the other
+half: it loads the site's actual tours/tours.json, exactly as a visitor's
+browser would, and checks that the tours Joe writes still work on the real
+page and the real data. It is the test the pre-push hook runs, so a tour that
+points at something the page no longer has (a renamed part, a deleted
+showcase entry) fails here before it reaches the public site.
+
+What it checks:
+  1. tours/tours.json is fresh: it matches a fresh build of tours/*.md
+     (run `python3 build_tours.py` after editing a tour).
+  2. Every target, action and explanation name used in tours.json exists in
+     tour.js's registries.
+  3. Every tour, hidden ones included, plays from its first step to Finish:
+     no step is skipped (each step's target is found) and no console error
+     is logged along the way.
+  4. Getting started still plays when the visitor starts it from a cluttered
+     page (another tracker chosen, plus search text typed or another entry
+     open: two variants, since the site cannot hold both at once).
+  5. Getting started plays at phone size (390 x 844).
+
+Unlike test_tours_browser.py this module never routes tours/tours.json: the
+point is to test the real file. The fixtures (local http.server, browser,
+page, phone_page) are copied here rather than imported from another test
+module, following test_guide_hooks_browser.py.
+
+Run:  pytest -q test_tours_content_browser.py
+"""
+import functools
+import http.server
+import json
+import pathlib
+import threading
+
+import pytest
+
+import build_tours
+
+sync_api = pytest.importorskip("playwright.sync_api")
+
+ROOT = pathlib.Path(__file__).parent
+TOURS_JSON = ROOT / "tours" / "tours.json"
+
+
+def _load_tours():
+    """The tours in tours/tours.json, or [] if the file is missing or broken.
+
+    Read once at import, because pytest needs the slug list when it collects
+    the parametrized test. A missing file gives an empty list (so the
+    parametrized test collects nothing); test_tours_json_is_fresh and
+    test_at_least_one_tour then fail instead, so nothing passes silently."""
+    try:
+        return json.loads(TOURS_JSON.read_text(encoding="utf-8")).get("tours", [])
+    except (OSError, ValueError):
+        return []
+
+
+TOURS = {t["slug"]: t for t in _load_tours()}
+ALL_SLUGS = sorted(TOURS)  # every tour, hidden ones included
+
+# Console errors we ignore, and why. Only one kind: GoatCounter's script and
+# beacon at gc.zgo.at, which fail when the test machine is offline or the
+# request is blocked. They have nothing to do with tours. Every other console
+# error, and every uncaught page error, fails the play test.
+IGNORED_ERROR_HOSTS = ("gc.zgo.at",)
+
+
+class _Quiet(http.server.SimpleHTTPRequestHandler):
+    """The standard static file server, minus its per-request log lines."""
+
+    def log_message(self, *args):
+        pass
+
+
+@pytest.fixture(scope="module")
+def site_url():
+    """Serve the site folder on a free local port for this module's tests."""
+    handler = functools.partial(_Quiet, directory=str(ROOT))
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_address[1]}"
+    server.shutdown()
+    server.server_close()
+
+
+@pytest.fixture(scope="module")
+def browser():
+    with sync_api.sync_playwright() as playwright:
+        try:
+            instance = playwright.chromium.launch()
+        except Exception as exc:
+            pytest.skip(f"Chromium not available for Playwright: {exc}")
+        yield instance
+        instance.close()
+
+
+def _open_site(browser, site_url, viewport):
+    """A fresh page on the site at the given size, recording console errors.
+
+    page.tour_errors collects 'error' console messages (minus the ignored
+    hosts above) and uncaught exceptions ('pageerror'). _play() empties it
+    before a tour starts, so only errors during the play count."""
+    context = browser.new_context(viewport=viewport)
+    page = context.new_page()
+    page.tour_errors = []
+
+    def on_console(msg):
+        if msg.type != "error":
+            return
+        where = (msg.location or {}).get("url", "") + " " + msg.text
+        if any(host in where for host in IGNORED_ERROR_HOSTS):
+            return
+        page.tour_errors.append(f"console: {msg.text} ({where.strip()})")
+
+    page.on("console", on_console)
+    page.on("pageerror", lambda exc: page.tour_errors.append(f"pageerror: {exc}"))
+    page.goto(site_url + "/index.html", wait_until="networkidle")
+    page.wait_for_timeout(1200)  # same settle time as the other browser tests
+    return page
+
+
+@pytest.fixture
+def page(browser, site_url):
+    page = _open_site(browser, site_url, {"width": 1440, "height": 900})
+    yield page
+    page.context.close()
+
+
+@pytest.fixture
+def phone_page(browser, site_url):
+    """The site at phone size (390 x 844), as the page fixture does at desktop size."""
+    page = _open_site(browser, site_url, {"width": 390, "height": 844})
+    yield page
+    page.context.close()
+
+
+# ---------------------------------------------------------------- helpers
+
+def _ctx(tour, step):
+    """The same context tour.js's ctxFor() builds: the tour's showcase entry
+    (if it names one) plus the step's target name."""
+    entry = tour.get("entry") or {}
+    return {"tracker": entry.get("tracker"), "id": entry.get("id"), "target": step["target"]}
+
+
+def _settle(page):
+    """Wait for the card to finish setting up its step.
+
+    The player marks the card .tour-busy while a step's action runs (typing
+    a search takes about a second, opening an entry may lazy-load detail)
+    and adds .tour-ready once a step is rendered. Waiting on those, as
+    _settle_typing in test_tours_browser.py does, beats a fixed sleep. Then
+    a short pause past the player's 250 ms and 700 ms positioning passes."""
+    page.wait_for_function(
+        "document.querySelector('#tour-card.tour-ready') && "
+        "!document.querySelector('#tour-card.tour-busy')", timeout=20000)
+    page.wait_for_timeout(800)
+
+
+def _play(page, slug):
+    """Play tour `slug` from its first step to Finish, checking every step.
+
+    For each step: the card shows that step (its title, its number), so it
+    was not skipped; and the step's target resolves (unless it is 'none').
+    Then press Next (Finish on the last step). At the end the tour must have
+    stopped and no console error may have been logged."""
+    tour = TOURS[slug]
+    page.tour_errors.clear()
+    assert page.evaluate("s => TAPTour.start(s, 0)", slug) is True, f"{slug}: start() failed"
+    for i, step in enumerate(tour["steps"]):
+        _settle(page)
+        where = f"{slug} step {i + 1} ({step['title']!r})"
+        # A missing target makes the player skip the step silently; a skip
+        # shows up here as the wrong step number or title on the card.
+        assert page.evaluate("TAPTour.state().step") == i, f"{where}: was skipped"
+        assert page.text_content("#tour-card-title") == step["title"], f"{where}: was skipped"
+        if step["target"] != "none":
+            found = page.evaluate("([n, c]) => TAPTour.findTarget(n, c) !== null",
+                                  [step["target"], _ctx(tour, step)])
+            assert found, f"{where}: target {step['target']!r} not found"
+        page.click("#tour-next")  # "Next", or "Finish" on the last step
+    page.wait_for_function("!TAPTour.state().running", timeout=5000)
+    assert page.evaluate("TAPTour.state().running") is False
+    assert page.tour_errors == [], f"{slug}: console errors: {page.tour_errors}"
+
+
+# ------------------------------------------------------------------ tests
+
+def test_tours_json_is_fresh():
+    """tours.json must match the .md files: run python3 build_tours.py."""
+    assert build_tours.is_fresh(ROOT / "tours"), build_tours.STALE_MESSAGE
+
+
+def test_at_least_one_tour():
+    """Guards the parametrized test below, which collects nothing if
+    tours.json is missing or empty."""
+    assert "getting-started" in ALL_SLUGS
+
+
+def test_every_name_is_registered(page):
+    """Every target, action and explanation name in tours.json is one tour.js knows."""
+    data = json.loads(TOURS_JSON.read_text(encoding="utf-8"))
+    reg = page.evaluate("TAPTour.registry()")
+    # 'fact:<field>/<key>' targets are a pattern; check them as the 'fact:' family.
+    used_targets = {s["target"].split(":")[0] + (":" if ":" in s["target"] else "")
+                    for t in data["tours"] for s in t["steps"]}
+    assert used_targets <= set(reg["targets"]) | {"fact:"}
+    used_actions = {s["action"]["name"] for t in data["tours"] for s in t["steps"] if s["action"]}
+    assert used_actions <= set(reg["actions"])
+    assert set(data["explanations"]) <= set(reg["targets"])
+
+
+@pytest.mark.parametrize("slug", ALL_SLUGS)
+def test_tour_plays_end_to_end(page, slug):
+    _play(page, slug)
+
+
+@pytest.mark.parametrize("clutter", ["search-typed", "entry-open"])
+def test_getting_started_from_cluttered_state(page, clutter):
+    """Each step's action sets up its own state (review focus 4), so the tour
+    plays the same from a messy page.
+
+    Both variants start by choosing another tracker (deregulation), through
+    the same function a tracker-menu click runs. Then:
+      search-typed: "EPA" is in the search box;
+      entry-open:   another entry (the first deregulation card) is open.
+    They are two variants because the site cannot hold both at once: typing
+    a search re-renders the list and closes any open card, and opening a
+    card through the guide hook empties the search box."""
+    page.evaluate("TAPTour.runAction({name: 'open-tracker', args: ['deregulation']}, {})")
+    page.wait_for_timeout(500)
+    if clutter == "search-typed":
+        # Typed the way a visitor's typing reaches the site: one 'input'
+        # event on #global-search.
+        page.evaluate("""() => { const box = document.getElementById('global-search');
+            box.value = 'EPA'; box.dispatchEvent(new Event('input', {bubbles: true})); }""")
+        page.wait_for_timeout(500)
+        assert page.input_value("#global-search") == "EPA"
+    else:
+        other = page.evaluate("""() => { const e = document.querySelector('#entries .entry[data-entry-id]');
+            return e ? e.dataset.entryId : null; }""")
+        assert other, "no deregulation entry on screen to open"
+        assert page.evaluate("id => TAPGuideHooks.openEntry('deregulation', id)", other) is True
+        page.wait_for_timeout(800)
+        assert page.evaluate("id => TAPGuideHooks.entryElement(id).classList.contains('open')", other)
+    # Confirm the other tracker is really the one selected before the tour starts.
+    assert page.evaluate("document.querySelector('#tracker-menu-opt-deregulation')"
+                         ".getAttribute('aria-selected')") == "true"
+    _play(page, "getting-started")
+
+
+def test_getting_started_on_phone(phone_page):
+    _play(phone_page, "getting-started")

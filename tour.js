@@ -993,6 +993,9 @@
       // Keep one marker that is already where it belongs; drop the rest.
       const keep = a && have.find(m => m.parentNode === a.host);
       have.forEach(m => { if (m !== keep) removeMarker(m); });
+      // A kept marker may date from earlier explanation data (load() can
+      // replace what the idle fetch brought in): refresh its label.
+      if (keep) keep.setAttribute("aria-label", "What's this: " + (ex.title || name));
       if (a && !keep) a.host.insertBefore(makeMarker(name, ex), a.before && a.before.parentNode === a.host ? a.before : null);
     }
   }

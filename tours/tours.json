@@ -1,0 +1,128 @@
+{
+ "explanations": {
+  "confidence-note": {
+   "html": "<p>A plain-language flag for how strongly to rely on this entry. It says whether the sourcing is solid, contested or still developing.</p>",
+   "title": "Confidence note",
+   "tour": null
+  },
+  "entry-status": {
+   "html": "<p>Where the matter stands: no formal challenge yet, under investigation, finding issued, in court, court ruled, or reversed or withdrawn. Entries are rechecked after they publish, and one whose status may have changed is flagged so it can be corrected.</p>",
+   "title": "Status",
+   "tour": "getting-started"
+  },
+  "illegality": {
+   "html": "<p>The laws this entry may involve, each with how far the legal question has gone: <strong>Violation found</strong>, <strong>Court found likely violation</strong>, <strong>Violation alleged</strong> or <strong>Possible violation</strong>. Alleged and proven conduct are always kept apart.</p>",
+   "title": "Possible illegality",
+   "tour": null
+  },
+  "search-box": {
+   "html": "<p>Search for a person, agency or topic. It looks across every tracker at once and shows the curated <strong>TAP entries</strong> apart from <strong>Reporting</strong>, the uncurated news archive.</p>",
+   "title": "Search",
+   "tour": null
+  },
+  "sources": {
+   "html": "<p>The sources this entry is built on, with links back to the original material. Primary sources such as court dockets and agency filings are used first wherever they exist.</p>",
+   "title": "Sources",
+   "tour": null
+  },
+  "tracker-tabs": {
+   "html": "<p>Each tracker covers one kind of action and is sourced to match it. Pick one to browse just that tracker, or <strong>All trackers</strong> to see everything.</p>",
+   "title": "Trackers",
+   "tour": null
+  }
+ },
+ "tours": [
+  {
+   "entry": {
+    "id": "abrego-garcia-vindictive-prosecution-2025-2026",
+    "tracker": "prosecution"
+   },
+   "goal": "Search, open an entry, check its sources and status, and see how it was vetted",
+   "group": "start",
+   "hidden": false,
+   "order": 1,
+   "slug": "getting-started",
+   "steps": [
+    {
+     "action": null,
+     "html": "<p><strong>The Accountability Project</strong> (TAP) is a searchable record of documented actions by the executive branch. Entries sit in trackers, each covering one kind of action, such as corporate deregulation or conduct by Cabinet-level officials. Nothing publishes until it passes code-enforced checks on sourcing and evidence.</p>",
+     "target": "masthead",
+     "title": "What TAP is"
+    },
+    {
+     "action": {
+      "args": [
+       "Abrego Garcia"
+      ],
+      "name": "type-search"
+     },
+     "html": "<p>Start here. Search for a person, agency or topic, and TAP looks across every tracker at once. This tour is searching for <strong>Abrego Garcia</strong>.</p>",
+     "target": "search-box",
+     "title": "Search everything"
+    },
+    {
+     "action": null,
+     "html": "<p>Results come in two groups. <strong>TAP entries</strong> is the curated record; <strong>Reporting, uncurated</strong> is an automated archive of news coverage, kept separate. Each card names its tracker and shows who acted, the harm, what is at issue, and the status.</p>",
+     "target": "search-results",
+     "title": "Results by tracker"
+    },
+    {
+     "action": {
+      "args": [],
+      "name": "open-entry"
+     },
+     "html": "<p>This is one curated entry, opened. The headline says what happened, and <strong>Who</strong> names the officials involved, not just &quot;the administration.&quot; Below are a short summary and a timeline of the case.</p>",
+     "target": "entry",
+     "title": "Open an entry"
+    },
+    {
+     "action": {
+      "args": [],
+      "name": "scroll-to"
+     },
+     "html": "<p><strong>Status</strong> says where the matter stands: no formal challenge yet, under investigation, finding issued, in court, court ruled, or reversed or withdrawn. Here a court has ruled. Entries are rechecked after they publish, and an automated check flags any whose status may have changed, so it can be corrected if it is out of date.</p>",
+     "target": "entry-status",
+     "title": "Status"
+    },
+    {
+     "action": {
+      "args": [],
+      "name": "scroll-to"
+     },
+     "html": "<p><strong>At issue</strong> says how far the legal question has gone. This one reads <strong>Violation found</strong> because a judge ruled; other entries say <strong>Violation alleged</strong> or <strong>Possible violation</strong>, and lawful conduct is labeled a concern, not a violation. The <strong>Harms</strong> line above it does the same for harms: <strong>documented</strong> means on the record, and a projection is marked as one.</p>",
+     "target": "entry-at-issue",
+     "title": "Alleged or proven?"
+    },
+    {
+     "action": {
+      "args": [],
+      "name": "scroll-to"
+     },
+     "html": "<p>Every curated entry lists its sources, with links back to the original material. Open <strong>Sources</strong> to see this entry&#x27;s list. Primary sources such as court dockets and agency filings come first wherever they exist.</p>",
+     "target": "sources",
+     "title": "Sources"
+    },
+    {
+     "action": {
+      "args": [],
+      "name": "scroll-to"
+     },
+     "html": "<p>Every entry carries a <strong>Confidence note</strong>: a plain-language flag for how strongly to rely on it. It says whether the sourcing is solid, contested or still developing, and why. Open it to read this one.</p>",
+     "target": "confidence-note",
+     "title": "Confidence"
+    },
+    {
+     "action": {
+      "args": [],
+      "name": "clear-search"
+     },
+     "html": "<p>Now search for anything you want to check. The small <strong>?</strong> marks around the page explain each part. <a href=\"about.html\" target=\"_blank\" rel=\"noopener\">How accuracy is built in</a> has the full account of how entries are vetted.</p>",
+     "target": "search-box",
+     "title": "Your turn"
+    }
+   ],
+   "title": "Getting started"
+  }
+ ],
+ "version": 1
+}
