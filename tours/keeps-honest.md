@@ -26,7 +26,7 @@ action: scroll-to
 target: updates
 action: scroll-to
 
-When a recheck finds an error, the entry is corrected and the change is listed under **Updates**, at the bottom of the Confidence note. Here one update corrected when payments resumed. Another explains why two different lengths for the funding lapse are both given: the sources disagree.
+When a recheck finds an error, the wrong text is rewritten, and **Updates**, at the bottom of the Confidence note, can say what was corrected. Here one update corrected when payments resumed. Another explains why two different lengths for the funding lapse are both given: the sources disagree.
 
 ## How far to rely on it
 target: confidence-note

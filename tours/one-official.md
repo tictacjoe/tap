@@ -9,13 +9,13 @@ hidden: yes
 target: search-results
 action: open-who
 
-**Who's responsible** lists every official and agency named in TAP, with how many entries name each one. Names on any card are links to these pages too.
+**Who's responsible** lists every official and agency TAP names as responsible, with how many entries name each one. Names on any card are links to these pages too.
 
 ## One official's page
 target: who-head
 action: open-who pam-bondi
 
-An official's page gathers every entry that names them, from every tracker. This tour uses **Pam Bondi**. The top shows their role and which trackers they appear in.
+An official's page gathers every entry that names them as responsible, from every tracker. This tour uses **Pam Bondi**. The top shows their role and which trackers they appear in.
 
 ## Narrow to what courts decided
 target: filters
