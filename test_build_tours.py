@@ -1,0 +1,89 @@
+"""Unit tests for build_tours.py (tour Markdown files -> tours/tours.json).
+
+Run with: pytest -q test_build_tours.py
+"""
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))  # so `import build_tours` works from any cwd
+
+import build_tours  # noqa: E402
+
+FIX = ROOT / "tests" / "fixtures"
+
+
+def test_parse_basic_tour():
+    t = build_tours.parse_tour(FIX / "tours" / "basic.md")
+    assert t["slug"] == "basic"
+    assert t["group"] == "start" and t["order"] == 1 and t["hidden"] is False
+    assert t["entry"] == {"tracker": "prosecution", "id": "abrego-garcia-vindictive-prosecution-2025-2026"}
+    assert len(t["steps"]) == 3
+    assert t["steps"][1]["action"] == {"name": "type-search", "args": ["Abrego Garcia"]}
+    assert t["steps"][0]["action"] is None
+
+
+def test_text_to_html_escapes_and_allows_bold_and_links():
+    html = build_tours.parse_tour(FIX / "tours" / "basic.md")["steps"][0]["html"]
+    assert "<strong>sourced</strong>" in html
+    assert '<a href="about.html" target="_blank" rel="noopener">About</a>' in html
+    assert "&lt;script&gt;" in html and "<script>" not in html
+    assert html.count("<p>") == 2  # blank line splits paragraphs
+
+
+def test_javascript_link_is_not_linked():
+    # fixture step 3 contains [x](javascript:alert(1))
+    html = build_tours.parse_tour(FIX / "tours" / "basic.md")["steps"][2]["html"]
+    assert "<a " not in html
+
+
+@pytest.mark.parametrize("name,line,msg", [
+    ("unknown-key.md", 3, "unknown header key 'colour'"),
+    ("bad-group.md", 3, "unknown group 'misc'"),
+    ("no-title.md", 1, "missing title"),
+    ("step-no-target.md", 7, "step 'Search' has no target"),
+    ("bad-order.md", 4, "order must be a whole number"),
+    ("bad-entry.md", 5, "entry must be tracker/id"),
+])
+def test_bad_files_raise_with_line(name, line, msg):
+    with pytest.raises(build_tours.TourFileError) as e:
+        build_tours.parse_tour(FIX / "tours-bad" / name)
+    assert e.value.line == line and msg in str(e.value)
+    assert str(e.value).startswith(f"{e.value.path}:{line}: ")
+
+
+def test_explanations():
+    ex = build_tours.parse_explanations(FIX / "tours" / "explanations.md")
+    assert ex["entry-status"]["tour"] == "basic"
+    assert ex["search-box"]["tour"] is None
+
+
+def test_build_sorts_and_check_detects_stale(tmp_path):
+    shutil.copytree(FIX / "tours", tmp_path / "tours")
+    build_tours.write(tmp_path / "tours")
+    assert build_tours.is_fresh(tmp_path / "tours")
+    (tmp_path / "tours" / "basic.md").write_text((tmp_path / "tours" / "basic.md").read_text() + "\nMore.\n")
+    assert not build_tours.is_fresh(tmp_path / "tours")
+
+
+def test_build_orders_by_group_then_order_then_slug(tmp_path):
+    d = tmp_path / "tours"
+    d.mkdir()
+    tpl = "title: {s}\ngoal: g\ngroup: {g}\norder: {o}\n\n## S\ntarget: none\nText.\n"
+    for slug, g, o in [("z", "start", 1), ("a", "reading", 1), ("m", "start", 1), ("b", "start", 0)]:
+        (d / f"{slug}.md").write_text(tpl.format(s=slug, g=g, o=o))
+    assert [t["slug"] for t in build_tours.build(d)["tours"]] == ["b", "m", "z", "a"]
+    assert build_tours.build(d)["explanations"] == {}  # no explanations.md
+
+
+def test_cli_check_exit_codes(tmp_path):
+    import subprocess
+    shutil.copytree(FIX / "tours", tmp_path / "tours")
+    cmd = [sys.executable, str(ROOT / "build_tours.py"), "--tours", str(tmp_path / "tours")]
+    stale = subprocess.run(cmd + ["--check"], capture_output=True, text=True)
+    assert stale.returncode == 1 and "tours.json is out of date" in stale.stdout
+    assert subprocess.run(cmd, capture_output=True, text=True).returncode == 0
+    assert subprocess.run(cmd + ["--check"], capture_output=True, text=True).returncode == 0
