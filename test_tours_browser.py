@@ -179,19 +179,25 @@ def test_load_injects_data_without_fetching(page):
     assert not [u for u in requests if "tours.json" in u]
 
 
-def test_ensure_loaded_missing_file_is_null_and_fetches_once(browser, site_url):
+def test_ensure_loaded_missing_file_is_null_and_retries(browser, site_url):
     # Since Task 5 the page itself fetches tours.json once it is idle (for the
-    # "?" markers), so the 404 route must be in place before the page loads;
-    # the idle fetch and later ensureLoaded() calls then share ONE request.
+    # "?" markers), so the 404 route must be in place before the page loads.
+    # A failure resolves to null and is NOT cached (final review I4): calls
+    # made while one fetch is in flight share it, and the next call after a
+    # failure fetches again.
     requests = []
     context = browser.new_context(viewport={"width": 1440, "height": 900})
     page = context.new_page()
     page.route("**/tours/tours.json", lambda route: (requests.append(route.request.url), route.fulfill(status=404, body="")))
     page.goto(site_url + "/index.html", wait_until="networkidle")
     page.wait_for_timeout(2500)  # past the 1.5 s idle fallback
+    assert len(requests) == 1    # the idle-time fetch
+    # Two calls at once: both null, one shared request.
+    assert page.evaluate("Promise.all([TAPTour.ensureLoaded(), TAPTour.ensureLoaded()])") == [None, None]
+    assert len(requests) == 2
+    # A later call retries.
     assert page.evaluate("TAPTour.ensureLoaded()") is None
-    assert page.evaluate("TAPTour.ensureLoaded()") is None
-    assert len([u for u in requests if "tours/tours.json" in u]) == 1
+    assert len(requests) == 3
     context.close()
 
 
@@ -905,3 +911,107 @@ def test_cards_0_has_no_markers(browser, site_url):
     page.wait_for_timeout(300)
     assert page.locator(".tour-help").count() == 0
     page.context.close()
+
+
+# ===================================================================
+# Final-review fixes (2026-12-08).
+# ===================================================================
+# Geometry of a field-group marker: its parent, its label's text, and
+# whether it sits on the label's line. `name` is a target name.
+_FIELD_MARKER = """(name) => {
+  const m = document.querySelector('#entries .entry.open .tour-help[data-help="' + name + '"]');
+  if (!m) return null;
+  const group = m.closest('.field-group');
+  const label = group && group.querySelector('.field-label, summary');
+  const mr = m.getBoundingClientRect(), lr = label.getBoundingClientRect();
+  const mid = (mr.top + mr.bottom) / 2;
+  return {
+    parentIsGroup: m.parentNode === group,
+    inLabel: !!m.closest('.field-label, summary'),
+    labelText: label.textContent.trim(),
+    onLabelLine: mid >= lr.top && mid <= lr.bottom,
+    rightOfLabelStart: mr.left > lr.left,
+  };
+}"""
+
+
+@pytest.mark.parametrize("name,label", [("sources", "Sources"), ("confidence-note", "Confidence")])
+def test_field_group_marker_is_beside_label_not_inside(page, name, label):
+    # I1: a "?" inside <summary class="field-label"> made the summary read
+    # "Sources?" and nested a button in an interactive element. The marker
+    # is now a sibling in the .field-group, floated to the label's line.
+    _prime_markers(page)
+    _open_abrego(page)
+    g = page.evaluate(_FIELD_MARKER, name)
+    assert g is not None, f"no {name} marker"
+    assert g["parentIsGroup"] and not g["inLabel"], g
+    assert "?" not in g["labelText"] and g["labelText"].startswith(label), g
+    assert g["onLabelLine"] and g["rightOfLabelStart"], g
+
+
+def test_field_group_marker_adds_no_height(page):
+    # I1: no layout shift: the Sources and Confidence cards are as tall with
+    # their marker as without it.
+    _open_abrego(page)
+    heights = """() => ['.exhibit-list', '.confidence-box'].map(s => {
+      const el = document.querySelector('#entries .entry.open ' + s);
+      return Math.round(el.closest('.field-group').getBoundingClientRect().height); })"""
+    before = page.evaluate(heights)
+    _prime_markers(page)
+    page.wait_for_timeout(300)
+    assert page.locator('#entries .entry.open .tour-help[data-help="sources"]').count() == 1
+    assert page.evaluate(heights) == before
+
+
+def test_scroll_to_opens_sources_with_marker_present(page):
+    # The marker is now the field group's first child: scroll-to must still
+    # find and open the group's own <details> (openHidingDetails).
+    _prime_markers(page)
+    _open_abrego(page)
+    ctx = f"{{tracker:'prosecution', id:'{ABREGO}'}}"
+    page.evaluate(f"TAPTour.runAction({{name:'scroll-to'}}, Object.assign({ctx}, {{target:'sources'}}))")
+    assert page.evaluate(f"TAPTour.findTarget('sources', {ctx}).querySelector('details').open") is True
+
+
+def test_take_tour_button_during_tour_closes_tour_and_opens_menu(menu_page):
+    # I3: the menu (z 9000) used to open UNDER the running tour (z 10000),
+    # and Escape then closed the tour, not the menu.
+    page = menu_page
+    page.evaluate(GC_STUB)
+    page.evaluate("TAPTour.start('basic', 0)")
+    page.wait_for_timeout(800)
+    page.click("#take-tour-btn")
+    page.locator("#tour-menu .tour-menu-row").first.wait_for()
+    assert page.evaluate("TAPTour.state().running") is False
+    assert page.locator("#tour-card").count() == 0
+    assert "tour/basic/close-1" in page.evaluate("window.__gc || []")
+    page.keyboard.press("Escape")
+    assert page.locator("#tour-menu").is_hidden()
+
+
+def test_failed_load_is_retried_next_time(browser, site_url):
+    # I4: one failed fetch (here a 404 for the idle-time load) must not
+    # disable tours for the rest of the visit: the next openMenu() retries.
+    calls = []
+
+    def handler(route):
+        calls.append(route.request.url)
+        if len(calls) == 1:
+            route.fulfill(status=404, body="")
+        else:
+            route.fulfill(status=200, content_type="application/json", body=FIXTURE_TOURS)
+
+    context = browser.new_context(viewport={"width": 1440, "height": 900})
+    page = context.new_page()
+    page.route("**/tours/tours.json", handler)
+    page.goto(site_url + "/index.html", wait_until="networkidle")
+    page.wait_for_timeout(2500)  # past the 1.5 s idle fallback: the 404 has happened
+    assert len(calls) == 1
+    page.click("#take-tour-btn")
+    page.locator("#tour-menu .tour-menu-row").first.wait_for(timeout=5000)
+    assert "Basic fixture tour" in page.inner_text("#tour-menu")
+    assert len(calls) == 2
+    # The retry also brought the explanations: the markers appear.
+    page.wait_for_timeout(300)
+    assert page.locator('.tour-help[data-help="search-box"]').count() == 1
+    context.close()

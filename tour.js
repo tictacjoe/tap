@@ -1,20 +1,30 @@
 /* Guided tours for the TAP public site (2026-12-08).
  *
- * One IIFE that builds window.TAPTour. It is organised in sections so later
- * tasks can extend it:
- *   1. data loading   (load, ensureLoaded)       -- Task 2 (this file)
- *   2. target registry (findTarget)              -- Task 2
- *   3. action registry (runAction)               -- Task 2
- *   4. player, menu, markers                     -- later tasks add here
+ * One IIFE that builds window.TAPTour. Contents, in file order:
+ *   1. helpers          small shared utilities (twoFrames, sleep, byId)
+ *   2. data loading     load(), ensureLoaded(): tours/tours.json
+ *   3. target registry  findTarget(): a target name -> a page element
+ *   4. action helpers   widenToAllTrackers(), openHidingDetails()
+ *   5. action registry  runAction(): open-entry, type-search, scroll-to, ...
+ *   6. player           start/next/back/stop, the spotlight and step card
+ *   7. button and menu  the Take the Tour button, its menu, ?tour= links
+ *   8. "?" markers      the explanation buttons and their popover
+ *   9. start-up         init(): wires the button, markers and ?tour=
+ *  10. public API       window.TAPTour
  *
  * It relies on page globals defined by index.html (setTrackerChoice) and on
- * window.TAPGuideHooks (openEntry, entryElement, findFact). Nothing here runs
- * on its own: the page is unchanged until a tour is started.
+ * window.TAPGuideHooks (openEntry, entryElement, findFact).
+ *
+ * What runs on page load (section 9, cards layout only): the Take the Tour
+ * button is wired; the "?" markers start watching the page; tours.json is
+ * fetched once the page is idle (for the markers' text); and a ?tour= in
+ * the address starts a tour or opens the menu. Nothing else changes until
+ * the visitor presses something.
  */
 (function () {
   "use strict";
 
-  // ---------------------------------------------------------------- helpers
+  // ------------------------------------------------------------- 1. helpers
   const TOURS_URL = "tours/tours.json";
 
   // Resolves after two animation frames: lets the page finish the layout and
@@ -27,10 +37,12 @@
   const reducedMotion = () =>
     !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-  // ------------------------------------------------------- 1. data loading
-  let dataPromise = null; // cached promise: tours.json is fetched at most once
+  // ------------------------------------------------------- 2. data loading
+  // Cached promise for tours.json. A SUCCESSFUL load is kept for the visit;
+  // a failed one is forgotten, so the next caller fetches again.
+  let dataPromise = null;
   let injected = false;   // true once a test (or caller) supplied data with load()
-  let explanations = {};  // target -> {title, html, tour}; feeds the "?" markers (section 6)
+  let explanations = {};  // target -> {title, html, tour}; feeds the "?" markers (section 8)
 
   // Keeps the explanations of the loaded data and redraws the markers. A
   // fetch that finishes after load() injected other data must not overwrite
@@ -50,12 +62,23 @@
 
   // Resolves to the parsed tours.json, or null on ANY failure (offline, 404,
   // bad JSON). Never throws, so callers can show "unavailable" and move on.
+  // Callers that ask while a fetch is in flight share that one request.
+  // A failure is NOT cached: the idle-time fetch can hit a passing network
+  // blip, and caching its null would disable tours for the whole visit. So
+  // on null the cached promise is dropped and the next openMenu()/start()
+  // tries again (unless load() injected data in the meantime, or another
+  // call already replaced the promise).
   function ensureLoaded() {
     if (!dataPromise) {
-      dataPromise = fetch(TOURS_URL)
+      const p = fetch(TOURS_URL)
         .then(r => (r.ok ? r.json() : null))
         .catch(() => null)
-        .then(d => { if (!injected) setExplanations(d); return d; });
+        .then(d => {
+          if (!injected) setExplanations(d);
+          if (d === null && !injected && dataPromise === p) dataPromise = null;
+          return d;
+        });
+      dataPromise = p;
     }
     return dataPromise;
   }
@@ -65,7 +88,7 @@
   let typingGen = 0;
   function cancelTyping() { typingGen++; }
 
-  // ------------------------------------------------------ 2. target registry
+  // ------------------------------------------------------ 3. target registry
   // The entry card a step is about: the one named by ctx.id, else the card
   // that is currently open.
   function entryEl(ctx) {
@@ -117,7 +140,7 @@
     return fn ? (fn(ctx) || null) : null;
   }
 
-  // ------------------------------------------- 3a. helpers for the actions
+  // -------------------------------------------- 4. helpers for the actions
   // True when one tracker (or Possible illegality) is the view, i.e. the
   // search box only searches that view. Uses the site's own predicate,
   // isScopedSearchView() in index.html; activeTracker, TRACKERS and
@@ -151,14 +174,16 @@
   // .field-group > details.field-toggle, which the site closes in every
   // opened card, see foldOpenedSections in index.html).
   function openHidingDetails(el) {
-    const own = el.firstElementChild;
+    // Skip a "?" marker: on a field group it is the first child (section 8).
+    let own = el.firstElementChild;
+    while (own && own.classList.contains("tour-help")) own = own.nextElementSibling;
     if (own && own.tagName === "DETAILS" && !own.open) own.open = true;
     for (let d = el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) {
       if (!d.open) d.open = true;
     }
   }
 
-  // ------------------------------------------------------ 3. action registry
+  // ------------------------------------------------------ 5. action registry
   // Each action is async(args, ctx). runAction() adds the two-frame wait.
   const ACTIONS = {
     // open-entry [tracker/id]: default is ctx. Uses the guide hook (the same
@@ -272,7 +297,7 @@
     };
   }
 
-  // ---------------------------------------------------------- 4. player
+  // ---------------------------------------------------------- 6. player
   // Plays one tour (spec 6.3): a spotlight box over the step's target and a
   // card docked beside it. Visitor-paced: nothing advances on its own.
   //
@@ -786,7 +811,7 @@
     return { running: player.running, slug: player.slug, step: player.index };
   }
 
-  // ------------------------------------------------- 5. button, menu, URL
+  // ------------------------------------------------- 7. button, menu, URL
   // The "Take the Tour" button in the top bar opens #tour-menu: a panel
   // under the button on desktop, a bottom sheet at phone width (tour.css).
 
@@ -923,6 +948,16 @@
     closeMenu(false);
   }
 
+  // The Take the Tour button toggles the menu. If a tour is running, the
+  // visitor is asking to pick a different tour: close the running one first
+  // (counted as a close, like the X), because the menu (z-index 9000) would
+  // otherwise open UNDER the tour's spotlight and card (10000), and Escape
+  // would go to the tour instead of the menu.
+  function onTourButton() {
+    if (player.running) stop("close");
+    if (menu.open) closeMenu(true); else openMenu();
+  }
+
   async function openMenu() {
     const el = ensureMenuEl();
     if (menu.open) return;
@@ -960,12 +995,13 @@
     }
   }
 
-  // --------------------------------------------------- 6. "?" markers
+  // --------------------------------------------------- 8. "?" markers
   // Small "?" buttons that explain a part of the page (spec 6.6). Page-level
   // targets (search-box, tracker-tabs) get one while they are on screen;
   // entry-level targets get one only inside the open entry, never on list
-  // cards. Each marker is appended INSIDE its target, so it moves with the
-  // page. refreshMarkers() is idempotent: it makes the page match the
+  // cards. Each marker is placed INSIDE its target (for the field-group
+  // cards: as the group's first child, beside its label), so it moves with
+  // the page. refreshMarkers() is idempotent: it makes the page match the
   // wanted set (one marker per target, none that are stale), so it is safe
   // to call from a MutationObserver and from view-change hooks.
 
@@ -997,9 +1033,18 @@
 
   const ENTRY_TARGETS = ["entry-status", "entry-at-issue", "confidence-note", "sources", "illegality"];
 
-  // Entry-level targets: the end of the first line or heading. The two
-  // one-line facts (Status, At issue) get it at the end of the line; the
-  // field groups get it at the end of their label (the heading).
+  // Entry-level targets: the end of the first line or heading.
+  //  - The two one-line facts (Status, At issue) get it appended at the end
+  //    of the line.
+  //  - The field-group cards (Sources, Confidence note, Possible illegality)
+  //    get it as the group's FIRST child, a sibling of the label, never
+  //    inside it. Their label is a <summary> (Sources, Confidence note) or
+  //    sits in one once the site folds the card (Possible illegality): a
+  //    button inside a <summary> is nested interactive content, and its "?"
+  //    became part of the summary's text ("Sources?"), which the site and
+  //    its tests read. tour.css floats `.field-group > .tour-help` to the
+  //    right, so it still shows at the end of the label's line and adds no
+  //    height (the same trick as the tracker menu's marker).
   function entryAnchor(name) {
     const open = document.querySelector("#entries .entry.open");
     if (!open) return null;
@@ -1008,8 +1053,10 @@
     if (name === "entry-status" || name === "entry-at-issue") {
       return { host: el, before: null };
     }
-    const label = el.querySelector(".field-label");
-    return label ? { host: label, before: null } : null;
+    // findTarget climbs to the .field-group for these three; anything else
+    // (an older page without the wrapper) gets no marker.
+    if (!el.classList.contains("field-group")) return null;
+    return { host: el, before: el.firstChild };
   }
 
   function anchorFor(name) {
@@ -1043,7 +1090,9 @@
       if (!ex || !(ENTRY_TARGETS.includes(name) || name === "search-box" || name === "tracker-tabs")) continue;
       const a = anchorFor(name);
       const have = [...document.querySelectorAll('.tour-help[data-help="' + name + '"]')];
-      // Keep one marker that is already where it belongs; drop the rest.
+      // Keep one marker that is already where it belongs (a direct child of
+      // the anchor's host; for a field group that also rules out a marker
+      // the site moved into a fold or summary); drop the rest.
       const keep = a && have.find(m => m.parentNode === a.host);
       have.forEach(m => { if (m !== keep) removeMarker(m); });
       // A kept marker may date from earlier explanation data (load() can
@@ -1191,6 +1240,7 @@
     window.addEventListener("popstate", scheduleMarkers);
   }
 
+  // ----------------------------------------------------------- 9. start-up
   // Page start-up: wire the button and act on ?tour= (read once, now).
   function init() {
     const btn = byId("take-tour-btn");
@@ -1202,7 +1252,7 @@
       if (btn) { btn.hidden = true; btn.style.display = "none"; }
       return;
     }
-    if (btn) btn.addEventListener("click", () => (menu.open ? closeMenu(true) : openMenu()));
+    if (btn) btn.addEventListener("click", onTourButton);
     initMarkers();
 
     const param = new URLSearchParams(location.search).get("tour");
@@ -1219,8 +1269,8 @@
   }
   init();
 
-  // ------------------------------------------------------------ public API
-  // Later tasks add the markers here.
+  // -------------------------------------------------------- 10. public API
+  // What other scripts (and the browser tests) may call.
   window.TAPTour = {
     registry, load, ensureLoaded, findTarget, runAction, cancelTyping,
     start, next, back, stop, state, openMenu, closeMenu, refreshMarkers,

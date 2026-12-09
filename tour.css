@@ -1,6 +1,9 @@
 /* Guided tours for the TAP public site (2026-12-08): styles for tour.js.
  *
- * The player (Task 3): #tour-spotlight, a box whose huge box-shadow dims
+ * Contents: spotlight, card, motion, the Take the Tour menu, and the "?"
+ * explanation markers with their popover.
+ *
+ * The player: #tour-spotlight, a box whose huge box-shadow dims
  * the rest of the page while the target inside it stays clear, and
  * #tour-card, the step card docked beside it. Both are position: fixed and
  * placed by tour.js in window coordinates. Colours come from the site's
@@ -312,3 +315,9 @@ body.tour-running .tour-help { display: none; }
 /* The tracker menu's marker comes before its heading in the DOM and floats to
    the right edge, so it sits on the heading's line and adds no height. */
 #tracker-menu > .tour-help { float: right; margin: 0.25rem 0.1rem 0 0; }
+/* An entry's field-group cards (Sources, Confidence note, Possible
+   illegality): the marker is the group's first child, a sibling of the
+   label, not inside it (a button inside a <summary> is nested interactive
+   content, and its "?" would join the label's text). Floated right, it sits
+   at the end of the label's line and adds no height. */
+.field-group > .tour-help { float: right; margin: 0.2rem 0.1rem 0 0.4em; }
