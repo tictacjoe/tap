@@ -2,6 +2,7 @@
 
 Run with: pytest -q test_build_tours.py
 """
+import json
 import shutil
 import sys
 from pathlib import Path
@@ -87,3 +88,45 @@ def test_cli_check_exit_codes(tmp_path):
     assert stale.returncode == 1 and "tours.json is out of date" in stale.stdout
     assert subprocess.run(cmd, capture_output=True, text=True).returncode == 0
     assert subprocess.run(cmd + ["--check"], capture_output=True, text=True).returncode == 0
+
+
+# --------------------------------------------- published_problems / publish
+
+def _fake_site(tmp_path, entries):
+    """A site dir whose data/prosecution.json holds `entries`."""
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "prosecution.json").write_text(json.dumps(entries))
+    return tmp_path
+
+
+def _tour_data(target="entry"):
+    return {"tours": [{"slug": "getting-started",
+                       "entry": {"tracker": "prosecution", "id": "e1"},
+                       "steps": [{"target": "search"}, {"target": target}]}]}
+
+
+def test_published_problems_missing_entry(tmp_path):
+    site = _fake_site(tmp_path, [{"id": "other"}])
+    out = build_tours.published_problems(site, _tour_data())
+    assert len(out) == 1 and "is not published" in out[0]
+    assert "entry prosecution/e1" in out[0]
+
+
+def test_published_problems_bad_fact_path(tmp_path):
+    site = _fake_site(tmp_path, [{"id": "e1", "key_events": [{"a": 1}]}])
+    out = build_tours.published_problems(site, _tour_data("fact:key_events/99"))
+    assert len(out) == 1 and "key_events/99" in out[0]
+
+
+def test_published_problems_clean(tmp_path):
+    site = _fake_site(tmp_path, [{"id": "e1", "key_events": [{"a": 1}], "glance": {"k": 1}}])
+    assert build_tours.published_problems(site, _tour_data("fact:key_events/0")) == []
+    assert build_tours.published_problems(site, _tour_data("fact:glance/k")) == []
+
+
+def test_publish_warns_but_succeeds(tmp_path, capsys):
+    import publish
+    shutil.copytree(FIX / "tours", tmp_path / "tours")
+    (tmp_path / "tours" / "bad.md").write_text("bogus: 1\n")
+    publish.publish_tours(tmp_path, dry_run=False)  # must not raise
+    assert "WARNING:" in capsys.readouterr().out

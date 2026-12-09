@@ -53,6 +53,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hidden_trackers  # noqa: E402
 import feed  # noqa: E402  (feed.xml RSS builder)
+import build_tours  # noqa: E402  (tours/tours.json builder)
 
 
 def load_exclude_list(site_dir: Path) -> set:
@@ -565,6 +566,29 @@ def build_site_index(site: Path, dry_run: bool) -> bool:
     return False
 
 
+def publish_tours(site: Path, dry_run: bool = False) -> None:
+    """Rebuild tours/tours.json and warn (never fail) about problems.
+
+    Warnings: a malformed tour file (the old tours.json stays in place) or a
+    tour pointing at an entry / fact that is not in the published data. The
+    exit status is never affected. Under --dry-run nothing is written.
+    """
+    tours_dir = site / "tours"
+    if not tours_dir.is_dir():
+        print("  no tours/ folder in this site, skipping")
+        return
+    try:
+        data = build_tours.build(tours_dir)
+        if not dry_run:
+            build_tours.write(tours_dir)
+    except build_tours.TourFileError as e:
+        print(f"  WARNING: {e}")
+        return
+    print(f"  {len(data['tours'])} tours built")
+    for problem in build_tours.published_problems(site, data):
+        print(f"  WARNING: {problem}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--working", default=str(Path.home() / "gjoe/tap-data"),
@@ -844,6 +868,12 @@ def main():
     print(f"  {feed_items} items in feed.xml")
     print()
 
+    # --- guided tours (tours/tours.json) ---
+    # After the feed, before the index. Problems are warnings only.
+    print("=== tours ===")
+    publish_tours(site, dry_run=args.dry_run)
+    print()
+
     # --- slim per-tracker index files (lazy-load phase 3b) ---
     # Last, after every data file is written, so a failure here (parity, node
     # missing, crash) never leaves the rest of the site half-published: the
@@ -863,7 +893,7 @@ def main():
         print(f"Done. Now review and commit in the site repo:")
         print(f"  cd {site}")
         print(f"  git diff data/")
-        print(f"  git add data/")
+        print(f"  git add data/ tours/tours.json")
         print(f"  git commit -m \"publish: update site data ($(date +%Y-%m-%d))\"")
         print(f"  git push")
 

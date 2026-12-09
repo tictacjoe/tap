@@ -254,6 +254,66 @@ def is_fresh(tours_dir):
     return out.exists() and out.read_text(encoding="utf-8") == _render(tours_dir)
 
 
+# ------------------------------------------------------- published-data check
+
+# Tracker key (as in tour headers and index.html's TRACKERS) -> its full data
+# file under data/. publish.py's INDEX_FILES is the same map minus
+# communitytopics and is not importable cheaply (publish.py inserts into
+# sys.path and imports feed/hidden_trackers), so the map lives here.
+# NOTE: the slim data/index/*.json files lack fields such as key_events, so
+# fact paths are checked against the FULL data/<file>.json.
+TRACKER_FILES = {
+    "prosecution": "prosecution.json",
+    "deregulation": "deregulation.json",
+    "govservices": "government-services.json",
+    "trumpfamily": "trumpfamily.json",
+    "dai": "dai.json",
+    "communitytopics": "community-topics.json",
+}
+
+
+def _fact_exists(entry, field, key):
+    """True if entry[field][key] exists (int index for lists, key for dicts)."""
+    value = entry.get(field)
+    if isinstance(value, list):
+        return key.isdigit() and int(key) < len(value)
+    if isinstance(value, dict):
+        return key in value
+    return False
+
+
+def published_problems(site, data):
+    """Return warning strings for tours whose entry or fact targets are not in
+    the published data under site/data/. `data` is build()'s output."""
+    site = Path(site)
+    problems = []
+    cache = {}  # tracker -> {id: entry} or None when the file is unreadable
+    for tour in data["tours"]:
+        ref = tour.get("entry")
+        if not ref:
+            continue
+        tracker, eid = ref["tracker"], ref["id"]
+        if tracker not in cache:
+            fname = TRACKER_FILES.get(tracker)
+            try:
+                rows = json.loads((site / "data" / fname).read_text(encoding="utf-8"))
+                cache[tracker] = {e["id"]: e for e in rows if isinstance(e, dict) and "id" in e}
+            except (TypeError, OSError, ValueError):
+                cache[tracker] = None
+        entries = cache[tracker]
+        entry = entries.get(eid) if entries is not None else None
+        for n, step in enumerate(tour["steps"], start=1):
+            if entry is None:
+                if n == 1:  # report a missing entry once per tour, at step 1
+                    problems.append(f"tour {tour['slug']} step {n}: entry {tracker}/{eid} is not published")
+                break
+            m = re.fullmatch(r"fact:([^/]+)/(.+)", step["target"])
+            if m and not _fact_exists(entry, m.group(1), m.group(2)):
+                problems.append(f"tour {tour['slug']} step {n}: {m.group(1)}/{m.group(2)} "
+                                f"not found in entry {tracker}/{eid}")
+    return problems
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Build tours/tours.json from tour Markdown files.")
     ap.add_argument("--tours", type=Path, default=Path(__file__).resolve().parent / "tours",
