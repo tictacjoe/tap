@@ -1,0 +1,323 @@
+/* Guided tours for the TAP public site (2026-12-08): styles for tour.js.
+ *
+ * Contents: spotlight, card, motion, the Take the Tour menu, and the "?"
+ * explanation markers with their popover.
+ *
+ * The player: #tour-spotlight, a box whose huge box-shadow dims
+ * the rest of the page while the target inside it stays clear, and
+ * #tour-card, the step card docked beside it. Both are position: fixed and
+ * placed by tour.js in window coordinates. Colours come from the site's
+ * own variables in index.html (--paper-card, --ink, --brass, ...).
+ *
+ * Motion: nothing moves by default. A short fade-in is added only for
+ * visitors who have not asked for reduced motion.
+ */
+
+/* ---------------------------------------------------------- spotlight */
+#tour-spotlight {
+  position: fixed;
+  z-index: 10000; /* above the site's highest layer (900) */
+  box-sizing: border-box;
+  pointer-events: none; /* the page under it stays clickable */
+  border: 2px solid var(--brass, #96762C);
+  border-radius: 6px;
+  box-shadow: 0 0 0 9999px rgba(29, 34, 32, 0.55);
+}
+#tour-spotlight[hidden] { display: none; }
+
+/* --------------------------------------------------------------- card */
+#tour-card {
+  position: fixed;
+  z-index: 10001;
+  box-sizing: border-box;
+  width: 360px;
+  max-width: calc(100vw - 24px);
+  padding: 0.9rem 1rem 0.8rem;
+  background: var(--paper-card, #F7F8F2);
+  color: var(--ink, #1D2220);
+  border: 1px solid var(--rule-strong, #A9AC9A);
+  border-top: 3px solid var(--brass, #96762C);
+  border-radius: 6px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  line-height: 1.45;
+}
+
+/* Until its first step is rendered the card is empty and unplaced, so it
+   stays invisible (tour.js adds .tour-ready). */
+#tour-card:not(.tour-ready) { visibility: hidden; }
+
+/* While a step's action runs (e.g. typing a search), the card still shows
+   the step it was on, slightly faded; it is also aria-busy. */
+#tour-card.tour-busy .tour-card-text { opacity: 0.6; }
+
+/* A step whose target is 'none': the card sits in the middle. */
+#tour-card.tour-centred {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* Phones (tour.js adds .tour-sheet at widths <= 640px): a bottom sheet the
+   full width of the window; tour.js scrolls the target into the space
+   above it. */
+#tour-card.tour-sheet {
+  top: auto;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  max-width: none;
+  max-height: 45vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 10px 10px 0 0;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  transform: none;
+}
+
+.tour-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.tour-step-count {
+  font-family: ui-monospace, 'SF Mono', 'Courier New', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft, #52564F);
+}
+.tour-close {
+  background: none;
+  border: none;
+  padding: 0.1rem 0.3rem;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--ink-soft, #52564F);
+}
+.tour-close:hover, .tour-close:focus-visible { color: var(--brass, #96762C); }
+
+.tour-card-title {
+  margin: 0.35rem 0 0.3rem;
+  font-size: 1.05rem;
+}
+.tour-card-body p { margin: 0 0 0.5rem; font-size: 0.93rem; }
+.tour-card-body a { color: var(--brass, #96762C); }
+
+.tour-card-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+.tour-btn {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.3rem 0.9rem;
+  border: 1px solid var(--rule-strong, #A9AC9A);
+  border-radius: 4px;
+  background: var(--paper, #EDEFE7);
+  color: var(--ink, #1D2220);
+  cursor: pointer;
+}
+.tour-btn:disabled { opacity: 0.45; cursor: default; }
+.tour-btn-primary {
+  background: var(--brass, #96762C);
+  border-color: var(--brass, #96762C);
+  color: #fff;
+}
+.tour-btn:focus-visible, .tour-close:focus-visible {
+  outline: 2px solid var(--ink, #1D2220);
+  outline-offset: 2px;
+}
+
+/* The small triangle joining the card to the target. tour.js sets its
+   left offset and flips it to match the side the card docked on. */
+.tour-card-arrow {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+}
+.tour-card-arrow[hidden] { display: none; }
+.tour-card-arrow.tour-arrow-up { top: -12px; border-bottom: 9px solid var(--brass, #96762C); }
+.tour-card-arrow.tour-arrow-down { bottom: -10px; border-top: 9px solid var(--rule-strong, #A9AC9A); }
+/* Docked beside a tall target: the arrow points sideways at it. */
+.tour-card-arrow.tour-arrow-left,
+.tour-card-arrow.tour-arrow-right {
+  border-left: none;
+  border-right: none;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+}
+.tour-card-arrow.tour-arrow-left { left: -10px; border-right: 9px solid var(--rule-strong, #A9AC9A); }
+.tour-card-arrow.tour-arrow-right { right: -10px; border-left: 9px solid var(--rule-strong, #A9AC9A); }
+
+/* ------------------------------------------------------------- motion */
+@media (prefers-reduced-motion: no-preference) {
+  #tour-card { animation: tour-fade-in 0.18s ease-out; }
+  @keyframes tour-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+/* ------------------------------------------------- Take the Tour menu */
+/* Desktop: a panel under the button (tour.js sets top/right). */
+#tour-menu {
+  position: fixed;
+  z-index: 9000; /* above the site's layers, below a running tour (10000) */
+  box-sizing: border-box;
+  width: 360px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;         /* a long list scrolls inside the panel */
+  overscroll-behavior: contain;
+  padding: 0.7rem 0.9rem 0.8rem;
+  background: var(--paper-card, #F7F8F2);
+  color: var(--ink, #1D2220);
+  border: 1px solid var(--rule-strong, #A9AC9A);
+  border-top: 3px solid var(--brass, #96762C);
+  border-radius: 6px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  line-height: 1.4;
+}
+#tour-menu[hidden] { display: none; }
+.tour-menu-head { display: flex; align-items: center; justify-content: space-between; }
+.tour-menu-heading { margin: 0 0 0.4rem; font-size: 1.05rem; }
+.tour-menu-empty { margin: 0.5rem 0; }
+.tour-menu-row {
+  display: block;
+  width: 100%;
+  margin: 0 0 0.4rem;
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--rule, #C9CCBC);
+  border-radius: 5px;
+  cursor: pointer;
+}
+.tour-menu-row:hover { background: rgba(150, 118, 44, 0.12); }
+.tour-menu-row:focus-visible { outline: 2px solid var(--ink, #1D2220); outline-offset: 2px; }
+.tour-menu-pinned { border-color: var(--brass, #96762C); }
+.tour-menu-title { display: block; font-weight: 600; }
+.tour-menu-tag { font-size: 0.75rem; color: var(--brass, #96762C); }
+.tour-menu-goal { display: block; font-size: 0.88rem; }
+.tour-menu-time { display: block; font-size: 0.78rem; opacity: 0.75; }
+.tour-menu-group { margin: 0 0 0.4rem; }
+.tour-menu-group > summary { cursor: pointer; font-weight: 600; padding: 0.3rem 0; }
+
+/* Phone width: a bottom sheet with its own scroll. !important beats the
+   offsets tour.js sets inline for the desktop panel. */
+@media (max-width: 640px) {
+  #tour-menu {
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0;
+    width: auto;
+    max-width: none;
+    max-height: 75vh;
+    border-radius: 10px 10px 0 0;
+  }
+}
+
+/* ------------------------------------------------- "?" explanation markers */
+/* Small and quiet (spec anti-goal 3): faint ink, no box until hover/focus.
+   Sized in em of the host text and vertically centred, so a marker adds only
+   its own width and never makes a line taller. */
+.tour-help {
+  position: relative;       /* anchors the larger invisible tap area below */
+  display: inline-block;
+  box-sizing: border-box;
+  width: 1.35em;
+  height: 1.35em;
+  margin: 0 0 0 0.4em;
+  padding: 0;
+  vertical-align: middle;
+  font: 600 0.72em/1.25 Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  text-align: center;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink-faint, #8A8D82);
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  cursor: pointer;
+  opacity: 0.8;
+}
+/* A 28px-wide hit area for fingers, without changing the layout. */
+.tour-help::before { content: ""; position: absolute; inset: -8px; }
+.tour-help:hover, .tour-help[aria-expanded="true"] { opacity: 1; color: var(--ink, #1D2220); }
+.tour-help:focus-visible { opacity: 1; outline: 2px solid var(--ink, #1D2220); outline-offset: 2px; }
+/* Markers step aside while a tour runs (the tour has its own spotlight). */
+body.tour-running .tour-help { display: none; }
+
+/* The popover: same look as the tour card and menu, below the menu layer. */
+#tour-help-pop {
+  position: fixed;
+  z-index: 9000;
+  box-sizing: border-box;
+  width: 320px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  padding: 0.7rem 0.9rem 0.8rem;
+  background: var(--paper-card, #F7F8F2);
+  color: var(--ink, #1D2220);
+  border: 1px solid var(--rule-strong, #A9AC9A);
+  border-top: 3px solid var(--brass, #96762C);
+  border-radius: 6px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  font-size: 0.95rem;
+  font-weight: normal;
+  text-transform: none;
+  letter-spacing: 0;
+  line-height: 1.45;
+}
+#tour-help-pop[hidden] { display: none; }
+#tour-help-pop:focus { outline: none; }
+.tour-help-title { margin: 0 0 0.35rem; font-size: 1.05rem; }
+.tour-help-body p { margin: 0 0 0.5rem; }
+.tour-help-go {
+  font: inherit;
+  padding: 0.35rem 0.7rem;
+  color: var(--ink, #1D2220);
+  background: transparent;
+  border: 1px solid var(--brass, #96762C);
+  border-radius: 5px;
+  cursor: pointer;
+}
+.tour-help-go:hover { background: rgba(150, 118, 44, 0.12); }
+.tour-help-go:focus-visible { outline: 2px solid var(--ink, #1D2220); outline-offset: 2px; }
+/* Phone width: a bottom sheet, like the tour menu. */
+@media (max-width: 640px) {
+  #tour-help-pop {
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0;
+    width: auto;
+    max-width: none;
+    max-height: 60vh;
+    border-radius: 10px 10px 0 0;
+  }
+}
+/* The tracker menu's marker comes before its heading in the DOM and floats to
+   the right edge, so it sits on the heading's line and adds no height. */
+#tracker-menu > .tour-help { float: right; margin: 0.25rem 0.1rem 0 0; }
+/* An entry's field-group cards (Sources, Confidence note, Possible
+   illegality): the marker is the group's first child, a sibling of the
+   label, not inside it (a button inside a <summary> is nested interactive
+   content, and its "?" would join the label's text). Floated right, it sits
+   at the end of the label's line and adds no height. */
+.field-group > .tour-help { float: right; margin: 0.2rem 0.1rem 0 0.4em; }

@@ -1,0 +1,30 @@
+#!/bin/bash
+# pre-push hook: run the tour checks before anything is pushed.
+# Installed by tools/install_hooks.sh, which COPIES this file: rerun it after
+# editing this file. The hooks dir is shared by every
+# checkout of this repo, so this must be harmless where tours don't exist yet.
+root="$(git rev-parse --show-toplevel)" || exit 0
+cd "$root" || exit 0
+
+# Checkouts without the tours feature (e.g. main before the merge): skip.
+if [ ! -f build_tours.py ] || [ ! -f test_tours_content_browser.py ]; then
+  echo "pre-push: no tours in this checkout, skipping tour checks."
+  exit 0
+fi
+
+# The checks below read the files on disk, not the commits being pushed.
+# Warn (never fail) if tour files have uncommitted changes: they are tested
+# here but will not be in the push.
+if [ -n "$(git status --porcelain -- tours/ tour.js tour.css)" ]; then
+  echo "pre-push: WARNING: uncommitted tour changes are tested but not pushed:"
+  git status --short -- tours/ tour.js tour.css
+fi
+
+# 1. tours.json must match the Markdown tour files.
+# 2. Tour unit tests and the content browser tests must pass.
+if ! python3 build_tours.py --check || \
+   ! python3 -m pytest -q test_build_tours.py test_tours_content_browser.py; then
+  echo "Tour checks failed: fix them, or push with --no-verify to override."
+  exit 1
+fi
+exit 0

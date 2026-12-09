@@ -165,7 +165,7 @@
   redirection of government services. Those topics can change without
   changing the underlying tooling.</p>
 
-  <h2>How accuracy is built in</h2>
+  <h2 id="accuracy">How accuracy is built in</h2>
 
   <p><strong>Raw reporting gets filtered and deduplicated before it becomes
   an entry.</strong> A single policy announcement can spawn dozens of
@@ -223,12 +223,13 @@
   entries get rechecked, not just written once.</strong> Every entry has to
   pass validation scripts that check far more than syntax — required
   evidence, sourcing, and confidence caveats all have to be present before a
-  build can succeed. After publishing, each of the five curated trackers
-  also has an automated staleness check that flags entries whose underlying
-  status may have changed (ongoing litigation, a "proposed" action that may
-  since have been finalized, or an entry that simply hasn't been reverified
-  in over 60 days). Flagged entries are worked through in batches, and
-  corrections get made when something's found to be out of date — this has
+  build can succeed. After publishing, entries are rechecked when new
+  reporting adds to the story, when a scheduled date such as a hearing or
+  deadline passes, when a reader requests an update, or when an automated
+  check finds that part of an entry has fallen behind the rest. Entries due
+  for a recheck are worked through in batches, reader requests first, and
+  corrections get made when something's found to be out of date
+  (<a href="rechecks.html">how entries are rechecked and corrected</a>) — this has
   already caught and fixed real errors, like an entry about active
   litigation that had actually been dismissed months earlier.</p>
 

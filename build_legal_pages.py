@@ -20,6 +20,11 @@ PAGES = [
     # Not a legal page, but the same Markdown-to-styled-page job (2026-11-23):
     # the "how to subscribe" page the top bar's Subscribe link opens.
     ("SUBSCRIBE.md", "subscribe.html", "Subscribe"),
+    # Backing pages for the guided tours (2026-12-09): each tour that ends on
+    # "read more" links the page that explains exactly what it taught.
+    ("LEGAL-LABELS.md", "legal-labels.html", "How TAP labels legal questions"),
+    ("FACTS-AND-ESTIMATES.md", "facts-and-estimates.html", "Facts, figures and estimates"),
+    ("RECHECKS.md", "rechecks.html", "How entries are rechecked and corrected"),
 ]
 
 
