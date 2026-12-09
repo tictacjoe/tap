@@ -232,7 +232,7 @@ def parse_explanations(path):
 def build(tours_dir):
     tours_dir = Path(tours_dir)
     tours = [parse_tour(p) for p in sorted(tours_dir.glob("*.md"))
-             if p.name != "explanations.md"]
+             if p.name not in ("explanations.md", "README.md")]  # README.md is docs
     tours.sort(key=lambda t: (GROUPS.index(t["group"]), t["order"], t["slug"]))
     ex_path = tours_dir / "explanations.md"
     explanations = parse_explanations(ex_path) if ex_path.exists() else {}
