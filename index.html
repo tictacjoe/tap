@@ -5444,6 +5444,11 @@ function classifyOffenseCategory(raw) {
     // bare words "due process" stay a concern (classifyConcernType below), and
     // only an offense_category that says "Due Process Clause violation" moves.
     [/due process clause violation/, "Due Process Clause Violation"],
+    // Added 2026-12-09 (side-batch-IJ, cla-unclassified): a court found likely
+    // success on an Eighth Amendment claim (BOP transgender housing entry).
+    // Appended last, so an entry naming an earlier law first (e.g. the BOP
+    // gender-affirming-care entry's APA finding) keeps its label.
+    [/eighth amendment|cruel and unusual punishment/, "Eighth Amendment (Cruel and Unusual Punishment) Violation"],
   ];
 
   for (const [pattern, label] of rules) {

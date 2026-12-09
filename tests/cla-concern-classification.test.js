@@ -38,6 +38,10 @@ test("classifyOffenseCategory recognizes the new statute/doctrine-named patterns
   assert.equal(classifyOffenseCategory("the federal illegal-gratuities statute, 18 U.S.C. 201(c), as cited in watchdog complaints"), "Illegal Gratuities (18 U.S.C. § 201(c))");
   assert.equal(classifyOffenseCategory("Subpoenas quashed under the Tenth Amendment's anti-commandeering rule"), "Tenth Amendment (Anti-Commandeering) Violation");
   assert.equal(classifyOffenseCategory("Possible Fourth Amendment violation -- a court found likely success"), "Fourth Amendment Violation");
+  // side-batch-IJ (2026-12-09): BOP transgender housing entry, court found likely success on the Eighth Amendment claim
+  assert.equal(classifyOffenseCategory("Eighth Amendment (cruel and unusual punishment) -- a federal judge has repeatedly found that specific transgender women are likely to succeed"), "Eighth Amendment (Cruel and Unusual Punishment) Violation");
+  // An APA finding named first keeps its earlier label (BOP gender-affirming-care entry)
+  assert.equal(classifyOffenseCategory("likely arbitrary and capricious under the Administrative Procedure Act; the inmates' Eighth Amendment (cruel and unusual punishment) claims are undecided"), "APA Violation");
   assert.equal(classifyOffenseCategory("Removals challenged under the Civil Service Reform Act"), "Civil Service Reform Act Violation");
   assert.equal(classifyOffenseCategory("Order exceeding presidential power under the Elections Clause, as courts found"), "Elections Clause Violation");
   assert.equal(classifyOffenseCategory("Alleged Federal Election Campaign Act soft-money violation"), "Federal Election Campaign Act Violation");
