@@ -50,17 +50,23 @@ _KEY_LINE = re.compile(r"^([A-Za-z][\w-]*):[ \t]*(.*?)\s*$")
 _BOLD = re.compile(r"\*\*(.+?)\*\*")
 # After escaping, a link looks like [text](url) with no spaces or ) in the url.
 _LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
-_SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.\-]*:")
+# Link URLs a card may use: an ALLOWLIST (final review, 2026-12-08), because
+# a blocklist of bad schemes is easy to slip past (browsers ignore leading
+# control characters and spaces, so "\x01javascript:" still runs script).
+#   http:// or https://                    an outside page
+#   /path        (but not //host)          a site-absolute path
+#   about.html, docs/x.md#part, ...        a relative path: starts with a
+#                                          plain character, has no colon
+_SAFE_URL = re.compile(r"^(?:https?://|/(?!/)|[A-Za-z0-9._~-][^:]*$)", re.IGNORECASE)
 
 
 def _safe_url(url):
-    """True for http(s) URLs and site-relative paths; false for anything else
-    (javascript:, data:, protocol-relative //host, backslash tricks)."""
-    if "\\" in url:
+    """True for http(s) URLs and site paths; False for anything else
+    (javascript:, data:, mailto:, protocol-relative //host, backslashes,
+    and any control character, which browsers may silently drop)."""
+    if "\\" in url or any(ord(c) < 0x20 or ord(c) == 0x7F for c in url):
         return False
-    if _SCHEME.match(url):
-        return url.lower().startswith(("http://", "https://"))
-    return not url.startswith("//")
+    return bool(_SAFE_URL.match(url))
 
 
 def text_to_html(text):
@@ -199,10 +205,17 @@ def parse_tour(path):
 def parse_explanations(path):
     """explanations.md -> {target-name: {title, html, tour}}. Text before the
     first `## ` is ignored (room for a comment)."""
+    return _parse_explanations(path)[0]
+
+
+def _parse_explanations(path):
+    """parse_explanations(), plus {target-name: line of its `tour:` line}
+    so build() can point at the line of a tour slug that does not exist."""
     path = Path(path)
     lines = _read_lines(path)
     first = next((i for i, l in enumerate(lines) if l.startswith("## ")), len(lines))
     result = {}
+    tour_lines = {}
     for heading_no, name, body in _split_steps(lines, first, path):
         if not name:
             raise TourFileError(path, heading_no, "explanation has no target name")
@@ -219,12 +232,13 @@ def parse_explanations(path):
                 title = m.group(2) or name
             elif m and m.group(1) == "tour":
                 tour = m.group(2) or None
+                tour_lines[name] = no
             else:
                 break
             text_start = j + 1
         text = "\n".join(raw for _, raw in body[text_start:])
         result[name] = {"title": title, "html": text_to_html(text), "tour": tour}
-    return result
+    return result, tour_lines
 
 
 # ----------------------------------------------------------------------- build
@@ -235,7 +249,14 @@ def build(tours_dir):
              if p.name not in ("explanations.md", "README.md")]  # README.md is docs
     tours.sort(key=lambda t: (GROUPS.index(t["group"]), t["order"], t["slug"]))
     ex_path = tours_dir / "explanations.md"
-    explanations = parse_explanations(ex_path) if ex_path.exists() else {}
+    explanations, tour_lines = _parse_explanations(ex_path) if ex_path.exists() else ({}, {})
+    # An explanation's "Take the tour on this" link must start a real tour
+    # (hidden drafts count: they have a slug too).
+    slugs = {t["slug"] for t in tours}
+    for name, ex in explanations.items():
+        if ex["tour"] and ex["tour"] not in slugs:
+            raise TourFileError(ex_path, tour_lines.get(name, 1),
+                                f"unknown tour '{ex['tour']}' (no tours/{ex['tour']}.md)")
     return {"version": 1, "tours": tours, "explanations": explanations}
 
 
@@ -293,6 +314,11 @@ def published_problems(site, data):
         if not ref:
             continue
         tracker, eid = ref["tracker"], ref["id"]
+        if tracker not in TRACKER_FILES:
+            # A typo or a non-curated view (e.g. Reporting): say so, rather
+            # than the misleading "entry ... is not published".
+            problems.append(f"tour {tour['slug']} step 1: tracker '{tracker}' is not a curated tracker")
+            continue
         if tracker not in cache:
             fname = TRACKER_FILES.get(tracker)
             try:

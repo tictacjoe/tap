@@ -148,3 +148,51 @@ def test_publish_tours_dry_run_writes_nothing(tmp_path, capsys):
     publish.publish_tours(tmp_path, dry_run=True)
     assert not (tmp_path / "tours" / "tours.json").exists()
     assert "tours built" in capsys.readouterr().out
+
+
+# ------------------------------------------- final review fixes (2026-12-08)
+
+@pytest.mark.parametrize("url", [
+    "\x01javascript:alert(1)",   # control char before the scheme (browsers strip it)
+    "\x7fjavascript:alert(1)",
+    "java\tscript:alert(1)",     # a tab inside the scheme
+    " javascript:alert(1)",      # leading space
+    "JaVaScRiPt:alert(1)",
+    "//evil.example/x",          # protocol-relative: another host
+    "data:text/html,hi",
+    "mailto:x@example.com",      # any scheme but http(s)
+])
+def test_unsafe_urls_are_not_linked(url):
+    # I2: an allowlist, not a scheme blocklist.
+    assert build_tours._safe_url(url) is False
+    assert "<a " not in build_tours.text_to_html(f"See [x]({url}).")
+
+
+@pytest.mark.parametrize("url", [
+    "https://example.com/a?b=1", "http://example.com", "about.html",
+    "/tap/about.html", "docs/x.md#part", "index.html?tour=getting-started",
+])
+def test_safe_urls_are_linked(url):
+    assert build_tours._safe_url(url) is True
+    assert '<a href="' in build_tours.text_to_html(f"See [x]({url}).")
+
+
+def test_explanation_tour_must_exist(tmp_path):
+    # M4: an explanation's `tour:` must name a real tour slug, reported with
+    # the file and line of the `tour:` line.
+    shutil.copytree(FIX / "tours", tmp_path / "tours")
+    ex = tmp_path / "tours" / "explanations.md"
+    ex.write_text(ex.read_text().replace("tour: basic", "tour: no-such-tour"))
+    with pytest.raises(build_tours.TourFileError) as e:
+        build_tours.build(tmp_path / "tours")
+    assert e.value.path == ex and e.value.line == 3
+    assert "unknown tour 'no-such-tour'" in str(e.value)
+
+
+def test_published_problems_unknown_tracker(tmp_path):
+    # M6: a tracker that is not one of TRACKER_FILES gets its own message.
+    site = _fake_site(tmp_path, [{"id": "e1"}])
+    data = _tour_data()
+    data["tours"][0]["entry"]["tracker"] = "nosuch"
+    out = build_tours.published_problems(site, data)
+    assert out == ["tour getting-started step 1: tracker 'nosuch' is not a curated tracker"]
