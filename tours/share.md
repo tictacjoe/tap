@@ -14,7 +14,7 @@ Open the entry you want to share. This one covers the firing of federal prosecut
 target: copy-link
 action: scroll-to
 
-**Copy link** copies this entry's own address. Paste it into a message or a post: whoever opens it lands on this entry, opened, not on the home page.
+**Copy link** copies this entry's own address. Paste it into a message or a post: whoever opens it lands on this entry, opened, not on the home page. [How accuracy is built in](about.html#accuracy) explains how entries are researched and checked.
 
 ## Send the sources with it
 target: sources

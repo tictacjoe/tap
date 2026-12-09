@@ -18,7 +18,7 @@ Start here. Search for a person, agency or topic, and TAP looks across every tra
 ## Results by tracker
 target: search-results
 
-Results come in two groups. **TAP entries** is the curated record; **Reporting, uncurated** is an automated archive of news coverage, kept separate. Each card names its tracker, with short lines such as who acted and the status.
+Results come in two groups. **TAP entries** is the curated record; **Reporting, uncurated** is an automated archive of news coverage that TAP collects but does not verify, kept separate. Treat it as leads, not findings. Each card names its tracker, with short lines such as who acted and the status.
 
 ## Open an entry
 target: entry

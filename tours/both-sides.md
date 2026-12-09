@@ -22,6 +22,12 @@ action: scroll-to
 
 **TAP's Rebuttal**, in the same card, is how the documented record answers that defense. It is TAP's argument, so weigh it against the defense and the sources rather than taking it on trust.
 
+## Analysis is labeled
+target: broader-pattern
+action: scroll-to
+
+The **Broader Pattern** card opens with **[TAP Analysis, not sourced]**. This card is TAP's own reading of the record, not a sourced finding, and it is labeled so you can tell the two apart.
+
 ## How solid is it?
 target: confidence-note
 action: scroll-to

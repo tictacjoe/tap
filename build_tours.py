@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 
 # Group keys in menu order (spec 6.2). Tours sort by position in this list.
-GROUPS = ["start", "reading", "finding", "trackers", "using", "taking-part", "audience"]
+GROUPS = ["start", "reading", "finding", "trackers", "using", "taking-part"]
 
 # Header keys a tour file may use.
 HEADER_KEYS = {"title", "goal", "group", "order", "entry", "hidden"}

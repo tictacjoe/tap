@@ -35,7 +35,6 @@ The menu shows groups in this order.
 | trackers | Tracker by tracker |
 | using | Using what you find |
 | taking-part | Taking part |
-| audience | Tours for... |
 
 ## Steps
 

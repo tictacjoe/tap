@@ -993,7 +993,6 @@
     ["trackers", "Tracker by tracker"],
     ["using", "Using what you find"],
     ["taking-part", "Taking part"],
-    ["audience", "Tours for…"],
   ];
   const PINNED_SLUG = "getting-started";
 

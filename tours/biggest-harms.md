@@ -19,7 +19,7 @@ Harms are ranked in this order: **life and health** first, then **money harm tha
 target: filters
 action: set-filter documented
 
-Every harm carries a certainty. **Documented** is on the record: an official record, a court finding or an admission. **Projected** means the action happened and the harm is expected. **Alleged** means critics claim it and it is disputed, or there is no official record. **Averted** was blocked or withdrawn before it took effect. Here **Certainty** is set to **Documented**.
+Every harm carries a certainty. **Documented** is on the record: an official record, a court finding or an admission. **Projected** means the action happened and the harm is expected. **Alleged** means critics claim it and it is disputed, or there is no official record. **Averted** was blocked or withdrawn before it took effect. Documented harms are the hardest to dispute, so lead with them. Here **Certainty** is set to **Documented**.
 
 ## Narrow by kind
 target: filters

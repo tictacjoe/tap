@@ -4,10 +4,10 @@ group: reading
 order: 7
 entry: govservices/cja-defender-services-funding-shortfall-2025
 
-## Built to be checked
+## Don't take TAP's word for it
 target: none
 
-TAP is only useful if you can trust it, so it is built to be checked, by its own code and by you. Nothing publishes until automated checks confirm it has the required evidence, sources and confidence caveats, and entries are rechecked after they publish.
+Doubt is the right place to start. TAP is built to be checked, by its own code and by you: it says what is proven and what is only alleged, gives the other side, labels its own analysis, and shows its corrections. Nothing publishes until automated checks confirm it has the required evidence, sources and confidence caveats, and entries are rechecked after they publish.
 
 ## One entry, rechecked
 target: entry

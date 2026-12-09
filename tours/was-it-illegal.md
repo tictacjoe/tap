@@ -31,7 +31,7 @@ action: scroll-to
 ## Lawful, but still a concern
 target: none
 
-Not every entry alleges a violation. In the Cabinet-Level Accountability tracker, conduct that is lawful but still matters for accountability, such as a pardon, a personnel removal or an appointment, is labeled an **accountability concern**, never dressed up as an alleged violation. When no law is listed, **At issue** says what is at stake and adds a short note, such as **(no legal claim)** or **(in court; no violation listed)**.
+Not every entry alleges a violation. In the Cabinet-Level Accountability tracker, conduct that is lawful but still matters for accountability, such as a pardon, a personnel removal or an appointment, is labeled an **accountability concern**, never dressed up as an alleged violation. When no law is listed, **At issue** says what is at stake and adds a short note that follows where the matter stands, such as **(no legal claim)**, **(in court; no violation listed)** or **(court ruled; no violation listed)**. A note like that means TAP does not claim any law was broken, even after a court has ruled on the matter.
 
 ## Every legal question in one place
 target: search-results

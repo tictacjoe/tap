@@ -62,7 +62,7 @@
     },
     {
      "action": null,
-     "html": "<p>Results come in two groups. <strong>TAP entries</strong> is the curated record; <strong>Reporting, uncurated</strong> is an automated archive of news coverage, kept separate. Each card names its tracker, with short lines such as who acted and the status.</p>",
+     "html": "<p>Results come in two groups. <strong>TAP entries</strong> is the curated record; <strong>Reporting, uncurated</strong> is an automated archive of news coverage that TAP collects but does not verify, kept separate. Treat it as leads, not findings. Each card names its tracker, with short lines such as who acted and the status.</p>",
      "target": "search-results",
      "title": "Results by tracker"
     },
@@ -172,7 +172,7 @@
     },
     {
      "action": null,
-     "html": "<p>Not every entry alleges a violation. In the Cabinet-Level Accountability tracker, conduct that is lawful but still matters for accountability, such as a pardon, a personnel removal or an appointment, is labeled an <strong>accountability concern</strong>, never dressed up as an alleged violation. When no law is listed, <strong>At issue</strong> says what is at stake and adds a short note, such as <strong>(no legal claim)</strong> or <strong>(in court; no violation listed)</strong>.</p>",
+     "html": "<p>Not every entry alleges a violation. In the Cabinet-Level Accountability tracker, conduct that is lawful but still matters for accountability, such as a pardon, a personnel removal or an appointment, is labeled an <strong>accountability concern</strong>, never dressed up as an alleged violation. When no law is listed, <strong>At issue</strong> says what is at stake and adds a short note that follows where the matter stands, such as <strong>(no legal claim)</strong>, <strong>(in court; no violation listed)</strong> or <strong>(court ruled; no violation listed)</strong>. A note like that means TAP does not claim any law was broken, even after a court has ruled on the matter.</p>",
      "target": "none",
      "title": "Lawful, but still a concern"
     },
@@ -227,6 +227,15 @@
      "html": "<p><strong>TAP&#x27;s Rebuttal</strong>, in the same card, is how the documented record answers that defense. It is TAP&#x27;s argument, so weigh it against the defense and the sources rather than taking it on trust.</p>",
      "target": "anticipated-defense",
      "title": "TAP's answer"
+    },
+    {
+     "action": {
+      "args": [],
+      "name": "scroll-to"
+     },
+     "html": "<p>The <strong>Broader Pattern</strong> card opens with <strong>[TAP Analysis, not sourced]</strong>. This card is TAP&#x27;s own reading of the record, not a sourced finding, and it is labeled so you can tell the two apart.</p>",
+     "target": "broader-pattern",
+     "title": "Analysis is labeled"
     },
     {
      "action": {
@@ -485,9 +494,9 @@
    "steps": [
     {
      "action": null,
-     "html": "<p>TAP is only useful if you can trust it, so it is built to be checked, by its own code and by you. Nothing publishes until automated checks confirm it has the required evidence, sources and confidence caveats, and entries are rechecked after they publish.</p>",
+     "html": "<p>Doubt is the right place to start. TAP is built to be checked, by its own code and by you: it says what is proven and what is only alleged, gives the other side, labels its own analysis, and shows its corrections. Nothing publishes until automated checks confirm it has the required evidence, sources and confidence caveats, and entries are rechecked after they publish.</p>",
      "target": "none",
-     "title": "Built to be checked"
+     "title": "Don't take TAP's word for it"
     },
     {
      "action": {
@@ -710,7 +719,7 @@
       ],
       "name": "set-filter"
      },
-     "html": "<p>Every harm carries a certainty. <strong>Documented</strong> is on the record: an official record, a court finding or an admission. <strong>Projected</strong> means the action happened and the harm is expected. <strong>Alleged</strong> means critics claim it and it is disputed, or there is no official record. <strong>Averted</strong> was blocked or withdrawn before it took effect. Here <strong>Certainty</strong> is set to <strong>Documented</strong>.</p>",
+     "html": "<p>Every harm carries a certainty. <strong>Documented</strong> is on the record: an official record, a court finding or an admission. <strong>Projected</strong> means the action happened and the harm is expected. <strong>Alleged</strong> means critics claim it and it is disputed, or there is no official record. <strong>Averted</strong> was blocked or withdrawn before it took effect. Documented harms are the hardest to dispute, so lead with them. Here <strong>Certainty</strong> is set to <strong>Documented</strong>.</p>",
      "target": "filters",
      "title": "How sure is it?"
     },
@@ -1280,7 +1289,7 @@
       "args": [],
       "name": "scroll-to"
      },
-     "html": "<p><strong>Copy link</strong> copies this entry&#x27;s own address. Paste it into a message or a post: whoever opens it lands on this entry, opened, not on the home page.</p>",
+     "html": "<p><strong>Copy link</strong> copies this entry&#x27;s own address. Paste it into a message or a post: whoever opens it lands on this entry, opened, not on the home page. <a href=\"about.html#accuracy\" target=\"_blank\" rel=\"noopener\">How accuracy is built in</a> explains how entries are researched and checked.</p>",
      "target": "copy-link",
      "title": "Copy link"
     },
@@ -1397,275 +1406,6 @@
     }
    ],
    "title": "Spot something out of date?"
-  },
-  {
-   "entry": {
-    "id": "doj-fema-nyc-migrant-shelter-subpoenas-2025",
-    "tracker": "prosecution"
-   },
-   "goal": "Trace each claim to its source, see what changed, and link to the exact entry",
-   "group": "audience",
-   "hidden": false,
-   "order": 1,
-   "slug": "for-journalists",
-   "steps": [
-    {
-     "action": {
-      "args": [
-       "migrant shelters"
-      ],
-      "name": "type-search"
-     },
-     "html": "<p>Working a story? Search for a person, agency or topic, and TAP looks across every tracker at once. This tour is searching for <strong>migrant shelters</strong>.</p>",
-     "target": "search-box",
-     "title": "Search the record"
-    },
-    {
-     "action": null,
-     "html": "<p><strong>TAP entries</strong> are the curated record: researched, sourced and rechecked. <strong>Reporting, uncurated</strong> is an automated archive of news coverage that TAP collects but does not verify. Treat it as leads, not findings.</p>",
-     "target": "search-results",
-     "title": "Curated, and not"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "open-entry"
-     },
-     "html": "<p>This entry covers federal subpoenas to New York City shelters, FEMA&#x27;s demands on shelter grant recipients, and the court fight over immigration conditions on states&#x27; homeland security grants.</p>",
-     "target": "entry",
-     "title": "Open the entry"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p>Every curated entry lists its sources, with links to the original material. Primary sources are preferred wherever they exist; for this entry they include a court docket, the judge&#x27;s opinion and the states&#x27; complaint. Read them before you quote anything.</p>",
-     "target": "sources",
-     "title": "Go to the original"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p>The <strong>Timeline</strong> gives the key events with their dates. Click an event to see its source.</p>",
-     "target": "key-events",
-     "title": "Every event, dated"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p>The <strong>Confidence note</strong> separates what is documented from what is disputed. Here the demands and the court rulings are documented; no court has ruled on the government&#x27;s law-enforcement reason for the subpoenas.</p>",
-     "target": "confidence-note",
-     "title": "What's solid, what's not"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p><strong>Updates</strong> lists what rechecks added or corrected. In one here, a recheck read the judge&#x27;s opinion itself, found that a trade publication&#x27;s count of the grant programs the ruling covered was wrong, and stopped relying on it.</p>",
-     "target": "updates",
-     "title": "What changed"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p><strong>Last updated and verified</strong> is the date TAP last checked this entry. If you know of something newer, <strong>Request an update for this entry</strong>.</p>",
-     "target": "last-verified",
-     "title": "How fresh is it?"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p><strong>Copy link</strong> copies this entry&#x27;s own address: whoever opens it lands on this entry, opened. <a href=\"about.html#accuracy\" target=\"_blank\" rel=\"noopener\">How accuracy is built in</a> explains how entries are researched and checked.</p>",
-     "target": "copy-link",
-     "title": "Link to it"
-    }
-   ],
-   "title": "For journalists"
-  },
-  {
-   "entry": {
-    "id": "niosh-workforce-safety-research-gutted-2025",
-    "tracker": "govservices"
-   },
-   "goal": "Find the worst harms, gather one official's record, and share what holds up",
-   "group": "audience",
-   "hidden": false,
-   "order": 2,
-   "slug": "for-organizers",
-   "steps": [
-    {
-     "action": {
-      "args": [
-       "harms"
-      ],
-      "name": "open-tracker"
-     },
-     "html": "<p><strong>Harms</strong> pulls the harm named in each curated entry, from every tracker, into one list.</p>",
-     "target": "result-count",
-     "title": "Start with who was hurt"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p>The list is ranked: harms to <strong>life and health</strong> first, then <strong>money harm that puts life or health at risk</strong>, then <strong>money</strong>. Other harms, such as to rights or to institutions, follow by kind.</p>",
-     "target": "harms-tiers",
-     "title": "Worst first"
-    },
-    {
-     "action": {
-      "args": [
-       "documented"
-      ],
-      "name": "set-filter"
-     },
-     "html": "<p><strong>Documented</strong> harms are on the record: an official record, a court finding, an admission, or the direct effect of an action now in force. Projected and alleged harms are labeled as such. Documented harms are the hardest to dispute. Here <strong>Certainty</strong> is set to <strong>Documented</strong>.</p>",
-     "target": "filters",
-     "title": "Lead with the record"
-    },
-    {
-     "action": {
-      "args": [
-       "robert-f-kennedy-jr"
-      ],
-      "name": "open-who"
-     },
-     "html": "<p>Every official TAP names as responsible has a page that gathers each entry naming them, from every tracker. This tour uses <strong>Robert F. Kennedy Jr.</strong>, the Secretary of Health and Human Services.</p>",
-     "target": "who-head",
-     "title": "One official's record"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "open-entry"
-     },
-     "html": "<p>This entry covers the cuts at NIOSH, the federal institute for workplace safety research, which disrupted care for 9/11 responders and research on firefighter cancer.</p>",
-     "target": "entry",
-     "title": "One entry"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p>Check <strong>Status</strong> before you build a campaign on an entry. This one reads <strong>Reversed or withdrawn</strong>: a court order and HHS&#x27;s later rescission of the layoff notices reversed much of the cuts, but staffing gaps at the 9/11 health program persist. The Timeline also shows an earlier, short-lived reversal of the 9/11 health program layoffs after a bipartisan outcry.</p>",
-     "target": "entry-status",
-     "title": "Where it stands"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p><strong>By the numbers</strong> gives each figure with its source and date. Open <strong>Estimated impact</strong>, above it, for its caveat, which explains why the figures from different outlets should not be read as one precise number.</p>",
-     "target": "by-the-numbers",
-     "title": "Numbers you can use"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p><strong>Copy link</strong> copies this entry&#x27;s address: whoever opens it lands on this entry, opened, with its sources. An official&#x27;s page has its own address too: copy it from your browser&#x27;s address bar.</p>",
-     "target": "copy-link",
-     "title": "Share it"
-    }
-   ],
-   "title": "For organizers and advocates"
-  },
-  {
-   "entry": {
-    "id": "doj-tina-peters-conviction-review-2025",
-    "tracker": "prosecution"
-   },
-   "goal": "Check TAP instead of trusting it: its labels, the other side, its confidence and its corrections",
-   "group": "audience",
-   "hidden": false,
-   "order": 3,
-   "slug": "for-skeptics",
-   "steps": [
-    {
-     "action": null,
-     "html": "<p>Doubt is the right place to start. TAP is built to be checked: it says what is proven and what is only alleged, gives the other side, labels its own analysis, and shows its corrections. This tour finds each of those in one entry.</p>",
-     "target": "none",
-     "title": "Don't take TAP's word for it"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "open-entry"
-     },
-     "html": "<p>This entry covers the Justice Department&#x27;s intervention in the state conviction of Tina Peters, a former Colorado county clerk. Whether the department acted for political reasons is disputed, and the entry shows each check this tour looks at.</p>",
-     "target": "entry",
-     "title": "A disputed case"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p><strong>At issue</strong> names an accountability concern, not a law, and adds <strong>court ruled; no violation listed</strong>: TAP does not claim that the department broke any law. The <strong>Harms</strong> line above it marks the harm <strong>alleged</strong>, not documented.</p>",
-     "target": "entry-at-issue",
-     "title": "No violation claimed"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p><strong>Anticipated Defense</strong> gives the department&#x27;s case, including a point it could cite: a state appeals court later found a genuine flaw in her sentence, though on different grounds than the department raised. <strong>TAP&#x27;s Rebuttal</strong> answers it from the record. The rebuttal is TAP&#x27;s argument, so weigh it against the defense.</p>",
-     "target": "anticipated-defense",
-     "title": "The other side"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p>The <strong>Broader Pattern</strong> card opens with <strong>[TAP Analysis, not sourced]</strong>. This card is TAP&#x27;s own reading of the record, not a sourced finding. <strong>TAP&#x27;s Rebuttal</strong> is likewise labeled as TAP&#x27;s.</p>",
-     "target": "broader-pattern",
-     "title": "Analysis is labeled"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p>The <strong>Confidence note</strong> separates the solid from the disputed. Here the sequence of events is well corroborated; that the department acted for political reasons is a contested claim, not a finding.</p>",
-     "target": "confidence-note",
-     "title": "How far to rely on it"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p>When a recheck finds an entry got something wrong, the wrong text is rewritten, and the end of the <strong>Confidence note</strong> can say what was corrected. Here a recheck found reporting the entry had missed, and corrected its account of what led up to the governor&#x27;s commuting her sentence.</p>",
-     "target": "updates",
-     "title": "Corrections are shown"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p>The sources are listed above, with links to the original material. If you find an error, <strong>Request an update for this entry</strong>. <a href=\"rechecks.html\" target=\"_blank\" rel=\"noopener\">How entries are rechecked and corrected</a> has the full account.</p>",
-     "target": "last-verified",
-     "title": "Check it yourself"
-    }
-   ],
-   "title": "For skeptics"
   }
  ],
  "version": 1

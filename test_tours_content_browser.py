@@ -263,45 +263,22 @@ WAVE3_CHECKS = {
     "out-of-date": {("entry", "open-entry"): [_entry_says("Endangerment Finding")]},
 }
 
-# Wave 4 (2026-12-09): the audience tours. Same idea: each check pins a fact
-# the tour's card text states about its showcase entry or the page it set up.
+# Shared helper (from wave 4, whose audience tours were removed 2026-12-09):
+# the target part's visible text includes the words the tour states.
 def _target_says(target, words):
     return (f"the {target} part mentions {words!r} (the tour text says so)",
             f"const t = TAPTour.findTarget({target!r}, ctx); return !!t && t.innerText.includes({words!r});")
 
 
-WAVE4_CHECKS = {
-    "for-journalists": {
-        ("search-box", "type-search"): [SHOWCASE_IN_RESULTS, NOT_SCOPED],
-        # The card describes both groups, so both must be on screen.
-        ("search-results", None): GETTING_STARTED_CHECKS[("search-results", None)],
-        ("entry", "open-entry"): [_entry_says("shelter")],
-        ("sources", "scroll-to"): [_target_says("sources", "courtlistener")],
-        ("confidence-note", "scroll-to"): [_target_says("confidence-note", "never adjudicated")],
-        ("updates", "scroll-to"): [_target_says("updates", "is not relied on")],
-    },
-    "for-organizers": {
-        ("filters", "set-filter"): [_select_is("#harms-certainty", "documented")],
-        ("who-head", "open-who"): [("Robert F. Kennedy Jr.'s page is showing",
-                                    "return TAPTour.findTarget('who-head', {}).innerText.includes('Robert F. Kennedy Jr.');")],
-        ("entry", "open-entry"): [_entry_says("NIOSH")],
-        ("entry-status", "scroll-to"): [_target_says("entry-status", "Reversed or withdrawn")],
-        # Estimated impact is collapsed at this step (the card says to open it),
-        # so read textContent, which includes closed sections.
-        ("by-the-numbers", "scroll-to"): [("the Estimated impact card has a Caveat (the tour text says so)",
-                                           "const t = TAPTour.findTarget('estimated-impact', ctx); "
-                                           "return !!t && t.textContent.includes('Caveat:');")],
-    },
-    "for-skeptics": {
-        ("entry", "open-entry"): [_entry_says("Tina Peters")],
-        ("entry-at-issue", "scroll-to"): [_target_says("entry-at-issue", "no violation listed"),
-                                          _entry_says("(alleged)")],
-        ("anticipated-defense", "scroll-to"): [_target_says("anticipated-defense", "partial vindication")],
+# Cards folded in from the removed audience tours (2026-12-09). Only the one
+# that points at a part of the showcase entry needs a fact check; the rest
+# are text-only changes to steps already checked (or target: none).
+MOVED_CARD_CHECKS = {
+    "both-sides": {
         ("broader-pattern", "scroll-to"): [_target_says("broader-pattern", "[TAP Analysis, not sourced]")],
-        ("confidence-note", "scroll-to"): [_target_says("confidence-note", "contested")],
-        ("updates", "scroll-to"): [_target_says("updates", "real correction")],
     },
 }
+
 
 # Wave 5 (2026-12-09): one tour per tracker. Same idea: the page state each
 # list action promises, and each fact the card text states about the showcase
@@ -387,7 +364,7 @@ WAVE5_CHECKS = {
     },
 }
 
-CONTENT_CHECKS = {"getting-started": GETTING_STARTED_CHECKS, **WAVE3_CHECKS, **WAVE4_CHECKS, **WAVE5_CHECKS}
+CONTENT_CHECKS = {"getting-started": GETTING_STARTED_CHECKS, **WAVE3_CHECKS, **MOVED_CARD_CHECKS, **WAVE5_CHECKS}
 
 
 def test_wave5_checks_have_tours():
