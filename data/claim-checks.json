@@ -1,6 +1,6 @@
 {
  "version": 1,
- "as_of": "2026-12-07",
+ "as_of": "2026-12-09",
  "checks": {
   "abrego-garcia-vindictive-prosecution-2025-2026": {
    "0": {
@@ -4696,6 +4696,14 @@
     "why": "Every element (White House official quote, Trump quote, Murray quote, Friday Pingree/Merkley letter to Burgum and Vought) appears in the NBC text dated Dec. 7, 2026, as the excerpt shows for the letter element.",
     "host": "nbcnews.com",
     "date": "2026-12-07",
+    "kind": "fact",
+    "archive": false
+   },
+   "36": {
+    "state": "supports",
+    "why": "The source quotes Vance's TikTok-settlement remark verbatim and reports the Washington Post's Sunday account that Vance, Vought and other senior officials were present after the president directed officials to find funding; the article's exact publication date is not shown in the text but the substance matches.",
+    "host": "yahoo.com",
+    "date": "2026-12-09",
     "kind": "fact",
     "archive": false
    }
@@ -13616,6 +13624,22 @@
     "date": "2026-12-01",
     "kind": "fact",
     "archive": false
+   },
+   "21": {
+    "state": "supports",
+    "why": "The Stars and Stripes article dated December 3, 2026 reports each element: the undetected drone per CBS's redacted 400-page report, the 'every effort' quote, the intelligence-driven move to Port Shuaiba with 'lower' risk, sufficient medevac planning, no discipline, and the Pentagon's 'findings will speak for themselves' statement to the Post.",
+    "host": "stripes.com",
+    "date": "2026-12-09",
+    "kind": "fact",
+    "archive": false
+   },
+   "22": {
+    "state": "partly",
+    "why": "The AP text supports the 'every effort' finding, radar failure, six killed and 35 wounded, redaction with no recommended discipline, the counter-drone 'not a priority' and denied overhead-cover statements, quadcopter surveillance, disorganized medical response, Ramsbottom's view, and the Army/ARCENT non-response; however, the provided text does not contain Rep. Pat Ryan's 'what went wrong & who was responsible' statement or show a publication date.",
+    "host": "valleynewslive.com",
+    "date": "2026-12-09",
+    "kind": "fact",
+    "archive": false
    }
   },
   "hegseth-la-guard-federalization-posse-comitatus-2025": {
@@ -16855,13 +16879,21 @@
    },
    "38": {
     "state": "supports",
+    "why": "The CBS article (captured Dec. 4, 2026) contains every quoted element: probes grinding to a halt per four individuals, Lutnick and Kessler stymieing examinations, the unusual FBI channeling, '50 or 60 investigations' 'macheted down' after meetings with Teter and Huang, 'Cases died inside Commerce,' Megaspeed discouragement, the Super Micro quote, and the 'completely false' denial.",
+    "host": "cbsnews.com",
+    "date": "2026-12-09",
+    "kind": "fact",
+    "archive": true
+   },
+   "39": {
+    "state": "supports",
     "why": "NBC reports Blanche on Meet the Press saying \"multiple investigations,\" the \"no evidence\" quote, and the earlier subpoena reporting with Nvidia as witness rather than subject.",
     "host": "nbcnews.com",
     "date": "2026-12-07",
     "kind": "fact",
     "archive": false
    },
-   "39": {
+   "40": {
     "state": "supports",
     "why": "Politico text contains each element: Teter \"certain\" of October 2025, the June 2025 joint statement, his \"only sure\" quote, the Malaysia inspection reason, and the Moolenaar/Mast statement.",
     "host": "politico.com",
@@ -16869,7 +16901,7 @@
     "kind": "fact",
     "archive": false
    },
-   "40": {
+   "41": {
     "state": "supports",
     "why": "CNN's transcript report contains each element: the Kessler outreach after Huang was questioned, the Megaspeed lawyer conversation, the 'got the sense' quote, and the 'pretty good' GPU verification quote; the excerpt covers the lawyer-first element.",
     "host": "cnn.com",
@@ -16877,11 +16909,51 @@
     "kind": "fact",
     "archive": false
    },
-   "41": {
+   "42": {
     "state": "supports",
     "why": "CNBC text contains the Huang quote from Dec. 1, Teter informing him \"right away\" a day later, the \"team and companywide effort\" phrase, and the Thursday House Intelligence Committee appearance.",
     "host": "cnbc.com",
     "date": "2026-12-07",
+    "kind": "fact",
+    "archive": false
+   },
+   "43": {
+    "state": "supports",
+    "why": "The CBS article reports the superseding SDNY indictment's allegations about Shao working on behalf of Megaspeed with Liaw and Chang, the three conspiracy counts, 'Owner-1' matching Alice Huang, Blackwell orders through July 2025 via three Southeast Asian countries, and the May 2025 export rule rescinded under Lutnick.",
+    "host": "cbsnews.com",
+    "date": "2026-12-09",
+    "kind": "fact",
+    "archive": true
+   },
+   "44": {
+    "state": "supports",
+    "why": "The NBC/AP article dated Dec. 8, 2026 states the indictment is the administration's most definitive allegation, quotes the 'purports to provide legitimate cloud computing services' language, notes the unnamed company's Megaspeed and military affiliation, that Alice Huang is not named, the status of Shao, Chang, Liaw and Sun, and Megaspeed's 'legitimate and lawful business' statement.",
+    "host": "nbcnews.com",
+    "date": "2026-12-09",
+    "kind": "fact",
+    "archive": false
+   },
+   "45": {
+    "state": "supports",
+    "why": "The ABC article dated December 8, 2026 quotes McDonald's two statements verbatim, states that neither Megaspeed nor Alice Huang is named as a defendant, and reports the front-company allegation including the military-linked conglomerate.",
+    "host": "abcnews.com",
+    "date": "2026-12-09",
+    "kind": "fact",
+    "archive": false
+   },
+   "46": {
+    "state": "partly",
+    "why": "The CNBC text confirms the DOJ press-release quote on Megaspeed and the three conspiracy counts against each defendant, but the provided text is cut off before any description of Shao's February 2025 orders under a false end user, Supermicro's same-month compliance hold, or Supermicro's quoted statements.",
+    "host": "cnbc.com",
+    "date": "2026-12-09",
+    "kind": "fact",
+    "archive": false
+   },
+   "47": {
+    "state": "supports",
+    "why": "The CNBC article reports, per the superseding indictment, the February 2025 compliance hold by the server manufacturer and June 2025 Nvidia no-sell listing, and Megaspeed's statement that Shao was never an employee and was never authorized to act for it.",
+    "host": "cnbc.com",
+    "date": "2026-12-09",
     "kind": "fact",
     "archive": false
    }
@@ -25702,6 +25774,54 @@
     "date": "2026-11-20",
     "kind": "fact",
     "archive": false
+   },
+   "19": {
+    "state": "partly",
+    "why": "The whitehouse.gov text, dated November 20, 2026 and labeled Executive Order 14438, contains every quoted requirement, the subcontractor provision, the enforcement language and the 'certain congressional leaders' statement; the Federal Register numbering (EO 14439, 91 FR 76627) asserted in the claim does not appear in the provided text.",
+    "host": "whitehouse.gov",
+    "date": "2026-12-09",
+    "kind": "fact",
+    "archive": false
+   },
+   "20": {
+    "state": "supports",
+    "why": "The fact sheet dated November 20, 2026 contains the heading, the 'signed an Executive Order' sentence and the 'valid legislative purpose' sentence as quoted.",
+    "host": "whitehouse.gov",
+    "date": "2026-12-09",
+    "kind": "fact",
+    "archive": false
+   },
+   "21": {
+    "state": "unopened",
+    "why": "",
+    "host": "apnews.com",
+    "date": "2026-12-09",
+    "kind": "fact",
+    "archive": true
+   },
+   "22": {
+    "state": "supports",
+    "why": "The CNN article dated December 4, 2026 quotes both letter passages verbatim, names the recipients, reports the document-preservation demand, and quotes the White House official's 'another baseless political stunt by crazed Democrats.'",
+    "host": "keyt.com",
+    "date": "2026-12-09",
+    "kind": "fact",
+    "archive": false
+   },
+   "23": {
+    "state": "supports",
+    "why": "The AP article on Federal News Network dated December 4, 2026 reports the rescission call, the Thursday 'mob-boss tactics' quote, that the letter 'has little legal effect,' and that Trump did not address it Friday.",
+    "host": "federalnewsnetwork.com",
+    "date": "2026-12-09",
+    "kind": "fact",
+    "archive": false
+   },
+   "24": {
+    "state": "supports",
+    "why": "The Common Dreams article dated Dec 04, 2026 quotes the letter's opening and the 18 USC §§ 1512–1513 and RICO § 1964(a) passages verbatim and says it was sent Thursday.",
+    "host": "commondreams.org",
+    "date": "2026-12-09",
+    "kind": "fact",
+    "archive": false
    }
   },
   "trump-drug-trafficker-pardons-boat-strike-inconsistency-2025": {
@@ -28606,6 +28726,30 @@
     "date": "2026-10-24",
     "kind": "fact",
     "archive": false
+   },
+   "7": {
+    "state": "supports",
+    "why": "The joint status report filed 11/10/26 in No. 25-2432 states the Nov. 6, 2026 letter withheld the Bondi memorandum in full under Exemption 5 based on the presidential communications, attorney client and deliberative process privileges.",
+    "host": "storage.courtlistener.com",
+    "date": "2026-12-09",
+    "kind": "fact",
+    "archive": false
+   },
+   "8": {
+    "state": "supports",
+    "why": "Judge Walton's order dated November 16, 2026, entered on the Joint Status Report, sets the Jan. 15, 2027 summary judgment deadline, briefing through March 30, 2027, and a July 30, 2027 status conference.",
+    "host": "storage.courtlistener.com",
+    "date": "2026-12-09",
+    "kind": "fact",
+    "archive": false
+   },
+   "9": {
+    "state": "supports",
+    "why": "The CBS article, first published Dec. 2, 2026, says DOJ is refusing to make public the legal analysis, quotes a White House official calling it 'standard procedure,' and notes courts treat the presidential communications privilege as harder to overcome.",
+    "host": "cbsnews.com",
+    "date": "2026-12-09",
+    "kind": "fact",
+    "archive": true
    }
   },
   "trump-russian-diesel-import-ban-waiver-2026": {
@@ -30396,6 +30540,96 @@
     "why": "GAO's decisions table lists B-337485 (EPA, Violation), B-337872 (HHS AHRQ, Violation) and the excerpted B-337813 (Education CCAMPIS, No Violation), all published Oct 7, 2026.",
     "host": "gao.gov",
     "date": "2026-10-11",
+    "kind": "fact",
+    "archive": false
+   }
+  },
+  "vought-omb-usaid-files-unredacted-release-2026": {
+   "0": {
+    "state": "supports",
+    "why": "WIRED reports Rubio's August 2025 handover to OMB, multiple sources describing Benz as an OMB special government employee detailed to USAID in late 2025, one of at least 30 detailees, the 'contact sheet' quote, and that Benz and OMB did not respond.",
+    "host": "wired.com",
+    "date": "2026-12-09",
+    "kind": "fact",
+    "archive": false
+   },
+   "1": {
+    "state": "supports",
+    "why": "The December 6 memorandum opinion in No. 26-cv-4286 (APM) states the Nov. 24 relaunch as a repository for the 'USAID Files,' the 248-file first release with over 2,000 pages, the 211-file second batch on Dec. 3, and the inclusion of names of hundreds of employees and outside individuals.",
+    "host": "storage.courtlistener.com",
+    "date": "2026-12-09",
+    "kind": "fact",
+    "archive": false
+   },
+   "2": {
+    "state": "supports",
+    "why": "WIRED quotes Benz's Nov. 24 'NOW LIVE' post, describes SBU staff chats and unredacted names, reports Vought's next-morning 'more batches to come' promotion, and La Nación's publication of Paraguayans' names and photos.",
+    "host": "wired.com",
+    "date": "2026-12-09",
+    "kind": "fact",
+    "archive": false
+   },
+   "3": {
+    "state": "supports",
+    "why": "Raw Story quotes Vought's Nov. 25 X post and Dec. 3 second-batch announcement, Free Russia Foundation's account of Dmitriev posting by 3:16 a.m. ET Nov. 25, that the order covers only records not yet public rather than the 459 already posted, and that Vought has not addressed the ruling.",
+    "host": "rawstory.com",
+    "date": "2026-12-09",
+    "kind": "fact",
+    "archive": false
+   },
+   "4": {
+    "state": "supports",
+    "why": "The OCCRP article dated November 26, 2026 quotes the State Department's 'welcomes this release' statement and referral to OMB, notes OMB did not respond, and quotes Power's '248 cherry-picked files' line.",
+    "host": "occrp.org",
+    "date": "2026-12-09",
+    "kind": "fact",
+    "archive": false
+   },
+   "5": {
+    "state": "unopened",
+    "why": "",
+    "host": "wired.com",
+    "date": "2026-12-09",
+    "kind": "fact",
+    "archive": false
+   },
+   "6": {
+    "state": "supports",
+    "why": "The NPR article dated December 4, 2026 reports unannounced FBI visits to at least four former officials named in unredacted records, printed questions on disinformation work, the 'investigating the contents of the USAID files' quote, the FBI's no-comment, Vought's X post, and the second batch of more than 200 documents posted Thursday.",
+    "host": "npr.org",
+    "date": "2026-12-09",
+    "kind": "fact",
+    "archive": false
+   },
+   "7": {
+    "state": "not_found",
+    "why": "The provided memorandum-opinion text ends at the start of the merits section ('Now the merits. Plaintiffs have demonstrated they are likely to succeed on their'), so the APA/PII finding, the OMB Circular A-130 discussion, the member counts and the quoted risk and third-party passages cannot be checked against it.",
+    "host": "storage.courtlistener.com",
+    "date": "2026-12-09",
+    "kind": "fact",
+    "archive": false
+   },
+   "8": {
+    "state": "supports",
+    "why": "The Dec. 6, 2026 order stays the publication decision insofar as it covers additional records not yet public, restrains publication of additional internal records under the USAID Files or similar initiative, orders a Dec. 7 joint status report proposing an expedited hearing, and expires Dec. 20, 2026 at 6:40 P.M.",
+    "host": "storage.courtlistener.com",
+    "date": "2026-12-09",
+    "kind": "fact",
+    "archive": false
+   },
+   "9": {
+    "state": "partly",
+    "why": "The December 7 joint status report confirms the agreed December 18 hearing and that defendants 'do not consent to an extension at this time,' but the provided text does not include any government notice of compliance describing written notice given the evening of December 6.",
+    "host": "storage.courtlistener.com",
+    "date": "2026-12-09",
+    "kind": "fact",
+    "archive": false
+   },
+   "10": {
+    "state": "supports",
+    "why": "The NPR piece published December 7, 2026 reports more than 2,000 pages released over two weeks, Mehta's 'immediate and irreparable harm' finding about unredacted names and images, and the State Department's lack of immediate response.",
+    "host": "wlrn.org",
+    "date": "2026-12-09",
     "kind": "fact",
     "archive": false
    }

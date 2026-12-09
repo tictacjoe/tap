@@ -556,6 +556,12 @@
         "legal_status": "found",
         "who": "DHS (ICE and CBP)",
         "why": "Federal courts ruled removals unlawful or found their orders violated in most of these cases and ordered many people returned; no official was found in contempt."
+      },
+      {
+        "law": "due-process-clause",
+        "legal_status": "found",
+        "who": "ICE",
+        "why": "A Colorado judge ruled on the merits that removing I.D. to Ghana with no notice or chance to claim fear violated her Fifth Amendment due process rights."
       }
     ],
     "dhs-sensitive-locations-policy-rescission-2025": [
@@ -1776,6 +1782,14 @@
         "why": "A federal judge ruled ICE's mandatory detention of a passenger who witnessed the shooting violated his Fifth Amendment due process rights as applied to him; the government is appealing."
       }
     ],
+    "ice-sf-backdated-warrants-chhabria-2026": [
+      {
+        "law": "due-process-clause",
+        "legal_status": "likely",
+        "who": "ICE",
+        "why": "Judges' restraining orders found two of the men likely to succeed on claims that their ICE detention violated due process, and ordered them released."
+      }
+    ],
     "ice-sosa-celis-shooting-officer-charged-minneapolis-2026": [
       {
         "law": "false-statements-18-usc-1001",
@@ -2943,9 +2957,15 @@
     "uscis-refugee-status-terminations-2025-2026": [
       {
         "law": "administrative-procedure-act",
-        "legal_status": "likely",
+        "legal_status": "found",
         "who": "U.S. Immigration and Customs Enforcement and USCIS",
-        "why": "A federal judge stayed the refugee detention memos nationwide, finding challengers likely to succeed on their APA claim that the policy equating custody with detention is contrary to law."
+        "why": "A federal judge vacated the policy of detaining refugees who lack green cards after a year, ruling it contrary to law."
+      },
+      {
+        "law": "due-process-clause",
+        "legal_status": "alleged",
+        "who": "Homeland Security Secretary Markwayne Mullin and USCIS",
+        "why": "Refugee groups sued, arguing the rule giving refugees 10 days to contest termination of their status strips them of due process."
       }
     ],
     "usda-barc-research-hub-closure-2025-2026": [
@@ -3094,6 +3114,14 @@
         "legal_status": "found",
         "who": "Russell Vought, Director of the Office of Management and Budget",
         "why": "GAO found the administration's withholding of funds Congress approved violated the Impoundment Control Act in seven decisions; Vought, who directed it at OMB, calls the law unconstitutional."
+      }
+    ],
+    "vought-omb-usaid-files-unredacted-release-2026": [
+      {
+        "law": "administrative-procedure-act",
+        "legal_status": "likely",
+        "who": "State Department, USAID and OMB (Russell Vought)",
+        "why": "A judge found plaintiffs likely to succeed on their claim that publishing staff and partners' personal information in the USAID Files was not in accordance with law, and barred more releases."
       }
     ],
     "wiles-ap-press-access-2025": [
@@ -3573,8 +3601,8 @@
     }
   },
   "progress": {
-    "screened": 956,
-    "total": 956
+    "screened": 959,
+    "total": 959
   },
   "version": 1
 }

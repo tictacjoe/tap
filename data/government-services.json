@@ -158,7 +158,7 @@
       "note": "HHS under Kennedy publicly attributed the enrollment decline primarily to a fraud/'phantom enrollment' crackdown rather than to the enhanced-subsidy expiration or premium increases that independent analysts identified as the more direct cause."
     },
     "estimated_impact": {
-      "summary": "About 2.6 million fewer Americans had ACA marketplace coverage in February 2026 than a year earlier after the enhanced subsidies lapsed, with Ohio and Oklahoma each losing nearly a third of enrollees and Florida losing about 443,000. About 9% of 2025 enrollees had become uninsured by early 2026, 8 in 10 returning enrollees reported higher health costs, and 55% said they had cut or planned to cut spending on food and other household basics. In September 2026 CMS said it had canceled coverage for about 760,000 more people over alleged fraud, with at least 419,000 others under review. KFF had estimated the lapse would more than double premium payments for the ~22 million subsidized enrollees, and hospitals face a projected $68.6 billion revenue loss over 2026-2027 as uninsurance rises. HHS attributes much of the decline to removing improper enrollments; independent analysts point to the subsidy lapse and higher premiums.",
+      "summary": "About 2.6 million fewer Americans had ACA marketplace coverage in February 2026 than a year earlier after the enhanced subsidies lapsed, with Ohio and Oklahoma each losing nearly a third of enrollees and Florida losing about 443,000. About 9% of 2025 enrollees had become uninsured by early 2026, 8 in 10 returning enrollees reported higher health costs, and 55% said they had cut or planned to cut spending on food and other household basics. In September 2026 CMS said it had canceled coverage for about 760,000 more people over alleged fraud, with at least 419,000 others under review. KFF had estimated the lapse would more than double premium payments for the ~22 million subsidized enrollees, and hospitals face a projected $68.6 billion revenue loss over 2026-2027 as uninsurance rises. A CDC survey estimated 29.8 million Americans (8.8%) were uninsured in February-June 2026, up from 28.0 million (8.3%) in 2025, a change the CDC says is not statistically significant; the share of people under 65 with marketplace coverage fell from 6.3% to 5.4%. HHS attributes much of the enrollment decline to removing improper enrollments; independent analysts point to the subsidy lapse and higher premiums.",
       "figures": [
         {
           "metric": "Fewer Americans with ACA marketplace coverage, Feb. 2026 vs. Feb. 2025",
@@ -169,6 +169,21 @@
           "metric": "2025 marketplace enrollees who had dropped coverage and become uninsured by Feb.-Mar. 2026",
           "value": "~9% (another 17% at risk)",
           "source": "KFF follow-up survey of marketplace enrollees, Mar. 19, 2026"
+        },
+        {
+          "metric": "Americans uninsured at time of interview, Feb.-June 2026 (vs. 28.0 million, 8.3%, in 2025; CDC: not a statistically significant change)",
+          "value": "29,800,000 (8.8%)",
+          "source": "CDC NCHS, National Health Interview Survey early release, Dec. 4, 2026"
+        },
+        {
+          "metric": "People under 65 with marketplace (exchange-based) coverage, 2025 vs. Feb.-June 2026",
+          "value": "17.4 million (6.3%) to 14.8 million (5.4%)",
+          "source": "CDC NCHS, National Health Interview Survey early release, Dec. 4, 2026"
+        },
+        {
+          "metric": "Uninsured adults 18-64 in states that did not expand Medicaid, Feb.-June 2026 (vs. 18.1% in 2025; CDC: not a statistically significant change)",
+          "value": "19.6%",
+          "source": "CDC NCHS, National Health Interview Survey early release, Dec. 4, 2026"
         },
         {
           "metric": "Enrollment decline in Ohio and Oklahoma (each)",
@@ -246,16 +261,16 @@
           "source": "Sen. Elizabeth Warren's office, June 10, 2025"
         }
       ],
-      "caveat": "The 2.6 million enrollment drop is measured federal data; HHS's separate 2.6 million figure is its own estimate of improper enrollments still remaining in 2026 (it says a further 2.9 million improper enrollments were removed or blocked), and independent analysts dispute its fraud framing, noting many lawfully present immigrants lack Social Security numbers. It is unknown how many of the ~760,000 people whose coverage was canceled were actually ineligible; KFF's Cynthia Cox said cancellations followed 30 days without a response to insurer outreach, so some eligible enrollees may be among them. By mid-October 2026 CMS had reinstated a small number of wrongly canceled enrollees but has not said how many. The 114% figure is KFF's pre-lapse estimate, not a measured average, and the 2027 increase is proposed, not final. The hospital figure is Premier's projection and combines subsidy and Medicaid effects. The entry documents no direct health or mortality estimates; beyond KFF's survey estimate that about 9% of 2025 enrollees became uninsured, the health effects of lost coverage and delayed care are not captured."
+      "caveat": "The 2.6 million enrollment drop is measured federal data; HHS's separate 2.6 million figure is its own estimate of improper enrollments still remaining in 2026 (it says a further 2.9 million improper enrollments were removed or blocked), and independent analysts dispute its fraud framing, noting many lawfully present immigrants lack Social Security numbers. It is unknown how many of the ~760,000 people whose coverage was canceled were actually ineligible; KFF's Cynthia Cox said cancellations followed 30 days without a response to insurer outreach, so some eligible enrollees may be among them. By mid-October 2026 CMS had reinstated a small number of wrongly canceled enrollees but has not said how many. The 114% figure is KFF's pre-lapse estimate, not a measured average, and the 2027 increase is proposed, not final. The hospital figure is Premier's projection and combines subsidy and Medicaid effects. The entry documents no direct health or mortality estimates; beyond KFF's survey estimate that about 9% of 2025 enrollees became uninsured, the health effects of lost coverage and delayed care are not captured. The CDC's February-June 2026 uninsured estimates are preliminary survey figures released before final editing and weighting; the CDC found the rise in the uninsured rate not statistically significant (the drop in marketplace coverage was), and its report does not attribute the change to the subsidy lapse."
     },
-    "confidence_note": "HIGH confidence on the core enrollment-decline figures and state-level breakdowns, sourced to federal effectuated-enrollment data analyzed by AP (carried by PBS and the Washington Times) and corroborated by CNBC and HHS's own ASPE report. MODERATE confidence on attributing primary causation to either explanation (subsidy expiration/premiums vs. fraud crackdown) -- a genuinely disputed empirical question between HHS and independent analysts. HHS's 2.6 million figure is its own estimate of improper enrollments still remaining in 2026, not a count of those who left. The 114% premium figure is KFF's pre-lapse estimate for subsidized enrollees, not a measured outcome. The hospital revenue-loss figure ($68.6B, 2026-2027) is Premier Inc.'s projection. The 2027 figure (median 15%) is KFF's analysis of proposed, not final, rates. The legislative timeline (Senate cloture vote Dec. 11, 2025; House passage Jan. 8, 2026) is HIGH confidence, confirmed by the Senate roll call and NBC News. The Sept. 2026 cancellations and broker moratorium are HIGH confidence, from CMS statements reported by CNBC, NBC News and Reuters and the Federal Register interim final rule; how many canceled enrollees were actually ineligible is unknown. The Massachusetts figures (AP; Sen. Warren's office) measure overlapping but not identical populations and are presented separately. Florida's at-risk range and the AdventHealth figure rest on Bloomberg's reporting. Update 2026-10-03 (how the cancellations were carried out): The account that insurers were asked to reach about a million flagged enrollees and plans were canceled after 30 days without a response is HIGH confidence: KFF's Cynthia Cox gave it on NPR, and HFMA and Morgan Lewis (citing CMS officials, who put the list at nearly 1.2 million) reported the same 30-day insurer-outreach window. How many canceled enrollees were actually eligible is unknown. Update 2026-11-08: The reinstatement of a small number of wrongly canceled enrollees rests on insurance-industry sources reported by KFF Health News (one confirmed by the Blue Cross Blue Shield Association); CMS has released no count. The 2027 figures (open enrollment from Nov. 1, 2026; projected 15% median increase) come from The National News Desk citing the Peterson-KFF tracker.",
+    "confidence_note": "HIGH confidence on the core enrollment-decline figures and state-level breakdowns, sourced to federal effectuated-enrollment data analyzed by AP (carried by PBS and the Washington Times) and corroborated by CNBC and HHS's own ASPE report. MODERATE confidence on attributing primary causation to either explanation (subsidy expiration/premiums vs. fraud crackdown) -- a genuinely disputed empirical question between HHS and independent analysts. HHS's 2.6 million figure is its own estimate of improper enrollments still remaining in 2026, not a count of those who left. The 114% premium figure is KFF's pre-lapse estimate for subsidized enrollees, not a measured outcome. The hospital revenue-loss figure ($68.6B, 2026-2027) is Premier Inc.'s projection. The 2027 figure (median 15%) is KFF's analysis of proposed, not final, rates. The legislative timeline (Senate cloture vote Dec. 11, 2025; House passage Jan. 8, 2026) is HIGH confidence, confirmed by the Senate roll call and NBC News. The Sept. 2026 cancellations and broker moratorium are HIGH confidence, from CMS statements reported by CNBC, NBC News and Reuters and the Federal Register interim final rule; how many canceled enrollees were actually ineligible is unknown. The Massachusetts figures (AP; Sen. Warren's office) measure overlapping but not identical populations and are presented separately. Florida's at-risk range and the AdventHealth figure rest on Bloomberg's reporting. Update 2026-10-03 (how the cancellations were carried out): The account that insurers were asked to reach about a million flagged enrollees and plans were canceled after 30 days without a response is HIGH confidence: KFF's Cynthia Cox gave it on NPR, and HFMA and Morgan Lewis (citing CMS officials, who put the list at nearly 1.2 million) reported the same 30-day insurer-outreach window. How many canceled enrollees were actually eligible is unknown. Update 2026-11-08: The reinstatement of a small number of wrongly canceled enrollees rests on insurance-industry sources reported by KFF Health News (one confirmed by the Blue Cross Blue Shield Association); CMS has released no count. The 2027 figures (open enrollment from Nov. 1, 2026; projected 15% median increase) come from The National News Desk citing the Peterson-KFF tracker. Update 2026-12-09: The uninsured and marketplace-coverage figures for February-June 2026 come from the CDC's National Health Interview Survey early release (Dec. 4, 2026); they are preliminary, the CDC calls the rise in the uninsured rate not statistically significant, and the report makes no causal link to the subsidy lapse, so the entry draws none.",
     "pull_quote": "Roughly 2.6 million fewer Americans had ACA marketplace coverage in February 2026 than a year earlier.",
     "section_summaries": {
       "what_changed": "Enhanced ACA subsidies lapsed at the end of 2025; 2.6 million fewer Americans had marketplace coverage by February 2026, and CMS later canceled coverage for ~760,000 people over alleged fraud.",
-      "estimated_impact": "About 2.6 million fewer people had ACA coverage and ~760,000 more lost it in fraud cancellations; enrollees' premium payments rose 58% on average (KFF).",
+      "estimated_impact": "About 2.6 million fewer people had ACA coverage, ~760,000 more lost it in fraud cancellations, and premium payments rose 58% (KFF); CDC data show a small, not significant uninsured rise.",
       "confidence_note": "Enrollment figures are federally sourced and well-corroborated; the competing causal explanations (fraud vs. subsidy expiration) remain disputed between HHS and independent analysts."
     },
-    "last_verified": "2026-11-08",
+    "last_verified": "2026-12-09",
     "date_added": "2026-07-27",
     "sources": [
       {
@@ -449,10 +464,18 @@
       {
         "name": "The National News Desk (via WJLA): ACA open enrollment begins Sunday as premiums rise and insurers shift (Oct. 29, 2026)",
         "url": "https://wjla.com/news/nation-world/aca-open-enrollment-begins-sunday-as-premiums-rise-and-insurers-shift-affordable-care-act-health-insurance-2027-open-enrollment-obamacare"
+      },
+      {
+        "name": "CDC NCHS -- Health Insurance Coverage: Early Release of Estimates From the National Health Interview Survey, February-June 2026 (Dec. 4, 2026)",
+        "url": "https://stacks.cdc.gov/view/cdc/252491"
+      },
+      {
+        "name": "Al Jazeera -- Nearly 30 million Americans are without health insurance in 2026: CDC (Dec. 4, 2026)",
+        "url": "https://www.aljazeera.com/news/2026/12/4/nearly-30-million-americans-are-without-health-insurance-in-2026-cdc"
       }
     ],
     "last_updated": "2026-09-12",
-    "last_substantive_update": "2026-11-08",
+    "last_substantive_update": "2026-12-09",
     "glance": {
       "who": "HHS under Robert F. Kennedy Jr.",
       "what": "Removed 760K people from ACA coverage over fraud claims, $2.2B claimed savings",
@@ -461,7 +484,7 @@
         "certainty": "documented",
         "who": "~760,000 people lost ACA coverage"
       },
-      "reviewed": "2026-11-08"
+      "reviewed": "2026-12-09"
     },
     "status_stage": "Unchallenged",
     "key_events": [
@@ -510,13 +533,6 @@
         "text": "The House passes a three-year revival of the subsidies, 230-196, forced by a discharge petition",
         "sources": [
           "https://www.nbcnews.com/politics/congress/house-votes-revive-obamacare-funds-senators-plot-scaled-back-bill-rcna252889"
-        ]
-      },
-      {
-        "date": "2026-01-15",
-        "text": "Bipartisan Senate talks on a scaled-back extension of the subsidies stall",
-        "sources": [
-          "https://www.cbsnews.com/news/senators-aca-premium-tax-credits-extension-bipartisan-deal-stalled/"
         ]
       },
       {
@@ -581,6 +597,14 @@
         "sources": [
           "https://wjla.com/news/nation-world/aca-open-enrollment-begins-sunday-as-premiums-rise-and-insurers-shift-affordable-care-act-health-insurance-2027-open-enrollment-obamacare"
         ]
+      },
+      {
+        "date": "2026-12-04",
+        "text": "A CDC survey estimates 29.8 million uninsured in early 2026, up from 28.0 million, a rise it calls not significant",
+        "sources": [
+          "https://stacks.cdc.gov/view/cdc/252491",
+          "https://www.aljazeera.com/news/2026/12/4/nearly-30-million-americans-are-without-health-insurance-in-2026-cdc"
+        ]
       }
     ],
     "responsible": [
@@ -613,6 +637,12 @@
             "label": "Update",
             "text": "Update 2026-11-08: The reinstatement of a small number of wrongly canceled enrollees rests on insurance-industry sources reported by KFF Health News (one confirmed by the Blue Cross Blue Shield Association); CMS has released no count. The 2027 figures (open enrollment from Nov. 1, 2026; projected 15% median increase) come from The National News Desk citing the Peterson-KFF tracker.",
             "effective_date": "2026-11-08"
+          },
+          {
+            "date": "2026-12-09",
+            "label": "Update",
+            "text": "Update 2026-12-09: The uninsured and marketplace-coverage figures for February-June 2026 come from the CDC's National Health Interview Survey early release (Dec. 4, 2026); they are preliminary, the CDC calls the rise in the uninsured rate not statistically significant, and the report makes no causal link to the subsidy lapse, so the entry draws none.",
+            "effective_date": "2026-12-09"
           }
         ]
       }
