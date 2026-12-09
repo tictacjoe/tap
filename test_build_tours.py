@@ -196,3 +196,12 @@ def test_published_problems_unknown_tracker(tmp_path):
     data["tours"][0]["entry"]["tracker"] = "nosuch"
     out = build_tours.published_problems(site, data)
     assert out == ["tour getting-started step 1: tracker 'nosuch' is not a curated tracker"]
+
+
+def test_trackers_group_orders_after_finding(tmp_path):
+    d = tmp_path / "tours"
+    d.mkdir()
+    tpl = "title: {s}\ngoal: g\ngroup: {g}\norder: 1\n\n## S\ntarget: none\nText.\n"
+    for slug, g in [("a", "using"), ("b", "trackers"), ("c", "finding")]:
+        (d / f"{slug}.md").write_text(tpl.format(s=slug, g=g))
+    assert [t["slug"] for t in build_tours.build(d)["tours"]] == ["c", "b", "a"]

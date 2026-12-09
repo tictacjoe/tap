@@ -839,6 +839,31 @@ def test_menu_groups_when_no_getting_started(browser, site_url):
     context.close()
 
 
+def test_menu_shows_tracker_by_tracker_group(browser, site_url):
+    """Wave 5: the 'Tracker by tracker' group sits after 'Finding things'
+    and before 'Using what you find'."""
+    data = json.loads(FIXTURE_TOURS)
+    base = data["tours"][0]
+    for slug, group in [("finder", "finding"), ("tracky", "trackers"), ("user", "using")]:
+        data["tours"].append(dict(base, slug=slug, title=slug + " tour", group=group, order=1))
+    context = browser.new_context(viewport={"width": 1440, "height": 900})
+    page = context.new_page()
+    page.route("**/tours/tours.json", lambda r: r.fulfill(
+        status=200, content_type="application/json", body=json.dumps(data)))
+    page.goto(site_url + "/index.html", wait_until="networkidle")
+    page.wait_for_timeout(1200)
+    page.click("#take-tour-btn")
+    page.locator("#tour-menu .tour-menu-row").first.wait_for()  # list filled
+    labels = page.locator("#tour-menu details summary").all_inner_texts()
+    joined = " | ".join(labels)
+    assert "Tracker by tracker" in joined
+    i_find = next(i for i, t in enumerate(labels) if "Finding things" in t)
+    i_trk = next(i for i, t in enumerate(labels) if "Tracker by tracker" in t)
+    i_use = next(i for i, t in enumerate(labels) if "Using what you find" in t)
+    assert i_find < i_trk < i_use
+    context.close()
+
+
 def test_menu_when_json_missing(browser, site_url):
     context = browser.new_context(viewport={"width": 1440, "height": 900})
     page = context.new_page()

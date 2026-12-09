@@ -32,6 +32,7 @@ The menu shows groups in this order.
 | start | Start here |
 | reading | Reading an entry |
 | finding | Finding things |
+| trackers | Tracker by tracker |
 | using | Using what you find |
 | taking-part | Taking part |
 | audience | Tours for... |
