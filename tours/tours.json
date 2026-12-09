@@ -878,6 +878,75 @@
   },
   {
    "entry": {
+    "id": "hegseth-la-guard-federalization-posse-comitatus-2025",
+    "tracker": "prosecution"
+   },
+   "goal": "What top officials did, framed to legal standards, with both sides' case",
+   "group": "trackers",
+   "hidden": true,
+   "order": 2,
+   "slug": "tracker-cabinet",
+   "steps": [
+    {
+     "action": {
+      "args": [
+       "prosecution"
+      ],
+      "name": "open-tracker"
+     },
+     "html": "<p><strong>Cabinet-Level Accountability</strong> follows documented prosecution exposure and other accountability-relevant conduct by current officials. Legal allegations are framed to legal standards; conduct that is not a legal matter is labeled as such.</p>",
+     "target": "result-count",
+     "title": "What this tracker asks"
+    },
+    {
+     "action": {
+      "args": [
+       "individual"
+      ],
+      "name": "group-by"
+     },
+     "html": "<p>This tracker&#x27;s <strong>View</strong> has a second choice: <strong>List by individual</strong> gathers the entries under each official named in them. Open a name to see that person&#x27;s entries here.</p>",
+     "target": "view-mode",
+     "title": "List by individual"
+    },
+    {
+     "action": {
+      "args": [],
+      "name": "open-entry"
+     },
+     "html": "<p>This entry: Defense Secretary Pete Hegseth sent Guard troops and Marines to Los Angeles, and a federal judge found that the deployment broke the Posse Comitatus Act. Its <strong>Status</strong> reads <strong>Court ruled</strong>.</p>",
+     "target": "entry",
+     "title": "One entry"
+    },
+    {
+     "action": {
+      "args": [],
+      "name": "scroll-to"
+     },
+     "html": "<p><strong>Possible illegality</strong> names the law and who is said to have broken it. This one reads <strong>Violation found</strong> because a judge ruled after a trial, and it says the ruling is stayed on appeal. Lawful conduct, like a pardon or a firing, is labeled an accountability concern instead, never an alleged violation.</p>",
+     "target": "illegality",
+     "title": "Possible illegality"
+    },
+    {
+     "action": {
+      "args": [],
+      "name": "scroll-to"
+     },
+     "html": "<p>Cabinet-Level entries carry an <strong>Anticipated Defense</strong>: the official&#x27;s side of the case. Here the government argued the President may protect federal property and personnel, and that the troops did only that. <strong>TAP&#x27;s Rebuttal</strong> answers it, and notes that the appeals court&#x27;s stay was not a decision on the merits.</p>",
+     "target": "anticipated-defense",
+     "title": "Anticipated Defense"
+    },
+    {
+     "action": null,
+     "html": "<p><strong>Browse by tracker</strong> switches to another tracker. Each one has its own tour: press <strong>Take the Tour</strong> and look under <strong>Tracker by tracker</strong>.</p>",
+     "target": "tracker-tabs",
+     "title": "The other trackers"
+    }
+   ],
+   "title": "Cabinet-Level Accountability"
+  },
+  {
+   "entry": {
     "id": "bondi-james-vindictive-prosecution-2025-2026",
     "tracker": "prosecution"
    },

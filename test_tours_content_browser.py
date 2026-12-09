@@ -332,6 +332,18 @@ WAVE5_CHECKS = {
                                           _target_says("by-the-numbers", "+6.2%"),
                                           _target_says("by-the-numbers", "National Consumer Law Center")],
     },
+    "tracker-cabinet": {
+        ("result-count", "open-tracker"): [("Cabinet-Level Accountability is the view",
+                                            "return activeTracker === 'prosecution';")],
+        ("view-mode", "group-by"): [_select_is("#group-mode", "individual")],
+        ("entry", "open-entry"): [_entry_says("Posse Comitatus"), _target_says("entry-status", "Court ruled")],
+        ("illegality", "scroll-to"): [_target_says("illegality", "Violation found"),
+                                      _target_says("illegality", "after trial"),
+                                      _target_says("illegality", "stayed on appeal")],
+        ("anticipated-defense", "scroll-to"): [_target_holds("anticipated-defense", "federal property and personnel"),
+                                               _target_holds("anticipated-defense", "TAP's Rebuttal"),
+                                               _target_holds("anticipated-defense", "not a decision on the merits")],
+    },
 }
 
 CONTENT_CHECKS = {"getting-started": GETTING_STARTED_CHECKS, **WAVE3_CHECKS, **WAVE4_CHECKS, **WAVE5_CHECKS}
