@@ -102,7 +102,7 @@ An action sets the page up before the step is shown. Every action starts from wh
 
 1. `type-search <text>` : types the text into the search box. Widens to All trackers first.
 2. `clear-search` : empties the search box. Widens to All trackers first.
-3. `open-tracker <tracker>` : picks a tracker in the Browse by tracker menu.
+3. `open-tracker <tracker>` : picks a tracker in the Browse by tracker menu, after emptying the search box (a word left in the box would narrow the list the tour describes).
 4. `open-entry [tracker/id]` : opens an entry card; with no argument it opens the tour's `entry:`.
 5. `scroll-to` : scrolls the target into view. If it is in a closed section, that section is opened.
 6. `set-filter <value>` : picks a value in the showing list's filters, e.g. `set-filter Court ruled`, or `set-filter documented` on Harms (it finds the dropdown that offers the value). It matches the option's stored value, not its label: `Unchallenged`, not `No formal challenge yet`; `Reversed or withdrawn`, not `Reversed`. On a Who page it presses that status button. `set-filter all` sets every filter back to All.

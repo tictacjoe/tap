@@ -586,6 +586,25 @@ def test_tracker_tour_from_filtered_list(page):
     _play(page, "tracker-govservices")
 
 
+def test_tracker_tour_clears_a_search_word(page):
+    """Wave 5 final review, Important 1 (Joe chose the fix, 12-09): a search
+    word left in the box narrowed the tracker's list under a tracker tour, so
+    the Deregulation tour described an empty Financial list. open-tracker now
+    empties the box, and the showcase entry is in the list the cards describe."""
+    showcase = TOURS["tracker-deregulation"]["entry"]["id"]
+    page.fill("#global-search", "Hegseth")
+    page.wait_for_timeout(500)
+    assert page.evaluate("TAPTour.start('tracker-deregulation', 0)") is True
+    _settle(page)
+    assert page.input_value("#global-search") == "", "open-tracker kept the search word"
+    page.click("#tour-next")  # step 2: set-filter financial
+    _settle(page)
+    assert page.evaluate("id => TAPGuideHooks.entryElement(id) !== null", showcase), \
+        "the Financial list under the tour does not show the showcase entry"
+    page.evaluate("TAPTour.stop()")
+    _play(page, "tracker-deregulation")
+
+
 @pytest.mark.parametrize("slug", TRACKER_TOURS)
 def test_tracker_tours_on_phone(phone_page, slug):
     """Review focus 3: each tracker tour plays end to end at phone width."""

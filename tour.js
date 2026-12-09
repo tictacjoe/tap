@@ -327,9 +327,18 @@
 
     // open-tracker <tracker>: calls setTrackerChoice(), the very function a
     // click on a #tracker-menu option runs (see choose() in index.html).
+    // First it empties the search box (Joe, 2026-12-09): the site carries a
+    // search word into the new tracker on purpose, but under a tour a word
+    // left from earlier narrowed the list the cards describe, down to an
+    // empty one. The site reads the box at render time, so emptying it
+    // before the switch is enough; any typing still running is cancelled.
     "open-tracker": async (args) => {
       const value = args && args[0];
-      if (value && typeof window.setTrackerChoice === "function") window.setTrackerChoice(value);
+      if (!value || typeof window.setTrackerChoice !== "function") return;
+      const box = byId("global-search");
+      cancelTyping();
+      if (box && box.value) box.value = "";
+      window.setTrackerChoice(value);
     },
 
     // scroll-to: bring the step's target (ctx.target name, or args[0]) to the
