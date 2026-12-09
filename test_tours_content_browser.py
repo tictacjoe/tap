@@ -362,8 +362,8 @@ WAVE5_CHECKS = {
         ("result-count", "open-tracker"): [("Trump Family is the view",
                                             "return activeTracker === 'trumpfamily';")],
         ("view-mode", "group-by"): [_select_is("#group-mode", "family")],
-        ("entry", "open-entry"): [_entry_says("$40M"), _entry_says("Amazon and Bezos deny")],
-        ("entry-at-issue", "scroll-to"): [_target_says("entry-at-issue", "no legal claim")],
+        ("entry", "open-entry"): [_entry_says("$40M"), _entry_says("Amazon and Bezos deny"), _entry_says("White House screened")],
+        ("entry-at-issue", "scroll-to"): [_target_says("entry-at-issue", "no legal claim"), _target_says("entry-at-issue", "First Lady paid by a company with business before the government"), _target_holds("entry", "Lawful-but-concerning")],
         ("by-the-numbers", "scroll-to"): [_target_holds("entry", "Financial stake"),
                                           _target_says("by-the-numbers", "$40 million"),
                                           _target_says("by-the-numbers", "$10.71 million"),
@@ -377,7 +377,7 @@ WAVE5_CHECKS = {
         ("view-mode", "group-by"): [("the View is a DHS and ICE list (by agency or by official)",
                                      "const s = document.querySelector('#group-mode'); "
                                      "return !!s && (s.value === 'agency' || s.value === 'official');")],
-        ("entry", "open-entry"): [_entry_says("210 court orders"), _entry_says("143"), _entry_says("Texas")],
+        ("entry", "open-entry"): [_entry_says("210 court orders"), _entry_says("143"), _entry_says("Texas"), _entry_says("Schiltz")],
         ("illegality", "scroll-to"): [_target_holds("illegality", "Violation found"),
                                       _target_holds("illegality", "DOJ disputes the characterization"),
                                       _target_holds("illegality", "no ICE official was held in contempt")],
@@ -502,3 +502,47 @@ def test_getting_started_from_cluttered_state(page, clutter):
 
 def test_getting_started_on_phone(phone_page):
     _play(phone_page, "getting-started")
+
+
+# ------------------------------------------------- wave 5: tracker tours
+TRACKER_TOURS = ["tracker-deregulation", "tracker-cabinet", "tracker-govservices",
+                 "tracker-trumpfamily", "tracker-dai"]
+
+
+def test_tracker_tour_after_other_tracker_view(page):
+    """Review focus 1: a visitor leaves DHS and ICE on "List by agency" (by
+    closing its tour at that step), then plays the Cabinet-Level tour. Its
+    View must offer Cabinet-Level's own choices and no step may be skipped."""
+    assert page.evaluate("s => TAPTour.start(s, 0)", "tracker-dai") is True
+    _settle(page)
+    page.click("#tour-next")              # step 2: group-by agency
+    _settle(page)
+    assert page.evaluate("TAPTour.state().step") == 1
+    assert page.input_value("#group-mode") == "agency"
+    page.click("#tour-close")
+    page.wait_for_function("!TAPTour.state().running", timeout=5000)
+    assert page.evaluate("activeTracker") == "dai"
+    _play(page, "tracker-cabinet")
+    values = page.evaluate("[...document.querySelectorAll('#group-mode option')].map(o => o.value)")
+    assert values == ["", "individual"]
+
+
+def test_tracker_tour_from_filtered_list(page):
+    """Review focus 2: Government Service Redirection is narrowed to a stage
+    that hides the showcase entry before its tour starts; first-result and
+    the showcase entry must still be found (_play checks every step)."""
+    showcase = TOURS["tracker-govservices"]["entry"]["id"]
+    page.evaluate("TAPTour.runAction({name: 'open-tracker', args: ['govservices']}, {})")
+    page.wait_for_timeout(500)
+    page.evaluate("TAPTour.runAction({name: 'set-filter', args: ['Unchallenged']}, {})")
+    page.wait_for_timeout(500)
+    assert page.input_value("#status-filter") == "Unchallenged"
+    assert page.evaluate("id => TAPGuideHooks.entryElement(id)", showcase) is None, \
+        "the filter left the showcase entry on screen, so this test proves nothing"
+    _play(page, "tracker-govservices")
+
+
+@pytest.mark.parametrize("slug", TRACKER_TOURS)
+def test_tracker_tours_on_phone(phone_page, slug):
+    """Review focus 3: each tracker tour plays end to end at phone width."""
+    _play(phone_page, slug)

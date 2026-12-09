@@ -21,25 +21,25 @@ This tracker's **View** offers **List by family member**. An entry appears under
 target: entry
 action: open-entry
 
-This entry: Amazon paid $40 million for a film about Melania Trump, most of it reportedly to her, while the company had business before the administration. Lawmakers asked if it was pay-to-play; Amazon and Bezos deny it.
+This entry: Amazon paid a reported $40 million for a film and follow-up series about Melania Trump, most of it reportedly to her, while the company had business before the administration and the White House promoted the film. Lawmakers asked if it was pay-to-play; Amazon and Bezos deny it.
 
 ## No legal claim
 target: entry-at-issue
 action: scroll-to
 
-**At issue** reads **no legal claim**. TAP does not dress up lawful conduct as an alleged violation; here the concern is a conflict of interest, and the entry says so.
+**At issue** reads **no legal claim**. TAP does not dress up lawful conduct as an alleged violation; here the concern is that the First Lady was paid by a company with business before the government. The entry calls it lawful but concerning: no agency has alleged or found a violation.
 
 ## The money
 target: by-the-numbers
 action: scroll-to
 
-Trump Family entries carry a **Financial stake** card, just above, on the money that reaches the family. **By the numbers** gives each figure with its source: the $40 million fee comes from press reports, while the one documented payment is the $10.71 million the President's financial disclosure lists.
+Trump Family entries carry a **Financial stake** card, a little higher up, on the money involved. **By the numbers** gives each figure with its source: the $40 million fee comes from press reports, while the one documented payment is the $10.71 million the President's financial disclosure lists.
 
 ## Broader Pattern
 target: broader-pattern
 action: scroll-to
 
-**Broader Pattern** is marked **[TAP Analysis, not sourced]**: TAP's own reading of how this fits other payments that reach the family. It ends by saying no official finding has linked the deal to any government action on Amazon.
+**Broader Pattern** is marked **[TAP Analysis, not sourced]**: TAP's own reading of how this fits other payments that reach the President's family or his projects. It ends by saying no official finding has linked the deal to any government action on Amazon.
 
 ## The other trackers
 target: tracker-tabs
