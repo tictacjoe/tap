@@ -106,6 +106,38 @@
   }
   const bySel = selector => () => document.querySelector(selector);
 
+  // The card (.field-group) in the entry whose heading reads `label`. A
+  // card's heading is its first <summary> (cards layout folds most cards,
+  // details.opened-fold) or its first .field-label. Matched on the heading's
+  // start, case ignored, because two cards can share a class (Broader
+  // Pattern and Anticipated Defense are both .pattern-card) and a heading
+  // may carry extra words. Added for wave 2 (2026-12-08).
+  function labelledCard(label) {
+    const want = label.toLowerCase();
+    return ctx => {
+      const entry = entryEl(ctx);
+      if (!entry) return null;
+      for (const group of entry.querySelectorAll(".field-group")) {
+        const head = group.querySelector("summary, .field-label");
+        if (head && head.textContent.trim().toLowerCase().indexOf(want) === 0) return group;
+      }
+      return null;
+    };
+  }
+
+  // A Claim-checks entry's verdict ("Confirmed", "Misleading as stated", ...):
+  // the value after the "Verdict" label. Those cards have no .field-group
+  // per field, just label/value pairs in .entry-detail (index.html,
+  // community-topics detail builder).
+  function claimVerdict(ctx) {
+    const entry = entryEl(ctx);
+    if (!entry) return null;
+    for (const label of entry.querySelectorAll(".field-label")) {
+      if (label.textContent.trim() === "Verdict") return label.nextElementSibling;
+    }
+    return null;
+  }
+
   // name -> function(ctx) returning an Element or null. 'fact:<f>/<k>' is
   // handled separately in findTarget because its name is a pattern.
   const TARGETS = {
@@ -125,6 +157,16 @@
     "request-update": inEntry(".request-update-btn"),
     "copy-link": inEntry(".share-link-btn"),
     "suggest-topic": bySel("#suggest-claim-link"),
+    // Wave 2 (2026-12-08): the rest of an opened entry.
+    "key-events": inEntry(".opened-timeline"),
+    "full-story": inEntry(".opened-story"),
+    "updates": inEntry(".updates-box"),
+    "last-verified": inEntry(".update-request-row"),
+    "broader-pattern": labelledCard("Broader Pattern"),
+    "anticipated-defense": labelledCard("Anticipated Defense"),
+    "estimated-impact": labelledCard("Estimated impact"),
+    "by-the-numbers": labelledCard("By the numbers"),
+    "verdict": claimVerdict,
   };
 
   // Returns the Element for a target name, or null (unknown name, or the

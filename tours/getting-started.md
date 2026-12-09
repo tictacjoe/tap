@@ -30,7 +30,7 @@ This is one curated entry, opened. The headline says what happened, and **Who** 
 target: entry-status
 action: scroll-to
 
-**Status** says where the matter stands: no formal challenge yet, under investigation, finding issued, in court, court ruled, or reversed or withdrawn. Here a court has ruled. Entries are rechecked after they publish, and an automated check flags any whose status may have changed, so it can be corrected if it is out of date.
+**Status** says where the matter stands: no formal challenge yet, under investigation, finding issued, in court, court ruled, or reversed or withdrawn. Here a court has ruled. Entries are rechecked after they publish, when new reporting comes in, a scheduled date such as a hearing passes, or a reader asks, so the status can be corrected if it is out of date.
 
 ## Alleged or proven?
 target: entry-at-issue

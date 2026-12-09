@@ -124,6 +124,63 @@ def test_entry_and_fact_targets(page):
     assert page.evaluate(f"TAPTour.findTarget('fact:nope/99', {ctx})") is None
 
 
+# Wave 2 entry-level targets (2026-12-08). Each row: the entry to open, the
+# target name, and text the spotlit element must contain. The entries are the
+# wave 2 showcase entries; if one is retired, pick another that has the part.
+HHS_PURGE = "hhs-early-2025-workforce-purge-hiv-office-elimination"
+CJA = "cja-defender-services-funding-shortfall-2025"
+SNAP_CLAIM = "snap-benefits-losses-nationwide-2026"
+WAVE2_TARGETS = [
+    ("prosecution", ABREGO, "key-events", "Timeline"),
+    ("prosecution", ABREGO, "full-story", "Read the full story"),
+    ("prosecution", ABREGO, "last-verified", "Last updated and verified"),
+    ("prosecution", ABREGO, "broader-pattern", "Broader Pattern"),
+    ("prosecution", ABREGO, "anticipated-defense", "Anticipated Defense"),
+    ("govservices", HHS_PURGE, "estimated-impact", "Estimated impact"),
+    ("govservices", HHS_PURGE, "by-the-numbers", "By the numbers"),
+    ("govservices", CJA, "updates", ""),
+    ("communitytopics", SNAP_CLAIM, "verdict", "Confirmed"),
+]
+
+
+@pytest.mark.parametrize("tracker,eid,name,text", WAVE2_TARGETS, ids=[r[2] for r in WAVE2_TARGETS])
+def test_wave2_entry_targets(page, tracker, eid, name, text):
+    ctx = f"{{tracker:'{tracker}', id:'{eid}'}}"
+    # Not open yet: an entry-level target finds nothing.
+    assert page.evaluate(f"TAPTour.findTarget('{name}', {{}})") is None
+    page.evaluate(f"TAPTour.runAction({{name:'open-entry', args:[]}}, {ctx})")
+    page.wait_for_timeout(800)
+    found = page.evaluate(f"(() => {{ const el = TAPTour.findTarget('{name}', {ctx}); return el ? el.textContent : null; }})()")
+    assert found is not None, name
+    assert text.lower() in found.lower()
+    # The spotlit element sits inside the entry card.
+    assert page.evaluate(f"TAPTour.findTarget('entry', {ctx}).contains(TAPTour.findTarget('{name}', {ctx}))")
+
+
+def test_wave2_labelled_targets_pick_the_right_card(page):
+    """Broader Pattern and Anticipated Defense share the pattern-card class:
+    each name must find its own card, not the other."""
+    ctx = f"{{tracker:'prosecution', id:'{ABREGO}'}}"
+    page.evaluate(f"TAPTour.runAction({{name:'open-entry', args:[]}}, {ctx})")
+    page.wait_for_timeout(800)
+    bp = page.evaluate(f"TAPTour.findTarget('broader-pattern', {ctx}).textContent")
+    ad = page.evaluate(f"TAPTour.findTarget('anticipated-defense', {ctx}).textContent")
+    assert "Anticipated Defense" not in bp
+    assert "Broader Pattern" not in ad
+
+
+def test_scroll_to_opens_a_folded_card(page):
+    """scroll-to on a folded card (Anticipated Defense) opens it, so the step
+    shows the defense text and not just the heading."""
+    ctx = f"{{tracker:'prosecution', id:'{ABREGO}', target:'anticipated-defense'}}"
+    page.evaluate(f"TAPTour.runAction({{name:'open-entry', args:[]}}, {ctx})")
+    page.wait_for_timeout(800)
+    page.evaluate(f"TAPTour.runAction({{name:'scroll-to', args:[]}}, {ctx})")
+    page.wait_for_timeout(300)
+    assert page.evaluate(f"TAPTour.findTarget('anticipated-defense', {ctx}).querySelector('details').open")
+    assert "tap's rebuttal" in page.evaluate(f"TAPTour.findTarget('anticipated-defense', {ctx}).innerText").lower()
+
+
 def test_open_tracker_switches_view(page):
     sel = "document.querySelector('#tracker-menu-opt-prosecution').getAttribute('aria-selected')"
     page.evaluate("TAPTour.runAction({name:'open-tracker', args:['prosecution']}, {})")

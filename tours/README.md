@@ -71,6 +71,17 @@ The target says what the spotlight points at.
 15. `copy-link` : the Copy link button.
 16. `suggest-topic` : the Suggest a topic link.
 17. `fact:<f>/<k>` : one marked fact inside the tour's entry.
+18. `key-events` : the Timeline of key events in the open entry.
+19. `full-story` : the Read the full story card, including its Updates.
+20. `updates` : the Updates list in the Confidence note card (only on entries whose confidence note has updates).
+21. `last-verified` : the Last updated and verified line, with the Request an update button.
+22. `broader-pattern` : the Broader Pattern card.
+23. `anticipated-defense` : the card holding Anticipated Defense and TAP's Rebuttal.
+24. `estimated-impact` : the Estimated impact card, including its Caveat.
+25. `by-the-numbers` : the By the numbers card.
+26. `verdict` : a Claim-check's verdict (Confirmed, Partially confirmed, and so on).
+
+Targets 18 to 26 exist only on entries that have that part; for example `anticipated-defense` is on Cabinet-Level entries, `estimated-impact` and `by-the-numbers` on entries with impact figures, and `verdict` on Claim-checks. Pick a showcase entry that has every part the tour points at. The `open-tracker` action also takes `illegality`, which opens the Possible illegality view.
 
 A step whose target is not found on the page is skipped.
 
