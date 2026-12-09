@@ -72,10 +72,31 @@ def test_open_entry_then_find_sources(page):
 
 
 def test_type_search_fills_box(page):
-    page.evaluate("TAPTour.runAction({name:'type-search', args:['Abrego']}, {})")
-    page.wait_for_timeout(1200)
+    # Count the 'input' events the site's search hears: type-search shows the
+    # letters one by one but fires a single event at the end, because the
+    # site re-renders the whole list on each one.
+    page.evaluate("""() => { window.__inputs = 0;
+        document.getElementById('global-search').addEventListener('input', () => window.__inputs++); }""")
+    page.evaluate("TAPTour.runAction({name:'type-search', args:['Abrego']}, {})")  # awaits the action
     assert page.input_value("#global-search") == "Abrego"
+    assert page.evaluate("window.__inputs") == 1
+    # The results are filtered as soon as the action resolves.
+    found = page.evaluate("""() => { const es = [...document.querySelectorAll('#entries .entry')];
+        return {n: es.length, abrego: es.filter(e => /abrego/i.test(e.textContent)).length}; }""")
+    assert found["n"] > 0 and found["abrego"] * 2 > found["n"]
     assert page.is_visible("#entries")
+
+
+def test_cancelled_typing_fires_no_input(page):
+    page.evaluate("""() => { window.__inputs = 0;
+        document.getElementById('global-search').addEventListener('input', () => window.__inputs++); }""")
+    # 'void' drops the promise, so evaluate returns at once: cancel mid-way.
+    page.evaluate("void TAPTour.runAction({name:'type-search', args:['Abrego Garcia']}, {})")
+    page.wait_for_timeout(200)
+    page.evaluate("TAPTour.cancelTyping()")
+    page.wait_for_timeout(1200)
+    assert page.evaluate("window.__inputs") == 0
+    assert page.input_value("#global-search") != "Abrego Garcia"
 
 
 def test_unknown_target_is_null(page):
@@ -217,12 +238,15 @@ def _count(page):
 
 
 def _settle_typing(page):
-    """basic.md step 2 types "Abrego Garcia". The site re-renders on every
-    keystroke, so typing takes several seconds here: wait for the box to be
-    full, then past the player's 700 ms positioning pass."""
+    """basic.md step 2 types "Abrego Garcia" (about 1 s: 60 ms a letter,
+    then one search re-render). Wait for the box to be full and the card to
+    leave its busy state (the step is rendered), then past the player's
+    700 ms positioning pass."""
     page.wait_for_function(
         "document.getElementById('global-search').value === 'Abrego Garcia'", timeout=20000)
-    page.wait_for_timeout(900)
+    page.wait_for_function(
+        "!document.querySelector('#tour-card.tour-busy')", timeout=20000)
+    page.wait_for_timeout(800)
 
 
 def test_start_shows_card_and_spotlight(page):
@@ -421,6 +445,47 @@ def test_tall_target_card_keeps_heading_clear(browser, site_url, width, height):
         g = page.evaluate(_RECTS, "sources")
         assert not _intersects(g["c"], g["t"])
         assert 0 <= g["t"]["top"] and g["t"]["bottom"] <= g["h"]
+    finally:
+        context.close()
+
+
+# One step, a small target deep in the page: the Abrego entry's Sources box.
+SMALL_TOUR = json.dumps({"version": 1, "explanations": {}, "tours": [{
+    "slug": "small", "title": "Small", "goal": "g", "group": "start", "order": 9,
+    "hidden": True, "entry": {"tracker": "prosecution", "id": ABREGO},
+    "steps": [
+        {"title": "Sources", "target": "sources", "action": {"name": "open-entry", "args": []}, "html": "<p>S.</p>"},
+        {"title": "End", "target": "none", "action": None, "html": "<p>E.</p>"},
+    ]}]})
+
+
+@pytest.mark.parametrize("width,height", [(1440, 900), (1000, 800)])
+def test_card_stays_on_screen_when_target_scrolled(browser, site_url, width, height):
+    """The visitor scrolls a small target part-way off screen (the scroll
+    pass never scrolls back): the card stays wholly in the window, its Next
+    button stays clickable, and it doesn't sit on the target's visible part."""
+    context = browser.new_context(viewport={"width": width, "height": height})
+    page = context.new_page()
+    try:
+        page.goto(site_url + "/index.html", wait_until="networkidle")
+        page.wait_for_timeout(1200)
+        page.evaluate(f"TAPTour.load({SMALL_TOUR})")
+        assert page.evaluate("TAPTour.start('small')") is True
+        page.wait_for_timeout(900)
+        # Two spots: the target's top 15 px above the window's bottom edge,
+        # and its top 10 px under the sticky top bar.
+        for where in ["innerHeight - 15", "document.getElementById('top-bar').getBoundingClientRect().bottom - 10"]:
+            page.evaluate(f"""() => {{
+                const r = TAPTour.findTarget('sources', {{id: '{ABREGO}'}}).getBoundingClientRect();
+                window.scrollBy({{top: r.top - ({where}), behavior: 'instant'}}); }}""")
+            page.wait_for_timeout(300)
+            g = page.evaluate(_RECTS, "sources")
+            c, t = g["c"], g["t"]
+            assert c["top"] >= 0 and c["bottom"] <= height, (where, c)
+            assert c["left"] >= 0 and c["right"] <= width, (where, c)
+            visible = dict(t, top=max(t["top"], g["bar"]["bottom"]), bottom=min(t["bottom"], height))
+            assert not _intersects(c, visible), (where, c, t)
+            page.click("#tour-next", trial=True)  # actionable: visible, unobscured
     finally:
         context.close()
 

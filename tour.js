@@ -129,28 +129,31 @@
       }
     },
 
-    // type-search <text>: clear the box, then type one character per 60 ms,
-    // firing 'input' events (the site's search listens for 'input' on
-    // #global-search and calls renderDispatch). Instant under reduced motion.
+    // type-search <text>: clear the box, then show the text appearing one
+    // character per 60 ms (all at once under reduced motion), and only then
+    // fire ONE bubbling 'input' event. The site's search listens for 'input'
+    // on #global-search and re-renders the whole list (renderDispatch);
+    // firing it per character made a 13-letter search take ~5 s. A run that
+    // is cancelled or superseded part-way never fires its final event: the
+    // action that replaced it (clear-search, another type-search, or the
+    // tour closing) decides what the page shows.
     "type-search": async (args) => {
       const box = byId("global-search");
       if (!box) return;
       const gen = ++typingGen;
       const text = (args && args[0]) || "";
-      const fire = () => box.dispatchEvent(new Event("input", { bubbles: true }));
       box.value = "";
-      fire();
       if (reducedMotion()) {
         box.value = text;
-        fire();
-        return;
+      } else {
+        for (const ch of text) {
+          await sleep(60);
+          if (gen !== typingGen) return; // superseded or cancelled
+          box.value += ch;
+        }
       }
-      for (const ch of text) {
-        await sleep(60);
-        if (gen !== typingGen) return; // superseded or cancelled
-        box.value += ch;
-        fire();
-      }
+      if (gen !== typingGen) return;
+      box.dispatchEvent(new Event("input", { bubbles: true }));
     },
 
     // clear-search: empty the box and let the site re-render.
@@ -421,16 +424,21 @@
     return r;
   }
 
-  // Desktop: dock the card so it never covers its target. In order:
-  //  1. stacked: below the target, or above it, when target + card fit in
-  //     the window one over the other (scrolling the pair into view if
-  //     needed, target first);
-  //  2. beside: to the right (else left) of a target too tall to stack,
-  //     when there is room at the side;
-  //  3. overlap: otherwise the card sits at the bottom of the window over
-  //     the target's lower part, with the target's top KEEP_TOP px (its
-  //     heading) kept in view and uncovered.
-  // Then the card is nudged sideways off the TAP home link (an exit).
+  // Desktop: dock the card beside its target without covering it, and
+  // always keep the whole card on screen (its Next and Close must stay
+  // reachable). In order:
+  //  1. a target small enough to stack with the card ("small"):
+  //     below it, or above it; after an action, scroll the pair into view
+  //     if neither fits. If the visitor has scrolled it part-way off screen
+  //     (the scroll/resize passes never scroll), the card takes whichever
+  //     side has more room and may cover only the off-screen remainder;
+  //  2. a taller target: beside it, right (else left), when there is room;
+  //  3. otherwise overlap: the card sits at the bottom of the window over
+  //     the target's lower part, keeping its top KEEP_TOP px (its heading)
+  //     uncovered; above the target instead if that top part is so low
+  //     that there's no room under it.
+  // Then the card is nudged sideways off the TAP home link (an exit), and
+  // finally clamped into the window.
   function placeDesktop(el, r, minTop, allowScroll) {
     const { card, arrow } = player.els;
     const vw = window.innerWidth, vh = window.innerHeight;
@@ -444,9 +452,9 @@
     const leftOK = () => r.left - GAP - EDGE >= cardW;
     const centredLeft = () => clamp(r.left + r.width / 2 - cardW / 2, EDGE, vw - cardW - EDGE);
 
-    let mode;
-    const stackFits = r.height + GAP + cardH <= cardMax - lo;
-    if (stackFits) {
+    let mode = null;
+    const small = r.height + GAP + cardH <= cardMax - lo;
+    if (small) {
       if (belowOK()) mode = "below";
       else if (aboveOK()) mode = "above";
       else if (allowScroll) {
@@ -454,38 +462,54 @@
         r = scrollTargetTo(el, lo + (cardMax - lo - (r.height + GAP + cardH)) / 2);
         mode = belowOK() ? "below" : aboveOK() ? "above" : null;
       }
-    }
-    if (!mode) {
-      // Too tall to stack (or the visitor has scrolled it part-way off):
-      // keep its top in view; scroll there if it isn't.
+      if (!mode) {
+        // Part-way off screen (or the page can't scroll far enough): the
+        // side with more room. The final clamp keeps the card on screen.
+        mode = cardMax - r.bottom >= r.top - cardMin ? "below" : "above";
+      }
+    } else {
+      // Too tall to stack: keep its top in view; scroll there if it isn't.
       if (allowScroll && (r.top < lo - 1 || r.top > vh - KEEP_TOP - cardH)) {
         r = scrollTargetTo(el, lo + PAD);
       }
-      if (rightOK() || leftOK()) mode = rightOK() ? "right" : "left";
-      else mode = "overlap";
+      if (rightOK()) mode = "right";
+      else if (leftOK()) mode = "left";
+      else if (r.top + KEEP_TOP + GAP <= cardMax - cardH) mode = "overlap";
+      else mode = "above"; // its top is low on screen: the room is above it
     }
 
     let top, left;
     if (mode === "below") { top = r.bottom + GAP; left = centredLeft(); }
     else if (mode === "above") { top = r.top - GAP - cardH; left = centredLeft(); }
     else if (mode === "right" || mode === "left") {
-      top = clamp(r.top, cardMin, cardMax - cardH);
+      top = r.top;
       left = mode === "right" ? r.right + GAP : r.left - GAP - cardW;
     } else {
       // overlap: as low as possible, never above the target's kept top.
-      top = Math.max(cardMax - cardH, r.top + KEEP_TOP + GAP, cardMin);
+      top = Math.max(cardMax - cardH, r.top + KEEP_TOP + GAP);
       left = centredLeft();
     }
+    // The card always stays wholly inside the window.
+    const fit = () => {
+      top = clamp(top, cardMin, cardMax - cardH);
+      left = clamp(left, EDGE, vw - cardW - EDGE);
+    };
+    fit();
 
     // Keep the exit link clear: slide the card right of it, else left of
-    // it, else drop it below. Stacked modes keep their vertical band, so
-    // the slide can't move the card onto the target.
+    // it, else drop it below the link. A move that would put the card on
+    // the target is undone: the target matters more than the link.
+    const boxAt = (t, l) => ({ top: t, left: l, right: l + cardW, bottom: t + cardH });
+    const covered = { top: Math.max(r.top, 0), bottom: Math.min(r.bottom, vh), left: r.left, right: r.right };
+    const onTarget = (t, l) => covered.bottom > covered.top && overlaps(boxAt(t, l), covered);
     exitRects().forEach(x => {
-      const box = { top, left, right: left + cardW, bottom: top + cardH };
-      if (!overlaps(box, x)) return;
+      if (!overlaps(boxAt(top, left), x)) return;
+      const was = [top, left], hitBefore = onTarget(top, left);
       if (x.right + GAP + cardW <= vw - EDGE) left = x.right + GAP;
       else if (x.left - GAP - cardW >= EDGE) left = x.left - GAP - cardW;
       else top = x.bottom + GAP;
+      fit();
+      if (onTarget(top, left) && !hitBefore) [top, left] = was;
     });
     card.style.top = top + "px";
     card.style.left = left + "px";
@@ -494,7 +518,12 @@
     // stacked, at its top part when beside it; none when overlapping.
     arrow.className = "tour-card-arrow";
     arrow.style.left = arrow.style.top = "";
-    if (mode === "overlap") {
+    // A clamp may have pulled a stacked card away from its target (the
+    // target is part-way off screen): then there's nothing to point at.
+    const docked = mode === "below" ? Math.abs(top - (r.bottom + GAP)) < 1
+      : mode === "above" ? Math.abs(top + cardH - (r.top - GAP)) < 1
+      : mode !== "overlap";
+    if (!docked) {
       arrow.hidden = true;
     } else {
       arrow.hidden = false;
