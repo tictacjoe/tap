@@ -785,3 +785,19 @@ def test_menu_stays_open_across_redraw(browser, site_url):
     assert page.locator("#tracker-menu-list").is_hidden()
     assert errors == []
     page.context.close()
+
+
+@pytest.mark.parametrize("query", ["?cards=1", "?cards=0"])
+def test_reporting_sort_by_activity_selectable(browser, site_url, query):
+    """Ported from the removed demo-tour test (12-06 review minor): once
+    Reporting is open, the #sort-order dropdown is still there and shown, and
+    "Most recent activity" (value "activity") can be picked and applies."""
+    page, errors = _page(browser, site_url, query=query)
+    page.evaluate("selectDatabaseTab('tracker')")
+    page.wait_for_function("activeTracker === 'tracker'", timeout=60000)
+    assert page.locator("#sort-order").is_visible()
+    page.select_option("#sort-order", "activity")
+    page.wait_for_function("document.getElementById('sort-order').value === 'activity'", timeout=60000)
+    assert page.locator("#sort-order").is_visible()
+    assert errors == []
+    page.context.close()
