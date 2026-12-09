@@ -444,14 +444,15 @@ def test_search_default_sort_is_updated_not_impact(browser, site_url):
 
 
 def test_search_claimchecks_and_reporting_groups_get_no_curated_cards(browser, site_url):
-    # The Reporting group draws Reporting cards since 2026-12-04; still no
+    # The Reporting group draws Reporting cards since 2026-12-04, and the
+    # Claim-checks group Claim-checks cards since 2026-12-09; still no
     # curated cards or sort dropdown outside the curated group.
     page = _open_records(browser, site_url)
     _search(page, "tariff")
     page.wait_for_timeout(1500)
     others = '#entries section.search-group:not([data-group="curated"])'
     assert page.locator(others).count() > 0
-    assert page.locator(others + " .entry-cardmode:not(.reporting-card)").count() == 0
+    assert page.locator(others + " .entry-cardmode:not(.reporting-card):not(.claimcheck-card)").count() == 0
     assert page.locator(others + " .card-sort-select").count() == 0
     page.context.close()
 

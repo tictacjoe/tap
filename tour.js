@@ -126,12 +126,14 @@
   }
 
   // A Claim-checks entry's verdict ("Confirmed", "Misleading as stated", ...):
-  // the value after the "Verdict" label. Those cards have no .field-group
-  // per field, just label/value pairs in .entry-detail (index.html,
-  // community-topics detail builder).
+  // in the card layout, the card's "Verdict:" line (index.html,
+  // claimcheck-card region, 2026-12-09); in the old layout, the value after
+  // the "Verdict" label in .entry-detail (community-topics detail builder).
   function claimVerdict(ctx) {
     const entry = entryEl(ctx);
     if (!entry) return null;
+    const line = entry.querySelector(".card-verdict");
+    if (line) return line;
     for (const label of entry.querySelectorAll(".field-label")) {
       if (label.textContent.trim() === "Verdict") return label.nextElementSibling;
     }
