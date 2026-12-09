@@ -66,13 +66,13 @@ The target says what the spotlight points at.
 10. `entry-at-issue` : the At issue line of the open entry.
 11. `confidence-note` : the confidence note box.
 12. `sources` : the Sources card.
-13. `illegality` : the Possible illegality label.
+13. `illegality` : the Possible illegality card (the spotlight covers the whole card, not just its label).
 14. `request-update` : the Request an update button.
 15. `copy-link` : the Copy link button.
 16. `suggest-topic` : the Suggest a topic link.
 17. `fact:<f>/<k>` : one marked fact inside the tour's entry.
 
-A step whose target is not on screen is skipped.
+A step whose target is not found on the page is skipped.
 
 ## Actions
 
@@ -102,12 +102,16 @@ tour: getting-started
 One to three sentences.
 ```
 
-The heading is the target name. `title:` is the popover heading and `tour:` (optional) names the tour its "Take the tour on this" link starts. In wave 1 "?" markers exist only for `search-box`, `tracker-tabs`, `entry-status`, `entry-at-issue`, `confidence-note`, `sources` and `illegality`.
+The heading is the target name. `title:` is the popover heading and `tour:` (optional) names the tour its "Take the tour on this" link starts; it must be the slug of a tour file in this folder, or the build stops with an error. In wave 1 "?" markers can have these targets: `search-box`, `tracker-tabs`, `entry-status`, `entry-at-issue`, `confidence-note`, `sources` and `illegality`. An explanation for any other target is ignored (no marker is shown for it).
 
 ## Checks
 
-1. A pre-push hook runs `build_tours.py --check` plus the tour tests, and blocks the push if they fail. Install it once per clone with `bash tools/install_hooks.sh`. Override with `git push --no-verify`.
+1. A pre-push hook runs `build_tours.py --check` plus the tour tests, and blocks the push if they fail. Install it once per clone with `bash tools/install_hooks.sh`. Override with `git push --no-verify`. The installed hook is a copy of `tools/hooks/pre-push`: after editing that file, run `bash tools/install_hooks.sh` again. The hook tests the files on disk, so it warns when tour files have uncommitted changes (those are tested but not pushed).
 2. `publish.py` rebuilds `tours.json` and prints warnings (never errors) for a malformed tour file or a tour whose entry or fact is not in the published data.
+
+## Changing the Getting started showcase entry
+
+Getting started's Status and At issue steps state facts about its showcase entry (that a court has ruled, that it reads Violation found). `test_tours_content_browser.py` checks those facts in `GETTING_STARTED_CHECKS`, so the pre-push hook fails if the entry changes under the text. If you change the showcase entry (the tour's `entry:` line) or its text, update those checks in `test_tours_content_browser.py` to match.
 
 ## What needs a code change
 

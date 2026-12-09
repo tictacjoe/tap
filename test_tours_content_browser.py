@@ -16,6 +16,8 @@ What it checks:
   3. Every tour, hidden ones included, plays from its first step to Finish:
      no step is skipped (each step's target is found) and no console error
      is logged along the way.
+     Getting started's checks also pin the facts its text states about the
+     showcase entry (Status "Court ruled", At issue "Violation found").
   4. Getting started still plays when the visitor starts it from a cluttered
      page (another tracker chosen, plus search text typed or another entry
      open: two variants, since the site cannot hold both at once).
@@ -184,6 +186,21 @@ GETTING_STARTED_CHECKS = {
     ("entry", "open-entry"): [
         ("the showcase entry is open",
          "const e = TAPGuideHooks.entryElement(ctx.id); return !!e && e.classList.contains('open');"),
+    ],
+    # The Status and At issue steps state facts about the showcase entry
+    # ("Here a court has ruled", "reads **Violation found** because a judge
+    # ruled"). If the entry is reversed or re-labeled, or the tour's entry:
+    # changes, these fail and the pre-push hook blocks the publish until the
+    # text in tours/getting-started.md (and these checks) are updated.
+    ("entry-status", "scroll-to"): [
+        ("the showcase entry's Status reads 'Court ruled' (the tour text says so)",
+         "const e = TAPGuideHooks.entryElement(ctx.id); const s = e && e.querySelector('.opened-status');"
+         " return !!s && s.textContent.includes('Court ruled');"),
+    ],
+    ("entry-at-issue", "scroll-to"): [
+        ("the showcase entry's At issue reads 'Violation found' (the tour text says so)",
+         "const e = TAPGuideHooks.entryElement(ctx.id); const s = e && e.querySelector('.opened-issue');"
+         " return !!s && s.textContent.includes('Violation found');"),
     ],
     ("sources", "scroll-to"): [
         ("the Sources list is open",
