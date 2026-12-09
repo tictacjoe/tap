@@ -762,7 +762,9 @@ def test_back_button_returns_to_the_same_scroll(browser, site_url):
     page.evaluate("document.getElementById('entries').dataset.marker = 'kept'")
     before = page.evaluate("scrollY")
     assert before > 0
-    card.locator(".card-head").click()
+    # Tap the head's top-left, as _tap_card does: the center can land on a
+    # "Who:" line (2026-12-09, the sixth card's Who line after that day's publish).
+    card.locator(".card-head").click(position={"x": 8, "y": 8})
     page.wait_for_timeout(700)
     assert _full_screen_state(page)["open"]
     page.locator(".card-fullscreen .card-back").click()
@@ -1059,7 +1061,8 @@ def test_back_from_a_related_link_restores_the_search(browser, site_url):
 
 def test_coverage_tag_on_a_closed_card_backs_to_the_list(browser, site_url):
     page = _open_tab(browser, site_url, key="communitytopics")
-    tag = page.locator("#entries .entry:not(.open) .coverage-tag").first
+    # The card's "Also in:" line link (Claim-checks cards, 2026-12-09).
+    tag = page.locator("#entries .entry:not(.open) .card-also a.related-entry-link").first
     assert tag.count() == 1
     tag.click()
     page.wait_for_timeout(1000)
