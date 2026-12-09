@@ -21,7 +21,7 @@
    "tour": null
   },
   "sources": {
-   "html": "<p>The sources this entry is built on, with links back to the original material. Primary sources such as court dockets and agency filings are used first wherever they exist.</p>",
+   "html": "<p>The sources this entry is built on, with links back to the original material. Primary sources are used first, wherever they exist, and the entry says which kind of source it relies on.</p>",
    "title": "Sources",
    "tour": null
   },
@@ -45,7 +45,7 @@
    "steps": [
     {
      "action": null,
-     "html": "<p><strong>The Accountability Project</strong> (TAP) is a searchable record of documented actions by the executive branch. Entries sit in trackers, each covering one kind of action, such as corporate deregulation or conduct by Cabinet-level officials. Nothing publishes until it passes code-enforced checks on sourcing and evidence.</p>",
+     "html": "<p><strong>The Accountability Project</strong> (TAP) is a searchable record of documented government actions. Entries sit in trackers, each covering one kind of action, such as corporate deregulation or conduct by Cabinet-level officials. Nothing publishes until it passes code-enforced checks on sourcing and evidence.</p>",
      "target": "masthead",
      "title": "What TAP is"
     },
@@ -62,7 +62,7 @@
     },
     {
      "action": null,
-     "html": "<p>Results come in two groups. <strong>TAP entries</strong> is the curated record; <strong>Reporting, uncurated</strong> is an automated archive of news coverage, kept separate. Each card names its tracker and shows who acted, the harm, what is at issue, and the status.</p>",
+     "html": "<p>Results come in two groups. <strong>TAP entries</strong> is the curated record; <strong>Reporting, uncurated</strong> is an automated archive of news coverage, kept separate. Each card names its tracker, with short lines such as who acted and the status.</p>",
      "target": "search-results",
      "title": "Results by tracker"
     },
@@ -89,7 +89,7 @@
       "args": [],
       "name": "scroll-to"
      },
-     "html": "<p><strong>At issue</strong> says how far the legal question has gone. This one reads <strong>Violation found</strong> because a judge ruled; other entries say <strong>Violation alleged</strong> or <strong>Possible violation</strong>, and lawful conduct is labeled a concern, not a violation. The <strong>Harms</strong> line above it does the same for harms: <strong>documented</strong> means on the record, and a projection is marked as one.</p>",
+     "html": "<p><strong>At issue</strong> says how far the legal question has gone. This one reads <strong>Violation found</strong> because a judge ruled; other entries say <strong>Court found likely violation</strong>, <strong>Violation alleged</strong> or <strong>Possible violation</strong>, and lawful conduct is labeled a concern, not a violation. The <strong>Harms</strong> line above it does the same for harms: <strong>documented</strong> means on the record, and a projection is marked as one.</p>",
      "target": "entry-at-issue",
      "title": "Alleged or proven?"
     },
@@ -98,7 +98,7 @@
       "args": [],
       "name": "scroll-to"
      },
-     "html": "<p>Every curated entry lists its sources, with links back to the original material. Open <strong>Sources</strong> to see this entry&#x27;s list. Primary sources such as court dockets and agency filings come first wherever they exist.</p>",
+     "html": "<p>Every curated entry lists its sources, with links back to the original material. This is the list for this entry. Primary sources are used first, wherever they exist, and the entry says which kind of source it relies on.</p>",
      "target": "sources",
      "title": "Sources"
     },
@@ -107,7 +107,7 @@
       "args": [],
       "name": "scroll-to"
      },
-     "html": "<p>Every entry carries a <strong>Confidence note</strong>: a plain-language flag for how strongly to rely on it. It says whether the sourcing is solid, contested or still developing, and why. Open it to read this one.</p>",
+     "html": "<p>Every entry carries a <strong>Confidence note</strong>: a plain-language flag for how strongly to rely on it. It says whether the sourcing is solid, contested or still developing. This is the note for this entry.</p>",
      "target": "confidence-note",
      "title": "Confidence"
     },

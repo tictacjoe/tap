@@ -117,6 +117,47 @@
     return fn ? (fn(ctx) || null) : null;
   }
 
+  // ------------------------------------------- 3a. helpers for the actions
+  // True when one tracker (or Possible illegality) is the view, i.e. the
+  // search box only searches that view. Uses the site's own predicate,
+  // isScopedSearchView() in index.html; activeTracker, TRACKERS and
+  // ILLEGALITY_VIEW are index.html top-level names, reachable from this
+  // (classic) script. A missing name (an older page) counts as "not scoped".
+  function scopedView() {
+    try {
+      return typeof isScopedSearchView === "function" &&
+        isScopedSearchView(activeTracker, TRACKERS, ILLEGALITY_VIEW);
+    } catch (err) {
+      return false;
+    }
+  }
+
+  // type-search and clear-search mean "search everything" (controller
+  // ruling, 2026-12-08). If a single tracker is selected, widen to All
+  // trackers first, through setTrackerChoice() with the site's all-trackers
+  // value (ALL_TRACKERS_VIEW, "all"): the same path the tracker menu's
+  // "All trackers" choice takes. Off a scoped view this does nothing, so
+  // the home page's own view is left alone.
+  function widenToAllTrackers() {
+    if (!scopedView() || typeof window.setTrackerChoice !== "function") return;
+    let all = "all";
+    try { if (typeof ALL_TRACKERS_VIEW === "string") all = ALL_TRACKERS_VIEW; } catch (err) { /* keep "all" */ }
+    window.setTrackerChoice(all);
+  }
+
+  // Opens any closed <details> that would hide el: el itself, its
+  // ancestors, and el's own toggle when el is a wrapper whose first child
+  // is a <details> (an opened entry's Sources and Confidence note cards:
+  // .field-group > details.field-toggle, which the site closes in every
+  // opened card, see foldOpenedSections in index.html).
+  function openHidingDetails(el) {
+    const own = el.firstElementChild;
+    if (own && own.tagName === "DETAILS" && !own.open) own.open = true;
+    for (let d = el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) {
+      if (!d.open) d.open = true;
+    }
+  }
+
   // ------------------------------------------------------ 3. action registry
   // Each action is async(args, ctx). runAction() adds the two-frame wait.
   const ACTIONS = {
@@ -143,7 +184,10 @@
       }
     },
 
-    // type-search <text>: clear the box, then show the text appearing one
+    // type-search <text>: "search everything". First widen the view to All
+    // trackers if one tracker is selected (widenToAllTrackers, above), so
+    // the results are the same wherever the visitor started; then clear
+    // the box and show the text appearing one
     // character per 60 ms (all at once under reduced motion), and only then
     // fire ONE bubbling 'input' event. The site's search listens for 'input'
     // on #global-search and re-renders the whole list (renderDispatch);
@@ -155,6 +199,7 @@
       const box = byId("global-search");
       if (!box) return;
       const gen = ++typingGen;
+      widenToAllTrackers();
       const text = (args && args[0]) || "";
       box.value = "";
       if (reducedMotion()) {
@@ -170,11 +215,14 @@
       box.dispatchEvent(new Event("input", { bubbles: true }));
     },
 
-    // clear-search: empty the box and let the site re-render.
+    // clear-search: "search everything", left empty for the visitor. Widen
+    // to All trackers if one tracker is selected (widenToAllTrackers), then
+    // empty the box and let the site re-render.
     "clear-search": async () => {
       const box = byId("global-search");
       if (!box) return;
       cancelTyping();
+      widenToAllTrackers();
       box.value = "";
       box.dispatchEvent(new Event("input", { bubbles: true }));
     },
@@ -187,10 +235,15 @@
     },
 
     // scroll-to: bring the step's target (ctx.target name, or args[0]) to the
-    // middle of the window.
+    // middle of the window. A target that is (or sits in) a closed <details>
+    // is opened first (openHidingDetails), so the step shows its content,
+    // e.g. the Sources list and the Confidence note text. The player
+    // re-fits the spotlight to the now taller target right after the
+    // action (place() plus its 250 ms and 700 ms passes).
     "scroll-to": async (args, ctx) => {
       const name = (args && args[0]) || (ctx && ctx.target);
       const el = name && findTarget(name, ctx);
+      if (el) openHidingDetails(el);
       // Instant, not smooth: the player re-places (and may scroll) right
       // after the action, and a smooth scroll still running would fight it.
       if (el) el.scrollIntoView({ block: "center", behavior: "instant" });

@@ -26,7 +26,7 @@ A plain-language flag for how strongly to rely on this entry. It says whether th
 ## sources
 title: Sources
 
-The sources this entry is built on, with links back to the original material. Primary sources such as court dockets and agency filings are used first wherever they exist.
+The sources this entry is built on, with links back to the original material. Primary sources are used first, wherever they exist, and the entry says which kind of source it relies on.
 
 ## illegality
 title: Possible illegality

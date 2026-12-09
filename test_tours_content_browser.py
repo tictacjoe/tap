@@ -159,11 +159,55 @@ def _settle(page):
     page.wait_for_timeout(800)
 
 
+# What each kind of Getting started step must leave on the page, beyond
+# "the target exists". A target such as search-results (#entries) is always
+# there, so finding it proves little: these checks look at the outcome. They
+# are keyed by (target, action name), not by step number or title, so Joe can
+# reword or reorder the tour without touching this file. Each value is a list
+# of (description, JS function body) pairs; the body gets `ctx` (the step's
+# context, holding the showcase entry's id) and returns true when all is well.
+SHOWCASE_IN_RESULTS = ("the showcase entry's card is in the results",
+                       "return !!document.querySelector('#entries .entry[data-entry-id=\"' + ctx.id + '\"]');")
+NOT_SCOPED = ("search covers all trackers (no single tracker selected)",
+              "return !isScopedSearchView(activeTracker, TRACKERS, ILLEGALITY_VIEW) && "
+              "['Search a person, agency or topic', 'Name, agency or topic']"
+              ".includes(document.getElementById('global-search').placeholder);")
+GETTING_STARTED_CHECKS = {
+    ("search-box", "type-search"): [SHOWCASE_IN_RESULTS, NOT_SCOPED],
+    ("search-results", None): [
+        SHOWCASE_IN_RESULTS,
+        ("the results show the TAP entries and Reporting groups",
+         "const h = [...document.querySelectorAll('#entries .search-group-heading')]"
+         ".map(e => e.textContent); return h.some(t => t.startsWith('TAP entries')) && "
+         "h.some(t => t.startsWith('Reporting, uncurated'));"),
+    ],
+    ("entry", "open-entry"): [
+        ("the showcase entry is open",
+         "const e = TAPGuideHooks.entryElement(ctx.id); return !!e && e.classList.contains('open');"),
+    ],
+    ("sources", "scroll-to"): [
+        ("the Sources list is open",
+         "return TAPTour.findTarget('sources', ctx).querySelector('details').open;"),
+    ],
+    ("confidence-note", "scroll-to"): [
+        ("the Confidence note is open",
+         "return TAPTour.findTarget('confidence-note', ctx).querySelector('details').open;"),
+    ],
+    ("search-box", "clear-search"): [
+        NOT_SCOPED,
+        ("the search box is empty",
+         "return document.getElementById('global-search').value === '';"),
+    ],
+}
+CONTENT_CHECKS = {"getting-started": GETTING_STARTED_CHECKS}
+
+
 def _play(page, slug):
     """Play tour `slug` from its first step to Finish, checking every step.
 
     For each step: the card shows that step (its title, its number), so it
-    was not skipped; and the step's target resolves (unless it is 'none').
+    was not skipped; the step's target resolves (unless it is 'none'); and,
+    for tours listed in CONTENT_CHECKS, the step left the page as expected.
     Then press Next (Finish on the last step). At the end the tour must have
     stopped and no console error may have been logged."""
     tour = TOURS[slug]
@@ -180,6 +224,12 @@ def _play(page, slug):
             found = page.evaluate("([n, c]) => TAPTour.findTarget(n, c) !== null",
                                   [step["target"], _ctx(tour, step)])
             assert found, f"{where}: target {step['target']!r} not found"
+        # The step's outcome, for tours that have content checks (above).
+        action = step["action"]["name"] if step["action"] else None
+        for what, body in CONTENT_CHECKS.get(slug, {}).get((step["target"], action), []):
+            ok = page.evaluate("([body, ctx]) => new Function('ctx', body)(ctx)",
+                               [body, _ctx(tour, step)])
+            assert ok, f"{where}: expected {what}"
         page.click("#tour-next")  # "Next", or "Finish" on the last step
     page.wait_for_function("!TAPTour.state().running", timeout=5000)
     assert page.evaluate("TAPTour.state().running") is False
@@ -228,7 +278,11 @@ def test_getting_started_from_cluttered_state(page, clutter):
       entry-open:   another entry (the first deregulation card) is open.
     They are two variants because the site cannot hold both at once: typing
     a search re-renders the list and closes any open card, and opening a
-    card through the guide hook empties the search box."""
+    card through the guide hook empties the search box.
+
+    _play's content checks do the real work here: with a tracker chosen,
+    an unwidened search would miss the showcase card and the result groups
+    (type-search and clear-search widen to All trackers first)."""
     page.evaluate("TAPTour.runAction({name: 'open-tracker', args: ['deregulation']}, {})")
     page.wait_for_timeout(500)
     if clutter == "search-typed":

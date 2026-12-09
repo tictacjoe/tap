@@ -7,7 +7,7 @@ entry: prosecution/abrego-garcia-vindictive-prosecution-2025-2026
 ## What TAP is
 target: masthead
 
-**The Accountability Project** (TAP) is a searchable record of documented actions by the executive branch. Entries sit in trackers, each covering one kind of action, such as corporate deregulation or conduct by Cabinet-level officials. Nothing publishes until it passes code-enforced checks on sourcing and evidence.
+**The Accountability Project** (TAP) is a searchable record of documented government actions. Entries sit in trackers, each covering one kind of action, such as corporate deregulation or conduct by Cabinet-level officials. Nothing publishes until it passes code-enforced checks on sourcing and evidence.
 
 ## Search everything
 target: search-box
@@ -18,7 +18,7 @@ Start here. Search for a person, agency or topic, and TAP looks across every tra
 ## Results by tracker
 target: search-results
 
-Results come in two groups. **TAP entries** is the curated record; **Reporting, uncurated** is an automated archive of news coverage, kept separate. Each card names its tracker and shows who acted, the harm, what is at issue, and the status.
+Results come in two groups. **TAP entries** is the curated record; **Reporting, uncurated** is an automated archive of news coverage, kept separate. Each card names its tracker, with short lines such as who acted and the status.
 
 ## Open an entry
 target: entry
@@ -36,19 +36,19 @@ action: scroll-to
 target: entry-at-issue
 action: scroll-to
 
-**At issue** says how far the legal question has gone. This one reads **Violation found** because a judge ruled; other entries say **Violation alleged** or **Possible violation**, and lawful conduct is labeled a concern, not a violation. The **Harms** line above it does the same for harms: **documented** means on the record, and a projection is marked as one.
+**At issue** says how far the legal question has gone. This one reads **Violation found** because a judge ruled; other entries say **Court found likely violation**, **Violation alleged** or **Possible violation**, and lawful conduct is labeled a concern, not a violation. The **Harms** line above it does the same for harms: **documented** means on the record, and a projection is marked as one.
 
 ## Sources
 target: sources
 action: scroll-to
 
-Every curated entry lists its sources, with links back to the original material. Open **Sources** to see this entry's list. Primary sources such as court dockets and agency filings come first wherever they exist.
+Every curated entry lists its sources, with links back to the original material. This is the list for this entry. Primary sources are used first, wherever they exist, and the entry says which kind of source it relies on.
 
 ## Confidence
 target: confidence-note
 action: scroll-to
 
-Every entry carries a **Confidence note**: a plain-language flag for how strongly to rely on it. It says whether the sourcing is solid, contested or still developing, and why. Open it to read this one.
+Every entry carries a **Confidence note**: a plain-language flag for how strongly to rely on it. It says whether the sourcing is solid, contested or still developing. This is the note for this entry.
 
 ## Your turn
 target: search-box
