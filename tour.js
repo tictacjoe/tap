@@ -200,7 +200,375 @@
     };
   }
 
+  // ---------------------------------------------------------- 4. player
+  // Plays one tour (spec 6.3): a spotlight box over the step's target and a
+  // card docked beside it. Visitor-paced: nothing advances on its own.
+  //
+  // Layout numbers (px). The tests in test_tours_browser.py use the same
+  // values, so change both together.
+  const PAD = 6;         // spotlight padding around the target
+  const GAP = 14;        // space between target and card (room for the arrow)
+  const EDGE = 12;       // the card stays this far inside the window sides
+  const PHONE_MAX = 640; // at or below this width the card is a bottom sheet
+
+  // Everything the player needs between calls. One tour at a time.
+  const player = {
+    running: false,
+    tour: null,         // the tour object from tours.json
+    slug: null,
+    index: 0,           // 0-based step on show
+    nav: 0,             // navigation generation: bumped on every step change
+                        // and on stop, so a slow action that resolves late
+                        // knows it is stale and does nothing
+    timers: [],         // the 250 ms / 700 ms positioning passes
+    frame: 0,           // pending requestAnimationFrame for scroll/resize
+    els: null,          // the card and spotlight elements while running
+    returnFocus: null,  // where focus was before the tour, restored on exit
+  };
+
+  // GoatCounter events (spec 6.8). Only if GoatCounter is on the page; an
+  // error in it must never break the tour.
+  function track(path) {
+    const gc = window.goatcounter;
+    if (!gc || typeof gc.count !== "function") return;
+    try {
+      gc.count({ path, title: path, event: true });
+    } catch (err) {
+      console.warn("TAPTour: analytics failed", err);
+    }
+  }
+
+  // The context actions and targets get: the tour's entry (if its header
+  // names one) plus the step's target name (scroll-to reads ctx.target).
+  function ctxFor(step) {
+    const entry = player.tour && player.tour.entry;
+    return {
+      tracker: entry ? entry.tracker : null,
+      id: entry ? entry.id : null,
+      target: step.target,
+    };
+  }
+
+  // Builds the spotlight and card. Created on start and removed on stop, so
+  // nothing of the tour is left in the page afterwards. The step text is set
+  // later with innerHTML: build_tours.py escapes it and allows only <p>,
+  // <strong> and safe links, so it is trusted markup by then.
+  function buildDom() {
+    const spot = document.createElement("div");
+    spot.id = "tour-spotlight";
+    spot.setAttribute("aria-hidden", "true");
+
+    const card = document.createElement("div");
+    card.id = "tour-card";
+    card.setAttribute("role", "dialog");
+    card.setAttribute("aria-labelledby", "tour-card-title");
+    card.setAttribute("aria-describedby", "tour-card-body");
+    card.setAttribute("aria-modal", "false"); // the page stays usable behind it
+    card.innerHTML =
+      '<div id="tour-card-arrow" class="tour-card-arrow" aria-hidden="true"></div>' +
+      '<div class="tour-card-head">' +
+      '  <span id="tour-step-count" class="tour-step-count"></span>' +
+      '  <button id="tour-close" class="tour-close" type="button" aria-label="Close tour">✕</button>' +
+      "</div>" +
+      // aria-live: a screen reader hears each new step, since focus stays
+      // on the Next button and would not otherwise announce the change.
+      '<div class="tour-card-text" aria-live="polite">' +
+      '  <h2 id="tour-card-title" class="tour-card-title"></h2>' +
+      '  <div id="tour-card-body" class="tour-card-body"></div>' +
+      "</div>" +
+      '<div class="tour-card-foot">' +
+      '  <button id="tour-back" class="tour-btn" type="button">Back</button>' +
+      '  <button id="tour-next" class="tour-btn tour-btn-primary" type="button">Next</button>' +
+      "</div>";
+    document.body.appendChild(spot);
+    document.body.appendChild(card);
+
+    const els = {
+      spot, card,
+      arrow: card.querySelector("#tour-card-arrow"),
+      count: card.querySelector("#tour-step-count"),
+      title: card.querySelector("#tour-card-title"),
+      body: card.querySelector("#tour-card-body"),
+      back: card.querySelector("#tour-back"),
+      next: card.querySelector("#tour-next"),
+      close: card.querySelector("#tour-close"),
+    };
+    els.back.addEventListener("click", () => back());
+    els.next.addEventListener("click", () => next());
+    els.close.addEventListener("click", () => stop("close"));
+    return els;
+  }
+
+  // Fills the card with step i's text. "Step n of N" counts every authored
+  // step, including any that end up skipped (controller ruling).
+  function render(i) {
+    const steps = player.tour.steps, step = steps[i], els = player.els;
+    els.count.textContent = "Step " + (i + 1) + " of " + steps.length;
+    els.title.textContent = step.title;
+    els.body.innerHTML = step.html;
+    els.back.disabled = i === 0;
+    els.next.textContent = i === steps.length - 1 ? "Finish" : "Next";
+  }
+
+  // The step's target element, or null for 'none' or a missing target.
+  function currentTarget() {
+    const step = player.tour.steps[player.index];
+    return step.target === "none" ? null : findTarget(step.target, ctxFor(step));
+  }
+
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
+
+  // Positions the spotlight and docks the card. allowScroll is true only in
+  // the passes after a step's action (not in the scroll/resize passes), so
+  // the player's own scrolling can never feed back into itself.
+  function place(allowScroll) {
+    if (!player.running || !player.els) return;
+    const { spot, card, arrow } = player.els;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const phone = vw <= PHONE_MAX;
+    card.classList.toggle("tour-sheet", phone);
+    const el = currentTarget();
+
+    // No target ('none', or it vanished after the step began): hide the
+    // spotlight and centre the card (on a phone it stays a bottom sheet).
+    if (!el) {
+      spot.hidden = true;
+      arrow.hidden = true;
+      card.classList.toggle("tour-centred", !phone);
+      card.style.top = card.style.left = "";
+      return;
+    }
+    card.classList.remove("tour-centred");
+    spot.hidden = false;
+
+    // The band of the window the target must sit in: below the sticky top
+    // bar (unless the target is in it) and, on a phone, above the sheet.
+    const bar = byId("top-bar");
+    const minTop = bar && !bar.contains(el) && !el.contains(bar)
+      ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+    if (phone) card.style.top = card.style.left = ""; // the sheet's CSS places it
+    const maxBottom = phone ? card.getBoundingClientRect().top : vh;
+
+    let r = el.getBoundingClientRect();
+    const lo = minTop + PAD, hi = maxBottom - PAD;
+    const outside = () => r.top < lo || r.bottom > hi;
+    if (allowScroll && outside()) {
+      // First let the browser scroll any inner box (e.g. a full-screen
+      // card), then nudge the window so the target sits in the band:
+      // centred if it fits, else its top at the top of the band. Instant,
+      // so it honours prefers-reduced-motion and the card lands at once.
+      el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+      r = el.getBoundingClientRect();
+      if (outside()) {
+        const want = r.height <= hi - lo ? lo + (hi - lo - r.height) / 2 : lo;
+        window.scrollBy({ top: r.top - want, behavior: "instant" });
+        r = el.getBoundingClientRect();
+      }
+    }
+
+    // Spotlight: the target plus padding, in window coordinates (it is
+    // position: fixed, like the card, so both move together on scroll).
+    // On a phone it is cut off at the sheet so the sheet never covers it.
+    const sTop = r.top - PAD;
+    const sBottom = phone ? Math.min(r.bottom + PAD, maxBottom) : r.bottom + PAD;
+    spot.style.top = sTop + "px";
+    spot.style.left = (r.left - PAD) + "px";
+    spot.style.width = (r.width + 2 * PAD) + "px";
+    spot.style.height = Math.max(0, sBottom - sTop) + "px";
+
+    if (phone) { // bottom sheet: no docking, no arrow
+      arrow.hidden = true;
+      return;
+    }
+
+    // Dock the card below the target; above it when it doesn't fit below
+    // and there's more room above (the old demo tour's rule).
+    const cardW = card.offsetWidth, cardH = card.offsetHeight;
+    const spaceBelow = vh - r.bottom, spaceAbove = r.top - minTop;
+    const below = spaceBelow >= cardH + GAP || spaceBelow >= spaceAbove;
+    const top = clamp(below ? r.bottom + GAP : r.top - GAP - cardH, 8, vh - cardH - 8);
+    const left = clamp(r.left + r.width / 2 - cardW / 2, EDGE, vw - cardW - EDGE);
+    card.style.top = top + "px";
+    card.style.left = left + "px";
+
+    // The arrow points from the card at the target's middle.
+    arrow.hidden = false;
+    arrow.classList.toggle("tour-arrow-up", below);
+    arrow.classList.toggle("tour-arrow-down", !below);
+    arrow.style.left = clamp(r.left + r.width / 2 - left - 9, 14, cardW - 32) + "px";
+  }
+
+  function clearTimers() {
+    player.timers.forEach(clearTimeout);
+    player.timers = [];
+  }
+
+  // Shows step `index`, moving in direction dir (+1 forward, -1 back, 0 =
+  // stay). A step's action runs first, then its target is looked for; a
+  // missing target (other than 'none') skips the step in the direction of
+  // travel. Past the last step the tour finishes; past the first it stays
+  // on the step the visitor was on.
+  async function goTo(index, dir) {
+    const gen = ++player.nav;
+    clearTimers();
+    // Going back abandons the step being left: stop its typing so the page
+    // matches the earlier step. Going forward lets it finish, because later
+    // steps usually expect the search it was typing.
+    if (dir < 0) cancelTyping();
+    const steps = player.tour.steps;
+    const from = player.index;
+    let i = index;
+    for (;;) {
+      if (i >= steps.length) { stop("finish"); return; }
+      if (i < 0) { i = from; dir = 0; } // re-show it; its action re-runs too
+      player.index = i;
+      render(i);
+      const step = steps[i];
+      await runAction(step.action, ctxFor(step));
+      if (gen !== player.nav || !player.running) return; // superseded or stopped
+      if (dir === 0 || step.target === "none" || currentTarget()) break;
+      i += dir; // target missing: skip silently (spec 6.3 item 6)
+    }
+    place(true);
+    player.els.next.focus({ preventScroll: true });
+    // Two more passes once the page has settled (lazy loads, smooth
+    // scrolls started by the action), as the old tour did.
+    player.timers.push(setTimeout(() => place(true), 250));
+    player.timers.push(setTimeout(() => place(true), 700));
+  }
+
+  // Scroll and resize: re-place at most once per animation frame.
+  function onMove() {
+    if (!player.running || player.frame) return;
+    player.frame = requestAnimationFrame(() => {
+      player.frame = 0;
+      place(false);
+    });
+  }
+
+  // Keys while a tour runs: Right = Next, Left = Back, Escape = close.
+  // Captured at document level, before the site's own Escape handler (which
+  // would otherwise close a full-screen card instead of the tour).
+  function onKey(e) {
+    if (!player.running || e.defaultPrevented) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return; // Alt+Left is browser Back
+    if (e.key === "Escape") {
+      // The Suggest-a-topic modal, open above the tour, takes Escape first.
+      const modal = byId("suggest-backdrop");
+      if (modal && !modal.hidden) return;
+      e.preventDefault();
+      e.stopPropagation();
+      stop("close");
+      return;
+    }
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    // Never hijack arrows from someone typing (or using a select).
+    const t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    e.preventDefault();
+    if (e.key === "ArrowRight") next(); else back();
+  }
+
+  // The visitor leaves the tour's path: browser Back/Forward...
+  function onPopState() { stop("navigate"); }
+  // ...or Start Over / the TAP home link (#home-link is built at runtime in
+  // the cards layout, so this listens on the document). Capture phase, so
+  // the tour is gone before the site redraws.
+  function onClick(e) {
+    const hit = e.target && e.target.closest && e.target.closest("#start-over-btn, #home-link");
+    if (!hit) return;
+    // A modified click on the home link opens a new tab; this page stays put.
+    if (hit.id === "home-link" && (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button)) return;
+    stop("navigate");
+  }
+
+  function listen(on) {
+    const fn = on ? "addEventListener" : "removeEventListener";
+    window[fn]("resize", onMove);
+    // capture: also hear scrolls inside boxes (a full-screen card's body).
+    window[fn]("scroll", onMove, { capture: true, passive: true });
+    window[fn]("popstate", onPopState);
+    document[fn]("keydown", onKey, true);
+    document[fn]("click", onClick, true);
+  }
+
+  // Starts tour `slug` at step `stepIndex` (0-based). Resolves false for an
+  // unknown slug (or no tour data), true once the first step is shown.
+  async function start(slug, stepIndex) {
+    const data = await ensureLoaded();
+    const tour = data && Array.isArray(data.tours)
+      ? data.tours.find(t => t.slug === slug) : null;
+    if (!tour || !Array.isArray(tour.steps) || !tour.steps.length) return false;
+    if (player.running) stop("navigate"); // one tour at a time; no event for it
+
+    player.returnFocus = document.activeElement;
+    player.tour = tour;
+    player.slug = slug;
+    player.index = 0;
+    player.running = true;
+    player.els = buildDom();
+    document.body.classList.add("tour-running");
+    listen(true);
+    track("tour/" + slug + "/start");
+
+    const n = tour.steps.length;
+    const first = Number.isInteger(stepIndex) ? clamp(stepIndex, 0, n - 1) : 0;
+    await goTo(first, 1);
+    return true;
+  }
+
+  function next() {
+    if (player.running) goTo(player.index + 1, 1); // past the last: finish
+  }
+
+  function back() {
+    if (player.running && player.index > 0) goTo(player.index - 1, -1);
+  }
+
+  // Ends the tour. reason: "finish" (Finish button), "close" (the close
+  // button or Escape), "navigate" (the visitor went elsewhere, or another
+  // tour started). The page stays as the tour left it; only the spotlight
+  // and card go. Analytics: finish and close only (spec 6.8).
+  function stop(reason) {
+    if (!player.running) return;
+    const slug = player.slug, shown = player.index + 1;
+    player.running = false;
+    player.nav++;          // any in-flight goTo sees it is stale
+    clearTimers();
+    cancelTyping();        // an in-flight type-search stops typing now
+    if (player.frame) cancelAnimationFrame(player.frame);
+    player.frame = 0;
+    listen(false);
+    if (player.els) {
+      player.els.spot.remove();
+      player.els.card.remove();
+    }
+    player.els = null;
+    document.body.classList.remove("tour-running");
+
+    if (reason === "finish") track("tour/" + slug + "/finish");
+    else if (reason === "close") track("tour/" + slug + "/close-" + shown);
+
+    // Give focus back (e.g. to the button that started the tour), unless
+    // the visitor navigated: then focus is theirs to place.
+    const prev = player.returnFocus;
+    if (reason !== "navigate" && prev && prev.isConnected && typeof prev.focus === "function") {
+      prev.focus({ preventScroll: true });
+    }
+    player.returnFocus = null;
+    player.tour = null;
+    player.slug = null;
+    player.index = 0;
+  }
+
+  function state() {
+    return { running: player.running, slug: player.slug, step: player.index };
+  }
+
   // ------------------------------------------------------------ public API
-  // Later tasks add start/next/back/stop, the menu and markers here.
-  window.TAPTour = { registry, load, ensureLoaded, findTarget, runAction, cancelTyping };
+  // Later tasks add the menu and markers here.
+  window.TAPTour = {
+    registry, load, ensureLoaded, findTarget, runAction, cancelTyping,
+    start, next, back, stop, state,
+  };
 })();

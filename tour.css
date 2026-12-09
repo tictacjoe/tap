@@ -1,0 +1,147 @@
+/* Guided tours for the TAP public site (2026-12-08): styles for tour.js.
+ *
+ * The player (Task 3): #tour-spotlight, a box whose huge box-shadow dims
+ * the rest of the page while the target inside it stays clear, and
+ * #tour-card, the step card docked beside it. Both are position: fixed and
+ * placed by tour.js in window coordinates. Colours come from the site's
+ * own variables in index.html (--paper-card, --ink, --brass, ...).
+ *
+ * Motion: nothing moves by default. A short fade-in is added only for
+ * visitors who have not asked for reduced motion.
+ */
+
+/* ---------------------------------------------------------- spotlight */
+#tour-spotlight {
+  position: fixed;
+  z-index: 10000; /* above the site's highest layer (900) */
+  box-sizing: border-box;
+  pointer-events: none; /* the page under it stays clickable */
+  border: 2px solid var(--brass, #96762C);
+  border-radius: 6px;
+  box-shadow: 0 0 0 9999px rgba(29, 34, 32, 0.55);
+}
+#tour-spotlight[hidden] { display: none; }
+
+/* --------------------------------------------------------------- card */
+#tour-card {
+  position: fixed;
+  z-index: 10001;
+  box-sizing: border-box;
+  width: 360px;
+  max-width: calc(100vw - 24px);
+  padding: 0.9rem 1rem 0.8rem;
+  background: var(--paper-card, #F7F8F2);
+  color: var(--ink, #1D2220);
+  border: 1px solid var(--rule-strong, #A9AC9A);
+  border-top: 3px solid var(--brass, #96762C);
+  border-radius: 6px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  line-height: 1.45;
+}
+
+/* A step whose target is 'none': the card sits in the middle. */
+#tour-card.tour-centred {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* Phones (tour.js adds .tour-sheet at widths <= 640px): a bottom sheet the
+   full width of the window; tour.js scrolls the target into the space
+   above it. */
+#tour-card.tour-sheet {
+  top: auto;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  max-width: none;
+  max-height: 45vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 10px 10px 0 0;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  transform: none;
+}
+
+.tour-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.tour-step-count {
+  font-family: ui-monospace, 'SF Mono', 'Courier New', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft, #52564F);
+}
+.tour-close {
+  background: none;
+  border: none;
+  padding: 0.1rem 0.3rem;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--ink-soft, #52564F);
+}
+.tour-close:hover, .tour-close:focus-visible { color: var(--brass, #96762C); }
+
+.tour-card-title {
+  margin: 0.35rem 0 0.3rem;
+  font-size: 1.05rem;
+}
+.tour-card-body p { margin: 0 0 0.5rem; font-size: 0.93rem; }
+.tour-card-body a { color: var(--brass, #96762C); }
+
+.tour-card-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+.tour-btn {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.3rem 0.9rem;
+  border: 1px solid var(--rule-strong, #A9AC9A);
+  border-radius: 4px;
+  background: var(--paper, #EDEFE7);
+  color: var(--ink, #1D2220);
+  cursor: pointer;
+}
+.tour-btn:disabled { opacity: 0.45; cursor: default; }
+.tour-btn-primary {
+  background: var(--brass, #96762C);
+  border-color: var(--brass, #96762C);
+  color: #fff;
+}
+.tour-btn:focus-visible, .tour-close:focus-visible {
+  outline: 2px solid var(--ink, #1D2220);
+  outline-offset: 2px;
+}
+
+/* The small triangle joining the card to the target. tour.js sets its
+   left offset and flips it to match the side the card docked on. */
+.tour-card-arrow {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+}
+.tour-card-arrow[hidden] { display: none; }
+.tour-card-arrow.tour-arrow-up { top: -12px; border-bottom: 9px solid var(--brass, #96762C); }
+.tour-card-arrow.tour-arrow-down { bottom: -10px; border-top: 9px solid var(--rule-strong, #A9AC9A); }
+
+/* ------------------------------------------------------------- motion */
+@media (prefers-reduced-motion: no-preference) {
+  #tour-card { animation: tour-fade-in 0.18s ease-out; }
+  @keyframes tour-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
