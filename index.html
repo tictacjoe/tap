@@ -2138,6 +2138,10 @@
   .card-what { font-weight: 700; color: var(--ink); line-height: 1.3; margin-bottom: 0.3rem; }
   /* The headline is a real button (keyboard and screen-reader toggle): no
      button chrome, so it reads as the card's title. */
+  /* Claim-checks card opened part (2026-12-09): the summary paragraph and
+     the Back link get the spacing the curated opened top gives its parts. */
+  .claimcheck-card .claimcheck-summary { margin: 0.9rem 0 1rem; line-height: 1.5; }
+  .claimcheck-card .claimcheck-back { margin-top: 0.9rem; }
   button.card-what {
     display: block; width: 100%; padding: 0; border: 0; background: none;
     font: inherit; font-weight: 700; line-height: 1.3; color: var(--ink);
@@ -2453,6 +2457,9 @@
   .who-missing { font-size: 1.05rem; }
   a.who-link { color: inherit; text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 2px; }
   a.who-link:hover { text-decoration-color: currentColor; }
+  /* Claim-checks card "Also in" link reads like a Who link (2026-12-09). */
+  .card-also a.related-entry-link { color: inherit; text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 2px; }
+  .card-also a.related-entry-link:hover { text-decoration-color: currentColor; }
   p.who-go { margin: 0 0 0.9rem; font-weight: 600; }
 
   /* Front page lookup blocks on Records (?cards=1): "Who's responsible"
@@ -3752,6 +3759,55 @@ function buildReportingCardHtml(entry, displayDate, hl, todayNum, isOwner) {
   '</div>';
 }
 /* reporting-card:end */
+
+/* claimcheck-card:start */
+/* Claim-checks card (cards mode, Joe 2026-12-09; spec tap-data
+   docs/superpowers/specs/2026-12-09-claimchecks-cards-design.md): the same
+   shape as a curated card. Head: the submitted date (never date_added, which
+   is bookkeeping), the topic as the headline button, then bold-labeled
+   Claim / Verdict / Also in lines, each left out when empty. `also` is
+   {label, trackerField, id, trackerLabel} or null (claimCheckAlso() works it
+   out from promoted_to / related_entries; kept outside so this stays pure).
+   The opened part: tools row (Copy link), the "fuller record" callouts, the
+   summary, sources, and the Back link. Pure: Node tests run it. Needs
+   reportingDateLabel (reporting-card), verdictLabel, safeHref, escapeHtml. */
+function claimCheckDateLabel(entry, todayNum) {
+  const d = reportingDateLabel(entry && entry.date_submitted, todayNum);
+  return d ? "Submitted " + d : "";
+}
+
+function buildClaimCheckCardHeadHtml(entry, hl, todayNum, also) {
+  const line = (cls, label, html) => html
+    ? '<div class="card-line ' + cls + '"><b>' + label + ':</b> ' + html + '</div>' : '';
+  const alsoHtml = also
+    ? '<a href="#" class="related-entry-link" data-tracker="' + escapeHtml(also.trackerField || "") + '" data-id="' + escapeHtml(also.id || "") + '">' + escapeHtml(also.trackerLabel || "") + '</a>'
+    : "";
+  return '<div class="entry-head card-head">' +
+      '<div class="card-top"><span class="card-date">' + escapeHtml(claimCheckDateLabel(entry, todayNum)) + '</span></div>' +
+      '<button type="button" class="card-what" aria-expanded="false">' + hl(entry.topic || "Untitled") + '</button>' +
+      line("card-claim", "Claim", entry.submitted_claim ? "“" + hl(entry.submitted_claim) + "”" : "") +
+      line("card-verdict", "Verdict", hl(verdictLabel(entry.verdict))) +
+      line("card-also", also ? (also.label || "Also in") : "", alsoHtml) +
+    '</div>';
+}
+
+function buildClaimCheckOpenedHtml(entry, hl, calloutsHtml, shareBtnHtml) {
+  const sources = (entry.sources || []).map(s => {
+    const href = safeHref(s.url);
+    return href === "#" ? '<li>' + hl(s.name) + '</li>'
+      : '<li><a href="' + escapeHtml(href) + '" target="_blank" rel="noopener">' + hl(s.name) + '</a></li>';
+  }).join("");
+  const submitter = entry.submitter_source_link && safeHref(entry.submitter_source_link) !== "#"
+    ? '<div class="field-label">Submitter-provided source</div><div class="field-value"><a href="' + escapeHtml(safeHref(entry.submitter_source_link)) + '" target="_blank" rel="noopener">' + hl(entry.submitter_source_link) + '</a></div>'
+    : "";
+  return '<div class="entry-row-tools">' + (shareBtnHtml || "") + '</div>' +
+    (calloutsHtml || "") +
+    (entry.summary ? '<div class="field-value claimcheck-summary">' + hl(entry.summary) + '</div>' : '') +
+    (sources ? '<div class="field-label">Sources</div><ul class="exhibit-list">' + sources + '</ul>' : '') +
+    submitter +
+    '<div class="field-value claimcheck-back"><a href="#" class="tracker-home-link back-home-link" data-tracker-key="communitytopics">← Back to Claim-checks</a></div>';
+}
+/* claimcheck-card:end */
 
 /* Curated row list (2026-11-22): each curated tracker's adapter, used for
    the row's "sources" box (the same trail Records rows show). */
@@ -6935,40 +6991,7 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
       buildUpdateRequestHtml(entry, cfg);
   }
   if (cfg.kind === "communitytopics") {
-    // promoted_to callout renders before related_entries, and both
-    // render before Verdict -- in practice an entry has at most one of
-    // the two (promoted_to means the topic itself became a curated
-    // entry; related_entries means a *different*, already-existing
-    // curated entry substantially overlaps this topic), but the check
-    // order matters if that ever isn't true: "this is what the
-    // submission became" outranks "here's something related."
-    // promoted_to is a single "tracker/id" string per
-    // community-topics/SCHEMA.md, not an object -- split on the first
-    // "/" (tracker field names never contain one).
-    const promotedHtml = entry.promoted_to
-      ? (() => {
-          const slash = entry.promoted_to.indexOf("/");
-          const trackerField = slash === -1 ? entry.promoted_to : entry.promoted_to.slice(0, slash);
-          const id = slash === -1 ? "" : entry.promoted_to.slice(slash + 1);
-          if (isHiddenRelatedTarget(trackerField)) return '';
-          const targetKey = RELATED_TRACKER_FIELD_TO_KEY[trackerField];
-          const trackerLabel = targetKey ? TRACKERS[targetKey].label : trackerField;
-          return '<div class="promoted-callout"><div class="field-label">Added to a curated tracker</div>' +
-            '<a href="#" class="related-entry-link" data-tracker="' + escapeHtml(trackerField) + '" data-id="' + escapeHtml(id) + '">→ See the full entry in ' + escapeHtml(trackerLabel) + '</a></div>';
-        })()
-      : '';
-    // Related-entry callout -- when a User Topics entry has a real
-    // match in a curated tracker, that fuller, more rigorously-researched
-    // record is more valuable than this entry's own lighter research, so
-    // it belongs at the top rather than buried after everything else.
-    const shownRelated = (entry.related_entries || []).filter(r => !isHiddenRelatedTarget(r.tracker));
-    const relatedHtml = shownRelated.length
-      ? '<div class="related-callout"><div class="field-label">Already documented — see the fuller record</div><ul>' +
-        shownRelated.map(r =>
-          '<li><a href="#" class="related-entry-link" data-tracker="' + escapeHtml(r.tracker || "") + '" data-id="' + escapeHtml(r.id || "") + '">' + hl(r.note) + '</a></li>'
-        ).join("") + '</ul></div>'
-      : '';
-    return promotedHtml + relatedHtml +
+    return claimCheckCalloutsHtml(entry, hl) +
       (entry.submitted_claim ? '<div class="field-label">As submitted</div><div class="confidence-box">' + hl(entry.submitted_claim) + '</div>' : '') +
       '<div class="field-label">Verdict</div><div class="field-value">' + hl(verdictLabel(entry.verdict)) + '</div>' +
       '<div class="field-label">Summary</div><div class="field-value">' + hl(entry.summary) + '</div>' +
@@ -7418,6 +7441,45 @@ function buildCauseFieldHtml(entry, term, useRegex) {
     return '<a href="#" class="related-entry-link cause-reference-link" data-tracker="' + escapeHtml(seg.ref.tracker) + '" data-id="' + escapeHtml(seg.ref.id) + '">' + inner + '</a>';
   }).join("");
 }
+/* The "fuller record" callouts at the top of an opened Claim-check (old
+   layout detail and the card's opened part share them). */
+function claimCheckCalloutsHtml(entry, hl) {
+  // promoted_to callout renders before related_entries, and both
+  // render before Verdict -- in practice an entry has at most one of
+  // the two (promoted_to means the topic itself became a curated
+  // entry; related_entries means a *different*, already-existing
+  // curated entry substantially overlaps this topic), but the check
+  // order matters if that ever isn't true: "this is what the
+  // submission became" outranks "here's something related."
+  // promoted_to is a single "tracker/id" string per
+  // community-topics/SCHEMA.md, not an object -- split on the first
+  // "/" (tracker field names never contain one).
+  const promotedHtml = entry.promoted_to
+    ? (() => {
+        const slash = entry.promoted_to.indexOf("/");
+        const trackerField = slash === -1 ? entry.promoted_to : entry.promoted_to.slice(0, slash);
+        const id = slash === -1 ? "" : entry.promoted_to.slice(slash + 1);
+        if (isHiddenRelatedTarget(trackerField)) return '';
+        const targetKey = RELATED_TRACKER_FIELD_TO_KEY[trackerField];
+        const trackerLabel = targetKey ? TRACKERS[targetKey].label : trackerField;
+        return '<div class="promoted-callout"><div class="field-label">Added to a curated tracker</div>' +
+          '<a href="#" class="related-entry-link" data-tracker="' + escapeHtml(trackerField) + '" data-id="' + escapeHtml(id) + '">→ See the full entry in ' + escapeHtml(trackerLabel) + '</a></div>';
+      })()
+    : '';
+  // Related-entry callout -- when a User Topics entry has a real
+  // match in a curated tracker, that fuller, more rigorously-researched
+  // record is more valuable than this entry's own lighter research, so
+  // it belongs at the top rather than buried after everything else.
+  const shownRelated = (entry.related_entries || []).filter(r => !isHiddenRelatedTarget(r.tracker));
+  const relatedHtml = shownRelated.length
+    ? '<div class="related-callout"><div class="field-label">Already documented — see the fuller record</div><ul>' +
+      shownRelated.map(r =>
+        '<li><a href="#" class="related-entry-link" data-tracker="' + escapeHtml(r.tracker || "") + '" data-id="' + escapeHtml(r.id || "") + '">' + hl(r.note) + '</a></li>'
+      ).join("") + '</ul></div>'
+    : '';
+  return promotedHtml + relatedHtml;
+}
+
 /* build-detail-html:end */
 
 /* Deals an expanded entry's cards into its visible columns so the columns
@@ -8763,6 +8825,29 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
   // buildCardHeadHtml(); opening works as in row mode below (detail built
   // on first open, Copy link and Listen at its top). Cards show no "who"
   // line, so cardOpts.hideWho has nothing to hide here.
+  // Claim-checks card (2026-12-09): curated card shape, own head and opened
+  // part (claimcheck-card region); opens, loads and closes like a curated card.
+  if (cardOpts && cardOpts.card && cfg.kind === "communitytopics") {
+    div.classList.add("entry-cardmode", "curated-card", "claimcheck-card");
+    div.style.setProperty("--trk", "var(--trk-communitytopics)");
+    div.dataset.tracker = "communitytopics";
+    div.innerHTML = buildClaimCheckCardHeadHtml(entry, hl, todayDateNum(), claimCheckAlso(entry)) +
+      '<div class="entry-detail"></div>';
+    detailArgs.set(div, {
+      entry, cfg, term, useRegex, trackerKey: "communitytopics",
+      html: () => buildClaimCheckOpenedHtml(entry, hl, claimCheckCalloutsHtml(entry, hl), shareBtnHtml),
+    });
+    const head = div.querySelector(".entry-head");
+    head.addEventListener("click", () => {
+      if (div.classList.contains("card-fullscreen")) leaveCardFullscreen();
+      else if (div.classList.contains("open")) {
+        div.classList.remove("open");
+        setCardExpanded(div, false);
+      } else openEntryCard(div);
+    });
+    wireEntryContent(head, entry, cfg, term, useRegex);
+    return div;
+  }
   if (cardOpts && cardOpts.card && cardChipHtml && ROW_ADAPTERS[cardTrackerKey]) {
     div.classList.add("entry-cardmode");
     // Tracker key on the card (as Records rows carry), for mixed lists and tests.
@@ -10528,7 +10613,7 @@ function renderEntriesList() {
   }
 
   container.innerHTML = "";
-  if (cardsOnFor(cfg)) {
+  if (cardsOnFor(cfg) || topicsCardsOn(cfg)) {
     toRender.forEach(entry => {
       container.appendChild(buildEntryCard(entry, cfg, "", null, searchTerm, false, { card: true, hideChip: single }));
     });
@@ -10766,6 +10851,20 @@ function isHiddenRelatedTarget(trackerField) {
 /* Community Topics card coverage tag ("-> In <tracker>" / "-> Also in
    <tracker>"), extracted from buildEntryCard(). A link into a hidden
    tracker renders nothing. */
+/* The card's "Also in" line target: same precedence as
+   buildCoverageTagHtml() (promoted_to, else the first shown related entry). */
+function claimCheckAlso(entry) {
+  const label = key => { const k = RELATED_TRACKER_FIELD_TO_KEY[key]; return k ? TRACKERS[k].label : key; };
+  if (entry.promoted_to) {
+    const slash = entry.promoted_to.indexOf("/");
+    const trackerField = slash === -1 ? entry.promoted_to : entry.promoted_to.slice(0, slash);
+    if (isHiddenRelatedTarget(trackerField)) return null;
+    return { label: "In", trackerField, id: slash === -1 ? "" : entry.promoted_to.slice(slash + 1), trackerLabel: label(trackerField) };
+  }
+  const r = (entry.related_entries || []).find(x => !isHiddenRelatedTarget(x.tracker));
+  return r ? { label: "Also in", trackerField: r.tracker || "", id: r.id || "", trackerLabel: label(r.tracker) } : null;
+}
+
 function buildCoverageTagHtml(entry) {
   if (entry.promoted_to) {
     const slash = entry.promoted_to.indexOf("/");
@@ -11520,7 +11619,9 @@ function renderGlobalResults(term, useRegex, useOneLiners, useImpactSort) {
   }
   if (claimMatches.length) {
     const section = buildSearchGroup("claimchecks", "Claim-checks (" + claimMatches.length + ")");
-    renderSearchMatches(section, claimMatches.slice(0, SEARCH_GROUP_CAP), term, useRegex, useOneLiners);
+    if (CARDS_ON) claimMatches.slice(0, SEARCH_GROUP_CAP).forEach(m =>
+      section.appendChild(buildEntryCard(m.entry, m.cfg, "", m.sourceLabel, term, useRegex, { card: true })));
+    else renderSearchMatches(section, claimMatches.slice(0, SEARCH_GROUP_CAP), term, useRegex, useOneLiners);
     container.appendChild(section);
   }
   appendReportingSearchGroup(container, reportingMatches, term);
