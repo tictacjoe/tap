@@ -31,6 +31,10 @@ schemas, and workflows. This file is a pointer, not a source of truth.
   window if `Read` in full. Use `jq`/`grep`/`head` for targeted lookups
   instead.
 
+## Guided tours
+
+Tours live in `tours/*.md` (see `tours/README.md`); run `python3 build_tours.py` after editing, and install the pre-push hook with `bash tools/install_hooks.sh`.
+
 ## The one rule that matters most
 
 **Two repos, both need a commit.** `publish.py` copies data from
