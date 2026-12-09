@@ -32,7 +32,7 @@ action: set-sort status:asc
 target: view-mode
 action: group-by individual
 
-**View** switches to **List by individual**, which gathers the entries under each official named in them. Open a name to see that person's entries in this tracker.
+**View** switches to **List by individual**, which groups the entries by the lead official named in each one. Open a name to see the entries filed under that person.
 
 ## Back to the cards
 target: first-result

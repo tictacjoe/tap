@@ -15,19 +15,19 @@ action: open-tracker prosecution
 target: view-mode
 action: group-by individual
 
-This tracker's **View** has a second choice: **List by individual** gathers the entries under each official named in them. Open a name to see that person's entries here.
+This tracker's **View** has a second choice: **List by individual** groups the entries by the lead official named in each one. Open a name to see the entries filed under that person.
 
 ## One entry
 target: entry
 action: open-entry
 
-This entry: Defense Secretary Pete Hegseth sent Guard troops and Marines to Los Angeles, and a federal judge found that the deployment broke the Posse Comitatus Act. Its **Status** reads **Court ruled**.
+This entry: President Trump called the California Guard into federal service, and Defense Secretary Pete Hegseth sent Guard troops and Marines to Los Angeles. A federal judge found that the deployment broke the Posse Comitatus Act. Its **Status** reads **Court ruled**.
 
 ## Possible illegality
 target: illegality
 action: scroll-to
 
-**Possible illegality** names the law and who is said to have broken it. This one reads **Violation found** because a judge ruled after a trial, and it says the ruling is stayed on appeal. Lawful conduct, like a pardon or a firing, is labeled an accountability concern instead, never an alleged violation.
+**Possible illegality** names the law and who is said to have broken it. This one reads **Violation found** because a judge ruled after a trial, and it says the court's injunction is stayed on appeal. Lawful conduct, like a pardon or a firing, is labeled an accountability concern instead, never an alleged violation.
 
 ## Anticipated Defense
 target: anticipated-defense
