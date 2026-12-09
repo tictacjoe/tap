@@ -55,4 +55,4 @@ action: scroll-to
 target: copy-link
 action: scroll-to
 
-**Copy link** copies this entry's own address: whoever opens it lands on this entry, opened. [How accuracy is built in](about.html) explains how entries are researched and checked.
+**Copy link** copies this entry's own address: whoever opens it lands on this entry, opened. [How accuracy is built in](about.html#accuracy) explains how entries are researched and checked.

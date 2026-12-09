@@ -54,4 +54,4 @@ Every entry carries a **Confidence note**: a plain-language flag for how strongl
 target: search-box
 action: clear-search
 
-Now search for anything you want to check. The small **?** marks around the page explain each part. [How accuracy is built in](about.html) has the full account of how entries are vetted.
+Now search for anything you want to check. The small **?** marks around the page explain each part. [How accuracy is built in](about.html#accuracy) has the full account of how entries are vetted.
