@@ -329,7 +329,7 @@ WAVE5_CHECKS = {
                                             _target_holds("estimated-impact", "Caveat:"),
                                             _target_holds("estimated-impact", "own projection")],
         ("by-the-numbers", "scroll-to"): [_target_says("by-the-numbers", "$10 billion"),
-                                          _target_says("by-the-numbers", "+6.2%"),
+                                          _target_says("by-the-numbers", "+6.2%"), _target_says("by-the-numbers", "2025 vs. 2023"),
                                           _target_says("by-the-numbers", "National Consumer Law Center")],
     },
     "tracker-cabinet": {

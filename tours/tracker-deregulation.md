@@ -15,7 +15,7 @@ action: open-tracker deregulation
 target: filters
 action: set-filter financial
 
-This tracker has two filters. The first picks the kind of rule: environmental, consumer safety, labor, financial and more. Here it is set to **Financial**. The second, **Where it stands**, narrows by stage, from **No formal challenge yet** to **Court ruled**.
+This tracker has two filters. The first picks the kind of rule: environmental, consumer safety, labor, financial and more. Here it is set to **Financial**. The second, **Where it stands**, narrows by stage, from **No formal challenge yet** to **Reversed: undone or withdrawn**.
 
 ## Newest rollbacks first
 target: sort
@@ -33,13 +33,13 @@ This entry is the repeal of the CFPB's $5 cap on bank overdraft fees. Not every 
 target: estimated-impact
 action: scroll-to
 
-**Estimated impact** says who gains and who pays. A projected figure must cite the analysis that produced it: here the CFPB's own estimate of about $5 billion a year in consumer savings that the repeal gives up. Open the **Caveat**: that figure and OMB's opposite projection are each side's own projection, not an independent estimate.
+**Estimated impact** says who gains and who pays. A projected figure must cite the analysis that produced it: here the CFPB's own estimate of about $5 billion a year in consumer savings that the repeal gives up. Read the **Caveat** at the bottom of the card: that figure and OMB's opposite projection are each side's own projection, not an independent estimate.
 
 ## By the numbers
 target: by-the-numbers
 action: scroll-to
 
-**By the numbers** lists the key figures, each with its source: the $5 cap, the banks it covered (over $10 billion in assets), and a +6.2% rise in overdraft revenue at the top 20 banks, from the National Consumer Law Center, an advocacy group.
+**By the numbers** lists the key figures, each with its source: the $5 cap, the banks it covered (over $10 billion in assets), and a +6.2% rise in overdraft revenue at the top 20 consumer banks, 2025 over 2023, from the National Consumer Law Center, an advocacy group.
 
 ## The other trackers
 target: tracker-tabs
