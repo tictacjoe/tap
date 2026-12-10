@@ -165,6 +165,11 @@ def parse_tour(path):
 
     # --- steps
     steps = []
+    # A tour can move to another entry partway through: a step whose action
+    # is `open-entry tracker/id` names it. From that step on, each step
+    # carries `entry`, and tour.js aims that step's targets at it instead of
+    # the header's entry. Steps before any such switch carry no `entry`.
+    step_entry = None
     for heading_no, title, body in _split_steps(lines, first_step, path):
         target = action = None
         text_start = 0
@@ -183,9 +188,18 @@ def parse_tour(path):
             text_start = j + 1
         if not target:
             raise TourFileError(path, heading_no, f"step '{title}' has no target")
+        if action and action["name"] == "open-entry" and action["args"]:
+            m = re.fullmatch(r"([^/\s]+)/([^/\s]+)", action["args"][0])
+            if not m:
+                raise TourFileError(path, heading_no,
+                                    f"step '{title}': open-entry needs tracker/id")
+            step_entry = {"tracker": m.group(1), "id": m.group(2)}
         text = "\n".join(raw for _, raw in body[text_start:])
-        steps.append({"title": title, "target": target, "action": action,
-                      "html": text_to_html(text)})
+        step = {"title": title, "target": target, "action": action,
+                "html": text_to_html(text)}
+        if step_entry:
+            step["entry"] = step_entry
+        steps.append(step)
 
     if not steps:
         raise TourFileError(path, 1, "tour has no steps")
@@ -309,16 +323,7 @@ def published_problems(site, data):
     site = Path(site)
     problems = []
     cache = {}  # tracker -> {id: entry} or None when the file is unreadable
-    for tour in data["tours"]:
-        ref = tour.get("entry")
-        if not ref:
-            continue
-        tracker, eid = ref["tracker"], ref["id"]
-        if tracker not in TRACKER_FILES:
-            # A typo or a non-curated view (e.g. Reporting): say so, rather
-            # than the misleading "entry ... is not published".
-            problems.append(f"tour {tour['slug']} step 1: tracker '{tracker}' is not a curated tracker")
-            continue
+    def lookup(tracker, eid):
         if tracker not in cache:
             fname = TRACKER_FILES.get(tracker)
             try:
@@ -327,12 +332,30 @@ def published_problems(site, data):
             except (TypeError, OSError, ValueError):
                 cache[tracker] = None
         entries = cache[tracker]
-        entry = entries.get(eid) if entries is not None else None
+        return entries.get(eid) if entries is not None else None
+
+    for tour in data["tours"]:
+        reported = set()  # (tracker, id) already reported missing in this tour
         for n, step in enumerate(tour["steps"], start=1):
+            # The step's own entry (after an open-entry switch), else the
+            # tour's header entry. Checked where the tour first uses it.
+            ref = step.get("entry") or tour.get("entry")
+            if not ref:
+                continue
+            tracker, eid = ref["tracker"], ref["id"]
+            if (tracker, eid) in reported:
+                continue
+            if tracker not in TRACKER_FILES:
+                # A typo or a non-curated view (e.g. Reporting): say so, rather
+                # than the misleading "entry ... is not published".
+                problems.append(f"tour {tour['slug']} step {n}: tracker '{tracker}' is not a curated tracker")
+                reported.add((tracker, eid))
+                continue
+            entry = lookup(tracker, eid)
             if entry is None:
-                if n == 1:  # report a missing entry once per tour, at step 1
-                    problems.append(f"tour {tour['slug']} step {n}: entry {tracker}/{eid} is not published")
-                break
+                problems.append(f"tour {tour['slug']} step {n}: entry {tracker}/{eid} is not published")
+                reported.add((tracker, eid))
+                continue
             m = re.fullmatch(r"fact:([^/]+)/(.+)", step["target"])
             if m and not _fact_exists(entry, m.group(1), m.group(2)):
                 problems.append(f"tour {tour['slug']} step {n}: {m.group(1)}/{m.group(2)} "

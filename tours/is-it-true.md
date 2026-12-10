@@ -1,7 +1,7 @@
 title: Is this claim true?
-goal: Check something you heard, and see what to do if TAP doesn't have it
+goal: Check something you heard, and send TAP what it doesn't have yet
 group: reading
-order: 6
+order: 5
 entry: communitytopics/snap-benefits-losses-nationwide-2026
 
 ## Search the claim
@@ -25,9 +25,20 @@ This Claim-check starts from the claim as it was submitted: "people are losing f
 target: verdict
 action: scroll-to
 
-Every Claim-check gets a **Verdict**: **Confirmed**, **Partially Confirmed**, **Unable to Verify** or **Misleading as Stated**. This one is **Confirmed**. Claim-checks are researched to a lighter standard than the curated trackers, but each has real sources.
+Every Claim-check gets a **Verdict**: **Confirmed**, **Partially Confirmed**, **Unable to Verify** or **Misleading as Stated**. This one is **Confirmed**. Claim-checks are researched to a lighter standard than the curated trackers, since they don't map evidence to legal elements, but each has real sources.
 
-## Didn't find it?
+## Didn't find it? Suggest it
 target: suggest-topic
 
-If TAP has nothing on what you heard, **Suggest a topic**. Anything real gets researched: it either joins a curated tracker or becomes a Claim-check with a verdict.
+If TAP has nothing on what you heard, **Suggest a topic**. It sends TAP a topic, story, government action or claim to research. Describe it, and add a source link if you have one.
+
+## Where it goes
+target: first-result
+action: open-tracker communitytopics
+
+Anything real gets researched. If it doesn't clear the bar for a curated tracker, it still gets a researched entry here, in **Claim-checks**, rather than being turned away, with a plain-language summary, real sources and a verdict.
+
+## It can move up
+target: tracker-tabs
+
+A topic that later turns out to clear a curated tracker's bar is moved there, with a note left behind showing where it started. [About TAP](about.html) explains the standards.

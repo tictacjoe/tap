@@ -1,7 +1,7 @@
-title: Follow a story over time
-goal: See what happened when, what changed since, and when TAP last checked
+title: Follow a story over time, and see the bigger picture
+goal: See what happened when, what changed since, and how one entry connects to others
 group: reading
-order: 3
+order: 2
 entry: prosecution/trump-cnn-msnow-politico-white-house-ban-2026
 
 ## A story still moving
@@ -33,3 +33,21 @@ target: last-verified
 action: scroll-to
 
 **Last updated and verified** shows when TAP last checked this entry. Know of a newer development? **Request an update for this entry** sends it to TAP to look at.
+
+## One action, part of a pattern
+target: entry
+action: open-entry govservices/obbba-medicaid-chip-lawfully-present-immigrant-cutoff-2026
+
+A story moves over time, and it also sits beside others. This entry covers the 2025 budget law's cutoff of Medicaid and CHIP for refugees, asylees, trafficking survivors and other lawfully present immigrants. On its own it is one action.
+
+## Broader Pattern
+target: broader-pattern
+action: scroll-to
+
+**Broader Pattern** connects this entry to related ones: here, other coverage cuts from the same law, plus related cuts that land on the same people. Each linked phrase opens that entry, so you can follow the thread. The card is marked **TAP Analysis, not sourced**: it is TAP's reading of how the entries fit together, not a sourced fact. The sourced facts are in each entry itself, with their own sources.
+
+## Your turn
+target: search-box
+action: clear-search
+
+Search for an agency, a law or an official to find more entries, and look for a **Broader Pattern** card to see how they connect.

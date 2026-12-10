@@ -205,3 +205,46 @@ def test_trackers_group_orders_after_finding(tmp_path):
     for slug, g in [("a", "using"), ("b", "trackers"), ("c", "finding")]:
         (d / f"{slug}.md").write_text(tpl.format(s=slug, g=g))
     assert [t["slug"] for t in build_tours.build(d)["tours"]] == ["c", "b", "a"]
+
+
+# ------------------------------- entry switch inside one tour (2026-12-09)
+
+def _write_tour(tmp_path, body):
+    p = tmp_path / "t.md"
+    p.write_text("title: T\ngoal: G\ngroup: reading\norder: 1\n"
+                 "entry: prosecution/e1\n\n" + body)
+    return p
+
+
+def test_open_entry_with_arg_sets_step_entry(tmp_path):
+    # Steps before the switch carry no entry; the switch step and every
+    # step after it carry the switched-to entry.
+    p = _write_tour(tmp_path,
+                    "## A\ntarget: entry\naction: open-entry\n\nx\n\n"
+                    "## B\ntarget: entry\naction: open-entry deregulation/e2\n\nx\n\n"
+                    "## C\ntarget: sources\naction: scroll-to\n\nx\n")
+    steps = build_tours.parse_tour(p)["steps"]
+    assert "entry" not in steps[0]
+    assert steps[1]["entry"] == {"tracker": "deregulation", "id": "e2"}
+    assert steps[2]["entry"] == {"tracker": "deregulation", "id": "e2"}
+
+
+def test_open_entry_bad_arg_is_an_error(tmp_path):
+    p = _write_tour(tmp_path, "## A\ntarget: entry\naction: open-entry nope\n\nx\n")
+    with pytest.raises(build_tours.TourFileError) as e:
+        build_tours.parse_tour(p)
+    assert "open-entry needs tracker/id" in str(e.value)
+
+
+def test_published_problems_checks_switched_entry(tmp_path):
+    # A switched-to entry that is not published is reported at the step
+    # that switches to it; its facts are checked against it, not the header.
+    site = _fake_site(tmp_path, [{"id": "e1"}, {"id": "e2", "glance": {"k": 1}}])
+    data = {"tours": [{"slug": "s", "entry": {"tracker": "prosecution", "id": "e1"},
+                       "steps": [{"target": "entry"},
+                                 {"target": "entry", "entry": {"tracker": "prosecution", "id": "e2"}},
+                                 {"target": "fact:glance/k", "entry": {"tracker": "prosecution", "id": "e2"}},
+                                 {"target": "entry", "entry": {"tracker": "prosecution", "id": "gone"}},
+                                 {"target": "sources", "entry": {"tracker": "prosecution", "id": "gone"}}]}]}
+    out = build_tours.published_problems(site, data)
+    assert out == ["tour s step 4: entry prosecution/gone is not published"]

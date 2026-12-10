@@ -32,9 +32,9 @@ The menu shows groups in this order.
 | start | Start here |
 | reading | Reading an entry |
 | finding | Finding things |
-| trackers | Tracker by tracker |
+| trackers | Tracker by tracker (unused since 2026-12-09) |
 | using | Using what you find |
-| taking-part | Taking part |
+| taking-part | Taking part (unused since 2026-12-09) |
 
 ## Steps
 
@@ -47,6 +47,8 @@ action: type-search Abrego Garcia
 
 Start here. Search for a person, agency or topic.
 ```
+
+A tour can move to a second entry partway through. Give that step `action: open-entry tracker/id`: it opens that entry, and from then on every step's spotlight, `scroll-to` and `fact:` target point at it instead of the header's `entry`. Going Back past the switch returns to the earlier entry. Plain `action: open-entry`, with nothing after it, opens the header's entry.
 
 Card text allows only `**bold**` and `[label](url)`, where the url is `http://`, `https://` or a site-relative path. Everything else is shown as plain text. Blank lines start a new paragraph. Do not write counts of entries in tour text.
 

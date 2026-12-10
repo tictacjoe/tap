@@ -128,7 +128,7 @@
     "id": "noem-perjury-referral-2026",
     "tracker": "prosecution"
    },
-   "goal": "What the legal labels mean, and how an allegation differs from a finding",
+   "goal": "What the legal labels mean, how an allegation differs from a finding, and the officials' side",
    "group": "reading",
    "hidden": false,
    "order": 1,
@@ -179,34 +179,15 @@
     {
      "action": {
       "args": [
-       "illegality"
+       "prosecution/hegseth-boat-strike-kill-order-2025-09"
       ],
-      "name": "open-tracker"
-     },
-     "html": "<p>The <strong>Possible illegality (all trackers)</strong> view gathers every entry TAP has listed under a specific law, from the five curated trackers. Narrow it by label (criminal or civil), by where it stands, by tracker or by the law itself. <a href=\"legal-labels.html\" target=\"_blank\" rel=\"noopener\">How TAP labels legal questions</a> explains every label, with the rules behind each one.</p>",
-     "target": "search-results",
-     "title": "Every legal question in one place"
-    }
-   ],
-   "title": "Was it illegal?"
-  },
-  {
-   "entry": {
-    "id": "hegseth-boat-strike-kill-order-2025-09",
-    "tracker": "prosecution"
-   },
-   "goal": "Read the officials' best defense and how the record answers it",
-   "group": "reading",
-   "hidden": false,
-   "order": 2,
-   "slug": "both-sides",
-   "steps": [
-    {
-     "action": {
-      "args": [],
       "name": "open-entry"
      },
-     "html": "<p>This entry is about a military strike on a boat and a reported order from Defense Secretary Pete Hegseth. Parts of the story are disputed, so it is a good place to see how TAP handles the other side.</p>",
+     "entry": {
+      "id": "hegseth-boat-strike-kill-order-2025-09",
+      "tracker": "prosecution"
+     },
+     "html": "<p>Now the other side. This entry is about a military strike on a boat and a reported order from Defense Secretary Pete Hegseth. Parts of the story are disputed, so it is a good place to see how TAP handles the defense.</p>",
      "target": "entry",
      "title": "A disputed order"
     },
@@ -214,6 +195,10 @@
      "action": {
       "args": [],
       "name": "scroll-to"
+     },
+     "entry": {
+      "id": "hegseth-boat-strike-kill-order-2025-09",
+      "tracker": "prosecution"
      },
      "html": "<p><strong>Anticipated Defense</strong> sets out the answer the officials involved give, or would likely give, to the accusation. Here it is that the commanding officer, Bradley, testified there was no kill order. TAP states the defense fairly rather than leaving it out.</p>",
      "target": "anticipated-defense",
@@ -224,6 +209,10 @@
       "args": [],
       "name": "scroll-to"
      },
+     "entry": {
+      "id": "hegseth-boat-strike-kill-order-2025-09",
+      "tracker": "prosecution"
+     },
      "html": "<p><strong>TAP&#x27;s Rebuttal</strong>, in the same card, is how the documented record answers that defense. It is TAP&#x27;s argument, so weigh it against the defense and the sources rather than taking it on trust.</p>",
      "target": "anticipated-defense",
      "title": "TAP's answer"
@@ -233,40 +222,41 @@
       "args": [],
       "name": "scroll-to"
      },
-     "html": "<p>The <strong>Broader Pattern</strong> card opens with <strong>[TAP Analysis, not sourced]</strong>. This card is TAP&#x27;s own reading of the record, not a sourced finding, and it is labeled so you can tell the two apart.</p>",
-     "target": "broader-pattern",
-     "title": "Analysis is labeled"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p>The <strong>Confidence note</strong> says which facts are firmly established and which are still contested. Where a fact is genuinely disputed, the entry says so.</p>",
-     "target": "confidence-note",
-     "title": "How solid is it?"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
+     "entry": {
+      "id": "hegseth-boat-strike-kill-order-2025-09",
+      "tracker": "prosecution"
      },
      "html": "<p>Both sides rest on the sources listed here, with links to the original material. Preparing for an argument? Read the defense first: it is the answer you are most likely to hear.</p>",
      "target": "sources",
      "title": "Check it yourself"
+    },
+    {
+     "action": {
+      "args": [
+       "illegality"
+      ],
+      "name": "open-tracker"
+     },
+     "entry": {
+      "id": "hegseth-boat-strike-kill-order-2025-09",
+      "tracker": "prosecution"
+     },
+     "html": "<p>The <strong>Possible illegality (all trackers)</strong> view gathers every entry TAP has listed under a specific law, from the five curated trackers. Narrow it by label (criminal or civil), by where it stands, by tracker or by the law itself. <a href=\"legal-labels.html\" target=\"_blank\" rel=\"noopener\">How TAP labels legal questions</a> explains every label, with the rules behind each one.</p>",
+     "target": "search-results",
+     "title": "Every legal question in one place"
     }
    ],
-   "title": "Hear both sides"
+   "title": "Was it illegal, and what's the defense?"
   },
   {
    "entry": {
     "id": "trump-cnn-msnow-politico-white-house-ban-2026",
     "tracker": "prosecution"
    },
-   "goal": "See what happened when, what changed since, and when TAP last checked",
+   "goal": "See what happened when, what changed since, and how one entry connects to others",
    "group": "reading",
    "hidden": false,
-   "order": 3,
+   "order": 2,
    "slug": "over-time",
    "steps": [
     {
@@ -313,19 +303,60 @@
      "html": "<p><strong>Last updated and verified</strong> shows when TAP last checked this entry. Know of a newer development? <strong>Request an update for this entry</strong> sends it to TAP to look at.</p>",
      "target": "last-verified",
      "title": "When TAP last checked"
+    },
+    {
+     "action": {
+      "args": [
+       "govservices/obbba-medicaid-chip-lawfully-present-immigrant-cutoff-2026"
+      ],
+      "name": "open-entry"
+     },
+     "entry": {
+      "id": "obbba-medicaid-chip-lawfully-present-immigrant-cutoff-2026",
+      "tracker": "govservices"
+     },
+     "html": "<p>A story moves over time, and it also sits beside others. This entry covers the 2025 budget law&#x27;s cutoff of Medicaid and CHIP for refugees, asylees, trafficking survivors and other lawfully present immigrants. On its own it is one action.</p>",
+     "target": "entry",
+     "title": "One action, part of a pattern"
+    },
+    {
+     "action": {
+      "args": [],
+      "name": "scroll-to"
+     },
+     "entry": {
+      "id": "obbba-medicaid-chip-lawfully-present-immigrant-cutoff-2026",
+      "tracker": "govservices"
+     },
+     "html": "<p><strong>Broader Pattern</strong> connects this entry to related ones: here, other coverage cuts from the same law, plus related cuts that land on the same people. Each linked phrase opens that entry, so you can follow the thread. The card is marked <strong>TAP Analysis, not sourced</strong>: it is TAP&#x27;s reading of how the entries fit together, not a sourced fact. The sourced facts are in each entry itself, with their own sources.</p>",
+     "target": "broader-pattern",
+     "title": "Broader Pattern"
+    },
+    {
+     "action": {
+      "args": [],
+      "name": "clear-search"
+     },
+     "entry": {
+      "id": "obbba-medicaid-chip-lawfully-present-immigrant-cutoff-2026",
+      "tracker": "govservices"
+     },
+     "html": "<p>Search for an agency, a law or an official to find more entries, and look for a <strong>Broader Pattern</strong> card to see how they connect.</p>",
+     "target": "search-box",
+     "title": "Your turn"
     }
    ],
-   "title": "Follow a story over time"
+   "title": "Follow a story over time, and see the bigger picture"
   },
   {
    "entry": {
     "id": "hhs-early-2025-workforce-purge-hiv-office-elimination",
     "tracker": "govservices"
    },
-   "goal": "Read impact figures and tell a documented count from a projection",
+   "goal": "Read impact figures, tell a documented count from a projection, and see the worst harms across every tracker",
    "group": "reading",
    "hidden": false,
-   "order": 4,
+   "order": 3,
    "slug": "the-numbers",
    "steps": [
     {
@@ -333,7 +364,7 @@
       "args": [],
       "name": "open-entry"
      },
-     "html": "<p>This entry covers job cuts at the Department of Health and Human Services and the closing of its HIV and infectious-disease policy office. Many entries put a size on the harm. This tour shows how to read those numbers.</p>",
+     "html": "<p>This entry covers job cuts at the Department of Health and Human Services and the closing of its HIV and infectious-disease policy office. Many entries put a size on the harm. This tour shows how to read those numbers, then how to see the worst harms across every tracker.</p>",
      "target": "entry",
      "title": "What was lost"
     },
@@ -360,136 +391,84 @@
       "args": [],
       "name": "scroll-to"
      },
-     "html": "<p>A <strong>Caveat</strong> says how far a figure stretches. Here it warns that one projection covers HIV funding cuts in general, not this office alone, and that another concerns CDC&#x27;s HIV-prevention division, not this office, and predates the law that kept that program funded. TAP labels each modeled estimate with its source, so you can tell a documented fact from a projection.</p>",
+     "html": "<p>A <strong>Caveat</strong> says how far a figure stretches. Here it warns that one projection covers HIV funding cuts in general, not this office alone, and that another concerns CDC&#x27;s HIV-prevention division, not this office, and predates the law that kept that program funded. TAP labels each modeled estimate with its source, so you can tell a documented fact from a projection. <a href=\"facts-and-estimates.html\" target=\"_blank\" rel=\"noopener\">Facts, figures and estimates</a> explains how to read every number on an entry.</p>",
      "target": "estimated-impact",
      "title": "Facts and estimates kept apart"
     },
     {
      "action": {
-      "args": [],
-      "name": "scroll-to"
+      "args": [
+       "harms"
+      ],
+      "name": "open-tracker"
      },
-     "html": "<p>The <strong>Confidence note</strong> says how well the core facts are corroborated. <a href=\"facts-and-estimates.html\" target=\"_blank\" rel=\"noopener\">Facts, figures and estimates</a> explains how to read every number on an entry.</p>",
-     "target": "confidence-note",
-     "title": "How firm are the facts?"
-    }
-   ],
-   "title": "The numbers behind it"
-  },
-  {
-   "entry": {
-    "id": "obbba-medicaid-chip-lawfully-present-immigrant-cutoff-2026",
-    "tracker": "govservices"
-   },
-   "goal": "See how one entry connects to others in a pattern",
-   "group": "reading",
-   "hidden": false,
-   "order": 5,
-   "slug": "bigger-picture",
-   "steps": [
-    {
-     "action": {
-      "args": [],
-      "name": "open-entry"
-     },
-     "html": "<p>This entry covers the 2025 budget law&#x27;s cutoff of Medicaid and CHIP for refugees, asylees, trafficking survivors and other lawfully present immigrants. On its own it is one action. The <strong>Broader Pattern</strong> card shows what it belongs to.</p>",
-     "target": "entry",
-     "title": "One action"
+     "html": "<p><strong>Harms</strong> pulls the harm named in each curated entry, from every tracker, into one list. The line at the top counts them by certainty.</p>",
+     "target": "result-count",
+     "title": "One list of harms"
     },
     {
      "action": {
       "args": [],
       "name": "scroll-to"
      },
-     "html": "<p><strong>Broader Pattern</strong> connects this entry to related ones: here, other coverage cuts from the same law, plus related cuts that land on the same people. Each linked phrase opens that entry, so you can follow the thread.</p>",
-     "target": "broader-pattern",
-     "title": "Broader Pattern"
+     "html": "<p>Harms are ranked in this order: <strong>life and health</strong> first, then <strong>money harm that puts life or health at risk</strong>, then <strong>money</strong>. Other harms, such as to rights or to institutions, follow by kind.</p>",
+     "target": "harms-tiers",
+     "title": "Worst first"
     },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p>This card is marked <strong>TAP Analysis, not sourced</strong>: it is TAP&#x27;s reading of how the entries fit together, not a sourced fact. The sourced facts are in each entry itself, with their own sources.</p>",
-     "target": "broader-pattern",
-     "title": "Analysis, labeled as such"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "clear-search"
-     },
-     "html": "<p>Search for an agency, a law or an official to find more entries, and look for a <strong>Broader Pattern</strong> card to see how they connect.</p>",
-     "target": "search-box",
-     "title": "Your turn"
-    }
-   ],
-   "title": "The bigger picture"
-  },
-  {
-   "entry": {
-    "id": "snap-benefits-losses-nationwide-2026",
-    "tracker": "communitytopics"
-   },
-   "goal": "Check something you heard, and see what to do if TAP doesn't have it",
-   "group": "reading",
-   "hidden": false,
-   "order": 6,
-   "slug": "is-it-true",
-   "steps": [
     {
      "action": {
       "args": [
-       "losing food stamps"
+       "documented"
       ],
-      "name": "type-search"
+      "name": "set-filter"
      },
-     "html": "<p>Heard something and want to check it? Type the claim, or its key words, into the search box. This tour is searching for <strong>losing food stamps</strong>.</p>",
-     "target": "search-box",
-     "title": "Search the claim"
-    },
-    {
-     "action": null,
-     "html": "<p>Curated entries come first. Further down are <strong>Claim-checks</strong>: claims readers sent in, each researched and given a verdict.</p>",
-     "target": "search-results",
-     "title": "What comes back"
+     "html": "<p>Every harm carries a certainty. <strong>Documented</strong> is on the record: an official record, a court finding or an admission. <strong>Projected</strong> means the action happened and the harm is expected. <strong>Alleged</strong> means critics claim it and it is disputed, or there is no official record. <strong>Averted</strong> was blocked or withdrawn before it took effect. Documented harms are the hardest to dispute, so lead with them. Here <strong>Certainty</strong> is set to <strong>Documented</strong>.</p>",
+     "target": "filters",
+     "title": "How sure is it?"
     },
     {
      "action": {
-      "args": [],
-      "name": "open-entry"
+      "args": [
+       "physical"
+      ],
+      "name": "set-filter"
      },
-     "html": "<p>This Claim-check starts from the claim as it was submitted: &quot;people are losing food stamps.&quot; Below it are a summary of what research found and the sources. Where TAP already documents the subject in detail, links at the top lead to the fuller curated entries.</p>",
-     "target": "entry",
-     "title": "A checked claim"
+     "html": "<p><strong>Kind</strong> narrows the list to one sort of harm. Together with <strong>Certainty</strong>, the list now shows documented <strong>Physical / life</strong> harms.</p>",
+     "target": "filters",
+     "title": "Narrow by kind"
     },
     {
      "action": {
       "args": [],
       "name": "scroll-to"
      },
-     "html": "<p>Every Claim-check gets a <strong>Verdict</strong>: <strong>Confirmed</strong>, <strong>Partially Confirmed</strong>, <strong>Unable to Verify</strong> or <strong>Misleading as Stated</strong>. This one is <strong>Confirmed</strong>. Claim-checks are researched to a lighter standard than the curated trackers, but each has real sources.</p>",
-     "target": "verdict",
-     "title": "The verdict"
+     "html": "<p>Each card gives what happened, <strong>Who</strong> acted, who was harmed, what is <strong>At issue</strong> and the <strong>Status</strong>, with its certainty tag on top. Click the headline to open the full entry and its sources.</p>",
+     "target": "first-result",
+     "title": "Each harm, one card"
     },
     {
-     "action": null,
-     "html": "<p>If TAP has nothing on what you heard, <strong>Suggest a topic</strong>. Anything real gets researched: it either joins a curated tracker or becomes a Claim-check with a verdict.</p>",
-     "target": "suggest-topic",
-     "title": "Didn't find it?"
+     "action": {
+      "args": [
+       "all"
+      ],
+      "name": "set-filter"
+     },
+     "html": "<p>Set <strong>Kind</strong> and <strong>Certainty</strong> back to <strong>All</strong> to see every harm again, or sort by when entries were updated to see the newest.</p>",
+     "target": "filters",
+     "title": "Clear the filters"
     }
    ],
-   "title": "Is this claim true?"
+   "title": "The numbers, and the biggest harms"
   },
   {
    "entry": {
     "id": "cja-defender-services-funding-shortfall-2025",
     "tracker": "govservices"
    },
-   "goal": "Rechecks, corrections, and what Status and Confidence promise",
+   "goal": "Rechecks, corrections, what Status and Confidence promise, and how to tell TAP an entry is out of date",
    "group": "reading",
    "hidden": false,
-   "order": 7,
+   "order": 4,
    "slug": "keeps-honest",
    "steps": [
     {
@@ -536,19 +515,133 @@
     },
     {
      "action": {
+      "args": [
+       "deregulation/endangerment-finding-rescission-trump2"
+      ],
+      "name": "open-entry"
+     },
+     "entry": {
+      "id": "endangerment-finding-rescission-trump2",
+      "tracker": "deregulation"
+     },
+     "html": "<p>A lawsuit gets a ruling, a proposed rule is finalized, a policy is reversed. If you know an entry has fallen behind, you can tell TAP. This entry covers the rescission of the 2009 Endangerment Finding.</p>",
+     "target": "entry",
+     "title": "Stories keep moving"
+    },
+    {
+     "action": {
       "args": [],
       "name": "scroll-to"
      },
-     "html": "<p><strong>Last updated and verified</strong> shows when TAP last checked this entry. If you know something is out of date, <strong>Request an update for this entry</strong>. <a href=\"rechecks.html\" target=\"_blank\" rel=\"noopener\">How entries are rechecked and corrected</a> has the full account.</p>",
+     "entry": {
+      "id": "endangerment-finding-rescission-trump2",
+      "tracker": "deregulation"
+     },
+     "html": "<p><strong>Last updated and verified</strong> is when TAP last checked this entry against its sources. <strong>Request an update for this entry</strong> sends it to TAP to recheck. Requests are worked through in batches, reader requests first. On your device, the button then reads <strong>Update requested ✓</strong> until the entry has been rechecked.</p>",
      "target": "last-verified",
-     "title": "You can check it too"
+     "title": "Ask for a recheck"
+    },
+    {
+     "action": {
+      "args": [],
+      "name": "scroll-to"
+     },
+     "entry": {
+      "id": "endangerment-finding-rescission-trump2",
+      "tracker": "deregulation"
+     },
+     "html": "<p>If nothing material changed, the entry is confirmed and its date moves forward. If something new happened, it is added with its source, the <strong>Status</strong> is rewritten, and the change is listed under <strong>Updates</strong>. If something was wrong, the text is rewritten so it reads correctly.</p>",
+     "target": "updates",
+     "title": "What a recheck can do"
+    },
+    {
+     "action": null,
+     "entry": {
+      "id": "endangerment-finding-rescission-trump2",
+      "tracker": "deregulation"
+     },
+     "html": "<p>If your concern does not hold, the entry is still reverified, so its date moves forward. <a href=\"rechecks.html\" target=\"_blank\" rel=\"noopener\">How entries are rechecked and corrected</a> has the full account.</p>",
+     "target": "none",
+     "title": "Even if it holds"
     }
    ],
-   "title": "How TAP keeps itself honest"
+   "title": "How TAP keeps itself honest, and how to ask for a recheck"
+  },
+  {
+   "entry": {
+    "id": "snap-benefits-losses-nationwide-2026",
+    "tracker": "communitytopics"
+   },
+   "goal": "Check something you heard, and send TAP what it doesn't have yet",
+   "group": "reading",
+   "hidden": false,
+   "order": 5,
+   "slug": "is-it-true",
+   "steps": [
+    {
+     "action": {
+      "args": [
+       "losing food stamps"
+      ],
+      "name": "type-search"
+     },
+     "html": "<p>Heard something and want to check it? Type the claim, or its key words, into the search box. This tour is searching for <strong>losing food stamps</strong>.</p>",
+     "target": "search-box",
+     "title": "Search the claim"
+    },
+    {
+     "action": null,
+     "html": "<p>Curated entries come first. Further down are <strong>Claim-checks</strong>: claims readers sent in, each researched and given a verdict.</p>",
+     "target": "search-results",
+     "title": "What comes back"
+    },
+    {
+     "action": {
+      "args": [],
+      "name": "open-entry"
+     },
+     "html": "<p>This Claim-check starts from the claim as it was submitted: &quot;people are losing food stamps.&quot; Below it are a summary of what research found and the sources. Where TAP already documents the subject in detail, links at the top lead to the fuller curated entries.</p>",
+     "target": "entry",
+     "title": "A checked claim"
+    },
+    {
+     "action": {
+      "args": [],
+      "name": "scroll-to"
+     },
+     "html": "<p>Every Claim-check gets a <strong>Verdict</strong>: <strong>Confirmed</strong>, <strong>Partially Confirmed</strong>, <strong>Unable to Verify</strong> or <strong>Misleading as Stated</strong>. This one is <strong>Confirmed</strong>. Claim-checks are researched to a lighter standard than the curated trackers, since they don&#x27;t map evidence to legal elements, but each has real sources.</p>",
+     "target": "verdict",
+     "title": "The verdict"
+    },
+    {
+     "action": null,
+     "html": "<p>If TAP has nothing on what you heard, <strong>Suggest a topic</strong>. It sends TAP a topic, story, government action or claim to research. Describe it, and add a source link if you have one.</p>",
+     "target": "suggest-topic",
+     "title": "Didn't find it? Suggest it"
+    },
+    {
+     "action": {
+      "args": [
+       "communitytopics"
+      ],
+      "name": "open-tracker"
+     },
+     "html": "<p>Anything real gets researched. If it doesn&#x27;t clear the bar for a curated tracker, it still gets a researched entry here, in <strong>Claim-checks</strong>, rather than being turned away, with a plain-language summary, real sources and a verdict.</p>",
+     "target": "first-result",
+     "title": "Where it goes"
+    },
+    {
+     "action": null,
+     "html": "<p>A topic that later turns out to clear a curated tracker&#x27;s bar is moved there, with a note left behind showing where it started. <a href=\"about.html\" target=\"_blank\" rel=\"noopener\">About TAP</a> explains the standards.</p>",
+     "target": "tracker-tabs",
+     "title": "It can move up"
+    }
+   ],
+   "title": "Is this claim true?"
   },
   {
    "entry": null,
-   "goal": "Narrow a tracker by where things stand, sort it, and list it by official",
+   "goal": "Narrow a tracker by where things stand, sort it, list it by official, and keep up with new entries",
    "group": "finding",
    "hidden": false,
    "order": 1,
@@ -619,9 +712,46 @@
      "html": "<p>Each card is one entry: what happened, <strong>Who</strong> acted, who was harmed, what is <strong>At issue</strong> and the <strong>Status</strong>. Click a card to open the full entry. Click the <strong>TAP</strong> title at the top to clear every filter and start over.</p>",
      "target": "first-result",
      "title": "Back to the cards"
+    },
+    {
+     "action": {
+      "args": [],
+      "name": "clear-search"
+     },
+     "html": "<p>The top bar shows when the site was last updated.</p>",
+     "target": "updated-date",
+     "title": "When TAP last changed"
+    },
+    {
+     "action": {
+      "args": [
+       "all"
+      ],
+      "name": "open-tracker"
+     },
+     "html": "<p>The home list covers every curated tracker. Sort it by <strong>Updated: newest first</strong> to see entries that were just added or changed. <strong>Started</strong> sorts by when the action itself began instead.</p>",
+     "target": "sort",
+     "title": "Newest changes first"
+    },
+    {
+     "action": {
+      "args": [
+       "updated:desc"
+      ],
+      "name": "set-sort"
+     },
+     "html": "<p>The date on a card is when the entry was last updated. Open an entry to see what changed: an entry that has been updated lists its changes under <strong>Updates, newest first</strong>, in the full story and in the Confidence note.</p>",
+     "target": "first-result",
+     "title": "The date on each card"
+    },
+    {
+     "action": null,
+     "html": "<p><strong>Subscribe</strong> explains how to follow TAP in a feed reader, with no account or email signup. The feed carries newly added entries from the curated trackers and Claim-checks, each with its one-line summary and status. It does not carry Reporting, or updates to entries already published.</p>",
+     "target": "subscribe",
+     "title": "Get new entries as they publish"
     }
    ],
-   "title": "Filter and sort like a researcher"
+   "title": "Filter, sort, and see what's new"
   },
   {
    "entry": null,
@@ -685,178 +815,30 @@
    "title": "The trackers, and Reporting vs. the curated record"
   },
   {
-   "entry": null,
-   "goal": "See who was hurt across every tracker, worst harms first, and how sure each one is",
-   "group": "finding",
-   "hidden": false,
-   "order": 3,
-   "slug": "biggest-harms",
-   "steps": [
-    {
-     "action": {
-      "args": [
-       "harms"
-      ],
-      "name": "open-tracker"
-     },
-     "html": "<p><strong>Harms</strong> pulls the harm named in each curated entry, from every tracker, into one list. The line at the top counts them by certainty.</p>",
-     "target": "result-count",
-     "title": "One list of harms"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p>Harms are ranked in this order: <strong>life and health</strong> first, then <strong>money harm that puts life or health at risk</strong>, then <strong>money</strong>. Other harms, such as to rights or to institutions, follow by kind.</p>",
-     "target": "harms-tiers",
-     "title": "Worst first"
-    },
-    {
-     "action": {
-      "args": [
-       "documented"
-      ],
-      "name": "set-filter"
-     },
-     "html": "<p>Every harm carries a certainty. <strong>Documented</strong> is on the record: an official record, a court finding or an admission. <strong>Projected</strong> means the action happened and the harm is expected. <strong>Alleged</strong> means critics claim it and it is disputed, or there is no official record. <strong>Averted</strong> was blocked or withdrawn before it took effect. Documented harms are the hardest to dispute, so lead with them. Here <strong>Certainty</strong> is set to <strong>Documented</strong>.</p>",
-     "target": "filters",
-     "title": "How sure is it?"
-    },
-    {
-     "action": {
-      "args": [
-       "physical"
-      ],
-      "name": "set-filter"
-     },
-     "html": "<p><strong>Kind</strong> narrows the list to one sort of harm. Together with <strong>Certainty</strong>, the list now shows documented <strong>Physical / life</strong> harms.</p>",
-     "target": "filters",
-     "title": "Narrow by kind"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p>Each card gives what happened, <strong>Who</strong> acted, who was harmed, what is <strong>At issue</strong> and the <strong>Status</strong>, with its certainty tag on top. Click the headline to open the full entry and its sources.</p>",
-     "target": "first-result",
-     "title": "Each harm, one card"
-    },
-    {
-     "action": {
-      "args": [
-       "all"
-      ],
-      "name": "set-filter"
-     },
-     "html": "<p>Set <strong>Kind</strong> and <strong>Certainty</strong> back to <strong>All</strong> to see every harm again, or sort by when entries were updated to see the newest.</p>",
-     "target": "filters",
-     "title": "Clear the filters"
-    }
-   ],
-   "title": "Biggest harms"
-  },
-  {
-   "entry": null,
-   "goal": "See what changed lately, and get new entries in a feed reader",
-   "group": "finding",
-   "hidden": false,
-   "order": 4,
-   "slug": "whats-new",
-   "steps": [
-    {
-     "action": {
-      "args": [],
-      "name": "clear-search"
-     },
-     "html": "<p>The top bar shows when the site was last updated.</p>",
-     "target": "updated-date",
-     "title": "When TAP last changed"
-    },
-    {
-     "action": {
-      "args": [
-       "all"
-      ],
-      "name": "open-tracker"
-     },
-     "html": "<p>The home list covers every curated tracker. Sort it by <strong>Updated: newest first</strong> to see entries that were just added or changed. <strong>Started</strong> sorts by when the action itself began instead.</p>",
-     "target": "sort",
-     "title": "Newest changes first"
-    },
-    {
-     "action": {
-      "args": [
-       "updated:desc"
-      ],
-      "name": "set-sort"
-     },
-     "html": "<p>The date on a card is when the entry was last updated. Open an entry to see what changed: an entry that has been updated lists its changes under <strong>Updates, newest first</strong>, in the full story and in the Confidence note.</p>",
-     "target": "first-result",
-     "title": "The date on each card"
-    },
-    {
-     "action": null,
-     "html": "<p><strong>Subscribe</strong> explains how to follow TAP in a feed reader, with no account or email signup. The feed carries newly added entries from the curated trackers and Claim-checks, each with its one-line summary and status. It does not carry Reporting, or updates to entries already published.</p>",
-     "target": "subscribe",
-     "title": "Get new entries as they publish"
-    }
-   ],
-   "title": "What's new"
-  },
-  {
    "entry": {
     "id": "cfpb-overdraft-fee-cap-repeal-2025",
     "tracker": "deregulation"
    },
-   "goal": "What rule was rolled back, who wanted it, and what it costs",
-   "group": "trackers",
+   "goal": "What each curated tracker asks, with one entry from each and the cards built for it",
+   "group": "finding",
    "hidden": false,
-   "order": 1,
-   "slug": "tracker-deregulation",
+   "order": 3,
+   "slug": "tracker-by-tracker",
    "steps": [
     {
-     "action": {
-      "args": [
-       "deregulation"
-      ],
-      "name": "open-tracker"
-     },
-     "html": "<p><strong>Corporate Deregulation</strong> asks what public health, environmental, labor or financial rule was rolled back, which interests lobbied for it, and what the estimated impact is.</p>",
-     "target": "result-count",
-     "title": "What this tracker asks"
-    },
-    {
-     "action": {
-      "args": [
-       "financial"
-      ],
-      "name": "set-filter"
-     },
-     "html": "<p>This tracker has two filters. The first picks the kind of rule: environmental, consumer safety, labor, financial and more. Here it is set to <strong>Financial</strong>. The second, <strong>Where it stands</strong>, narrows by stage, from <strong>No formal challenge yet</strong> to <strong>Reversed: undone or withdrawn</strong>.</p>",
-     "target": "filters",
-     "title": "Narrow by kind of rule"
-    },
-    {
-     "action": {
-      "args": [
-       "started:desc"
-      ],
-      "name": "set-sort"
-     },
-     "html": "<p><strong>Sort</strong> reorders the list. <strong>Started: newest first</strong> puts the most recent rollbacks on top.</p>",
-     "target": "sort",
-     "title": "Newest rollbacks first"
+     "action": null,
+     "html": "<p>Each curated tracker asks a different question, and its entries carry cards built for that question. This tour opens one entry from each.</p>",
+     "target": "tracker-tabs",
+     "title": "Five curated trackers"
     },
     {
      "action": {
       "args": [],
       "name": "open-entry"
      },
-     "html": "<p>This entry is the repeal of the CFPB&#x27;s $5 cap on bank overdraft fees. Not every rollback draws a legal challenge: here the <strong>At issue</strong> line says <strong>no legal claim</strong>, because no lawsuit, investigation or watchdog finding has been found yet.</p>",
+     "html": "<p><strong>Corporate Deregulation</strong> asks what public health, environmental, labor or financial rule was rolled back, which interests lobbied for it, and what the estimated impact is. This entry is the repeal of the CFPB&#x27;s $5 cap on bank overdraft fees. Not every rollback draws a legal challenge: here the <strong>At issue</strong> line says <strong>no legal claim</strong>, because no lawsuit, investigation or watchdog finding has been found yet.</p>",
      "target": "entry",
-     "title": "One rollback"
+     "title": "Corporate Deregulation"
     },
     {
      "action": {
@@ -865,230 +847,87 @@
      },
      "html": "<p><strong>Estimated impact</strong> says who gains and who pays. A projected figure must cite the analysis that produced it: here the CFPB&#x27;s own estimate of up to $5 billion a year in consumer savings that the repeal gives up. Read the <strong>Caveat</strong> at the bottom of the card: that figure and OMB&#x27;s opposite projection are each side&#x27;s own projection, not an independent estimate.</p>",
      "target": "estimated-impact",
-     "title": "Estimated impact"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p><strong>By the numbers</strong> lists the key figures, each with its source: the $5 cap, the banks and credit unions it covered (over $10 billion in assets), and a +6.2% rise in overdraft revenue at the top 20 consumer banks, 2025 over 2023, from the National Consumer Law Center, an advocacy group.</p>",
-     "target": "by-the-numbers",
-     "title": "By the numbers"
-    },
-    {
-     "action": null,
-     "html": "<p><strong>Browse by tracker</strong> switches to another tracker. Each one has its own tour: press <strong>Take the Tour</strong> and look under <strong>Tracker by tracker</strong>.</p>",
-     "target": "tracker-tabs",
-     "title": "The other trackers"
-    }
-   ],
-   "title": "Corporate Deregulation"
-  },
-  {
-   "entry": {
-    "id": "hegseth-la-guard-federalization-posse-comitatus-2025",
-    "tracker": "prosecution"
-   },
-   "goal": "What top officials did, framed to legal standards, with both sides' case",
-   "group": "trackers",
-   "hidden": false,
-   "order": 2,
-   "slug": "tracker-cabinet",
-   "steps": [
-    {
-     "action": {
-      "args": [
-       "prosecution"
-      ],
-      "name": "open-tracker"
-     },
-     "html": "<p><strong>Cabinet-Level Accountability</strong> follows documented prosecution exposure and other accountability-relevant conduct by current officials. Legal allegations are framed to legal standards; conduct that is not a legal matter is labeled as such.</p>",
-     "target": "result-count",
-     "title": "What this tracker asks"
+     "title": "Who gains, who pays"
     },
     {
      "action": {
       "args": [
-       "individual"
+       "prosecution/hegseth-la-guard-federalization-posse-comitatus-2025"
       ],
-      "name": "group-by"
-     },
-     "html": "<p>This tracker&#x27;s <strong>View</strong> has a second choice: <strong>List by individual</strong> groups the entries by the lead official named in each one. Open a name to see the entries filed under that person.</p>",
-     "target": "view-mode",
-     "title": "List by individual"
-    },
-    {
-     "action": {
-      "args": [],
       "name": "open-entry"
      },
-     "html": "<p>This entry: President Trump called the California Guard into federal service, and Defense Secretary Pete Hegseth sent Guard troops and Marines to Los Angeles. A federal judge found that the deployment broke the Posse Comitatus Act. Its <strong>Status</strong> reads <strong>Court ruled</strong>.</p>",
+     "entry": {
+      "id": "hegseth-la-guard-federalization-posse-comitatus-2025",
+      "tracker": "prosecution"
+     },
+     "html": "<p><strong>Cabinet-Level Accountability</strong> follows documented prosecution exposure and other accountability-relevant conduct by current officials. This entry: President Trump called the California Guard into federal service, and Defense Secretary Pete Hegseth sent Guard troops and Marines to Los Angeles. A federal judge found that the deployment broke the Posse Comitatus Act. Its <strong>Status</strong> reads <strong>Court ruled</strong>.</p>",
      "target": "entry",
-     "title": "One entry"
+     "title": "Cabinet-Level Accountability"
     },
     {
      "action": {
       "args": [],
       "name": "scroll-to"
      },
-     "html": "<p><strong>Possible illegality</strong> names the law and who is said to have broken it. This one reads <strong>Violation found</strong> because a judge ruled after a trial, and it says the court&#x27;s injunction is stayed on appeal. Lawful conduct, like a pardon or a firing, is labeled an accountability concern instead, never an alleged violation.</p>",
-     "target": "illegality",
-     "title": "Possible illegality"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
+     "entry": {
+      "id": "hegseth-la-guard-federalization-posse-comitatus-2025",
+      "tracker": "prosecution"
      },
      "html": "<p>Cabinet-Level entries carry an <strong>Anticipated Defense</strong>: the official&#x27;s side of the case. Here the government argued the President may protect federal property and personnel, and that the troops did only that. <strong>TAP&#x27;s Rebuttal</strong> answers it, and notes that the appeals court&#x27;s stay was not a decision on the merits.</p>",
      "target": "anticipated-defense",
-     "title": "Anticipated Defense"
-    },
-    {
-     "action": null,
-     "html": "<p><strong>Browse by tracker</strong> switches to another tracker. Each one has its own tour: press <strong>Take the Tour</strong> and look under <strong>Tracker by tracker</strong>.</p>",
-     "target": "tracker-tabs",
-     "title": "The other trackers"
-    }
-   ],
-   "title": "Cabinet-Level Accountability"
-  },
-  {
-   "entry": {
-    "id": "national-park-service-staffing-crisis-trump2",
-    "tracker": "govservices"
-   },
-   "goal": "What government capacity was cut or moved, and what it cost the public",
-   "group": "trackers",
-   "hidden": false,
-   "order": 3,
-   "slug": "tracker-govservices",
-   "steps": [
-    {
-     "action": {
-      "args": [
-       "govservices"
-      ],
-      "name": "open-tracker"
-     },
-     "html": "<p><strong>Government Service Redirection</strong> asks what government capacity was suppressed, defunded or reassigned, and what oversight bodies or courts found.</p>",
-     "target": "result-count",
-     "title": "What this tracker asks"
+     "title": "The official's side"
     },
     {
      "action": {
       "args": [
-       "staff_office_cuts"
+       "govservices/national-park-service-staffing-crisis-trump2"
       ],
-      "name": "set-filter"
-     },
-     "html": "<p>The first filter picks the kind of change: staff and office cuts, funding redirection, research suppression, halted data collection and more. Here it is set to <strong>Staff/office cuts</strong>. <strong>Where it stands</strong> narrows by stage, as on every tracker.</p>",
-     "target": "filters",
-     "title": "Narrow by kind of change"
-    },
-    {
-     "action": {
-      "args": [
-       "status:asc"
-      ],
-      "name": "set-sort"
-     },
-     "html": "<p><strong>Status: reversed first</strong> puts the cuts that were undone or withdrawn on top, then those a court has ruled on, and so on down to those with no formal challenge found yet.</p>",
-     "target": "sort",
-     "title": "Reversed first"
-    },
-    {
-     "action": {
-      "args": [],
       "name": "open-entry"
      },
-     "html": "<p>This entry: the National Park Service lost about 24% of its permanent staff. A judge later ruled that the Office of Personnel Management unlawfully directed the probationary firings, but ordered records corrected, not rehiring; an appeal is pending.</p>",
+     "entry": {
+      "id": "national-park-service-staffing-crisis-trump2",
+      "tracker": "govservices"
+     },
+     "html": "<p><strong>Government Service Redirection</strong> asks what government capacity was suppressed, defunded or reassigned, and what oversight bodies or courts found. This entry: the National Park Service lost about 24% of its permanent staff. A judge later ruled that the Office of Personnel Management unlawfully directed the probationary firings, but ordered records corrected, not rehiring; an appeal is pending.</p>",
      "target": "entry",
-     "title": "One entry"
+     "title": "Government Service Redirection"
     },
     {
      "action": {
       "args": [],
       "name": "scroll-to"
      },
-     "html": "<p><strong>Estimated impact</strong> says what the lost capacity means for the public: here, all 13 lifeguard positions at Assateague Island sat vacant. The <strong>Caveat</strong> at the bottom weighs the evidence: Interior&#x27;s own collected data contradicted its public denial, and members of Congress disagreed about whether the parks could be staffed.</p>",
-     "target": "estimated-impact",
-     "title": "Estimated impact"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
+     "entry": {
+      "id": "national-park-service-staffing-crisis-trump2",
+      "tracker": "govservices"
      },
-     "html": "<p><strong>By the numbers</strong> gives each figure with its source: 24% of permanent staff (about 4,000 people) from a National Parks Conservation Association analysis of Interior data; grounds staff near Washington down from about 200 to 20, from The Washington Post. This tracker leans more on investigative and mainstream reporting than Corporate Deregulation or Cabinet-Level Accountability do, because primary documents are often thinner for this kind of change.</p>",
+     "html": "<p><strong>By the numbers</strong> gives each figure with its source: 24% of permanent staff (about 4,000 people) from a National Parks Conservation Association analysis of Interior data; grounds staff near Washington down from about 200 to 20, from The Washington Post. This tracker leans more on investigative and mainstream reporting than the others, because primary documents are often thinner for this kind of change.</p>",
      "target": "by-the-numbers",
-     "title": "By the numbers"
-    },
-    {
-     "action": null,
-     "html": "<p><strong>Browse by tracker</strong> switches to another tracker. Each one has its own tour: press <strong>Take the Tour</strong> and look under <strong>Tracker by tracker</strong>.</p>",
-     "target": "tracker-tabs",
-     "title": "The other trackers"
-    }
-   ],
-   "title": "Government Service Redirection"
-  },
-  {
-   "entry": {
-    "id": "melania-amazon-documentary-deal-2025-2026",
-    "tracker": "trumpfamily"
-   },
-   "goal": "Family business that touches government power, and the money involved",
-   "group": "trackers",
-   "hidden": false,
-   "order": 4,
-   "slug": "tracker-trumpfamily",
-   "steps": [
-    {
-     "action": {
-      "args": [
-       "trumpfamily"
-      ],
-      "name": "open-tracker"
-     },
-     "html": "<p><strong>Trump Family</strong> follows Trump family business dealings that touch government power: who in the family, which business, which official act, and the money involved.</p>",
-     "target": "result-count",
-     "title": "What this tracker asks"
+     "title": "What it cost the public"
     },
     {
      "action": {
       "args": [
-       "family"
+       "trumpfamily/melania-amazon-documentary-deal-2025-2026"
       ],
-      "name": "group-by"
-     },
-     "html": "<p>This tracker&#x27;s <strong>View</strong> offers <strong>List by family member</strong>. An entry appears under each family member named in it, so a deal involving two of them is listed under both.</p>",
-     "target": "view-mode",
-     "title": "List by family member"
-    },
-    {
-     "action": {
-      "args": [],
       "name": "open-entry"
      },
-     "html": "<p>This entry: Amazon paid a reported $40 million for a film and follow-up series about Melania Trump, most of it reportedly to her, while the company had business before the administration and the White House promoted the film. Lawmakers asked if it was pay-to-play; Amazon and Bezos deny it.</p>",
+     "entry": {
+      "id": "melania-amazon-documentary-deal-2025-2026",
+      "tracker": "trumpfamily"
+     },
+     "html": "<p><strong>Trump Family</strong> follows family business dealings that touch government power. This entry: Amazon paid a reported $40 million for a film and follow-up series about Melania Trump, most of it reportedly to her, while the company had business before the administration. <strong>At issue</strong> reads <strong>no legal claim</strong>: the entry calls it lawful but concerning, and no agency has alleged or found a violation.</p>",
      "target": "entry",
-     "title": "One entry"
+     "title": "Trump Family"
     },
     {
      "action": {
       "args": [],
       "name": "scroll-to"
      },
-     "html": "<p><strong>At issue</strong> reads <strong>no legal claim</strong>: no lawsuit, investigation or watchdog finding over this deal has been found yet. Here the concern is that the First Lady was paid by a company with business before the government. The entry calls it lawful but concerning: no agency has alleged or found a violation.</p>",
-     "target": "entry-at-issue",
-     "title": "No legal claim"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
+     "entry": {
+      "id": "melania-amazon-documentary-deal-2025-2026",
+      "tracker": "trumpfamily"
      },
      "html": "<p>Trump Family entries carry a <strong>Financial stake</strong> card, a little higher up, on the money involved. <strong>By the numbers</strong> gives each figure with its source: the $40 million fee comes from press reports, while the one documented payment is the $10.71 million the President&#x27;s financial disclosure lists.</p>",
      "target": "by-the-numbers",
@@ -1096,108 +935,51 @@
     },
     {
      "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p><strong>Broader Pattern</strong> is marked <strong>[TAP Analysis, not sourced]</strong>: TAP&#x27;s own reading of how this fits other payments that reach the President&#x27;s family or his projects. It ends by saying no official finding has linked the deal to any government action on Amazon.</p>",
-     "target": "broader-pattern",
-     "title": "Broader Pattern"
-    },
-    {
-     "action": null,
-     "html": "<p><strong>Browse by tracker</strong> switches to another tracker. Each one has its own tour: press <strong>Take the Tour</strong> and look under <strong>Tracker by tracker</strong>.</p>",
-     "target": "tracker-tabs",
-     "title": "The other trackers"
-    }
-   ],
-   "title": "Trump Family"
-  },
-  {
-   "entry": {
-    "id": "ice-minnesota-metro-surge-court-order-violations-2026",
-    "tracker": "dai"
-   },
-   "goal": "Immigration enforcement, the officials directing it, and the courts",
-   "group": "trackers",
-   "hidden": false,
-   "order": 5,
-   "slug": "tracker-dai",
-   "steps": [
-    {
-     "action": {
       "args": [
-       "dai"
+       "dai/ice-minnesota-metro-surge-court-order-violations-2026"
       ],
-      "name": "open-tracker"
-     },
-     "html": "<p><strong>DHS and ICE</strong> follows DHS immigration enforcement: raids, use of force, detention, removals and the courts, with the officials directing it and, where they have gone public, the people affected.</p>",
-     "target": "result-count",
-     "title": "What this tracker asks"
-    },
-    {
-     "action": {
-      "args": [
-       "agency"
-      ],
-      "name": "group-by"
-     },
-     "html": "<p>This tracker&#x27;s <strong>View</strong> has two extra choices. <strong>List by agency</strong> gathers the entries under each agency named in them: ICE, CBP, DOJ and others. An entry naming two agencies appears under both.</p>",
-     "target": "view-mode",
-     "title": "List by agency"
-    },
-    {
-     "action": {
-      "args": [
-       "official"
-      ],
-      "name": "group-by"
-     },
-     "html": "<p><strong>List by official</strong> does the same for the officials named in each entry, so you can follow one person across raids, detention and court fights.</p>",
-     "target": "view-mode",
-     "title": "List by official"
-    },
-    {
-     "action": {
-      "args": [],
       "name": "open-entry"
      },
-     "html": "<p>This entry: during Operation Metro Surge, ICE violated court orders in Minnesota habeas cases, extending detentions and stranding people in Texas. Patrick Schiltz, then the state&#x27;s chief federal judge, later found 210 violated orders in 143 cases.</p>",
+     "entry": {
+      "id": "ice-minnesota-metro-surge-court-order-violations-2026",
+      "tracker": "dai"
+     },
+     "html": "<p><strong>DHS and ICE</strong> follows immigration enforcement: raids, use of force, detention, removals and the courts, with the officials directing it. This entry: during Operation Metro Surge, ICE violated court orders in Minnesota habeas cases, extending detentions and stranding people in Texas.</p>",
      "target": "entry",
-     "title": "One entry"
+     "title": "DHS and ICE"
     },
     {
      "action": {
       "args": [],
       "name": "scroll-to"
      },
-     "html": "<p><strong>Possible illegality</strong> reads <strong>Violation found</strong>, because Judge Schiltz, then chief judge, made that finding. It also gives the other side: DOJ disputes the characterization, and no ICE official was held in contempt.</p>",
+     "entry": {
+      "id": "ice-minnesota-metro-surge-court-order-violations-2026",
+      "tracker": "dai"
+     },
+     "html": "<p><strong>Possible illegality</strong> reads <strong>Violation found</strong>, because Patrick Schiltz, then the state&#x27;s chief federal judge, found 210 violated orders in 143 cases. It also gives the other side: DOJ disputes the characterization, and no ICE official was held in contempt. DHS and ICE entries also carry a <strong>Human toll</strong> card on what happened to the people affected.</p>",
      "target": "illegality",
-     "title": "Possible illegality"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p>DHS and ICE entries carry a <strong>Human toll</strong> card, a little higher up, on what happened to the people affected. <strong>By the numbers</strong> shows how the tally grew, each tally figure sourced to the court&#x27;s own orders: a first count of 96 violated orders on January 28; then, on February 26, 97 confirmed in the cases first listed plus 113 more, for 210.</p>",
-     "target": "by-the-numbers",
-     "title": "The numbers"
+     "title": "What the court found"
     },
     {
      "action": null,
-     "html": "<p><strong>Browse by tracker</strong> switches to another tracker. Each one has its own tour: press <strong>Take the Tour</strong> and look under <strong>Tracker by tracker</strong>.</p>",
+     "entry": {
+      "id": "ice-minnesota-metro-surge-court-order-violations-2026",
+      "tracker": "dai"
+     },
+     "html": "<p><strong>Browse by tracker</strong> opens any one of them. Each has filters and views of its own: Corporate Deregulation filters by kind of rule, Cabinet-Level lists entries by official, Trump Family by family member, and DHS and ICE by agency or official.</p>",
      "target": "tracker-tabs",
-     "title": "The other trackers"
+     "title": "Each tracker, its own tools"
     }
    ],
-   "title": "DHS and ICE"
+   "title": "Tracker by tracker"
   },
   {
    "entry": {
     "id": "bondi-james-vindictive-prosecution-2025-2026",
     "tracker": "prosecution"
    },
-   "goal": "Gather one official's record, narrow it, read the defense and rebuttal, and share it",
+   "goal": "Gather one official's record, narrow it, read the defense and rebuttal, and send a link that opens exactly that entry",
    "group": "using",
    "hidden": false,
    "order": 1,
@@ -1257,155 +1039,21 @@
       "args": [],
       "name": "scroll-to"
      },
-     "html": "<p><strong>Copy link</strong> copies this entry&#x27;s address. Whoever opens it lands on this entry, opened. An official&#x27;s page has its own address too: copy it from your browser&#x27;s address bar.</p>",
+     "html": "<p><strong>Copy link</strong> copies this entry&#x27;s own address. Paste it into a message or a post: whoever opens it lands on this entry, opened, not on the home page. An official&#x27;s page has its own address too: copy it from your browser&#x27;s address bar.</p>",
      "target": "copy-link",
      "title": "Share it"
-    }
-   ],
-   "title": "Everything on one official, ready for a conversation"
-  },
-  {
-   "entry": {
-    "id": "doj-maurene-comey-firing-2025-2026",
-    "tracker": "prosecution"
-   },
-   "goal": "Send someone a link that opens exactly the entry you mean",
-   "group": "using",
-   "hidden": false,
-   "order": 2,
-   "slug": "share",
-   "steps": [
-    {
-     "action": {
-      "args": [],
-      "name": "open-entry"
-     },
-     "html": "<p>Open the entry you want to share. This one covers the firing of federal prosecutor Maurene Comey.</p>",
-     "target": "entry",
-     "title": "Find the entry"
     },
     {
      "action": {
       "args": [],
       "name": "scroll-to"
      },
-     "html": "<p><strong>Copy link</strong> copies this entry&#x27;s own address. Paste it into a message or a post: whoever opens it lands on this entry, opened, not on the home page. <a href=\"about.html#accuracy\" target=\"_blank\" rel=\"noopener\">How accuracy is built in</a> explains how entries are researched and checked.</p>",
-     "target": "copy-link",
-     "title": "Copy link"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p>The person you send it to can check it the same way you can: every curated entry lists its sources, with links back to the original material.</p>",
+     "html": "<p>The person you send it to can check it the same way you can: every curated entry lists its sources, with links back to the original material. <a href=\"about.html#accuracy\" target=\"_blank\" rel=\"noopener\">How accuracy is built in</a> explains how entries are researched and checked.</p>",
      "target": "sources",
      "title": "Send the sources with it"
     }
    ],
-   "title": "Share an entry"
-  },
-  {
-   "entry": {
-    "id": "climate-change-not-real-claim-2026",
-    "tracker": "communitytopics"
-   },
-   "goal": "Send TAP a topic or claim to check, and see what happens to it",
-   "group": "taking-part",
-   "hidden": false,
-   "order": 1,
-   "slug": "suggest-topic",
-   "steps": [
-    {
-     "action": null,
-     "html": "<p><strong>Suggest a topic</strong> sends TAP a topic, story, government action or claim to research. Describe it, and add a source link if you have one. TAP reviews submissions and adds real, sourced topics to the site.</p>",
-     "target": "suggest-topic",
-     "title": "Suggest a topic"
-    },
-    {
-     "action": {
-      "args": [
-       "communitytopics"
-      ],
-      "name": "open-tracker"
-     },
-     "html": "<p>Anything real that doesn&#x27;t clear the bar for a curated tracker still gets a researched entry here, in <strong>Claim-checks</strong>, rather than being turned away. Each one gets a plain-language summary and real sources.</p>",
-     "target": "first-result",
-     "title": "Where it goes"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "open-entry"
-     },
-     "html": "<p>Each claim-check ends in a verdict: <strong>Confirmed</strong>, <strong>Partially Confirmed</strong>, <strong>Unable to Verify</strong>, or <strong>Misleading as Stated</strong>. That is a lighter standard than the curated trackers&#x27;, since it doesn&#x27;t map evidence to legal elements, but it is still real research.</p>",
-     "target": "verdict",
-     "title": "The verdict"
-    },
-    {
-     "action": null,
-     "html": "<p>A topic that later turns out to clear a curated tracker&#x27;s bar is moved there, with a note left behind showing where it started. <a href=\"about.html\" target=\"_blank\" rel=\"noopener\">About TAP</a> explains the standards.</p>",
-     "target": "tracker-tabs",
-     "title": "It can move up"
-    }
-   ],
-   "title": "Suggest a topic"
-  },
-  {
-   "entry": {
-    "id": "endangerment-finding-rescission-trump2",
-    "tracker": "deregulation"
-   },
-   "goal": "Ask TAP to recheck an entry, and what happens after you do",
-   "group": "taking-part",
-   "hidden": false,
-   "order": 2,
-   "slug": "out-of-date",
-   "steps": [
-    {
-     "action": {
-      "args": [],
-      "name": "open-entry"
-     },
-     "html": "<p>A lawsuit gets a ruling, a proposed rule is finalized, a policy is reversed. If you know an entry has fallen behind, you can tell TAP. This entry covers the rescission of the 2009 Endangerment Finding.</p>",
-     "target": "entry",
-     "title": "Stories keep moving"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p><strong>Last updated and verified</strong> is when TAP last checked this entry against its sources.</p>",
-     "target": "last-verified",
-     "title": "When it was last checked"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p><strong>Request an update for this entry</strong> sends it to TAP to recheck. Requests are worked through in batches, reader requests first. On your device, the button then reads <strong>Update requested ✓</strong> until the entry has been rechecked.</p>",
-     "target": "request-update",
-     "title": "Ask for a recheck"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "scroll-to"
-     },
-     "html": "<p>If nothing material changed, the entry is confirmed and its date moves forward. If something new happened, it is added with its source, the <strong>Status</strong> is rewritten, and the change is listed under <strong>Updates</strong>. If something was wrong, the text is rewritten so it reads correctly.</p>",
-     "target": "updates",
-     "title": "What a recheck can do"
-    },
-    {
-     "action": null,
-     "html": "<p>If your concern does not hold, the entry is still reverified, so its date moves forward. <a href=\"rechecks.html\" target=\"_blank\" rel=\"noopener\">How entries are rechecked and corrected</a> has the full account.</p>",
-     "target": "none",
-     "title": "Even if it holds"
-    }
-   ],
-   "title": "Spot something out of date?"
+   "title": "Everything on one official, ready to share"
   }
  ],
  "version": 1

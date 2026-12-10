@@ -141,9 +141,10 @@ def phone_page(browser, site_url):
 # ---------------------------------------------------------------- helpers
 
 def _ctx(tour, step):
-    """The same context tour.js's ctxFor() builds: the tour's showcase entry
-    (if it names one) plus the step's target name."""
-    entry = tour.get("entry") or {}
+    """The same context tour.js's ctxFor() builds: the step's entry (after an
+    open-entry switch), else the tour's showcase entry (if it names one),
+    plus the step's target name."""
+    entry = step.get("entry") or tour.get("entry") or {}
     return {"tracker": entry.get("tracker"), "id": entry.get("id"), "target": step["target"]}
 
 
@@ -239,17 +240,17 @@ WAVE3_CHECKS = {
                                 "return TAPTour.findTarget('sort', {}).querySelector('select').value === 'status:asc';")],
         ("view-mode", "group-by"): [_select_is("#group-mode", "individual")],
         ("first-result", "group-by"): [_select_is("#group-mode", "")],
+        # from What's new, folded in 2026-12-09
+        ("first-result", "set-sort"): [("the home list is sorted Updated: newest first",
+                                        "return TAPTour.findTarget('sort', {}).querySelector('select').value === 'updated:desc' && "
+                                        "!!document.querySelector('#headlines-view .entry');")],
     },
-    "biggest-harms": {
+    # Biggest harms, folded into The numbers 2026-12-09
+    "the-numbers": {
         ("filters", "set-filter"): [("a Harms filter is set or cleared as the step says",
                                      "const k = document.querySelector('#harms-kind').value, "
                                      "c = document.querySelector('#harms-certainty').value; "
                                      "return (c === 'documented' && (k === '' || k === 'physical')) || (k === '' && c === '');")],
-    },
-    "whats-new": {
-        ("first-result", "set-sort"): [("the home list is sorted Updated: newest first",
-                                        "return TAPTour.findTarget('sort', {}).querySelector('select').value === 'updated:desc' && "
-                                        "!!document.querySelector('#headlines-view .entry');")],
     },
     "one-official": {
         ("who-head", "open-who"): [("Pam Bondi's page is showing",
@@ -259,8 +260,9 @@ WAVE3_CHECKS = {
                                      "return !!b && b.dataset.stage === 'Court ruled';")],
         ("entry", "open-entry"): [_entry_says("Letitia James")],
     },
-    "share": {("entry", "open-entry"): [_entry_says("Comey")]},
-    "out-of-date": {("entry", "open-entry"): [_entry_says("Endangerment Finding")]},
+    # Spot something out of date?, folded into keeps-honest 2026-12-09
+    "keeps-honest": {("entry", "open-entry", "@endangerment-finding-rescission-trump2"):
+                     [_entry_says("Endangerment Finding")]},
 }
 
 # Shared helper (from wave 4, whose audience tours were removed 2026-12-09):
@@ -274,20 +276,10 @@ def _target_says(target, words):
 # that points at a part of the showcase entry needs a fact check; the rest
 # are text-only changes to steps already checked (or target: none).
 MOVED_CARD_CHECKS = {
-    "both-sides": {
-        ("broader-pattern", "scroll-to"): [_target_says("broader-pattern", "[TAP Analysis, not sourced]")],
+    "over-time": {
+        ("broader-pattern", "scroll-to"): [_target_says("broader-pattern", "TAP Analysis, not sourced")],
     },
 }
-
-
-# Wave 5 (2026-12-09): one tour per tracker. Same idea: the page state each
-# list action promises, and each fact the card text states about the showcase
-# entry. Parts that may be collapsed (an Estimated impact's Caveat) are read
-# with textContent, which includes closed sections.
-def _sort_is(value):
-    return (f"the sort is {value!r}",
-            f"const t = TAPTour.findTarget('sort', {{}}); const s = t && t.querySelector('select'); "
-            f"return !!s && s.value === {value!r};")
 
 
 def _target_holds(target, words):
@@ -295,123 +287,113 @@ def _target_holds(target, words):
             f"const t = TAPTour.findTarget({target!r}, ctx); return !!t && t.textContent.includes({words!r});")
 
 
+# Tracker by tracker (2026-12-09): the five wave 5 tracker tours merged into
+# one. Each entry step checks that its tracker is the view and the facts its
+# card states; "@<id>" keys tell the five (entry, open-entry) steps and the
+# two (by-the-numbers, scroll-to) steps apart. Parts that may be collapsed
+# (an Estimated impact's Caveat) are read with textContent.
+def _view_is(tracker, label):
+    return (f"{label} is the view", f"return activeTracker === {tracker!r};")
+
+
+DEREG, CABINET = "@cfpb-overdraft-fee-cap-repeal-2025", "@hegseth-la-guard-federalization-posse-comitatus-2025"
+PARKS, MELANIA = "@national-park-service-staffing-crisis-trump2", "@melania-amazon-documentary-deal-2025-2026"
+ICE_MN = "@ice-minnesota-metro-surge-court-order-violations-2026"
+
 WAVE5_CHECKS = {
-    "tracker-deregulation": {
-        ("result-count", "open-tracker"): [("Corporate Deregulation is the view",
-                                            "return activeTracker === 'deregulation';")],
-        ("filters", "set-filter"): [_select_is("#filter", "financial")],
-        ("sort", "set-sort"): [_sort_is("started:desc")],
-        ("entry", "open-entry"): [_entry_says("overdraft"), _target_says("entry-at-issue", "no legal claim")],
+    "tracker-by-tracker": {
+        ("entry", "open-entry", DEREG): [_view_is("deregulation", "Corporate Deregulation"),
+                                         _entry_says("overdraft"), _target_says("entry-at-issue", "no legal claim")],
         ("estimated-impact", "scroll-to"): [_target_holds("estimated-impact", "$5 billion"),
                                             _target_holds("estimated-impact", "Caveat:"),
                                             _target_holds("estimated-impact", "own projection")],
-        ("by-the-numbers", "scroll-to"): [_target_says("by-the-numbers", "$10 billion"),
-                                          _target_says("by-the-numbers", "+6.2%"), _target_says("by-the-numbers", "2025 vs. 2023"),
-                                          _target_says("by-the-numbers", "National Consumer Law Center")],
-    },
-    "tracker-cabinet": {
-        ("result-count", "open-tracker"): [("Cabinet-Level Accountability is the view",
-                                            "return activeTracker === 'prosecution';")],
-        ("view-mode", "group-by"): [_select_is("#group-mode", "individual")],
-        ("entry", "open-entry"): [_entry_says("Posse Comitatus"), _entry_says("Donald Trump"), _target_says("entry-status", "Court ruled")],
-        ("illegality", "scroll-to"): [_target_says("illegality", "Violation found"),
-                                      _target_says("illegality", "after trial"),
-                                      _target_says("illegality", "stayed on appeal")],
+        ("entry", "open-entry", CABINET): [_view_is("prosecution", "Cabinet-Level Accountability"),
+                                           _entry_says("Posse Comitatus"), _entry_says("Donald Trump"),
+                                           _target_says("entry-status", "Court ruled")],
         ("anticipated-defense", "scroll-to"): [_target_holds("anticipated-defense", "federal property and personnel"),
                                                _target_holds("anticipated-defense", "TAP's Rebuttal"),
                                                _target_holds("anticipated-defense", "not a decision on the merits")],
-    },
-    "tracker-govservices": {
-        ("result-count", "open-tracker"): [("Government Service Redirection is the view",
-                                            "return activeTracker === 'govservices';")],
-        ("filters", "set-filter"): [_select_is("#filter", "staff_office_cuts")],
-        ("sort", "set-sort"): [_sort_is("status:asc")],
-        ("entry", "open-entry"): [_entry_says("24%"), _target_holds("illegality", "Office of Personnel Management unlawfully directed"), _target_holds("illegality", "not rehiring"), _target_holds("illegality", "appeal is pending")],
-        ("estimated-impact", "scroll-to"): [_target_holds("estimated-impact", "all 13 lifeguard positions"),
-                                            _target_holds("estimated-impact", "Caveat:"),
-                                            _target_holds("estimated-impact", "own collected data against its own public messaging")],
-        ("by-the-numbers", "scroll-to"): [_target_says("by-the-numbers", "24% (~4,000 people)"),
-                                          _target_says("by-the-numbers", "National Parks Conservation Association"),
-                                          _target_says("by-the-numbers", "~200 -> 20"),
-                                          _target_says("by-the-numbers", "The Washington Post")],
-    },
-    "tracker-trumpfamily": {
-        ("result-count", "open-tracker"): [("Trump Family is the view",
-                                            "return activeTracker === 'trumpfamily';")],
-        ("view-mode", "group-by"): [_select_is("#group-mode", "family")],
-        ("entry", "open-entry"): [_entry_says("$40M"), _entry_says("Amazon and Bezos deny"), _entry_says("White House screened")],
-        ("entry-at-issue", "scroll-to"): [_target_says("entry-at-issue", "no legal claim"), _target_says("entry-at-issue", "First Lady paid by a company with business before the government"), _target_holds("entry", "Lawful-but-concerning")],
-        ("by-the-numbers", "scroll-to"): [_target_holds("entry", "Financial stake"),
-                                          _target_says("by-the-numbers", "$40 million"),
-                                          _target_says("by-the-numbers", "$10.71 million"),
-                                          _target_says("by-the-numbers", "financial disclosure")],
-        ("broader-pattern", "scroll-to"): [_target_says("broader-pattern", "[TAP Analysis, not sourced]"),
-                                           _target_says("broader-pattern", "No official finding has linked the deal")],
-    },
-    "tracker-dai": {
-        ("result-count", "open-tracker"): [("DHS and ICE is the view",
-                                            "return activeTracker === 'dai';")],
-        ("view-mode", "group-by", "agency"): [_select_is("#group-mode", "agency")],
-        ("view-mode", "group-by", "official"): [_select_is("#group-mode", "official")],
-        ("entry", "open-entry"): [_entry_says("210 court orders"), _entry_says("143"), _entry_says("Texas"), _entry_says("Schiltz")],
-        ("illegality", "scroll-to"): [_target_holds("illegality", "Violation found"),
+        ("entry", "open-entry", PARKS): [_view_is("govservices", "Government Service Redirection"),
+                                         _entry_says("24%"),
+                                         _target_holds("illegality", "Office of Personnel Management unlawfully directed"),
+                                         _target_holds("illegality", "not rehiring"),
+                                         _target_holds("illegality", "appeal is pending")],
+        ("by-the-numbers", "scroll-to", PARKS): [_target_says("by-the-numbers", "24% (~4,000 people)"),
+                                                 _target_says("by-the-numbers", "National Parks Conservation Association"),
+                                                 _target_says("by-the-numbers", "~200 -> 20"),
+                                                 _target_says("by-the-numbers", "The Washington Post")],
+        ("entry", "open-entry", MELANIA): [_view_is("trumpfamily", "Trump Family"),
+                                           _entry_says("$40M"), _target_says("entry-at-issue", "no legal claim"),
+                                           _target_holds("entry", "Lawful-but-concerning")],
+        ("by-the-numbers", "scroll-to", MELANIA): [_target_holds("entry", "Financial stake"),
+                                                   _target_says("by-the-numbers", "$40 million"),
+                                                   _target_says("by-the-numbers", "$10.71 million"),
+                                                   _target_says("by-the-numbers", "financial disclosure")],
+        ("entry", "open-entry", ICE_MN): [_view_is("dai", "DHS and ICE"),
+                                          _entry_says("143"), _entry_says("Texas"), _entry_says("Schiltz")],
+        ("illegality", "scroll-to"): [_entry_says("210 court orders"), _target_holds("entry", "Human toll"),
+                                      _target_holds("illegality", "Violation found"),
                                       _target_holds("illegality", "DOJ disputes the characterization"),
                                       _target_holds("illegality", "no ICE official was held in contempt")],
-        ("by-the-numbers", "scroll-to"): [_target_holds("entry", "Human toll"),
-                                          _target_says("by-the-numbers", "96 court orders"),
-                                          _target_says("by-the-numbers", "113 additional orders"), _target_says("by-the-numbers", "97 orders in 66"),
-                                          _target_says("by-the-numbers", "Chief Judge Schiltz, D. Minn.")],
     },
 }
+
 
 CONTENT_CHECKS = {"getting-started": GETTING_STARTED_CHECKS, **WAVE3_CHECKS, **MOVED_CARD_CHECKS, **WAVE5_CHECKS}
 
 
-def test_wave5_checks_have_tours():
-    """Every tour with wave 5 content checks exists, so its checks run."""
-    missing = sorted(set(WAVE5_CHECKS) - set(ALL_SLUGS))
+def test_content_checks_have_tours():
+    """Every tour with content checks exists, so its checks run (a merged
+    or renamed tour would otherwise leave its checks silently unused)."""
+    missing = sorted(set(CONTENT_CHECKS) - set(ALL_SLUGS))
     assert missing == [], f"content checks for tours that do not exist: {missing}"
 
 
-def _step_keys(step):
-    """The content-check keys that select `step`: (target, action) and
-    (target, action, first action argument)."""
+def _step_keys(step, tour=None):
+    """The content-check keys that select `step`: (target, action),
+    (target, action, first action argument), and (target, action, "@<id>")
+    where <id> is the entry the step is on (its own after an open-entry
+    switch, else the tour's). The "@" form tells apart steps of a merged
+    tour that share a target and action but sit on different entries."""
     action = step["action"]["name"] if step["action"] else None
     args = (step["action"] or {}).get("args") or []
     keys = [(step["target"], action)]
     if args:
         keys.append((step["target"], action, args[0]))
+    entry = step.get("entry") or (tour or {}).get("entry")
+    if entry:
+        keys.append((step["target"], action, "@" + entry["id"]))
     return keys
 
 
 def _checks_for(slug, step):
     """The content checks for one step of tour `slug`, from every key that selects it."""
     checks = CONTENT_CHECKS.get(slug, {})
-    return [c for k in _step_keys(step) for c in checks.get(k, [])]
+    return [c for k in _step_keys(step, TOURS.get(slug)) for c in checks.get(k, [])]
 
 
 def test_check_keys_match_a_step():
     """Every content-check key names a step its tour has, so no check is dead.
     A key is (target, action) or, to tell two steps with the same target and
-    action apart, (target, action, first action argument)."""
+    action apart, (target, action, first action argument) or
+    (target, action, "@<entry id>")."""
     dead = []
     for slug, checks in CONTENT_CHECKS.items():
         steps = TOURS[slug]["steps"]
         for key in checks:
-            if not any(key in _step_keys(s) for s in steps):
+            if not any(key in _step_keys(s, TOURS[slug]) for s in steps):
                 dead.append((slug, key))
     assert dead == [], f"content checks that match no step: {dead}"
 
 
-def test_dai_view_steps_check_their_own_option():
-    """Review: one (view-mode, group-by) check accepting agency OR official let a
-    broken 'List by official' step pass. Each View step checks its own option."""
-    steps = [s for s in TOURS["tracker-dai"]["steps"] if s["target"] == "view-mode"]
-    names = [[what for what, _ in _checks_for("tracker-dai", s)] for s in steps]
-    assert len(names) == 2
-    assert all(len(n) == 1 for n in names), names
-    assert "agency" in names[0][0] and "official" not in names[0][0], names
-    assert "official" in names[1][0] and "agency" not in names[1][0], names
+def test_tracker_tour_checks_every_entry_step():
+    """Tracker by tracker opens five entries with the same (entry, open-entry)
+    target and action. Each of those steps must get its own fact checks
+    (the "@<id>" keys), so a wrong entry on one step cannot pass."""
+    steps = [s for s in TOURS["tracker-by-tracker"]["steps"] if s["target"] == "entry"]
+    assert len(steps) == 5
+    for s in steps:
+        assert _checks_for("tracker-by-tracker", s), f"no checks for step {s['title']!r}"
 
 
 def _play(page, slug):
@@ -520,69 +502,50 @@ def test_getting_started_on_phone(phone_page):
     _play(phone_page, "getting-started")
 
 
-# ------------------------------------------------- wave 5: tracker tours
-TRACKER_TOURS = ["tracker-deregulation", "tracker-cabinet", "tracker-govservices",
-                 "tracker-trumpfamily", "tracker-dai"]
-
-
-def test_tracker_tour_after_other_tracker_view(page):
-    """Review focus 1: a visitor leaves DHS and ICE on "List by agency" (by
-    closing its tour at that step), then plays the Cabinet-Level tour. Its
-    View must offer Cabinet-Level's own choices and no step may be skipped."""
-    assert page.evaluate("s => TAPTour.start(s, 0)", "tracker-dai") is True
-    _settle(page)
-    page.click("#tour-next")              # step 2: group-by agency
-    _settle(page)
-    assert page.evaluate("TAPTour.state().step") == 1
-    assert page.input_value("#group-mode") == "agency"
-    page.click("#tour-close")
-    page.wait_for_function("!TAPTour.state().running", timeout=5000)
-    assert page.evaluate("activeTracker") == "dai"
-    _play(page, "tracker-cabinet")
-    values = page.evaluate("[...document.querySelectorAll('#group-mode option')].map(o => o.value)")
-    assert values == ["", "individual"]
+# ---------------------------------- Tracker by tracker (merged 2026-12-09)
+TRACKER_TOUR = "tracker-by-tracker"
 
 
 def test_tracker_tour_from_filtered_list(page):
-    """Review focus 2: Government Service Redirection is narrowed to a stage
-    that hides the showcase entry before its tour starts; the tour must still
-    play every step and find the showcase entry (_play checks every step).
-
-    What this covers: a filter left on. The tour's open-tracker step resets
-    the stage filter (switchToTracker), so the narrowing is gone by step 1.
-    It does not cover a search word left in the box, which open-tracker keeps:
-    that case is an open call for Joe (wave 5 final review, Important 1)."""
-    showcase = TOURS["tracker-govservices"]["entry"]["id"]
+    """Government Service Redirection is narrowed to a stage that hides the
+    tour's Parks entry before the tour starts; the tour's open-entry steps
+    must still open every entry (_play checks every step and its facts)."""
+    parks = PARKS[1:]
     page.evaluate("TAPTour.runAction({name: 'open-tracker', args: ['govservices']}, {})")
     page.wait_for_timeout(500)
     page.evaluate("TAPTour.runAction({name: 'set-filter', args: ['Unchallenged']}, {})")
     page.wait_for_timeout(500)
     assert page.input_value("#status-filter") == "Unchallenged"
-    assert page.evaluate("id => TAPGuideHooks.entryElement(id)", showcase) is None, \
-        "the filter left the showcase entry on screen, so this test proves nothing"
-    _play(page, "tracker-govservices")
+    assert page.evaluate("id => TAPGuideHooks.entryElement(id)", parks) is None, \
+        "the filter left the Parks entry on screen, so this test proves nothing"
+    _play(page, TRACKER_TOUR)
 
 
-def test_tracker_tour_clears_a_search_word(page):
-    """Wave 5 final review, Important 1 (Joe chose the fix, 12-09): a search
-    word left in the box narrowed the tracker's list under a tracker tour, so
-    the Deregulation tour described an empty Financial list. open-tracker now
-    empties the box, and the showcase entry is in the list the cards describe."""
-    showcase = TOURS["tracker-deregulation"]["entry"]["id"]
+def test_tracker_tour_with_a_search_word(page):
+    """A search word left in the box must not stop the tour opening each
+    tracker's entry (_play checks every entry step's facts)."""
     page.fill("#global-search", "Hegseth")
     page.wait_for_timeout(500)
-    assert page.evaluate("TAPTour.start('tracker-deregulation', 0)") is True
+    _play(page, TRACKER_TOUR)
+
+
+def test_tracker_tour_back_across_an_entry_switch(page):
+    """Back from the Cabinet-Level entry to the Deregulation Estimated impact
+    step must reopen the Deregulation entry and find its card again."""
+    assert page.evaluate("s => TAPTour.start(s, 3)", TRACKER_TOUR) is True  # Cabinet-Level entry
     _settle(page)
-    assert page.input_value("#global-search") == "", "open-tracker kept the search word"
-    page.click("#tour-next")  # step 2: set-filter financial
+    assert page.text_content("#tour-card-title") == "Cabinet-Level Accountability"
+    page.click("#tour-back")
     _settle(page)
-    assert page.evaluate("id => TAPGuideHooks.entryElement(id) !== null", showcase), \
-        "the Financial list under the tour does not show the showcase entry"
+    assert page.evaluate("TAPTour.state().step") == 2
+    assert page.evaluate("id => { const e = TAPGuideHooks.entryElement(id); "
+                         "return !!e && e.classList.contains('open'); }", DEREG[1:]), \
+        "Back did not reopen the Deregulation entry"
+    assert page.evaluate("c => TAPTour.findTarget('estimated-impact', c) !== null",
+                         {"tracker": "deregulation", "id": DEREG[1:], "target": "estimated-impact"})
     page.evaluate("TAPTour.stop()")
-    _play(page, "tracker-deregulation")
 
 
-@pytest.mark.parametrize("slug", TRACKER_TOURS)
-def test_tracker_tours_on_phone(phone_page, slug):
-    """Review focus 3: each tracker tour plays end to end at phone width."""
-    _play(phone_page, slug)
+def test_tracker_tour_on_phone(phone_page):
+    """The merged tracker tour plays end to end at phone width."""
+    _play(phone_page, TRACKER_TOUR)

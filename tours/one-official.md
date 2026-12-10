@@ -1,5 +1,5 @@
-title: Everything on one official, ready for a conversation
-goal: Gather one official's record, narrow it, read the defense and rebuttal, and share it
+title: Everything on one official, ready to share
+goal: Gather one official's record, narrow it, read the defense and rebuttal, and send a link that opens exactly that entry
 group: using
 order: 1
 entry: prosecution/bondi-james-vindictive-prosecution-2025-2026
@@ -38,4 +38,10 @@ action: scroll-to
 target: copy-link
 action: scroll-to
 
-**Copy link** copies this entry's address. Whoever opens it lands on this entry, opened. An official's page has its own address too: copy it from your browser's address bar.
+**Copy link** copies this entry's own address. Paste it into a message or a post: whoever opens it lands on this entry, opened, not on the home page. An official's page has its own address too: copy it from your browser's address bar.
+
+## Send the sources with it
+target: sources
+action: scroll-to
+
+The person you send it to can check it the same way you can: every curated entry lists its sources, with links back to the original material. [How accuracy is built in](about.html#accuracy) explains how entries are researched and checked.

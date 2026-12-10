@@ -351,7 +351,14 @@
     // action (place() plus its 250 ms and 700 ms passes).
     "scroll-to": async (args, ctx) => {
       const name = (args && args[0]) || (ctx && ctx.target);
-      const el = name && findTarget(name, ctx);
+      let el = name && findTarget(name, ctx);
+      // Not on the page, but the step names an entry: it is closed, e.g. the
+      // visitor pressed Back past a step that opened a different entry.
+      // Open the step's entry, then look again.
+      if (!el && name && ctx && ctx.id) {
+        await ACTIONS["open-entry"]([], ctx);
+        el = findTarget(name, ctx);
+      }
       if (el) openHidingDetails(el);
       // Instant, not smooth: the player re-places (and may scroll) right
       // after the action, and a smooth scroll still running would fight it.
@@ -506,10 +513,13 @@
     }
   }
 
-  // The context actions and targets get: the tour's entry (if its header
-  // names one) plus the step's target name (scroll-to reads ctx.target).
+  // The context actions and targets get: the step's entry (set by
+  // build_tours.py on every step from an `open-entry tracker/id` switch on),
+  // else the tour's entry (if its header names one), plus the step's target
+  // name (scroll-to reads ctx.target). Going Back past a switch returns to
+  // the earlier entry, since each step names its own.
   function ctxFor(step) {
-    const entry = player.tour && player.tour.entry;
+    const entry = step.entry || (player.tour && player.tour.entry);
     return {
       tracker: entry ? entry.tracker : null,
       id: entry ? entry.id : null,

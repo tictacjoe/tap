@@ -1,5 +1,5 @@
-title: Was it illegal?
-goal: What the legal labels mean, and how an allegation differs from a finding
+title: Was it illegal, and what's the defense?
+goal: What the legal labels mean, how an allegation differs from a finding, and the officials' side
 group: reading
 order: 1
 entry: prosecution/noem-perjury-referral-2026
@@ -32,6 +32,30 @@ action: scroll-to
 target: none
 
 Not every entry alleges a violation. In the Cabinet-Level Accountability tracker, conduct that is lawful but still matters for accountability, such as a pardon, a personnel removal or an appointment, is labeled an **accountability concern**, never dressed up as an alleged violation. When no law is listed, **At issue** says what is at stake and adds a short note that follows where the matter stands, such as **(no legal claim)**, **(in court; no violation listed)** or **(court ruled; no violation listed)**. A note like that means TAP does not claim any law was broken, even after a court has ruled on the matter.
+
+## A disputed order
+target: entry
+action: open-entry prosecution/hegseth-boat-strike-kill-order-2025-09
+
+Now the other side. This entry is about a military strike on a boat and a reported order from Defense Secretary Pete Hegseth. Parts of the story are disputed, so it is a good place to see how TAP handles the defense.
+
+## The defense
+target: anticipated-defense
+action: scroll-to
+
+**Anticipated Defense** sets out the answer the officials involved give, or would likely give, to the accusation. Here it is that the commanding officer, Bradley, testified there was no kill order. TAP states the defense fairly rather than leaving it out.
+
+## TAP's answer
+target: anticipated-defense
+action: scroll-to
+
+**TAP's Rebuttal**, in the same card, is how the documented record answers that defense. It is TAP's argument, so weigh it against the defense and the sources rather than taking it on trust.
+
+## Check it yourself
+target: sources
+action: scroll-to
+
+Both sides rest on the sources listed here, with links to the original material. Preparing for an argument? Read the defense first: it is the answer you are most likely to hear.
 
 ## Every legal question in one place
 target: search-results
