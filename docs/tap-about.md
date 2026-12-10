@@ -37,23 +37,24 @@ differently by design: it's an automated archive of gathered news coverage,
 so each entry carries a plain description of what happened and why it
 matters, plus a source link on over 99% of entries.
 
-## User Topics
+Search or browse. Search by keyword, statement, or topic across
+everything, or browse tracker by tracker to stay within one kind of
+action.
 
-Readers can suggest a topic, story, or government action through the
+## Claim-checks
+
+Readers can send in a claim, topic, or government action through the
 site's Suggest a Topic button. Anything real that doesn't clear the bar
 for one of the five curated trackers — usually because it's broader
 than a single named action, or because research doesn't turn up a
 named official, a specific violation, and independent sourcing — still
-gets a real, researched entry here rather than being turned away.
+gets a real, researched entry under Claim-checks rather than being
+turned away.
 
-Each entry gets a plain-language summary and real sources, then a
+Each Claim-check gets a plain-language summary and real sources, then a
 verdict: Confirmed, Partially Confirmed, Unable to Verify, or
 Misleading as Stated. That's a lighter research standard than the
 curated trackers' — it doesn't map evidence to legal elements — but
 it's still genuine research, not a rubber stamp. A topic that later
 turns out to clear a curated tracker's bar gets promoted there, with a
 note left behind showing where it started.
-
-Search or browse. Search by keyword, statement, or topic across
-everything, or browse tracker by tracker to stay within one kind of
-action.

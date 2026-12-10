@@ -22,7 +22,7 @@ Feed-to-email services can send new feed items to your inbox. Search for "RSS to
 
 ## What's in the feed
 
-- The 50 most recently added entries from Corporate Deregulation, Cabinet-Level Accountability, Government Service Redirection, Trump Family, DHS and ICE, and User Topics claim-checks.
+- The 50 most recently added entries from Corporate Deregulation, Cabinet-Level Accountability, Government Service Redirection, Trump Family, DHS and ICE, and Claim-checks.
 - Each item gives the entry's one-line summary and status and links straight to the entry on TAP.
 - The feed refreshes whenever the site is updated.
 
