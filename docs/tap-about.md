@@ -16,31 +16,32 @@ Every entry is filtered, sourced, framed to a legal standard and rechecked befor
 
 ## How information gets presented
 
-Five trackers, organized by kind of action, not by target — each one built to answer a different question, and sourced differently to match.
+Six trackers, organized by kind of action, not by target — each one built to answer a different question, and sourced differently to match.
 
 | Tracker | What it covers |
 |---|---|
 | Corporate Deregulation | What public health, environmental, labor, or financial rule was rolled back, which interests lobbied for it, and what the estimated impact is |
 | Cabinet-Level Accountability | Documented prosecution exposure and other accountability-relevant conduct for current officials — legal allegations framed to legal standards, non-legal conduct labeled as such |
 | Government Service Redirection | What government capacity was suppressed, defunded, or reassigned, and what oversight bodies or courts found |
+| Trump Family | Trump family business dealings that touch government power: who in the family, which business, which official act, and the money involved |
+| DHS and ICE | DHS immigration enforcement: raids, use of force, detention, removals and the courts, with the officials directing it and, where they have gone public, the people affected |
 | Reporting | A running archive of relevant news coverage — broader in scope, sourced to established news organizations by design |
-| User Topics | Reader-suggested topics that don't clear the bar for one of the three curated trackers, given a verdict rather than a quantified impact figure — see below |
 
-The three curated trackers — Corporate Deregulation, Cabinet-Level
-Accountability, and Government Service Redirection — are built the same
-way: a plain-language summary of what happened, a short summary of each key
-section composed specifically for that entry (not an automated truncation
-of the longer text), a confidence note, and a list of sources with links
-back to the original material. Reporting works differently by design: it's
-an automated archive of gathered news coverage, so each entry carries a
-plain description of what happened and why it matters, plus a source link
-on over 99% of entries.
+The five curated trackers — Corporate Deregulation, Cabinet-Level
+Accountability, Government Service Redirection, Trump Family, and DHS and
+ICE — are built the same way: a plain-language summary of what happened, a
+short summary of each key section composed specifically for that entry (not
+an automated truncation of the longer text), a confidence note, and a list
+of sources with links back to the original material. Reporting works
+differently by design: it's an automated archive of gathered news coverage,
+so each entry carries a plain description of what happened and why it
+matters, plus a source link on over 99% of entries.
 
 ## User Topics
 
 Readers can suggest a topic, story, or government action through the
 site's Suggest a Topic button. Anything real that doesn't clear the bar
-for one of the three curated trackers — usually because it's broader
+for one of the five curated trackers — usually because it's broader
 than a single named action, or because research doesn't turn up a
 named official, a specific violation, and independent sourcing — still
 gets a real, researched entry here rather than being turned away.
