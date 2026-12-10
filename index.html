@@ -5671,6 +5671,10 @@ function classifyConcernType(raw) {
     // Added 2026-12-02 (side-batch-HQ, cla-unclassified): the Venezuela oil-fund
     // entry disclaims any broken law; the concern is custody and disclosure of the money.
     [/oversight of foreign sovereign funds/, "Executive Action With No Established Legal Violation (Policy Dispute)"],
+    // Added 2026-12-10 (side-batch-IL, cla-unclassified): the NPS Freedom 250 no-bid
+    // events entry claims a public-exigency exception to competitive procurement,
+    // the same urgency-exception pattern as the FAR 6.302-2 rule above.
+    [/public-exigency exception/, "Contracting Integrity Concern (Non-Adjudicated)"],
   ];
 
   for (const [pattern, label] of rules) {

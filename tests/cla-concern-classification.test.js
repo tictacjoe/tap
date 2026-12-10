@@ -362,6 +362,15 @@ test("foreign sovereign funds stewardship is a policy-dispute concern", () => {
   assert.equal(classifyConcernType(t), "Executive Action With No Established Legal Violation (Policy Dispute)");
 });
 
+// 2026-12-10 (side-batch-IL, cla-unclassified): NPS Freedom 250 no-bid events entry
+// (public-exigency exception to competitive procurement; same label as the other
+// urgency-exception contract awards).
+test("public-exigency procurement exception is a contracting-integrity concern", () => {
+  const t = "Possible misuse of the public-exigency exception to competitive procurement, with a conflict-of-interest concern -- the National Park Service let a White House-preferred firm, whose partner was advising the President on the same events, take the lead role in 250th-anniversary events without competitive bidding; a watchdog attorney says the claimed exigency does not meet the regulations. Not alleged as a crime; no lawsuit, inspector general review or official finding has been reported";
+  assert.equal(classifyOffenseCategory(t), "Other/Unclassified");
+  assert.equal(classifyConcernType(t), "Contracting Integrity Concern (Non-Adjudicated)");
+});
+
 // 2026-12-05 (legal-status-at-issue, Task 6): 44 entries name a law although TAP's own screen
 // found no possible illegality. A later data task prefixes their offense_category with this
 // exact marker so the site shows them as concerns, not violations.
