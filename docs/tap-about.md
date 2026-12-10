@@ -44,8 +44,8 @@ action.
 ## Claim-checks
 
 Readers can send in a claim, topic, or government action through the
-site's Suggest a Topic button. Any event related to executive branch
-actions that doesn't clear the bar
+site's Suggest a Topic button. Any real, government-related action
+that doesn't clear the bar
 for one of the five curated trackers — usually because it's broader
 than a single named action, or because research doesn't turn up a
 named official, a specific violation, and independent sourcing — still
