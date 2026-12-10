@@ -452,13 +452,13 @@
         "certainty": "documented",
         "who": "Detainees at Camp East Montana"
       },
-      "reviewed": "2026-12-06"
+      "reviewed": "2026-12-10"
     },
     "status_stage": "In court",
     "date_of_action": "2025-08 (camp opened without a pre-occupancy inspection) through 2026-09 (GAO recommendations still open)",
     "date_added": "2026-10-08",
-    "last_verified": "2026-12-06",
-    "last_substantive_update": "2026-12-06",
+    "last_verified": "2026-12-10",
+    "last_substantive_update": "2026-12-10",
     "started": "2025-08",
     "responsible": [
       {
@@ -469,7 +469,7 @@
       }
     ],
     "section_summaries": {
-      "what_changed": "ICE opened its largest detention camp uninspected; three detainees died within months, one a homicide during restraint, amid TB, measles and use-of-force failures. A class action seeks an injunction."
+      "what_changed": "ICE opened its largest detention camp uninspected; three detainees died, one a homicide during guards' restraint that ICE cited in ending its contractor's deal. A class action seeks an injunction."
     },
     "category": "detention_deaths_conditions",
     "agencies": [
@@ -502,6 +502,7 @@
       ]
     },
     "sources": [
+      {},
       {},
       {},
       {},
@@ -926,13 +927,13 @@
         "certainty": "documented",
         "who": "Nine killed; others wounded"
       },
-      "reviewed": "2026-12-09"
+      "reviewed": "2026-12-10"
     },
     "status_stage": "In court",
-    "date_of_action": "2025-01-20 (Border Patrol agent shoots two people at a Vermont stop) through 2026-12-04 (an ICE officer shoots José Marcos Izaguirre in San Antonio)",
+    "date_of_action": "2025-01-20 (Border Patrol agent shoots two people at a Vermont stop) through 2026-12-04 (an ICE officer shoots José Marcos Izaguirre Cardoza in San Antonio)",
     "date_added": "2026-10-19",
-    "last_verified": "2026-12-09",
-    "last_substantive_update": "2026-12-09",
+    "last_verified": "2026-12-10",
+    "last_substantive_update": "2026-12-10",
     "started": "2025-01-20",
     "responsible": [
       {
@@ -981,6 +982,12 @@
       ]
     },
     "sources": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
       {},
       {},
       {},
@@ -2518,7 +2525,7 @@
       }
     ],
     "section_summaries": {
-      "what_changed": "From February 2025 DOJ fired immigration judges in rounds, nearly 100 in 2025 and more since, mostly without reasons, as Congress funded more hiring; one says she was pressed to reverse rulings."
+      "what_changed": "From February 2025 DOJ fired immigration judges in rounds, 135+ by December 2026, mostly without reasons, as Congress funded more hiring; ex-judges describe pressure to deport."
     },
     "category": "courts_defiance",
     "agencies": [
@@ -2537,6 +2544,9 @@
       "figures": [
         {
           "value": "At least 135, including at least 113 immigration judges, 13 assistant chief immigration judges and 9 appellate immigration judges"
+        },
+        {
+          "value": "At least 135"
         },
         {
           "value": "Nearly 100"
@@ -2565,6 +2575,10 @@
       ]
     },
     "sources": [
+      {},
+      {},
+      {},
+      {},
       {},
       {},
       {},
@@ -3419,13 +3433,13 @@
         "certainty": "documented",
         "who": "Accountability for ICE shootings"
       },
-      "reviewed": "2026-11-20"
+      "reviewed": "2026-12-10"
     },
     "status_stage": "Finding issued",
-    "date_of_action": "2026-02 (body camera pledge made) through 2026-10 (GAO report released; DHS rejected automatic camera activation for ICE)",
+    "date_of_action": "2026-02 (body camera pledge made) through 2026-12 (an ICE officer reportedly turned on his body camera only after shooting a man in San Antonio)",
     "date_added": "2026-07-27",
-    "last_verified": "2026-11-20",
-    "last_substantive_update": "2026-11-20",
+    "last_verified": "2026-12-10",
+    "last_substantive_update": "2026-12-10",
     "started": "2026-02",
     "responsible": [
       {
@@ -3496,6 +3510,10 @@
       ]
     },
     "sources": [
+      {},
+      {},
+      {},
+      {},
       {},
       {},
       {},
@@ -5747,6 +5765,70 @@
       {},
       {},
       {},
+      {},
+      {},
+      {},
+      {}
+    ]
+  },
+  {
+    "id": "ice-river-correctional-hunger-strike-retaliation-2026",
+    "title": "Families Say Guards Pepper-Sprayed, Threatened and Transferred Hunger Strikers at Louisiana's River Correctional Center; ICE Says the Strike Ended",
+    "glance": {
+      "who": "U.S. Immigration and Customs Enforcement",
+      "what": "Families say staff pepper-sprayed, threatened and moved hunger strikers at a Louisiana ICE jail",
+      "harm": {
+        "kind": "physical",
+        "certainty": "alleged",
+        "who": "Hunger strikers at River, Ferriday"
+      },
+      "reviewed": "2026-12-10"
+    },
+    "status_stage": "Unchallenged",
+    "date_of_action": "2026-11 (hunger strike began November 23; alleged pepper spraying, threats and transfers followed)",
+    "date_added": "2026-12-10",
+    "last_verified": "2026-12-10",
+    "last_substantive_update": "2026-12-10",
+    "started": "2026-11",
+    "responsible": [
+      {
+        "display": "ICE",
+        "sort": "ice",
+        "kind": "agency",
+        "slug": "ice"
+      }
+    ],
+    "section_summaries": {
+      "what_changed": "Families say staff pepper-sprayed strikers at a LaSalle-run ICE jail in Louisiana after a Nov. 23 hunger strike, threatened solitary and moved some; ICE says it ended Dec. 1."
+    },
+    "category": "use_of_force",
+    "agencies": [
+      "ICE",
+      "DHS"
+    ],
+    "people": {
+      "officials": []
+    },
+    "human_toll": {
+      "figures": [
+        {
+          "value": "70 to 80 in original reports (Guardian); 70 per a striker's video; about 80 (NPR)"
+        },
+        {
+          "value": "20"
+        },
+        {
+          "value": "30 pounds"
+        },
+        {
+          "value": "8"
+        },
+        {
+          "value": "38 nationwide; 5 in Louisiana, all at LaSalle-operated jails"
+        }
+      ]
+    },
+    "sources": [
       {},
       {},
       {},
@@ -8140,13 +8222,13 @@
         "certainty": "documented",
         "who": "Deportees sent to third countries"
       },
-      "reviewed": "2026-11-20"
+      "reviewed": "2026-12-10"
     },
     "status_stage": "Court ruled",
     "date_of_action": "2025-2026 (practice expanded over the prior year per the report)",
     "date_added": "2026-08-05",
-    "last_verified": "2026-11-20",
-    "last_substantive_update": "2026-11-20",
+    "last_verified": "2026-12-10",
+    "last_substantive_update": "2026-12-10",
     "responsible": [
       {
         "display": "DHS",
@@ -8162,7 +8244,7 @@
       }
     ],
     "section_summaries": {
-      "what_changed": "A Senate Democratic staff report put third-country deportation costs at $40M+, incl. $32M+ to five countries that took ~300; courts ruled the practice unlawful, but the Supreme Court let it resume."
+      "what_changed": "Senate Democrats put third-country deportation costs at $40M+ through Jan. 2026, later $410M+ committed, with deportees unmonitored; courts ruled it unlawful, but SCOTUS let it resume."
     },
     "category": "removals",
     "agencies": [
@@ -8193,6 +8275,12 @@
           "value": "Likely upward of $40 million (report: total 'unknown'): at least $32.3M in payments, at least $7.2M in flights to at least ten countries, $307,000 to house deportees in Djibouti"
         },
         {
+          "value": "At least $410 million, including about $81 million in direct payments to 13 foreign governments"
+        },
+        {
+          "value": "More than 30"
+        },
+        {
           "value": "At least $32.3 million (report: 'more than $32 million'; cited as 'over $32 million' in the April 7, 2026 letter)"
         },
         {
@@ -8216,6 +8304,9 @@
       ]
     },
     "sources": [
+      {},
+      {},
+      {},
       {},
       {},
       {},
