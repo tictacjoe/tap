@@ -499,6 +499,7 @@
     els: null,          // the card and spotlight elements while running
     dock: null,         // desktop dock mode last used: below/above/left/right/overlap
     returnFocus: null,  // where focus was before the tour, restored on exit
+    nextTour: null,     // the tour after this one in menu order, offered on the last step
   };
 
   // GoatCounter events (spec 6.8). Only if GoatCounter is on the page; an
@@ -556,6 +557,7 @@
       "</div>" +
       '<div class="tour-card-foot">' +
       '  <button id="tour-back" class="tour-btn" type="button">Back</button>' +
+      '  <button id="tour-quit" class="tour-btn" type="button" hidden>Quit</button>' +
       '  <button id="tour-next" class="tour-btn tour-btn-primary" type="button">Next</button>' +
       "</div>";
     document.body.appendChild(spot);
@@ -569,10 +571,12 @@
       body: card.querySelector("#tour-card-body"),
       back: card.querySelector("#tour-back"),
       next: card.querySelector("#tour-next"),
+      quit: card.querySelector("#tour-quit"),
       close: card.querySelector("#tour-close"),
     };
     els.back.addEventListener("click", () => back());
     els.next.addEventListener("click", () => next());
+    els.quit.addEventListener("click", () => stop("finish"));
     els.close.addEventListener("click", () => stop("close"));
     return els;
   }
@@ -585,7 +589,12 @@
     els.title.textContent = step.title;
     els.body.innerHTML = step.html;
     els.back.disabled = i === 0;
-    els.next.textContent = i === steps.length - 1 ? "Finish" : "Next";
+    // Last step: if another tour follows in menu order, Next becomes
+    // "Next tour: <title>" and a Quit button appears beside it; otherwise
+    // the button just says Finish.
+    const last = i === steps.length - 1, after = player.nextTour;
+    els.next.textContent = !last ? "Next" : after ? "Next tour: " + after.title : "Finish";
+    els.quit.hidden = !(last && after);
   }
 
   // The step's target element, or null for 'none' or a missing target.
@@ -930,6 +939,7 @@
     player.tour = tour;
     player.slug = slug;
     player.index = 0;
+    player.nextTour = tourAfter(data, slug);
     player.running = true;
     player.els = buildDom();
     document.body.classList.add("tour-running");
@@ -943,7 +953,17 @@
   }
 
   function next() {
-    if (player.running) goTo(player.index + 1, 1); // past the last: finish
+    if (!player.running) return;
+    const after = player.nextTour;
+    if (after && player.index === player.tour.steps.length - 1) {
+      // The current tour counts as finished, then the next one starts.
+      // Wait out the card's busy state so a step still setting up is not cut.
+      if (player.els.card.classList.contains("tour-busy")) return;
+      stop("finish");
+      start(after.slug);
+      return;
+    }
+    goTo(player.index + 1, 1); // past the last: finish
   }
 
   function back() {
@@ -984,6 +1004,7 @@
     player.dock = null;
     player.tour = null;
     player.slug = null;
+    player.nextTour = null;
     player.index = 0;
   }
 
@@ -1043,6 +1064,39 @@
     return row;
   }
 
+  // The visible tours as the menu lists them: the pinned tour first, then
+  // each group in GROUPS order (unknown group keys last), each group in
+  // tours.json order. Returns {pinned, groups: [[key, label, tours], ...]}.
+  function menuLayout(data) {
+    const tours = data && Array.isArray(data.tours)
+      ? data.tours.filter(t => t && !t.hidden && Array.isArray(t.steps) && t.steps.length) : [];
+    // Pinned first row: Getting started, else the first tour of group "start".
+    const pinned = tours.find(t => t.slug === PINNED_SLUG) || tours.find(t => t.group === "start");
+    const rest = tours.filter(t => t !== pinned);
+    // Known groups in order, then any unknown group key (shown under its key).
+    const known = new Set(GROUPS.map(g => g[0]));
+    const order = GROUPS.concat(
+      [...new Set(rest.map(t => t.group).filter(g => !known.has(g)))].map(g => [g, g]));
+    const seen = new Set();
+    const groups = [];
+    for (const [key, label] of order) {
+      if (seen.has(key)) continue;                      // GROUPS may repeat a key
+      seen.add(key);
+      const list = rest.filter(t => t.group === key);   // tours.json is already sorted
+      if (list.length) groups.push([key, label, list]); // empty groups are not shown
+    }
+    return { pinned, groups };
+  }
+
+  // The tour that follows `slug` in menu order, or null (the last tour, a
+  // hidden tour, or no data). Offered on a tour's last step.
+  function tourAfter(data, slug) {
+    const { pinned, groups } = menuLayout(data);
+    const flat = (pinned ? [pinned] : []).concat(...groups.map(g => g[2]));
+    const at = flat.findIndex(t => t.slug === slug);
+    return at >= 0 && at + 1 < flat.length ? flat[at + 1] : null;
+  }
+
   // Fills the panel body from tours.json data (or the "unavailable" note).
   function fillMenu(body, data) {
     body.textContent = "";
@@ -1053,18 +1107,9 @@
       body.appendChild(p);
       return;
     }
-    const tours = data.tours.filter(t => t && !t.hidden && Array.isArray(t.steps) && t.steps.length);
-    // Pinned first row: Getting started, else the first tour of group "start".
-    const pinned = tours.find(t => t.slug === PINNED_SLUG) || tours.find(t => t.group === "start");
+    const { pinned, groups } = menuLayout(data);
     if (pinned) body.appendChild(menuRow(pinned, true));
-    const rest = tours.filter(t => t !== pinned);
-    // Known groups in order, then any unknown group key (shown under its key).
-    const known = new Set(GROUPS.map(g => g[0]));
-    const order = GROUPS.concat(
-      [...new Set(rest.map(t => t.group).filter(g => !known.has(g)))].map(g => [g, g]));
-    for (const [key, label] of order) {
-      const list = rest.filter(t => t.group === key);   // tours.json is already sorted
-      if (!list.length) continue;                       // empty groups are not shown
+    for (const [, label, list] of groups) {
       const det = document.createElement("details");    // collapsed by default
       det.className = "tour-menu-group";
       const sum = document.createElement("summary");

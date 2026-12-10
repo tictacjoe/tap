@@ -478,6 +478,48 @@ def test_finish_sends_events(page):
     assert page.query_selector("#tour-card") is None
 
 
+def _start_with_next(page):
+    """The fixture tours with skip.md made visible, so basic is followed by
+    skip in menu order; then basic is walked to its last step."""
+    data = json.loads(FIXTURE_TOURS)
+    for t in data["tours"]:
+        t["hidden"] = False
+    page.evaluate(f"TAPTour.load({json.dumps(data)})")
+    page.evaluate(GC_STUB)
+    page.evaluate("TAPTour.start('basic', 0)")
+    page.wait_for_timeout(800)
+    page.click("#tour-next")
+    _settle_typing(page)
+    page.click("#tour-next")
+    page.wait_for_timeout(500)
+
+
+def test_last_step_offers_next_tour(page):
+    _start_with_next(page)
+    assert page.text_content("#tour-next").strip() == "Next tour: Skip fixture tour"
+    assert page.is_visible("#tour-quit")
+    page.click("#tour-next")
+    page.wait_for_timeout(800)
+    assert page.evaluate("TAPTour.state()") == {"running": True, "slug": "skip", "step": 0}
+    assert _count(page) == "Step 1 of 3"
+    assert page.evaluate("window.__gc") == [
+        "tour/basic/start", "tour/basic/finish", "tour/skip/start"]
+
+
+def test_quit_on_last_step_finishes(page):
+    _start_with_next(page)
+    page.click("#tour-quit")
+    page.wait_for_timeout(200)
+    assert page.evaluate("TAPTour.state().running") is False
+    assert page.query_selector("#tour-card") is None
+    assert page.evaluate("window.__gc") == ["tour/basic/start", "tour/basic/finish"]
+
+
+def test_quit_hidden_before_last_step(page):
+    _start(page)
+    assert not page.is_visible("#tour-quit")
+
+
 def test_close_sends_step_number(page):
     _start(page)
     page.click("#tour-next")

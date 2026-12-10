@@ -402,7 +402,7 @@ def _play(page, slug):
     For each step: the card shows that step (its title, its number), so it
     was not skipped; the step's target resolves (unless it is 'none'); and,
     for tours listed in CONTENT_CHECKS, the step left the page as expected.
-    Then press Next (Finish on the last step). At the end the tour must have
+    Then press Next (on the last step, Quit or Finish). At the end the tour must have
     stopped and no console error may have been logged."""
     tour = TOURS[slug]
     page.tour_errors.clear()
@@ -423,7 +423,9 @@ def _play(page, slug):
             ok = page.evaluate("([body, ctx]) => new Function('ctx', body)(ctx)",
                                [body, _ctx(tour, step)])
             assert ok, f"{where}: expected {what}"
-        page.click("#tour-next")  # "Next", or "Finish" on the last step
+        # Last step: Quit if the card offers a next tour, else Finish (#tour-next).
+        last = i == len(tour["steps"]) - 1
+        page.click("#tour-quit" if last and page.is_visible("#tour-quit") else "#tour-next")
     page.wait_for_function("!TAPTour.state().running", timeout=5000)
     assert page.evaluate("TAPTour.state().running") is False
     assert page.tour_errors == [], f"{slug}: console errors: {page.tour_errors}"

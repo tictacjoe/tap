@@ -110,10 +110,12 @@
 
 .tour-card-foot {
   display: flex;
+  flex-wrap: wrap;            /* "Next tour: <title>" can be long on a phone */
   justify-content: flex-end;
   gap: 0.5rem;
   margin-top: 0.4rem;
 }
+.tour-btn[hidden] { display: none; }
 .tour-btn {
   font: inherit;
   font-size: 0.9rem;
