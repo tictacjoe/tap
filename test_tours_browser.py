@@ -802,7 +802,7 @@ def menu_page(browser, site_url):
 def test_button_in_top_bar(page):
     btn = page.locator("#take-tour-btn")
     assert btn.is_visible()
-    assert btn.inner_text().strip() == "Take the Tour"
+    assert btn.inner_text().strip() == "Take a Tour"
     assert page.get_attribute("#take-tour-btn", "aria-haspopup") == "dialog"
     assert page.locator("#demo-tour-btn").count() == 0
     assert "TapDemoTour" not in page.content()

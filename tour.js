@@ -1400,7 +1400,7 @@
       const go = document.createElement("button");
       go.type = "button";
       go.className = "tour-help-go";
-      go.textContent = "Take the tour on this";
+      go.textContent = "Take a tour on this";
       go.addEventListener("click", () => { closeHelp(true); start(ex.tour); });
       el.appendChild(go);
     }
