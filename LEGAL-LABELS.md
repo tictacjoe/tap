@@ -78,4 +78,4 @@ Choose **Possible illegality (all trackers)** in the **Browse by tracker** menu 
 2. They do not say anyone is guilty. A criminal law marked **Violation alleged** means a claim has been made, not that anyone was charged or convicted.
 3. They are rechecked. When an entry is updated, each law's legal status is checked again. See [How entries are rechecked and corrected](rechecks.html).
 
-[How accuracy is built in](about.html) has the overview of how every entry is vetted.
+[How accuracy is built in](accuracy.html) has the overview of how every entry is vetted.

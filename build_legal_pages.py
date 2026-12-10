@@ -25,6 +25,9 @@ PAGES = [
     ("LEGAL-LABELS.md", "legal-labels.html", "How TAP labels legal questions"),
     ("FACTS-AND-ESTIMATES.md", "facts-and-estimates.html", "Facts, figures and estimates"),
     ("RECHECKS.md", "rechecks.html", "How entries are rechecked and corrected"),
+    # Split out of about.html (2026-12-10) so tours and backing pages can
+    # link a page about accuracy alone.
+    ("ACCURACY.md", "accuracy.html", "How accuracy is built in"),
 ]
 
 

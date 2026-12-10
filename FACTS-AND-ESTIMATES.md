@@ -39,4 +39,4 @@ Near the top of every curated entry, a **Harms** line names who or what is harme
 
 If two sources disagree, the entry gives both rather than quietly picking one.
 
-[How accuracy is built in](about.html) has the overview of how every entry is vetted.
+[How accuracy is built in](accuracy.html) has the overview of how every entry is vetted.

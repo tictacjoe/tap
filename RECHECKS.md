@@ -36,4 +36,4 @@ When an entry is updated, the legal status of any law listed for it is checked a
 
 If you know an entry is out of date or wrong, use **Request an update for this entry** on that entry. Your request is rechecked against current sources like any other flag. If the concern does not hold, the entry is still reverified, so its date moves forward.
 
-[How accuracy is built in](about.html) has the overview of how every entry is vetted.
+[How accuracy is built in](accuracy.html) has the overview of how every entry is vetted.

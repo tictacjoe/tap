@@ -44,4 +44,4 @@ action: scroll-to
 target: sources
 action: scroll-to
 
-The person you send it to can check it the same way you can: every curated entry lists its sources, with links back to the original material. [How accuracy is built in](about.html#accuracy) explains how entries are researched and checked.
+The person you send it to can check it the same way you can: every curated entry lists its sources, with links back to the original material. [How accuracy is built in](accuracy.html) explains how entries are researched and checked.
