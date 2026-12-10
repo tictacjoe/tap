@@ -40,7 +40,7 @@ tests/fixtures/tours/        tour fixtures for the tests (tours-bad/ holds malfo
 docs/                        site-specific content (separate from the private repo's docs/)
   tap-methodology.md
   tap-homepage-banner.md
-  tap-about.md        new-user intro: accuracy methodology + how info is presented
+  tap-about.md        new-user intro: how TAP started + how info is presented (accuracy now in ../ACCURACY.md)
   tap-source-check-method.html   public methodology page for the Evidence drawer's automated source check (generated from the private repo's tech-report)
   tap-file-map.md     this file
 
