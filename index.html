@@ -7239,11 +7239,14 @@ const NO_LEGAL_CLAIM = "no legal claim";
 // `court_outcome` names what the court did instead. Any other stage, or an
 // unknown value, keeps the stage caveat. A court finding of unlawfulness
 // has no value: such an entry is listed in Possible Illegality instead.
+// `convicted` added by the 2026-12-10 spec (2026-12-10-court-outcome-
+// convicted-design.md): a prosecution that won a conviction or plea.
 const COURT_OUTCOME_CAVEATS = {
   "upheld": "courts let it stand",
   "struck-rule": "a court struck down the protection",
   "mixed": "courts split on whether it was legal",
   "rejected": "a court rejected the attempt",
+  "convicted": "the prosecution won a conviction",
 };
 // Caveat text, no parentheses: the outcome phrase, else the stage caveat.
 function concernCaveatText(entry) {

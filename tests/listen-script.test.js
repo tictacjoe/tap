@@ -247,6 +247,12 @@ test("court outcome is spoken in place of the caveat on Court ruled", () => {
   assert.match(script[0].text, /Violation or concern type: Ethics concern, a court struck down the protection\. Status stage:/);
 });
 
+test("convicted court outcome is spoken on a Court ruled CLA concern", () => {
+  const script = buildListenScript(claEntry({ offense_category: "Other/Unclassified", concern_type: "Ethics concern",
+    status_stage: "Court ruled", court_outcome: "convicted" }), claCfg);
+  assert.ok(script[0].text.includes("the prosecution won a conviction"), script[0].text);
+});
+
 // Legal status (2026-12-05, Task 4): Listen speaks the law-based labels, never the raw type.
 test("Cabinet-Level listed in Possible Illegality: Listen says the legal status, not the raw Violation Type", () => {
   const ill = { laws: { "hatch-act": { name: "Hatch Act" } }, entries: { e1: [{ law: "hatch-act", legal_status: "alleged" }] } };

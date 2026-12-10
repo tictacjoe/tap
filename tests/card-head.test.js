@@ -175,10 +175,12 @@ test("At issue: court_outcome replaces the caveat only on Court ruled, unflagged
   assert.equal(issue(buildCardHeadHtml(e, CFG, "updated", hl, TODAY, none)),
     "<b>At issue:</b> Labor board left without a quorum <em>(courts let it stand)</em>");
   for (const [v, phrase] of [["struck-rule", "a court struck down the protection"],
-    ["mixed", "courts split on whether it was legal"], ["rejected", "a court rejected the attempt"]]) {
+    ["mixed", "courts split on whether it was legal"], ["rejected", "a court rejected the attempt"],
+    ["convicted", "the prosecution won a conviction"]]) {
     assert.match(issue(buildCardHeadHtml({ ...e, court_outcome: v }, CFG, "updated", hl, TODAY, none)), new RegExp("<em>\\(" + phrase + "\\)</em>$"));
   }
   assert.match(issue(buildCardHeadHtml({ ...e, status_stage: "In court" }, CFG, "updated", hl, TODAY, none)), /<em>\(in court; no violation listed\)<\/em>$/);
+  assert.match(issue(buildCardHeadHtml({ ...e, court_outcome: "convicted", status_stage: "In court" }, CFG, "updated", hl, TODAY, none)), /<em>\(in court; no violation listed\)<\/em>$/);
   assert.match(issue(buildCardHeadHtml({ ...e, court_outcome: "against" }, CFG, "updated", hl, TODAY, none)), /<em>\(court ruled; no violation listed\)<\/em>$/);
   const flagged = issue(buildCardHeadHtml(e, CFG, "updated", hl, TODAY, ILL));
   assert.match(flagged, /Possible legal violation/);
