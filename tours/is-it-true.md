@@ -36,7 +36,7 @@ If TAP has nothing on what you heard, **Suggest a topic**. It sends TAP a topic,
 target: first-result
 action: open-tracker communitytopics
 
-Anything real gets researched. If it doesn't clear the bar for a curated tracker, it still gets a researched entry here, in **Claim-checks**, rather than being turned away, with a plain-language summary, real sources and a verdict.
+Events related to executive branch actions get researched. If it doesn't clear the bar for a curated tracker, it still gets a researched entry here, in **Claim-checks**, rather than being turned away, with a plain-language summary, real sources and a verdict.
 
 ## It can move up
 target: tracker-tabs
