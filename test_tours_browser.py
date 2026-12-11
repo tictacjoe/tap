@@ -1438,3 +1438,14 @@ def test_illegality_view_marker_beside_heading(page):
     assert g["text"] == "Possible illegality (all trackers)", g
     page.click('.tour-help[data-help="illegality-view"]')
     assert page.locator("#tour-help-pop").is_visible()
+
+
+def test_where_it_stands_marker_on_cabinet_level(page):
+    # Cabinet-Level filters by stage with its main #filter, relabeled.
+    _prime_markers(page)
+    _open_tracker(page, "prosecution")
+    assert _markers(page, "where-it-stands") == 1
+    g = page.evaluate(_FIELD_BOX, "where-it-stands")
+    assert g and g["inField"] and g["shown"] and not g["inHead"], g
+    assert g["withinField"] and g["aboveSelect"], g
+    assert page.evaluate("document.querySelector('.tour-help[data-help=\"where-it-stands\"]').parentNode.contains(document.getElementById('filter'))")

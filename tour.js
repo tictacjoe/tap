@@ -157,6 +157,16 @@
   const CONTROL_ROWS = ["#tab-controls", "#headlines-controls", ".harms-controls",
     ".ill-controls", "#entries .who-page .who-status"];
   const controlsRow = () => firstShown(CONTROL_ROWS);
+  // The visible "Where it stands" dropdown: a tracker's #status-filter, or
+  // Records' #headlines-status-filter. Cabinet-Level filters by stage with
+  // its main #filter dropdown, relabeled "Where it stands" (its #status-filter
+  // stays hidden), so that one counts too, found by its field's label.
+  function whereItStandsSelect() {
+    const s = firstShown(["#status-filter", "#headlines-status-filter"]);
+    if (s) return s;
+    const f = byId("filter"), field = f && f.closest(".dd-field");
+    return shown(f) && field && field.dataset.label === "Where it stands" ? f : null;
+  }
   // The visible Sort field (label plus dropdown).
   const sortField = () => firstShown([".dd-sort"]);
 
@@ -194,7 +204,7 @@
     "sort": sortField,
     // 2026-12-10: the visible "Where it stands" dropdown field (its "?" marker).
     "where-it-stands": () => {
-      const s = firstShown(["#status-filter", "#headlines-status-filter"]);
+      const s = whereItStandsSelect();
       return s ? s.closest(".dd-field") || s : null;
     },
     "view-mode": () => { const s = byId("group-mode"); return shown(s) ? s.closest(".dd-field") || s : null; },
@@ -1274,7 +1284,7 @@
     // .dd-head: that is aria-hidden, which would hide the button from
     // screen readers. The old layout has no .dd-field: no marker there.
     if (name === "where-it-stands") {
-      const sel = firstShown(["#status-filter", "#headlines-status-filter"]);
+      const sel = whereItStandsSelect();
       const field = sel && sel.closest(".dd-field");
       return field ? { host: field, before: null } : null;
     }
