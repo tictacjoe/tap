@@ -34,6 +34,9 @@ const keyEventsRailSource = extractFunction(source, "key-events-rail");
 const fullStoryDisclosureSource = extractFunction(source, "full-story-disclosure");
 const buildConfidenceNoteHtmlFunctionSource = extractFunction(source, "build-confidence-note-html");
 const buildDetailHtmlFunctionSource = extractFunction(source, "build-detail-html");
+// Added 2026-12-11 (Cross-Ex): the Anticipated Defense card folds in up to
+// two extra defense/rebuttal pairs.
+const buildMoreDefensesHtmlFunctionSource = extractFunction(source, "more-defenses-html");
 // Added 2026-09-19: buildDetailHtml gained two more direct dependencies
 // with the 2026-09-18 columnar layout (safeHref for source links,
 // buildPullQuoteHtml for the pull-quote) that this harness never picked
@@ -95,7 +98,7 @@ const combined = escapeHtmlFunctionSource + "\n" + summaryLineFunctionSource + "
   safeHrefFunctionSource + "\n" + reportingSourcesSource + "\n" + buildPullQuoteHtmlFunctionSource + "\n" + buildEntryColsHtmlFunctionSource + "\n" +
   buildFiguresHtmlStubSource + "\n" + evidenceDrawerFunctionSource + "\n" + glanceHeadFunctionSource + "\n" +
   principalRepeatSource + "\n" + buildSourcesCardHtmlFunctionSource + "\n" + relatedTrackerFieldToKeySource + "\n" + trackersStubSource + "\n" +
-  buildDetailHtmlFunctionSource;
+  buildMoreDefensesHtmlFunctionSource + "\n" + buildDetailHtmlFunctionSource;
 const buildDetailHtml = (0, eval)(`${combined}\nbuildDetailHtml;`);
 const buildTriageButtonHtml = (0, eval)(`${combined}\nbuildTriageButtonHtml;`);
 
@@ -2208,4 +2211,102 @@ test("Cabinet-Level listed in Possible Illegality: side card and tip show legal-
   assert(html.includes("Violation alleged: Hatch Act") && !html.includes("Hatch Act Violation"));
   // ill omitted: unchanged.
   assert(buildViolationConcernCardHtml(entry, hlPlainForCard, "").includes("Hatch Act Violation by a senior official"));
+});
+
+
+// ---- Cross-Ex (2026-12-11): more_defenses fold in the Anticipated Defense card ----
+function claEntry(extra) {
+  return Object.assign({
+    offense_category: "Obstruction",
+    incident_summary: "Something happened.",
+    status: "Pending.",
+    confidence_note: "Moderate.",
+    cause: "A pattern.",
+    rebuttal_anticipated: "Def one.",
+    comeback: "Reb one."
+  }, extra || {});
+}
+const twoMore = [
+  { defense: "Def two.", rebuttal: "Reb two.", basis: "on_record",
+    sources: [{ url: "https://example.org/a", label: "Lowell statement" }] },
+  { defense: "Def three.", rebuttal: "Reb three.", basis: "anticipated", sources: [] }
+];
+const CLA = { kind: "prosecution" };
+
+test("cla no more_defenses renders no fold", () => {
+  for (const opts of [undefined, { cards: true }]) {
+    assert(!buildDetailHtml(claEntry(), CLA, "", false, opts).includes("more-defenses"));
+  }
+});
+
+test("cla empty more_defenses renders no fold", () => {
+  for (const opts of [undefined, { cards: true }]) {
+    const e = claEntry({ more_defenses: [] });
+    assert(!buildDetailHtml(e, CLA, "", false, opts).includes("more-defenses"));
+    assert.equal(buildDetailHtml(e, CLA, "", false, opts), buildDetailHtml(claEntry(), CLA, "", false, opts));
+  }
+});
+
+test("cla two more_defenses fold after pair one", () => {
+  for (const opts of [undefined, { cards: true }]) {
+    const result = buildDetailHtml(claEntry({ more_defenses: twoMore }), CLA, "", false, opts);
+    const fold = result.indexOf('<details class="more-defenses"');
+    assert(fold > -1, "fold present");
+    assert(result.indexOf("Reb one.") < fold, "pair one before the fold");
+    assert(result.includes("2 more defenses TAP anticipated"));
+    for (const t of ["Def two.", "Reb two.", "Def three.", "Reb three.", "Lowell statement"]) {
+      assert(result.indexOf(t) > fold, t + " inside the fold");
+    }
+    assert(result.includes('href="https://example.org/a"'));
+    assert(!result.includes('<details class="more-defenses" open'), "closed without a search hit");
+  }
+});
+
+test("cla one more_defense singular wording", () => {
+  const result = buildDetailHtml(claEntry({ more_defenses: [twoMore[0]] }), CLA, "", false);
+  assert(result.includes("1 more defense TAP anticipated"));
+  assert(!result.includes("1 more defenses"));
+});
+
+test("cla more_defenses search hit opens fold", () => {
+  for (const opts of [undefined, { cards: true }]) {
+    const result = buildDetailHtml(claEntry({ more_defenses: twoMore }), CLA, "Reb two", false, opts);
+    assert(result.includes('<details class="more-defenses" open>'));
+    assert(result.indexOf("<mark", result.indexOf('<details class="more-defenses"')) > -1);
+  }
+});
+
+test("cla more_defenses search hit in a source label opens fold", () => {
+  const result = buildDetailHtml(claEntry({ more_defenses: twoMore }), CLA, "Lowell", false);
+  assert(result.includes('<details class="more-defenses" open>'));
+});
+
+test("cla more_defenses bad url not linked", () => {
+  const md = [{ defense: "D.", rebuttal: "R.", basis: "on_record", sources: [{ url: "javascript:alert(1)", label: "x" }] }];
+  const result = buildDetailHtml(claEntry({ more_defenses: md }), CLA, "", false);
+  assert(!result.includes("javascript:"));
+});
+
+test("cla more_defenses bold renders like comeback", () => {
+  const md = [{ defense: "A **key point** here", rebuttal: "R.", basis: "anticipated", sources: [] }];
+  const result = buildDetailHtml(claEntry({ more_defenses: md }), CLA, "", false);
+  const viaComeback = buildDetailHtml(claEntry({ comeback: "A **key point** here" }), CLA, "", false);
+  assert(viaComeback.includes("<strong>key point</strong>"), "comeback bold path");
+  assert(result.slice(result.indexOf('class="more-defenses"')).includes("<strong>key point</strong>"));
+});
+
+test("cla more_defenses fold not field-toggle and labels inside it", () => {
+  for (const opts of [undefined, { cards: true }]) {
+    const result = buildDetailHtml(claEntry({ more_defenses: twoMore }), CLA, "", false, opts);
+    const start = result.indexOf('<details class="more-defenses"');
+    const end = result.indexOf("</details>", start);
+    const fold = result.slice(start, end);
+    assert(!fold.includes("field-toggle"));
+    // Every label in the fold is a sublabel, so foldOpenedSections' summary
+    // (which reads non-sublabel labels outside nested <details>) stays
+    // "Anticipated Defense".
+    const labels = fold.match(/class="[^"]*field-label[^"]*"/g) || [];
+    assert.equal(labels.length, 4);
+    for (const l of labels) assert(l.includes("field-sublabel"), l);
+  }
 });

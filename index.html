@@ -1824,6 +1824,29 @@
   /* F15 (Joe 2026-12-03): no bold inside Broader Pattern boxes in cards mode
      (the box also holds CLA's Anticipated Defense and TAP's Rebuttal). */
   .entry-cardmode .pattern-card strong { font-weight: inherit; }
+  /* Cross-Ex (2026-12-11): extra defense/rebuttal pairs folded under pair 1. */
+  .more-defenses { margin-top: 0.6rem; }
+  .more-defenses > summary {
+    list-style: none;
+    cursor: pointer;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+  }
+  .more-defenses > summary::-webkit-details-marker { display: none; }
+  .more-defenses > summary::before {
+    content: "\25B8";
+    display: inline-block;
+    margin-right: 0.35em;
+    font-size: 0.7em;
+    color: var(--brass);
+    transition: transform 0.15s ease;
+  }
+  .more-defenses[open] > summary::before { transform: rotate(90deg); }
+  .more-defense + .more-defense { border-top: 1px dashed var(--rule-strong); margin-top: .9rem; padding-top: .6rem; }
+  .more-defense-sources { font-size: .8rem; margin: .25rem 0 .1rem; }
 
   .figure-group-label {
     font-family: ui-monospace, monospace;
@@ -6828,6 +6851,37 @@ function buildEvidenceDrawerHtml(entry, cfg, hl, opts) {
    (tabbed/global card view) and by the one-liner expand-on-click,
    so there's exactly one place that knows how to render each
    tracker kind's fields, not two drifting copies. */
+/* more-defenses-html:start */
+/* Cross-Ex (2026-12-11, Joe's calls): a CLA entry may carry up to two extra
+   Anticipated Defense / TAP's Rebuttal pairs in `more_defenses`. Layout B:
+   they sit folded under pair 1 inside the same Anticipated Defense card.
+   Each pair's sources stay in the pair (never the Sources card), linked only
+   through safeHref. The fold is NOT a .field-toggle, because
+   foldOpenedSections() skips a card holding one and would then leave the
+   card unfolded in the opened-entry view; every label inside is a
+   .field-sublabel so that view's fold title stays "Anticipated Defense".
+   A search hit anywhere inside opens the fold so the <mark> shows.
+   Absent or [] renders nothing. */
+function buildMoreDefensesHtml(entry, hl) {
+  const items = Array.isArray(entry.more_defenses) ? entry.more_defenses.filter(i => i && typeof i === "object") : [];
+  if (!items.length) return "";
+  const body = items.map(item => {
+    const sources = Array.isArray(item.sources) ? item.sources.filter(s => s && s.url && s.label) : [];
+    const sourcesHtml = sources.length
+      ? '<div class="more-defense-sources">' + sources.map(s =>
+          '<a href="' + escapeHtml(safeHref(s.url)) + '" target="_blank" rel="noopener">' + hl(s.label) + '</a>').join(" · ") + '</div>'
+      : "";
+    return '<div class="more-defense">' +
+      '<div class="field-sublabel field-label">Anticipated Defense</div><div class="field-value">' + hl(item.defense || "") + '</div>' +
+      sourcesHtml +
+      '<div class="field-sublabel field-label">TAP\'s Rebuttal</div><div class="field-value">' + hl(item.rebuttal || "") + '</div>' +
+      '</div>';
+  }).join("");
+  const open = body.includes("<mark") ? " open" : "";
+  const label = items.length === 1 ? "1 more defense TAP anticipated" : items.length + " more defenses TAP anticipated";
+  return '<details class="more-defenses"' + open + '><summary>' + label + '</summary>' + body + '</details>';
+}
+/* more-defenses-html:end */
 /* build-detail-html:start */
 /* Reporting opened view's source list: every source (2026-12-04), linked
    when it has an http(s) URL, plain text otherwise. */
@@ -7093,7 +7147,8 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
   // fold title skips, so the fold reads just "Anticipated Defense". The box
   // keeps .pattern-card, so its text stays unbolded as before (F15).
   const defenseHtml = '<div class="field-label">Anticipated Defense</div><div class="field-value">' + hl(entry.rebuttal_anticipated) + '</div>' +
-    '<div class="field-label' + (cardsMode ? ' field-sublabel' : '') + '">TAP\'s Rebuttal</div><div class="field-value">' + hl(entry.comeback) + '</div>';
+    '<div class="field-label' + (cardsMode ? ' field-sublabel' : '') + '">TAP\'s Rebuttal</div><div class="field-value">' + hl(entry.comeback) + '</div>' +
+    buildMoreDefensesHtml(entry, hl);
   const broaderPatternCardHtml =
     '<div class="field-group entry-main-card pattern-card"><div class="field-label">Broader Pattern</div><div class="field-value">' + buildCauseFieldHtml(entry, term, useRegex) + '</div>' +
     (cardsMode ? '</div><div class="field-group entry-main-card pattern-card">' : '') + defenseHtml + '</div>';
