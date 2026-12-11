@@ -1,6 +1,6 @@
 {
  "version": 1,
- "as_of": "2026-12-10",
+ "as_of": "2026-12-11",
  "checks": {
   "abrego-garcia-vindictive-prosecution-2025-2026": {
    "0": {
@@ -17420,6 +17420,14 @@
     "archive": false
    },
    "46": {
+    "state": "supports",
+    "why": "The December 8, 2026 DOJ release quotes Secretary of Commerce Howard Lutnick verbatim with both quoted sentences in the excerpt; it also describes Megaspeed as a company that 'purports to provide legitimate cloud computing services but also facilitates the diversion of export-controlled technology to China' and states the FBI New York Field Office and Commerce's BIS 'are investigating the case.'",
+    "host": "justice.gov",
+    "date": "2026-12-11",
+    "kind": "fact",
+    "archive": false
+   },
+   "47": {
     "state": "partly",
     "why": "The CNBC text confirms the DOJ press-release quote on Megaspeed and the three conspiracy counts against each defendant, but the provided text is cut off before any description of Shao's February 2025 orders under a false end user, Supermicro's same-month compliance hold, or Supermicro's quoted statements.",
     "host": "cnbc.com",
@@ -17427,11 +17435,19 @@
     "kind": "fact",
     "archive": false
    },
-   "47": {
+   "48": {
     "state": "supports",
     "why": "The CNBC article reports, per the superseding indictment, the February 2025 compliance hold by the server manufacturer and June 2025 Nvidia no-sell listing, and Megaspeed's statement that Shao was never an employee and was never authorized to act for it.",
     "host": "cnbc.com",
     "date": "2026-12-09",
+    "kind": "fact",
+    "archive": false
+   },
+   "49": {
+    "state": "supports",
+    "why": "The page lists an open-session hearing \"Oversight of U.S. Export Controls\" on December 17 at 9:00am with Lutnick as the witness, and the December calendar shows no entry for Thursday, December 10.",
+    "host": "banking.senate.gov",
+    "date": "2026-12-11",
     "kind": "fact",
     "archive": false
    }
