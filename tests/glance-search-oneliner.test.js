@@ -159,3 +159,20 @@ test("visibleSearchText strips the concern marker from offense_category_raw", ()
   const plain = api.visibleSearchText({ official: "J", offense_category_raw: "Listed under the Hatch Act" }, { kind: "prosecution", titleField: "official" });
   assert.ok(plain.includes("Listed under the Hatch Act"), plain);
 });
+
+// Cross-Ex (2026-12-11): extra defense/rebuttal pairs and their source labels
+// are visible text in the Anticipated Defense card, so search finds them.
+test("cla visible search text includes more_defenses", () => {
+  const entry = {
+    official: "Jane Example, Secretary", rebuttal_anticipated: "Def one.", comeback: "Reb one.",
+    more_defenses: [{ defense: "Unique defense phrase", rebuttal: "Unique rebuttal phrase", basis: "on_record",
+      sources: [{ url: "https://example.org/a", label: "Unique label" }] }],
+  };
+  const text = api.visibleSearchText(entry, cfgOff);
+  assert.ok(text.includes("Unique defense phrase"));
+  assert.ok(text.includes("Unique rebuttal phrase"));
+  assert.ok(text.includes("Unique label"));
+  const without = { ...entry };
+  delete without.more_defenses;
+  assert.ok(!api.visibleSearchText(without, cfgOff).includes("Unique"));
+});

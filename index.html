@@ -6139,6 +6139,13 @@ function visibleSearchText(entry, cfg, opts) {
       entry.incident_summary, entry.confidence_note,
       entry.cause, entry.rebuttal_anticipated, entry.comeback
     );
+    // Cross-Ex (2026-12-11): extra pairs and their source labels are visible
+    // in the Anticipated Defense card's fold, which opens on a hit.
+    (Array.isArray(entry.more_defenses) ? entry.more_defenses : []).forEach(item => {
+      if (!item || typeof item !== "object") return;
+      parts.push(item.defense, item.rebuttal);
+      (Array.isArray(item.sources) ? item.sources : []).forEach(src => { if (src) parts.push(src.label); });
+    });
   } else if (cfg.kind === "govservices") {
     parts.push(
       entry.institution, entry.domain, entry.date_of_action,
