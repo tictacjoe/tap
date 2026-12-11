@@ -12,7 +12,7 @@
     "primary_proponent": {
       "name": "Donald Trump",
       "role": "President",
-      "note": "Signed EO 14270 personally on April 9, 2025, as one of three deregulatory orders issued that day (alongside the 'Directing the Repeal of Unlawful Regulations' memorandum, tracked separately in this database)."
+      "note": "Signed EO 14270 personally on April 9, 2025, as one of three deregulatory orders issued that day (alongside the 'Directing the Repeal of Unlawful Regulations' memorandum)."
     },
     "corporate_beneficiaries": [
       "Energy producers and regulated industries broadly across the covered statutes -- a structural mandate rather than a single-sector rollback"
@@ -46,7 +46,15 @@
       "confidence_note": "A structurally risky mechanism with a narrow, uneven rollout: NRC and FERC sunset mostly unused rules, DOE withdrew its direct final rule, and BLM left its leasing rules out.",
       "status": "In effect in part: FERC's Dec. 5, 2026 lapse date passed with no extension published; NRC's is due Jan. 8, 2027 unless extended; DOE's proposal is pending and EPA has none."
     },
-    "last_verified": "2026-12-08",
+    "cause": "[TAP Analysis, not sourced] **EO 14270 was one of three deregulatory orders Trump issued on April 9, 2025, alongside the memorandum directing agencies to repeal regulations they deem unlawful.** See also: the entry on the 'Directing the Repeal of Unlawful Regulations' memorandum.",
+    "cause_references": [
+      {
+        "match": "the entry on the 'Directing the Repeal of Unlawful Regulations' memorandum",
+        "tracker": "deregulation",
+        "id": "deregulatory-fast-track-memo-trump2"
+      }
+    ],
+    "last_verified": "2026-12-10",
     "date_added": "2026-07-03",
     "sources": [
       {
@@ -115,7 +123,7 @@
       }
     ],
     "short_summary": "Ordered energy agencies to make covered rules auto-expire after 1 year unless renewed.",
-    "last_substantive_update": "2026-12-08",
+    "last_substantive_update": "2026-12-10",
     "glance": {
       "who": "Donald Trump",
       "what": "Ordered energy rules to expire after one year unless agencies renew them",
@@ -124,7 +132,7 @@
         "certainty": "documented",
         "who": "Energy and environmental protections"
       },
-      "reviewed": "2026-12-08"
+      "reviewed": "2026-12-10"
     },
     "status_stage": "Unchallenged",
     "key_events": [
@@ -6320,10 +6328,10 @@
       ],
       "caveat": "The death and injury figures are ProPublica's aggregation of each rule's own agency safety modeling, not a single independent study. The two largest single-rule figures cited here (speed limiters and automatic emergency braking) on their own sum to close to the 'up to 1,000/40,000' aggregate, so treat the aggregate and the per-rule figures as overlapping views of the same estimates, not additive. DOT's $1.3B savings figure is the agency's own unverified claim about a broader set of 157 actions, not limited to the 30 safety actions ProPublica scrutinized."
     },
-    "confidence_note": "Strong sourcing: ProPublica's investigation drew on interviews with 19 current and former DOT officials (most anonymous, citing fear of retribution) plus named safety advocates and researchers. Streetsblog republished it (not independent corroboration), and DOT's own press releases describe the same actions in promotional terms. The financial-ties and enforcement figures come from ProPublica's own review of disclosures and agency data; the penalty-drop figure comes from a Pipeline Safety Trust analysis that ProPublica cites. The $1.3B savings figure is DOT's own self-reported number, shared with a single outlet (Washington Examiner) and not independently verified. See also the NHTSA CAFE fuel-economy standards rollback entry: same Secretary (Duffy) and same 'slash red tape' framing, but a legally and substantively distinct action (a fuel-economy rollback, not a safety-rule rollback). Re-verified 2026-10-06 against the ProPublica investigation and its December 2025 follow-up, Sen. Cantwell's letters, and Federal Register and regulatory-agenda records for the braking and child-restraint rules. Re-verified 2026-10-24: Paul Roberti was confirmed as PHMSA Administrator in September 2025 (E&E News), before the ProPublica investigation, and Kochman was still identified as deputy administrator in December 2025 (Sen. Cantwell's letters, ProPublica); no later change in his role was found.",
+    "confidence_note": "Strong sourcing: ProPublica's investigation drew on interviews with 19 current and former DOT officials (most anonymous, citing fear of retribution) plus named safety advocates and researchers. Streetsblog republished it (not independent corroboration), and DOT's own press releases describe the same actions in promotional terms. The financial-ties and enforcement figures come from ProPublica's own review of disclosures and agency data; the penalty-drop figure comes from a Pipeline Safety Trust analysis that ProPublica cites. The $1.3B savings figure is DOT's own self-reported number, shared with a single outlet (Washington Examiner) and not independently verified. Re-verified 2026-10-06 against the ProPublica investigation and its December 2025 follow-up, Sen. Cantwell's letters, and Federal Register and regulatory-agenda records for the braking and child-restraint rules. Re-verified 2026-10-24: Paul Roberti was confirmed as PHMSA Administrator in September 2025 (E&E News), before the ProPublica investigation, and Kochman was still identified as deputy administrator in December 2025 (Sen. Cantwell's letters, ProPublica); no later change in his role was found.",
     "pull_quote": "In the administration’s first eight months, PHMSA’s proposed pipeline penalties fell roughly 98% -- from about $475,000 every 30 days to about $8,000.",
     "short_summary": "DOT scrapped, delayed or narrowed 30+ safety rules across trucking, aviation, transit and pipelines while enforcement collapsed 50-83%.",
-    "last_verified": "2026-10-24",
+    "last_verified": "2026-12-10",
     "date_added": "2026-09-11",
     "sources": [
       {
@@ -6369,7 +6377,15 @@
       "confidence_note": "Well-sourced investigative reporting backed by agency data and Federal Register records; DOT's $1.3B savings figure is its own unverified self-report.",
       "status": "Weakened, not fully repealed: DOT has scrapped, delayed or narrowed safety rules; a school bus exemption is final (effective Oct. 9, 2026), a braking amendment in preparation."
     },
-    "last_substantive_update": "2026-10-22",
+    "cause": "[TAP Analysis, not sourced] **The NHTSA CAFE fuel-economy rollback has the same Secretary (Duffy) and the same 'slash red tape' framing as these safety-rule rollbacks**, but it is a legally and substantively distinct action (a fuel-economy rollback, not a safety-rule rollback). See also: the NHTSA CAFE fuel-economy standards rollback entry.",
+    "cause_references": [
+      {
+        "match": "the NHTSA CAFE fuel-economy standards rollback entry",
+        "tracker": "deregulation",
+        "id": "nhtsa-safe-iii-cafe-standards-rollback-2025"
+      }
+    ],
+    "last_substantive_update": "2026-12-10",
     "glance": {
       "who": "Sean Duffy (Transportation Secretary)",
       "what": "Scrapped or delayed 30+ safety rules while enforcement fell 50-83%",
@@ -6378,7 +6394,7 @@
         "certainty": "projected",
         "who": "Road, air and transit travelers"
       },
-      "reviewed": "2026-10-22"
+      "reviewed": "2026-12-10"
     },
     "status_stage": "Unchallenged",
     "key_events": [
@@ -6814,7 +6830,7 @@
     "status": "In effect since April 20, 2026: EPA's rescission of the 2009 finding and repeal of all vehicle greenhouse gas standards stand. 24 states, health groups and youth petitioners are challenging it in the D.C. Circuit, which refused on Oct. 5, 2026 to pause the case; no briefing schedule has been set.",
     "date_of_action": "2026-02-12 (finalized); published 2026-02-18; effective 2026-04-20",
     "original_rule_summary": "2009 EPA scientific and legal finding, based on peer-reviewed climate research, that greenhouse gases endanger public health and welfare -- this finding is the legal foundation obligating EPA to regulate greenhouse gas emissions from vehicles and stationary sources under the Clean Air Act.",
-    "what_changed": "Added 2026-09-10: on July 29, 2025 -- the same day Administrator Zeldin announced this rescission proposal -- the Department of Energy released a report attacking the scientific basis for climate regulation, authored by five longtime climate-science skeptics (Steve Koonin, John Christy, Ross McKitrick, Judith Curry, and Roy Spencer) convened as an internal DOE 'Climate Working Group.' The report was not peer-reviewed before release. Texas A&M climate scientist Andrew Dessler helped organize a volunteer effort by more than 85 international climate experts to produce a public, point-by-point rebuttal (a 439-page document, per CBS News), submitted to DOE during the public comment period that closed September 2, 2025. The Environmental Defense Fund and Union of Concerned Scientists separately sued DOE, Wright and EPA in federal court in Massachusetts, alleging the working group's formation violated the Federal Advisory Committee Act by not disclosing its existence for months and by selecting only members who would produce a one-sided argument. DOE dissolved the Climate Working Group by a letter from Energy Secretary Chris Wright dated September 3, 2025 (reported by CNN on September 10) but declined to withdraw the report itself. The challengers won that case: Judge William G. Young's January 30, 2026 judgment declared that the Climate Working Group was a federal advisory committee that gave DOE substantive policy advice, and that its violations of FACA's requirements for establishing and using an advisory committee, holding open meetings, providing open records and maintaining fair balance were 'now established as matter of law,' because the government had argued only that the claims were moot once the group was dissolved. The judgment dismissed EPA as a defendant, finding 'no persuasive evidence' of FACA violations by anyone outside DOE and Secretary Wright. TAP's Cabinet-Level entry on Energy Secretary Chris Wright covers the case in full. Despite this scientific groundwork, EPA's eventual final rule (below) dropped the climate-science-based rationale the DOE report was meant to support, resting the rescission purely on statutory interpretation and the major questions doctrine instead -- meaning the report's scientific claims were never actually tested in, or formally relied upon by, the final agency action, even as the administration continued to point to it publicly during the proposal phase. When EPA proposed the rescission on July 29, 2025, its announcement claimed the proposal would 'save more than $54 billion annually'; Reuters reported on July 30, 2025 that lawyers and trade groups warned the specific legal approach EPA was taking could backfire, creating regulatory uncertainty and litigation risk for companies that had already made multibillion-dollar compliance investments under the standards being repealed, and that the proposed repeal of vehicle standards was reportedly broader than industry anticipated, also covering air-conditioning efficiency testing and battery monitoring/durability requirements, not just tailpipe standards. Separately, the National Academies of Sciences, Engineering, and Medicine released a consensus report on September 17, 2025 -- commissioned specifically in response to EPA's rescission proposal -- **concluding that the evidence for current and future harm to human health and welfare from human-caused greenhouse gas emissions is 'beyond scientific dispute,' and that the 2009 Endangerment Finding's original conclusion has been reinforced, not undermined, by evidence accumulated since 2009.** EPA finalized the rescission of the 2009 Endangerment Finding anyway, on February 12, 2026 (published Feb 18, effective April 20, 2026), removing the legal foundation for EPA's authority to regulate greenhouse gas emissions from motor vehicles under CAA Section 202(a). As part of the same final action, EPA also repealed all GHG emission standards for light-, medium-, and heavy-duty vehicles and engines (model years 2012 through 2027+), eliminating future measurement, control, and reporting obligations for manufacturers -- including retroactively for vehicles already manufactured. EPA's final rule notably dropped its earlier proposed climate-science-based rationale entirely, resting the rescission purely on statutory interpretation (that CAA Section 202(a) does not authorize regulation based on global climate change concerns) and the major questions doctrine. The same final rule's repeal of the light- and medium-duty vehicle standards is also covered in TAP's separate entry on those standards; both entries describe this one action, not two. Update 2026-08-06: on April 8, 2026, Zeldin defended the rescission at a Heartland Institute conference -- a think tank that rejects mainstream climate science -- telling attendees to 'celebrate vindication' and framing the repeal as reversing decades of 'unthinking adherence to liberal politicians and environmental groups' on climate change; Heartland president James Taylor called Zeldin 'the greatest EPA administrator ever.' Environmental groups criticized the appearance as EPA's own administrator publicly aligning with climate-denial advocacy rather than the agency's own prior scientific findings. Added 2026-09-12: an E&E News (POLITICO) review published October 20, 2025 found that four of the report's five authors had spoken out against the endangerment finding and that at least three had ties to groups that have long criticized energy regulations and have collectively received millions of dollars in funding from fossil fuel industry groups or foundations that oppose regulations -- Roy Spencer affiliated with the Heartland Institute and Heritage Foundation, Ross McKitrick a fellow at Canada's Fraser Institute and affiliated with the Cato Institute, and Steve Koonin's prior work through the Hoover Institution focused specifically on opposing the endangerment finding. Industry-aligned advocacy groups (the Competitive Enterprise Institute, WattsUpWithThat) publicly disputed a separate Politico critique of the report's hurricane science as itself misleading, making the report's underlying scientific merit a genuinely contested question between advocacy groups on both sides, distinct from the funding-ties finding, which rests on E&E News's reporting of the authors' institutional affiliations rather than a scientific judgment. Update 2026-09-26: The final rule's Federal Register preamble (Feb 18, 2026) says EPA 'is no longer monetizing benefits from PM2.5 and ozone', and acknowledges that the agency had relied on the 2009 finding to extend greenhouse gas regulation to power plants under Clean Air Act section 111, although the rescission itself covers only the section 202(a) motor-vehicle program. EPA's economics fact sheet for the final rule says the 'over $1.3 trillion in savings' covers 2027 through 2055 and consists of about $1.1 trillion in reduced costs for new vehicles plus $200 billion in avoided costs of EV chargers and related equipment. FactCheck.org reported on March 17, 2026 that the $1.3 trillion 'is not a net total': it leaves out offsetting costs, primarily higher fuel and maintenance costs, and does not factor in any health or environmental benefits, and 'in no case is there a net savings of $1.3 trillion.' Per FactCheck.org, most of EPA's modeled scenarios still show a net savings, but in its scenario using the Energy Information Administration's reference fuel-price forecast, the repeal costs Americans $180 billion on net; only two of EPA's four scenarios at a 3% discount rate top $1.3 trillion in avoided costs, and at 7% they never exceed $870 billion. The same article quoted NYU's Jason Schwartz citing an Environmental Defense Fund analysis that estimated up to 58,000 more premature deaths and as many as 37 million more asthma attacks through 2055 from repealing the standards. On March 19, 2026, a coalition led by the attorneys general of New York, Massachusetts, California and Connecticut, joined by 24 states in all plus the District of Columbia and several cities and counties, petitioned the D.C. Circuit (No. 26-1061); the court consolidated it with American Public Health Association v. EPA (No. 26-1037). On Sept 14, 2026, EPA finalized a repeal of most provisions of the 2024 power-plant carbon standards (published in the Federal Register Sept 17), on what it called 'distinct legal and technical grounds', and in a concurrent supplemental proposal argued that section 111 'does not authorize the EPA to regulate emissions from power plants in response to global climate change concerns', which would rescind the 2015 power-plant findings and repeal all 2015 and 2024 power-plant GHG standards (comments due Nov 2, 2026). Update 2026-11-08: On Oct. 5, 2026, a D.C. Circuit panel (Judges Millett, Walker and Childs) denied the challengers' motion to hold the consolidated cases in abeyance and denied the youth petitioners' motion for a stay, referred a motion to complete the administrative record to the merits panel, and directed the parties to propose briefing formats by Nov. 4, 2026; EPA and the challengers filed their responses that day. Update 2026-12-01: The Domestic Energy Producers Alliance (DEPA), the oil trade group that Continental Resources founder Harold Hamm started in 2008, moved on March 19, 2026 to intervene in the D.C. Circuit case on EPA's side, in defense of the rescission; the court's clerk granted that motion on April 22, 2026. E&E News (POLITICO) reported on Aug. 18, 2026 that while other oil trade groups suggested more nuanced approaches to the finding, DEPA 'gave full-throated support to a complete eradication of the rule.' The same report describes Hamm as a longtime Trump confidant on energy whom Trump has called 'my original oil guy,' says Hamm has put more than $5 million toward Trump's political efforts since 2016, and says DEPA merged into the Independent Petroleum Association of America on July 1, 2026; as of Aug. 7, DEPA was still listed in the case and IPAA was not. Continental Resources did not return E&E News's requests for comment from Hamm.",
+    "what_changed": "Added 2026-09-10: on July 29, 2025 -- the same day Administrator Zeldin announced this rescission proposal -- the Department of Energy released a report attacking the scientific basis for climate regulation, authored by five longtime climate-science skeptics (Steve Koonin, John Christy, Ross McKitrick, Judith Curry, and Roy Spencer) convened as an internal DOE 'Climate Working Group.' The report was not peer-reviewed before release. Texas A&M climate scientist Andrew Dessler helped organize a volunteer effort by more than 85 international climate experts to produce a public, point-by-point rebuttal (a 439-page document, per CBS News), submitted to DOE during the public comment period that closed September 2, 2025. The Environmental Defense Fund and Union of Concerned Scientists separately sued DOE, Wright and EPA in federal court in Massachusetts, alleging the working group's formation violated the Federal Advisory Committee Act by not disclosing its existence for months and by selecting only members who would produce a one-sided argument. DOE dissolved the Climate Working Group by a letter from Energy Secretary Chris Wright dated September 3, 2025 (reported by CNN on September 10) but declined to withdraw the report itself. The challengers won that case: Judge William G. Young's January 30, 2026 judgment declared that the Climate Working Group was a federal advisory committee that gave DOE substantive policy advice, and that its violations of FACA's requirements for establishing and using an advisory committee, holding open meetings, providing open records and maintaining fair balance were 'now established as matter of law,' because the government had argued only that the claims were moot once the group was dissolved. The judgment dismissed EPA as a defendant, finding 'no persuasive evidence' of FACA violations by anyone outside DOE and Secretary Wright. Despite this scientific groundwork, EPA's eventual final rule (below) dropped the climate-science-based rationale the DOE report was meant to support, resting the rescission purely on statutory interpretation and the major questions doctrine instead -- meaning the report's scientific claims were never actually tested in, or formally relied upon by, the final agency action, even as the administration continued to point to it publicly during the proposal phase. When EPA proposed the rescission on July 29, 2025, its announcement claimed the proposal would 'save more than $54 billion annually'; Reuters reported on July 30, 2025 that lawyers and trade groups warned the specific legal approach EPA was taking could backfire, creating regulatory uncertainty and litigation risk for companies that had already made multibillion-dollar compliance investments under the standards being repealed, and that the proposed repeal of vehicle standards was reportedly broader than industry anticipated, also covering air-conditioning efficiency testing and battery monitoring/durability requirements, not just tailpipe standards. Separately, the National Academies of Sciences, Engineering, and Medicine released a consensus report on September 17, 2025 -- commissioned specifically in response to EPA's rescission proposal -- **concluding that the evidence for current and future harm to human health and welfare from human-caused greenhouse gas emissions is 'beyond scientific dispute,' and that the 2009 Endangerment Finding's original conclusion has been reinforced, not undermined, by evidence accumulated since 2009.** EPA finalized the rescission of the 2009 Endangerment Finding anyway, on February 12, 2026 (published Feb 18, effective April 20, 2026), removing the legal foundation for EPA's authority to regulate greenhouse gas emissions from motor vehicles under CAA Section 202(a). As part of the same final action, EPA also repealed all GHG emission standards for light-, medium-, and heavy-duty vehicles and engines (model years 2012 through 2027+), eliminating future measurement, control, and reporting obligations for manufacturers -- including retroactively for vehicles already manufactured. EPA's final rule notably dropped its earlier proposed climate-science-based rationale entirely, resting the rescission purely on statutory interpretation (that CAA Section 202(a) does not authorize regulation based on global climate change concerns) and the major questions doctrine. The same final rule's repeal of the light- and medium-duty vehicle standards is also covered in TAP's separate entry on those standards; both entries describe this one action, not two. Update 2026-08-06: on April 8, 2026, Zeldin defended the rescission at a Heartland Institute conference -- a think tank that rejects mainstream climate science -- telling attendees to 'celebrate vindication' and framing the repeal as reversing decades of 'unthinking adherence to liberal politicians and environmental groups' on climate change; Heartland president James Taylor called Zeldin 'the greatest EPA administrator ever.' Environmental groups criticized the appearance as EPA's own administrator publicly aligning with climate-denial advocacy rather than the agency's own prior scientific findings. Added 2026-09-12: an E&E News (POLITICO) review published October 20, 2025 found that four of the report's five authors had spoken out against the endangerment finding and that at least three had ties to groups that have long criticized energy regulations and have collectively received millions of dollars in funding from fossil fuel industry groups or foundations that oppose regulations -- Roy Spencer affiliated with the Heartland Institute and Heritage Foundation, Ross McKitrick a fellow at Canada's Fraser Institute and affiliated with the Cato Institute, and Steve Koonin's prior work through the Hoover Institution focused specifically on opposing the endangerment finding. Industry-aligned advocacy groups (the Competitive Enterprise Institute, WattsUpWithThat) publicly disputed a separate Politico critique of the report's hurricane science as itself misleading, making the report's underlying scientific merit a genuinely contested question between advocacy groups on both sides, distinct from the funding-ties finding, which rests on E&E News's reporting of the authors' institutional affiliations rather than a scientific judgment. Update 2026-09-26: The final rule's Federal Register preamble (Feb 18, 2026) says EPA 'is no longer monetizing benefits from PM2.5 and ozone', and acknowledges that the agency had relied on the 2009 finding to extend greenhouse gas regulation to power plants under Clean Air Act section 111, although the rescission itself covers only the section 202(a) motor-vehicle program. EPA's economics fact sheet for the final rule says the 'over $1.3 trillion in savings' covers 2027 through 2055 and consists of about $1.1 trillion in reduced costs for new vehicles plus $200 billion in avoided costs of EV chargers and related equipment. FactCheck.org reported on March 17, 2026 that the $1.3 trillion 'is not a net total': it leaves out offsetting costs, primarily higher fuel and maintenance costs, and does not factor in any health or environmental benefits, and 'in no case is there a net savings of $1.3 trillion.' Per FactCheck.org, most of EPA's modeled scenarios still show a net savings, but in its scenario using the Energy Information Administration's reference fuel-price forecast, the repeal costs Americans $180 billion on net; only two of EPA's four scenarios at a 3% discount rate top $1.3 trillion in avoided costs, and at 7% they never exceed $870 billion. The same article quoted NYU's Jason Schwartz citing an Environmental Defense Fund analysis that estimated up to 58,000 more premature deaths and as many as 37 million more asthma attacks through 2055 from repealing the standards. On March 19, 2026, a coalition led by the attorneys general of New York, Massachusetts, California and Connecticut, joined by 24 states in all plus the District of Columbia and several cities and counties, petitioned the D.C. Circuit (No. 26-1061); the court consolidated it with American Public Health Association v. EPA (No. 26-1037). On Sept 14, 2026, EPA finalized a repeal of most provisions of the 2024 power-plant carbon standards (published in the Federal Register Sept 17), on what it called 'distinct legal and technical grounds', and in a concurrent supplemental proposal argued that section 111 'does not authorize the EPA to regulate emissions from power plants in response to global climate change concerns', which would rescind the 2015 power-plant findings and repeal all 2015 and 2024 power-plant GHG standards (comments due Nov 2, 2026). Update 2026-11-08: On Oct. 5, 2026, a D.C. Circuit panel (Judges Millett, Walker and Childs) denied the challengers' motion to hold the consolidated cases in abeyance and denied the youth petitioners' motion for a stay, referred a motion to complete the administrative record to the merits panel, and directed the parties to propose briefing formats by Nov. 4, 2026; EPA and the challengers filed their responses that day. Update 2026-12-01: The Domestic Energy Producers Alliance (DEPA), the oil trade group that Continental Resources founder Harold Hamm started in 2008, moved on March 19, 2026 to intervene in the D.C. Circuit case on EPA's side, in defense of the rescission; the court's clerk granted that motion on April 22, 2026. E&E News (POLITICO) reported on Aug. 18, 2026 that while other oil trade groups suggested more nuanced approaches to the finding, DEPA 'gave full-throated support to a complete eradication of the rule.' The same report describes Hamm as a longtime Trump confidant on energy whom Trump has called 'my original oil guy,' says Hamm has put more than $5 million toward Trump's political efforts since 2016, and says DEPA merged into the Independent Petroleum Association of America on July 1, 2026; as of Aug. 7, DEPA was still listed in the case and IPAA was not. Continental Resources did not return E&E News's requests for comment from Hamm.",
     "primary_proponent": {
       "name": "Lee Zeldin",
       "role": "EPA Administrator",
@@ -6858,7 +6874,15 @@
       "confidence_note": "The rescission is final; states, health groups and youth plaintiffs are challenging it in the D.C. Circuit, which refused in October 2026 to pause the case.",
       "status": "In effect since April 2026; states, health groups and youth petitioners are suing in the D.C. Circuit, which refused in October to pause the case."
     },
-    "last_verified": "2026-12-01",
+    "cause": "[TAP Analysis, not sourced] **The FACA case over DOE's Climate Working Group, whose report was released the same day as this rescission proposal, is also tracked as a Cabinet-Level matter for Energy Secretary Chris Wright.** See also: TAP's Cabinet-Level entry on Energy Secretary Chris Wright.",
+    "cause_references": [
+      {
+        "match": "TAP's Cabinet-Level entry on Energy Secretary Chris Wright",
+        "tracker": "prosecution",
+        "id": "wright-faca-violation-2026"
+      }
+    ],
+    "last_verified": "2026-12-10",
     "date_added": "2026-07-03",
     "sources": [
       {
@@ -6951,7 +6975,7 @@
       }
     ],
     "short_summary": "Rescinded the legal basis for EPA to regulate vehicle greenhouse gases; all vehicle GHG standards repealed too.",
-    "last_substantive_update": "2026-12-01",
+    "last_substantive_update": "2026-12-10",
     "glance": {
       "who": "Lee Zeldin (EPA Administrator)",
       "what": "Rescinded the 2009 Endangerment Finding and repealed the vehicle GHG standards built on it",
@@ -6960,7 +6984,7 @@
         "certainty": "documented",
         "who": "EPA's power to regulate vehicle GHGs"
       },
-      "reviewed": "2026-12-01"
+      "reviewed": "2026-12-10"
     },
     "status_stage": "In court",
     "key_events": [
@@ -7079,7 +7103,7 @@
           {
             "date": "2026-09-10",
             "label": "Added",
-            "text": "Added 2026-09-10: on July 29, 2025 -- the same day Administrator Zeldin announced this rescission proposal -- the Department of Energy released a report attacking the scientific basis for climate regulation, authored by five longtime climate-science skeptics (Steve Koonin, John Christy, Ross McKitrick, Judith Curry, and Roy Spencer) convened as an internal DOE 'Climate Working Group.' The report was not peer-reviewed before release. Texas A&M climate scientist Andrew Dessler helped organize a volunteer effort by more than 85 international climate experts to produce a public, point-by-point rebuttal (a 439-page document, per CBS News), submitted to DOE during the public comment period that closed September 2, 2025. The Environmental Defense Fund and Union of Concerned Scientists separately sued DOE, Wright and EPA in federal court in Massachusetts, alleging the working group's formation violated the Federal Advisory Committee Act by not disclosing its existence for months and by selecting only members who would produce a one-sided argument. DOE dissolved the Climate Working Group by a letter from Energy Secretary Chris Wright dated September 3, 2025 (reported by CNN on September 10) but declined to withdraw the report itself. The challengers won that case: Judge William G. Young's January 30, 2026 judgment declared that the Climate Working Group was a federal advisory committee that gave DOE substantive policy advice, and that its violations of FACA's requirements for establishing and using an advisory committee, holding open meetings, providing open records and maintaining fair balance were 'now established as matter of law,' because the government had argued only that the claims were moot once the group was dissolved. The judgment dismissed EPA as a defendant, finding 'no persuasive evidence' of FACA violations by anyone outside DOE and Secretary Wright. TAP's Cabinet-Level entry on Energy Secretary Chris Wright covers the case in full. Despite this scientific groundwork, EPA's eventual final rule (below) dropped the climate-science-based rationale the DOE report was meant to support, resting the rescission purely on statutory interpretation and the major questions doctrine instead -- meaning the report's scientific claims were never actually tested in, or formally relied upon by, the final agency action, even as the administration continued to point to it publicly during the proposal phase. When EPA proposed the rescission on July 29, 2025, its announcement claimed the proposal would 'save more than $54 billion annually'; Reuters reported on July 30, 2025 that lawyers and trade groups warned the specific legal approach EPA was taking could backfire, creating regulatory uncertainty and litigation risk for companies that had already made multibillion-dollar compliance investments under the standards being repealed, and that the proposed repeal of vehicle standards was reportedly broader than industry anticipated, also covering air-conditioning efficiency testing and battery monitoring/durability requirements, not just tailpipe standards. Separately, the National Academies of Sciences, Engineering, and Medicine released a consensus report on September 17, 2025 -- commissioned specifically in response to EPA's rescission proposal -- **concluding that the evidence for current and future harm to human health and welfare from human-caused greenhouse gas emissions is 'beyond scientific dispute,' and that the 2009 Endangerment Finding's original conclusion has been reinforced, not undermined, by evidence accumulated since 2009.** EPA finalized the rescission of the 2009 Endangerment Finding anyway, on February 12, 2026 (published Feb 18, effective April 20, 2026), removing the legal foundation for EPA's authority to regulate greenhouse gas emissions from motor vehicles under CAA Section 202(a). As part of the same final action, EPA also repealed all GHG emission standards for light-, medium-, and heavy-duty vehicles and engines (model years 2012 through 2027+), eliminating future measurement, control, and reporting obligations for manufacturers -- including retroactively for vehicles already manufactured. EPA's final rule notably dropped its earlier proposed climate-science-based rationale entirely, resting the rescission purely on statutory interpretation (that CAA Section 202(a) does not authorize regulation based on global climate change concerns) and the major questions doctrine. The same final rule's repeal of the light- and medium-duty vehicle standards is also covered in TAP's separate entry on those standards; both entries describe this one action, not two.",
+            "text": "Added 2026-09-10: on July 29, 2025 -- the same day Administrator Zeldin announced this rescission proposal -- the Department of Energy released a report attacking the scientific basis for climate regulation, authored by five longtime climate-science skeptics (Steve Koonin, John Christy, Ross McKitrick, Judith Curry, and Roy Spencer) convened as an internal DOE 'Climate Working Group.' The report was not peer-reviewed before release. Texas A&M climate scientist Andrew Dessler helped organize a volunteer effort by more than 85 international climate experts to produce a public, point-by-point rebuttal (a 439-page document, per CBS News), submitted to DOE during the public comment period that closed September 2, 2025. The Environmental Defense Fund and Union of Concerned Scientists separately sued DOE, Wright and EPA in federal court in Massachusetts, alleging the working group's formation violated the Federal Advisory Committee Act by not disclosing its existence for months and by selecting only members who would produce a one-sided argument. DOE dissolved the Climate Working Group by a letter from Energy Secretary Chris Wright dated September 3, 2025 (reported by CNN on September 10) but declined to withdraw the report itself. The challengers won that case: Judge William G. Young's January 30, 2026 judgment declared that the Climate Working Group was a federal advisory committee that gave DOE substantive policy advice, and that its violations of FACA's requirements for establishing and using an advisory committee, holding open meetings, providing open records and maintaining fair balance were 'now established as matter of law,' because the government had argued only that the claims were moot once the group was dissolved. The judgment dismissed EPA as a defendant, finding 'no persuasive evidence' of FACA violations by anyone outside DOE and Secretary Wright. Despite this scientific groundwork, EPA's eventual final rule (below) dropped the climate-science-based rationale the DOE report was meant to support, resting the rescission purely on statutory interpretation and the major questions doctrine instead -- meaning the report's scientific claims were never actually tested in, or formally relied upon by, the final agency action, even as the administration continued to point to it publicly during the proposal phase. When EPA proposed the rescission on July 29, 2025, its announcement claimed the proposal would 'save more than $54 billion annually'; Reuters reported on July 30, 2025 that lawyers and trade groups warned the specific legal approach EPA was taking could backfire, creating regulatory uncertainty and litigation risk for companies that had already made multibillion-dollar compliance investments under the standards being repealed, and that the proposed repeal of vehicle standards was reportedly broader than industry anticipated, also covering air-conditioning efficiency testing and battery monitoring/durability requirements, not just tailpipe standards. Separately, the National Academies of Sciences, Engineering, and Medicine released a consensus report on September 17, 2025 -- commissioned specifically in response to EPA's rescission proposal -- **concluding that the evidence for current and future harm to human health and welfare from human-caused greenhouse gas emissions is 'beyond scientific dispute,' and that the 2009 Endangerment Finding's original conclusion has been reinforced, not undermined, by evidence accumulated since 2009.** EPA finalized the rescission of the 2009 Endangerment Finding anyway, on February 12, 2026 (published Feb 18, effective April 20, 2026), removing the legal foundation for EPA's authority to regulate greenhouse gas emissions from motor vehicles under CAA Section 202(a). As part of the same final action, EPA also repealed all GHG emission standards for light-, medium-, and heavy-duty vehicles and engines (model years 2012 through 2027+), eliminating future measurement, control, and reporting obligations for manufacturers -- including retroactively for vehicles already manufactured. EPA's final rule notably dropped its earlier proposed climate-science-based rationale entirely, resting the rescission purely on statutory interpretation (that CAA Section 202(a) does not authorize regulation based on global climate change concerns) and the major questions doctrine. The same final rule's repeal of the light- and medium-duty vehicle standards is also covered in TAP's separate entry on those standards; both entries describe this one action, not two.",
             "effective_date": "2026-09-10"
           },
           {
@@ -7967,7 +7991,7 @@
     "status": "Weakened, not fully repealed: Freeport-McMoRan's Arizona smelter has a two-year exemption from the rule's compliance deadlines. This is a compliance exemption, not a rescission of the rule.",
     "date_of_action": "2025-10-24",
     "original_rule_summary": "On May 13, 2024, EPA finalized the Copper Rule under Clean Air Act Section 112. It set stricter emissions limits on toxic air pollutants, including lead, arsenic, mercury, benzene, and dioxins, for the only two primary copper smelters operating in the U.S.: Freeport-McMoRan's smelter in Miami, Arizona and Rio Tinto's Utah smelter.",
-    "what_changed": "On October 24, 2025, President Trump signed Proclamation 10987 (published in the Federal Register on November 3, 2025), granting Freeport-McMoRan's Arizona smelter a two-year exemption from the Copper Rule's compliance deadlines. He used Clean Air Act Section 112(i)(4), a rarely-used provision that lets the President exempt a stationary source from a Section 112 standard for up to two years if compliance technology is unavailable and the exemption serves the national security interest. The proclamation stated 'the technology to implement the Copper Rule is not available' in a 'commercially viable form' to meet the rule's deadlines, and that preserving domestic smelting capacity was essential to critical-minerals access in a crisis. It added that imposing the requirements on 'such a limited and already strained domestic industry risks accelerating further closures.' Freeport-McMoRan said the exemption 'provides needed time to assess and plan for appropriate regulatory reconsideration of the Copper Rule.' Rio Tinto's Utah smelter was not affected: the company had already invested in emissions-capture equipment to comply. This is the same Section 112(i)(4) mechanism, and, per ProPublica reporting, the same email-based exemption-request process EPA Administrator Lee Zeldin invited industry to use, that this tracker's separate ethylene-oxide sterilizer entry documents. There it was applied to exempt 40 sterilization facilities (roughly 45% of that industry) from a different Section 112 rule. Copper smelting is a second, independently documented industry where the same national-security exemption authority was invoked to delay compliance with toxic-emissions standards.\n\nUpdate 2026-10-24: A joint investigation by ProPublica and Gray Media's National Team, reported by Arizona's Family in April 2026, found that Freeport-McMoRan was able to get the exemption \"by sending a few emails,\" using an email address records show EPA set up under the Trump administration. Without it, the Miami smelter would have had to install an additional filter, a baghouse, to capture more toxic emissions, including lead, arsenic and chromium; the Utah smelter has already installed one. In its exemption request Freeport said the filter would cost more than $300 million; under the Biden administration EPA put the cost at about $60 million. At an April 29, 2026 Senate Environment and Public Works Committee hearing on EPA's proposed fiscal 2027 budget, Sen. Mark Kelly, citing the investigation's finding that the facility emits 12 tons of lead and 13 tons of arsenic a year, asked EPA Administrator Lee Zeldin to commit to working to undo the exemption. Zeldin said it was the first time he had heard about the issue and that his role on these exemptions \"has been to receive and transmit pursuant to the statute.\" Freeport says the exemption gives EPA time to reconsider aspects of the rule, a review it says \"is underway now,\" and does not authorize any increase in emissions.",
+    "what_changed": "On October 24, 2025, President Trump signed Proclamation 10987 (published in the Federal Register on November 3, 2025), granting Freeport-McMoRan's Arizona smelter a two-year exemption from the Copper Rule's compliance deadlines. He used Clean Air Act Section 112(i)(4), a rarely-used provision that lets the President exempt a stationary source from a Section 112 standard for up to two years if compliance technology is unavailable and the exemption serves the national security interest. The proclamation stated 'the technology to implement the Copper Rule is not available' in a 'commercially viable form' to meet the rule's deadlines, and that preserving domestic smelting capacity was essential to critical-minerals access in a crisis. It added that imposing the requirements on 'such a limited and already strained domestic industry risks accelerating further closures.' Freeport-McMoRan said the exemption 'provides needed time to assess and plan for appropriate regulatory reconsideration of the Copper Rule.' Rio Tinto's Utah smelter was not affected: the company had already invested in emissions-capture equipment to comply. This is the same Section 112(i)(4) mechanism, and, per ProPublica reporting, the same email-based exemption-request process EPA Administrator Lee Zeldin invited industry to use, that this tracker's separate ethylene-oxide sterilizer entry documents. There it was applied to exempt 40 sterilization facilities (roughly 45% of that industry) from a different Section 112 rule.\n\nUpdate 2026-10-24: A joint investigation by ProPublica and Gray Media's National Team, reported by Arizona's Family in April 2026, found that Freeport-McMoRan was able to get the exemption \"by sending a few emails,\" using an email address records show EPA set up under the Trump administration. Without it, the Miami smelter would have had to install an additional filter, a baghouse, to capture more toxic emissions, including lead, arsenic and chromium; the Utah smelter has already installed one. In its exemption request Freeport said the filter would cost more than $300 million; under the Biden administration EPA put the cost at about $60 million. At an April 29, 2026 Senate Environment and Public Works Committee hearing on EPA's proposed fiscal 2027 budget, Sen. Mark Kelly, citing the investigation's finding that the facility emits 12 tons of lead and 13 tons of arsenic a year, asked EPA Administrator Lee Zeldin to commit to working to undo the exemption. Zeldin said it was the first time he had heard about the issue and that his role on these exemptions \"has been to receive and transmit pursuant to the statute.\" Freeport says the exemption gives EPA time to reconsider aspects of the rule, a review it says \"is underway now,\" and does not authorize any increase in emissions.",
     "primary_proponent": {
       "name": "Donald Trump, President",
       "role": "President",
@@ -7989,7 +8013,15 @@
       "confidence_note": "Well corroborated by multiple outlets, the White House fact sheet and a ProPublica/Gray Media investigation; no quantified health figure for this exemption was found.",
       "status": "Weakened, not repealed: Freeport-McMoRan's Arizona smelter has a two-year exemption from the rule's compliance deadlines; the rule itself is not rescinded."
     },
-    "last_verified": "2026-11-21",
+    "cause": "[TAP Analysis, not sourced] **Copper smelting is a second, independently documented industry where the same national-security exemption authority used for ethylene-oxide sterilizers was invoked to delay compliance with toxic-emissions standards.** See also: the separate ethylene-oxide sterilizer entry.",
+    "cause_references": [
+      {
+        "match": "the separate ethylene-oxide sterilizer entry",
+        "tracker": "deregulation",
+        "id": "epa-ethylene-oxide-sterilizer-emissions-rollback-2026"
+      }
+    ],
+    "last_verified": "2026-12-10",
     "date_added": "2026-09-11",
     "sources": [
       {
@@ -8033,7 +8065,7 @@
         "url": "https://www.nrdc.org/court-battles/free-pass-polluters-presidential-exemptions-clean-air-act"
       }
     ],
-    "last_substantive_update": "2026-11-09",
+    "last_substantive_update": "2026-12-10",
     "glance": {
       "who": "Donald Trump",
       "what": "Exempted an Arizona copper smelter from 2024 toxic-emissions limits for up to two years",
@@ -8042,7 +8074,7 @@
         "certainty": "projected",
         "who": "Residents near the Arizona smelter"
       },
-      "reviewed": "2026-11-09"
+      "reviewed": "2026-12-10"
     },
     "status_stage": "Unchallenged",
     "key_events": [
@@ -8092,7 +8124,7 @@
     "at_issue": "Toxic emissions exposure for smelter neighbors",
     "timeline": {
       "what_changed": {
-        "base": "On October 24, 2025, President Trump signed Proclamation 10987 (published in the Federal Register on November 3, 2025), granting Freeport-McMoRan's Arizona smelter a two-year exemption from the Copper Rule's compliance deadlines. He used Clean Air Act Section 112(i)(4), a rarely-used provision that lets the President exempt a stationary source from a Section 112 standard for up to two years if compliance technology is unavailable and the exemption serves the national security interest. The proclamation stated 'the technology to implement the Copper Rule is not available' in a 'commercially viable form' to meet the rule's deadlines, and that preserving domestic smelting capacity was essential to critical-minerals access in a crisis. It added that imposing the requirements on 'such a limited and already strained domestic industry risks accelerating further closures.' Freeport-McMoRan said the exemption 'provides needed time to assess and plan for appropriate regulatory reconsideration of the Copper Rule.' Rio Tinto's Utah smelter was not affected: the company had already invested in emissions-capture equipment to comply. This is the same Section 112(i)(4) mechanism, and, per ProPublica reporting, the same email-based exemption-request process EPA Administrator Lee Zeldin invited industry to use, that this tracker's separate ethylene-oxide sterilizer entry documents. There it was applied to exempt 40 sterilization facilities (roughly 45% of that industry) from a different Section 112 rule. Copper smelting is a second, independently documented industry where the same national-security exemption authority was invoked to delay compliance with toxic-emissions standards.",
+        "base": "On October 24, 2025, President Trump signed Proclamation 10987 (published in the Federal Register on November 3, 2025), granting Freeport-McMoRan's Arizona smelter a two-year exemption from the Copper Rule's compliance deadlines. He used Clean Air Act Section 112(i)(4), a rarely-used provision that lets the President exempt a stationary source from a Section 112 standard for up to two years if compliance technology is unavailable and the exemption serves the national security interest. The proclamation stated 'the technology to implement the Copper Rule is not available' in a 'commercially viable form' to meet the rule's deadlines, and that preserving domestic smelting capacity was essential to critical-minerals access in a crisis. It added that imposing the requirements on 'such a limited and already strained domestic industry risks accelerating further closures.' Freeport-McMoRan said the exemption 'provides needed time to assess and plan for appropriate regulatory reconsideration of the Copper Rule.' Rio Tinto's Utah smelter was not affected: the company had already invested in emissions-capture equipment to comply. This is the same Section 112(i)(4) mechanism, and, per ProPublica reporting, the same email-based exemption-request process EPA Administrator Lee Zeldin invited industry to use, that this tracker's separate ethylene-oxide sterilizer entry documents. There it was applied to exempt 40 sterilization facilities (roughly 45% of that industry) from a different Section 112 rule.",
         "updates": [
           {
             "date": "2026-10-24",
@@ -9597,7 +9629,7 @@
     "primary_proponent": {
       "name": "Lee Zeldin",
       "role": "EPA Administrator",
-      "note": "Directed EPA to move to vacate its own predecessor's finalized rule rather than defend it in litigation -- part of the same broader deregulatory push as the March 2025 31-rule announcement."
+      "note": "Directed EPA to move to vacate its own predecessor's finalized rule rather than defend it in litigation."
     },
     "corporate_beneficiaries": [
       "Power plant, oil refinery, and other industrial operators that would have faced a looser compliance standard had the vacatur motion succeeded"
@@ -9616,7 +9648,7 @@
     "confidence_note": "HIGH confidence -- the litigation history, EPA's own vacatur motion, and the June 26, 2026 appellate rejection are corroborated across EHSLeaders, Utility Dive, Smart Cities Dive, E&E News, Earthjustice, and the Environmental Defense Fund. This is a rare instance in this database of a specific rollback attempt being fully defeated in court rather than finalized, delayed, or contested.\n\nUpdate 2026-10-11: HIGH confidence on the later developments -- the two Supreme Court petitions and EPA's supporting brief are documented on the Court's dockets (Nos. 26-277 and 26-298) and the U.S. Chamber of Commerce's case page, and reported by Bloomberg Law; EPA's news release, its Ninth Circuit appeal and its notice to the states are reported by DTN; and the Northern District of California order is documented by Earthjustice. The D.C. Circuit defeat is not yet final while the Supreme Court petitions are pending.\n\nUpdate 2026-11-20: HIGH confidence -- the Nov. 17, 2026 briefs opposing review, filed by the health and environmental groups and by California and other states, are listed on both Supreme Court dockets, which show no action yet on the petitions.",
     "pull_quote": "On June 26, 2026, the U.S. Court of Appeals denied both the original petitions for review and EPA's own motion for vacatur, finding the challengers' arguments ‘lack merit.’",
     "short_summary": "A federal appeals court rejected EPA's attempt to vacate the 2024 soot air-quality standard, leaving it in effect.",
-    "last_verified": "2026-11-29",
+    "last_verified": "2026-12-10",
     "date_added": "2026-08-11",
     "sources": [
       {
@@ -9656,14 +9688,22 @@
         "url": "https://www.dtnpf.com/agriculture/web/ag/news/article/2026/10/05/epa-moves-forward-pm-2-5-rule-high"
       }
     ],
-    "last_updated": "2026-11-20",
+    "last_updated": "2026-12-10",
     "section_summaries": {
       "what_changed": "EPA moved in 2025 to vacate the 2024 soot standard; the D.C. Circuit refused in June 2026. EPA now backs Supreme Court petitions while a court orders it to implement the standard.",
       "estimated_impact": "Had it succeeded, the attempt would have loosened a standard EPA projected would prevent about 4,500 premature deaths a year; the court rejected it, so that harm did not materialize.",
       "confidence_note": "Well-corroborated across legal and trade press; a rollback attempt defeated in the appeals court, though Supreme Court petitions backed by EPA are pending.",
       "status": "Rejected by the D.C. Circuit in June 2026; the 2024 standard stays. 25 states and businesses seek Supreme Court review, backed by EPA; a court set a Feb. 6, 2027 designation deadline."
     },
-    "last_substantive_update": "2026-11-29",
+    "cause": "[TAP Analysis, not sourced] **Zeldin's move to vacate the soot standard rather than defend it is part of the same broader deregulatory push as the March 2025 31-rule announcement.** See also: the entry on EPA's March 12, 2025 announcement of 31 deregulatory actions.",
+    "cause_references": [
+      {
+        "match": "the entry on EPA's March 12, 2025 announcement of 31 deregulatory actions",
+        "tracker": "deregulation",
+        "id": "epa-31-rule-deregulation-announcement-2025"
+      }
+    ],
+    "last_substantive_update": "2026-12-10",
     "glance": {
       "who": "Lee Zeldin (EPA Administrator)",
       "what": "Moved to vacate the 2024 soot standard; an appeals court denied it and the standard stays",
@@ -9672,7 +9712,7 @@
         "certainty": "averted",
         "who": "People exposed to fine-particle soot"
       },
-      "reviewed": "2026-11-29"
+      "reviewed": "2026-12-10"
     },
     "status_stage": "Court ruled",
     "court_outcome": "rejected",
@@ -10326,7 +10366,7 @@
       ],
       "caveat": "No agency or independent estimate quantifies species, habitat, or human-health losses from the rescission. The dollar and job figures are commenter estimates that the agencies recited but called uncertain and did not endorse, and the 53,000-jobs figure covers habitat restoration broadly, not only ESA-driven work. The rule took effect September 14, 2026, does not reopen permits finalized before then, and faces at least seven lawsuits; the Justice Department sought summary judgment in four of them by mid-October 2026, but the courts set those motions aside (three as premature, one as moot) without reaching the merits, and the California cases' hearing is set for June 23, 2027. The entry does not catalog specific development projects proceeding under the narrower definition."
     },
-    "confidence_note": "HIGH confidence -- the rule's substance, dates, and comment count come from the final rule itself (91 FR 43300, July 14, 2026) and the Interior Department's announcement; the litigation is documented in plaintiffs' own releases, state attorney general releases, and ABC News reporting. See also the companion entry esa-blanket-4d-rule-elimination-2025: a separate rule (eliminating automatic protection for newly listed threatened species, plus a new economic/national-security critical-habitat exclusion standard) proposed in November 2025 while this rule was still pending and finalized within days of this one (July 17 vs. July 10, 2026) -- same officials, same broader ESA rollback push, different statutory provisions.",
+    "confidence_note": "HIGH confidence -- the rule's substance, dates, and comment count come from the final rule itself (91 FR 43300, July 14, 2026) and the Interior Department's announcement; the litigation is documented in plaintiffs' own releases, state attorney general releases, and ABC News reporting. A separate rule (eliminating automatic protection for newly listed threatened species, plus a new economic/national-security critical-habitat exclusion standard) was proposed in November 2025 while this rule was still pending and finalized within days of this one (July 17 vs. July 10, 2026).",
     "pull_quote": "\"The law has been clear for decades: destroying the habitat -- the home -- of endangered wildlife harms that species ...,\" said Defenders of Wildlife senior attorney Jane Davenport.",
     "section_summaries": {
       "what_changed": "Proposed April 2025 and in effect since Sept. 14, 2026, the rule drops habitat destruction from the ESA's 'harm' definition, so only directly killing or injuring animals counts.",
@@ -10334,7 +10374,15 @@
       "confidence_note": "Dates and substance come from the final rule itself; lawsuits are documented by plaintiffs and state attorneys general. Litigation outcome is undetermined.",
       "status": "In effect since Sept. 14, 2026; at least seven suits are pending with no merits ruling, and a California court set its hearing for June 23, 2027."
     },
-    "last_verified": "2026-11-21",
+    "cause": "[TAP Analysis, not sourced] **The companion rule eliminating automatic protection for newly listed threatened species came from the same officials and the same broader ESA rollback push as this rescission**, under different statutory provisions. See also: the companion entry on eliminating the ESA's blanket 4(d) rule.",
+    "cause_references": [
+      {
+        "match": "the companion entry on eliminating the ESA's blanket 4(d) rule",
+        "tracker": "deregulation",
+        "id": "esa-blanket-4d-rule-elimination-2025"
+      }
+    ],
+    "last_verified": "2026-12-10",
     "date_added": "2026-07-27",
     "sources": [
       {
@@ -10407,7 +10455,7 @@
       }
     ],
     "short_summary": "Interior/Commerce rescinded the ~50-year-old ESA definition of \"harm\" that included habitat destruction, so only direct killing/injury of animals now counts -- easing ESA review for development in critical habitat; sued by environmental groups, three tribes and 21 attorneys general.",
-    "last_substantive_update": "2026-11-21",
+    "last_substantive_update": "2026-12-10",
     "glance": {
       "who": "Doug Burgum (Interior Secretary)",
       "what": "Rescinded the ESA 'harm' definition covering habitat destruction; only direct killing or injury now counts",
@@ -10416,7 +10464,7 @@
         "certainty": "projected",
         "who": "Protected species and their habitat"
       },
-      "reviewed": "2026-11-21"
+      "reviewed": "2026-12-10"
     },
     "status_stage": "In court",
     "key_events": [
@@ -10682,7 +10730,7 @@
       ],
       "caveat": "The FCC's stated rationale (that the rule exceeded statutory authority and was an ineffective, rushed response) is a genuine legal and policy argument, not addressed here as pretextual; the timing relative to industry lobbying, documented by Sen. Cantwell's letter, is presented as a relevant fact for evaluating the rescission, not proof of improper motive."
     },
-    "confidence_note": "HIGH confidence -- the rescission vote, Carr's stated rationale, and Cantwell's opposition letter and lobbying allegation are corroborated across Federal News Network, Bloomberg, Cybersecurity Dive, and the Senate Commerce Committee's own published letter. This entry is closely related to, but distinct from, this tracker's Government Service Redirection entry on CISA workforce cuts ([[cisa-cyber-workforce-cuts-trump2]]), which documents the separate story of CISA's own staffing losses rather than this FCC regulatory rollback.\n\nUpdate 2026-10-10: Rechecked against the FCC's own order (FCC 25-81, adopted November 20 and released November 21, 2025, with Commissioner Gomez dissenting), its December 15, 2025 Federal Register summary, Federal News Network and Sen. Cantwell's November 18, 2025 letter, all of which still hold; the order itself is now the source for the 'at least eight' companies figure. The GAO decision is cited from GAO's own published decision (B-338053), with SaveOnPhone.com's report on its limits; no court challenge, FCC submission to Congress or congressional disapproval resolution was found. Re-verified 2026-12-10: the FCC order and GAO's decision still say what this entry states; no FCC submission of the rescission to Congress, congressional disapproval resolution or court challenge was found.",
+    "confidence_note": "HIGH confidence -- the rescission vote, Carr's stated rationale, and Cantwell's opposition letter and lobbying allegation are corroborated across Federal News Network, Bloomberg, Cybersecurity Dive, and the Senate Commerce Committee's own published letter. This entry is closely related to, but distinct from, this tracker's Government Service Redirection entry on CISA workforce cuts, which documents the separate story of CISA's own staffing losses rather than this FCC regulatory rollback.\n\nUpdate 2026-10-10: Rechecked against the FCC's own order (FCC 25-81, adopted November 20 and released November 21, 2025, with Commissioner Gomez dissenting), its December 15, 2025 Federal Register summary, Federal News Network and Sen. Cantwell's November 18, 2025 letter, all of which still hold; the order itself is now the source for the 'at least eight' companies figure. The GAO decision is cited from GAO's own published decision (B-338053), with SaveOnPhone.com's report on its limits; no court challenge, FCC submission to Congress or congressional disapproval resolution was found. Re-verified 2026-12-10: the FCC order and GAO's decision still say what this entry states; no FCC submission of the rescission to Congress, congressional disapproval resolution or court challenge was found.",
     "pull_quote": "Sen. Maria Cantwell, in a formal letter to Chairman Carr, noted the rollback came after direct lobbying from the same telecom carriers whose networks had been breached by the hackers the rule was meant to guard against.",
     "section_summaries": {
       "what_changed": "The FCC voted 2-1 in November 2025 to rescind a telecom security rule adopted after China's Salt Typhoon hack, after carrier lobbying; GAO later found the rescission is a rule Congress can review.",
@@ -10690,6 +10738,14 @@
       "confidence_note": "Well-corroborated across multiple outlets and a formal Senate letter; the FCC's legal/policy rationale for rescinding is a genuine, stated position, not addressed here as pretextual.",
       "status": "Finalized 2-1 on Nov. 20, 2025; a July 29, 2026 GAO decision found the rescission is a rule under the Congressional Review Act but did not reinstate the ruling."
     },
+    "cause": "[TAP Analysis, not sourced] **The FCC rescinded a network-security rule written in response to the Salt Typhoon breaches during the same period that CISA lost roughly one-third of its workforce.** See also: the Government Service Redirection entry on CISA workforce cuts.",
+    "cause_references": [
+      {
+        "match": "the Government Service Redirection entry on CISA workforce cuts",
+        "tracker": "government-services",
+        "id": "cisa-cyber-workforce-cuts-trump2"
+      }
+    ],
     "last_verified": "2026-12-10",
     "date_added": "2026-08-09",
     "sources": [
@@ -10723,7 +10779,7 @@
       }
     ],
     "short_summary": "FCC rescinded a mandatory telecom network-security rule adopted after China's Salt Typhoon breach, after lobbying from the breached carriers.",
-    "last_substantive_update": "2026-10-10",
+    "last_substantive_update": "2026-12-10",
     "glance": {
       "who": "Brendan Carr (FCC Chairman)",
       "what": "Rescinded the telecom network-security rule adopted after China's Salt Typhoon hack",
@@ -10732,7 +10788,7 @@
         "certainty": "projected",
         "who": "U.S. telecom network security"
       },
-      "reviewed": "2026-10-10"
+      "reviewed": "2026-12-10"
     },
     "status_stage": "Finding issued",
     "key_events": [
@@ -10792,7 +10848,7 @@
         ]
       },
       "confidence_note": {
-        "base": "HIGH confidence -- the rescission vote, Carr's stated rationale, and Cantwell's opposition letter and lobbying allegation are corroborated across Federal News Network, Bloomberg, Cybersecurity Dive, and the Senate Commerce Committee's own published letter. This entry is closely related to, but distinct from, this tracker's Government Service Redirection entry on CISA workforce cuts ([[cisa-cyber-workforce-cuts-trump2]]), which documents the separate story of CISA's own staffing losses rather than this FCC regulatory rollback.",
+        "base": "HIGH confidence -- the rescission vote, Carr's stated rationale, and Cantwell's opposition letter and lobbying allegation are corroborated across Federal News Network, Bloomberg, Cybersecurity Dive, and the Senate Commerce Committee's own published letter. This entry is closely related to, but distinct from, this tracker's Government Service Redirection entry on CISA workforce cuts, which documents the separate story of CISA's own staffing losses rather than this FCC regulatory rollback.",
         "updates": [
           {
             "date": "2026-10-10",
@@ -13580,7 +13636,7 @@
     "status": "The repeal took effect April 27, 2026, restoring the 2012 mercury and particulate limits. A consolidated D.C. Circuit challenge by states and nonprofit groups (Air Alliance Houston v. EPA) has been on hold since Aug. 13, 2026 while EPA considers an April 24, 2026 petition to reconsider the repeal.",
     "date_of_action": "2026-02-20 (final rule); published 2026-02-24; effective 2026-04-27",
     "original_rule_summary": "2024 Biden-era EPA strengthening of the original 2012 MATS rule, which tightened the filterable particulate matter limit for all existing coal-fired units from 0.030 to 0.010 lb/MMBtu, tightened the mercury emissions limit for lignite-fired power plant units from 4.0 lb/TBtu to 1.2 lb/TBtu and added continuous particulate matter monitoring requirements.",
-    "what_changed": "EPA finalized a full repeal of the 2024 strengthening, returning each revised standard to its 2012 level: the filterable particulate matter limit for all existing coal-fired units went back from 0.010 to 0.030 lb/MMBtu (along with the matching limits on other toxic metals), the lignite-unit mercury limit went back to 4.0 lb/TBtu, and plants no longer have to use continuous PM monitors to show compliance. This is a distinct, more recent action from the 2020 reversal of the MATS cost-benefit finding (covered in a separate entry), which addressed the rule's legal justification rather than its numeric limits. A coalition of states and nonprofit groups has challenged the repeal in the D.C. Circuit (Air Alliance Houston v. EPA, consolidated with Illinois v. EPA); the case is on hold while EPA considers a petition for reconsideration.",
+    "what_changed": "EPA finalized a full repeal of the 2024 strengthening, returning each revised standard to its 2012 level: the filterable particulate matter limit for all existing coal-fired units went back from 0.010 to 0.030 lb/MMBtu (along with the matching limits on other toxic metals), the lignite-unit mercury limit went back to 4.0 lb/TBtu, and plants no longer have to use continuous PM monitors to show compliance. This is a distinct, more recent action from the 2020 reversal of the MATS cost-benefit finding, which addressed the rule's legal justification rather than its numeric limits. A coalition of states and nonprofit groups has challenged the repeal in the D.C. Circuit (Air Alliance Houston v. EPA, consolidated with Illinois v. EPA); the case is on hold while EPA considers a petition for reconsideration.",
     "primary_proponent": {
       "name": "Lee Zeldin",
       "role": "EPA Administrator",
@@ -13618,7 +13674,15 @@
       "estimated_impact": "EPA's own 2024 analysis valued the now-repealed strengthening at $300M in health benefits over 2028-2037, but its 2026 repeal analysis won't monetize the loss.",
       "confidence_note": "Strong on both the rule change and health impact, both from EPA's own figures across two rulemakings; a solid before/after comparison exists."
     },
-    "last_verified": "2026-11-21",
+    "cause": "[TAP Analysis, not sourced] **The 2026 MATS reset follows an earlier Trump-administration action against the same mercury and air-toxics rule: the 2020 reversal of its cost-benefit finding.** See also: the entry on the 2020 MATS cost-benefit finding reversal.",
+    "cause_references": [
+      {
+        "match": "the entry on the 2020 MATS cost-benefit finding reversal",
+        "tracker": "deregulation",
+        "id": "mats-cost-benefit-rollback-trump1"
+      }
+    ],
+    "last_verified": "2026-12-10",
     "date_added": "2026-07-03",
     "sources": [
       {
@@ -13643,7 +13707,7 @@
       }
     ],
     "short_summary": "Reverted coal plant mercury and particulate limits to 2012 levels, undoing 2024 tightening.",
-    "last_substantive_update": "2026-11-21",
+    "last_substantive_update": "2026-12-10",
     "glance": {
       "who": "Lee Zeldin (EPA Administrator)",
       "what": "Repealed the 2024 tightening of coal-plant mercury and particulate limits, reverting to 2012 levels",
@@ -13652,7 +13716,7 @@
         "certainty": "projected",
         "who": "People near coal-fired power plants"
       },
-      "reviewed": "2026-11-21"
+      "reviewed": "2026-12-10"
     },
     "status_stage": "In court",
     "key_events": [
@@ -13726,7 +13790,7 @@
     "status": "Weakened, then reversed: EPA revoked the 2020 finding in March 2023 and again found it appropriate and necessary to regulate power-plant toxics. EPA's 2026 repeal of the 2024 MATS amendments did not reconsider that finding; the 2012 standards remain.",
     "date_of_action": "2020-04",
     "original_rule_summary": "2012 Obama-era EPA rule requiring coal- and oil-fired power plants to limit emissions of mercury and other toxic air pollutants; credited with reducing mercury pollution from coal plants by over 80%.",
-    "what_changed": "EPA finalized a reversal of the 'appropriate and necessary' cost-benefit finding underlying MATS, arguing **the rule's compliance costs ($9.6 billion/year) outweighed its directly monetized benefits ($4-6 million/year in mercury-specific benefits), while excluding the much larger 'co-benefits' from reduced particulate matter exposure from that calculation**. The numeric emissions standards were left technically in place, but the legal foundation was weakened, exposing the rule to future rollback or non-enforcement.\n\nUpdate 2026-10-19: The reversal did not last. On March 6, 2023, EPA published a final rule \"revoking a May 22, 2020 finding that it is not appropriate and necessary to regulate coal- and oil-fired electric utility steam generating units\" and concluding again that it is appropriate and necessary to regulate their hazardous air pollutant emissions after considering cost. On February 24, 2026, the current administration published a separate final rule repealing the 2024 MATS amendments (the stricter filterable particulate matter limit, its continuous-monitoring requirement, and the lignite-specific mercury limit), reinstating the 2012 standards effective April 27, 2026; that rule, tracked as its own entry, states that EPA \"is not reconsidering the 'appropriate and necessary' finding in the 2020 Final Rule or 2023 Final Rule.\"",
+    "what_changed": "EPA finalized a reversal of the 'appropriate and necessary' cost-benefit finding underlying MATS, arguing **the rule's compliance costs ($9.6 billion/year) outweighed its directly monetized benefits ($4-6 million/year in mercury-specific benefits), while excluding the much larger 'co-benefits' from reduced particulate matter exposure from that calculation**. The numeric emissions standards were left technically in place, but the legal foundation was weakened, exposing the rule to future rollback or non-enforcement.\n\nUpdate 2026-10-19: The reversal did not last. On March 6, 2023, EPA published a final rule \"revoking a May 22, 2020 finding that it is not appropriate and necessary to regulate coal- and oil-fired electric utility steam generating units\" and concluding again that it is appropriate and necessary to regulate their hazardous air pollutant emissions after considering cost. On February 24, 2026, the current administration published a separate final rule repealing the 2024 MATS amendments (the stricter filterable particulate matter limit, its continuous-monitoring requirement, and the lignite-specific mercury limit), reinstating the 2012 standards effective April 27, 2026; that rule states that EPA \"is not reconsidering the 'appropriate and necessary' finding in the 2020 Final Rule or 2023 Final Rule.\"",
     "primary_proponent": {
       "name": "Andrew Wheeler",
       "role": "EPA Administrator",
@@ -13760,7 +13824,15 @@
       "confidence_note": "Strong, uses EPA's own numbers; EPA's Federal Register filings confirm the 2020 reversal was revoked in 2023 and not revisited in 2026.",
       "status": "Weakened, then reversed: EPA revoked the 2020 finding in March 2023 and again found regulation appropriate and necessary; the 2026 repeal left it alone."
     },
-    "last_verified": "2026-10-19",
+    "cause": "[TAP Analysis, not sourced] **The 2020 finding reversal and the 2026 repeal of the 2024 MATS amendments are separate actions against the same coal- and oil-fired power plant standards.** See also: the entry on the 2026 repeal of the 2024 MATS amendments.",
+    "cause_references": [
+      {
+        "match": "the entry on the 2026 repeal of the 2024 MATS amendments",
+        "tracker": "deregulation",
+        "id": "mats-2026-reset-trump2"
+      }
+    ],
+    "last_verified": "2026-12-10",
     "date_added": "2026-07-03",
     "sources": [
       {
@@ -13781,7 +13853,7 @@
       }
     ],
     "short_summary": "Excluded major health co-benefits from the cost-benefit case for mercury limits.",
-    "last_substantive_update": "2026-10-19",
+    "last_substantive_update": "2026-12-10",
     "glance": {
       "who": "Andrew Wheeler (EPA Administrator)",
       "what": "Reversed the 'appropriate and necessary' finding for mercury limits by excluding particulate health benefits",
@@ -13790,7 +13862,7 @@
         "certainty": "projected",
         "who": "Legal basis for mercury limits"
       },
-      "reviewed": "2026-10-19"
+      "reviewed": "2026-12-10"
     },
     "status_stage": "Reversed or withdrawn",
     "key_events": [
@@ -13835,7 +13907,7 @@
           {
             "date": "2026-10-19",
             "label": "Update",
-            "text": "Update 2026-10-19: The reversal did not last. On March 6, 2023, EPA published a final rule \"revoking a May 22, 2020 finding that it is not appropriate and necessary to regulate coal- and oil-fired electric utility steam generating units\" and concluding again that it is appropriate and necessary to regulate their hazardous air pollutant emissions after considering cost. On February 24, 2026, the current administration published a separate final rule repealing the 2024 MATS amendments (the stricter filterable particulate matter limit, its continuous-monitoring requirement, and the lignite-specific mercury limit), reinstating the 2012 standards effective April 27, 2026; that rule, tracked as its own entry, states that EPA \"is not reconsidering the 'appropriate and necessary' finding in the 2020 Final Rule or 2023 Final Rule.\"",
+            "text": "Update 2026-10-19: The reversal did not last. On March 6, 2023, EPA published a final rule \"revoking a May 22, 2020 finding that it is not appropriate and necessary to regulate coal- and oil-fired electric utility steam generating units\" and concluding again that it is appropriate and necessary to regulate their hazardous air pollutant emissions after considering cost. On February 24, 2026, the current administration published a separate final rule repealing the 2024 MATS amendments (the stricter filterable particulate matter limit, its continuous-monitoring requirement, and the lignite-specific mercury limit), reinstating the 2012 standards effective April 27, 2026; that rule states that EPA \"is not reconsidering the 'appropriate and necessary' finding in the 2020 Final Rule or 2023 Final Rule.\"",
             "effective_date": "2026-10-19"
           }
         ]
@@ -15103,7 +15175,7 @@
     "status": "Enacted: wind/solar credits end for projects not begun by July 4, 2026 unless in service by end-2027. USDA's rewritten REAP rule (build first, 25% grant cap, no cropland solar/wind) took effect Oct. 16, 2026; a farmers' suit over USDA's retroactive solar cutoff is pending, with no ruling yet.",
     "date_of_action": "2025-07-04 (H.R. 1 signed) through 2026-10-01 (USDA REAP final rule published)",
     "original_rule_summary": "The Inflation Reduction Act's clean-energy tax credits (for wind and solar generation, among other technologies) allowed projects placed in service on a multi-year timeline to qualify for federal tax credits, supporting project financing industry-wide. Separately, USDA's Rural Energy for America Program (REAP) had provided over $2 billion for renewable energy projects such as solar and wind, according to the agency's website as cited by Reuters (Canary Media counts about $1.2 billion in grants and $2.5 billion in loan guarantees for rural solar since 2014), and USDA's Business and Industry Guaranteed Loan program had been open to wind and solar projects.",
-    "what_changed": "The House passed its version of H.R. 1, the 'One Big Beautiful Bill Act' (OBBBA), on May 22, 2025. As the House passed it, The Guardian reported, tax credits for cleaner cars would end in 2025, incentives for wind, solar and even nuclear projects would be scaled down and eliminated by 2032, and home energy-efficiency subsidies would end after 2025. As the Senate neared its vote, AP reported (June 30, 2025) on the stakes for Cartersville, Georgia, in Bartow County, which backed Trump with 75% of the vote all three times he appeared on the ballot: **Cartersville is home to a $5 billion Hyundai Motor Group/SK On battery factory under construction and a $2.3 billion Qcells solar-panel plant, an investment that federal subsidies helped land, with both plants pledging thousands of jobs at average wages of $53,000 a year**. The bill would end the $7,500 EV tax credit and the 40% federal credit that buyers of Qcells panels receive; a Republican county commissioner called the cuts 'a little concerning,' and the mayor said he hoped agreements already in place would be carried out to fulfillment. The Senate rewrote several of the House provisions, passed the bill on July 1, the House passed the Senate version on July 3, and Trump signed it into law on July 4, 2025. The enacted law ends the EV credit after September 30, 2025 and the home energy-efficiency and residential clean-energy credits after 2025, and lets nuclear, hydropower, geothermal and storage keep a longer runway than wind and solar, with their credits phasing down for projects that begin construction after 2033. Wind and solar are cut much sooner: a wind or solar facility loses the clean-electricity production and investment credits unless it begins construction by July 4, 2026 or is placed in service by the end of 2027. A newly added 2.5% production credit for metallurgical coal used in steelmaking covers 2026 through 2029. Reuters called the Senate bill a big blow to renewable energy, and community-solar developers warned it would strand thousands of projects already under development. Other provisions of the same law expanded federal oil, gas and coal leasing, cut oil and gas royalty rates, cut the federal coal royalty rate from 12.5% to no more than 7% through September 2034, and postponed the Inflation Reduction Act's methane waste-emissions charge until 2034. On July 7, 2025, Trump signed Executive Order 14315 directing the Treasury to strictly enforce the wind and solar termination. Treasury and the IRS followed with Notice 2025-42, which, for projects not begun before September 2, 2025, took away the long-used 5% cost safe harbor for showing that construction had begun (except for solar facilities of 1.5 megawatts or less), leaving the physical-work test. On Monday, August 18, 2025, at an event in Lebanon, Tennessee, Agriculture Secretary Brooke Rollins announced USDA would no longer fund solar and wind projects on productive farmland; USDA's press release followed on August 19. Effective immediately, wind and solar projects became ineligible for Rural Development's Business and Industry Guaranteed Loan program, and ground-mount solar systems larger than 50kW, or unable to document historical energy usage, became ineligible for the Rural Energy for America Program (REAP) guaranteed-loan program and no longer receive priority points for REAP grants. An internal USDA memo, reported by Agri-Pulse and Canary Media, also denied REAP loan guarantees to projects on land the Farm Service Agency certifies as cropland and to systems with any component made in a country named as a foreign adversary, which Canary Media noted covers almost all solar panels; the memo cited Trump's July 7 executive order and carried an August 31, 2026 expiration date. Rollins justified the change by saying 'our prime farmland should not be wasted and replaced with green new deal subsidized solar panels,' and wrote on X that 'millions of acres of prime farmland is left unusable' and that 'this destruction of our farms and prime soil is taking away the futures of the next generation of farmers.' USDA's own research undercuts the scale of that claim: a 2024 USDA Economic Research Service study, summarized in its Amber Waves magazine in September 2024, found wind turbines and solar farms directly affected about 424,000 acres of rural land in 2020, less than 0.05% of the roughly 897 million acres used for farmland, and that agricultural land near solar and wind projects usually remained in agricultural production after development. On March 31, 2026, USDA halted REAP grant applications, saying there would be no further REAP grants until it rewrote the program's regulations to comply with the same executive order; REAP guaranteed-loan applications stayed open, and DTN reported that USDA had awarded no new REAP grants since the administration took office. On June 6, 2026, Judge Colleen Kollar-Kotelly of the U.S. District Court for the District of Columbia declared Notice 2025-42 arbitrary and capricious under the Administrative Procedure Act, vacated it and remanded it to the IRS, restoring the 5% safe harbor for wind and large solar projects about four weeks before the July 4, 2026 construction deadline; law firms advising developers warned that the risk of reversal on appeal would limit reliance on it, but the government filed no notice of appeal by the August 5, 2026 deadline, Clifford Chance reported in September. TAP covers the notice and its vacatur in more detail in its separate entry on the 5% construction safe harbor. On September 28, 2026, the Environmental Law & Policy Center and Earthjustice sued USDA in the same court on behalf of farmers, solar developers and farm and solar groups, alleging that USDA violated the Administrative Procedure Act by acting against the farm-bill statutes that govern REAP, effectively writing solar out of the program, and, on March 31, 2026, retroactively applied its anti-solar policy to applications already submitted or approved; one plaintiff, Book Family Farms in Dixon, Illinois, says USDA cancelled $446,000 in approved funding for two solar arrays the family had already begun work on. The suit asks the court to invalidate the policy and order USDA to process applications under the rules in place when it received them. On October 1, 2026, USDA published REAP's rewritten regulations in the Federal Register as a final rule with comment period, effective October 16, 2026, with a public comment period that ran to November 2. Under the rule, projects must be fully built and operational before the applicant ever applies, and applicants submit 12 months of actual energy production or savings data; applicants must cover at least 75% of project cost, so a grant can pay at most a quarter, where Reuters reported the program had let farmers apply before breaking ground for grants of as much as half the cost. Ground-mount solar and wind on cropland, solar and wind systems installed after the rule's publication with any component made in a country named as a foreign adversary, and multilocation projects are ineligible, writing the internal memo's exclusions into regulation. Rollins said 'for too long many applicants have prioritized unreliable energy sources and have not fully delivered on their stated goals, as of today that ends.' Reuters reported that REAP had invested more than $4.8 billion in grants and loan guarantees from 2014 to 2025 and helped fund more than 19,000 projects in the last decade, according to the National Sustainable Agriculture Coalition, and that nearly 64% of REAP projects since 2017 were solar arrays, according to USDA data; NSAC's Richa Patel said of the build-first requirement, 'For a lot of farmers, that just simply won't be possible.' New application windows open only when USDA publishes its annual program notices.",
+    "what_changed": "The House passed its version of H.R. 1, the 'One Big Beautiful Bill Act' (OBBBA), on May 22, 2025. As the House passed it, The Guardian reported, tax credits for cleaner cars would end in 2025, incentives for wind, solar and even nuclear projects would be scaled down and eliminated by 2032, and home energy-efficiency subsidies would end after 2025. As the Senate neared its vote, AP reported (June 30, 2025) on the stakes for Cartersville, Georgia, in Bartow County, which backed Trump with 75% of the vote all three times he appeared on the ballot: **Cartersville is home to a $5 billion Hyundai Motor Group/SK On battery factory under construction and a $2.3 billion Qcells solar-panel plant, an investment that federal subsidies helped land, with both plants pledging thousands of jobs at average wages of $53,000 a year**. The bill would end the $7,500 EV tax credit and the 40% federal credit that buyers of Qcells panels receive; a Republican county commissioner called the cuts 'a little concerning,' and the mayor said he hoped agreements already in place would be carried out to fulfillment. The Senate rewrote several of the House provisions, passed the bill on July 1, the House passed the Senate version on July 3, and Trump signed it into law on July 4, 2025. The enacted law ends the EV credit after September 30, 2025 and the home energy-efficiency and residential clean-energy credits after 2025, and lets nuclear, hydropower, geothermal and storage keep a longer runway than wind and solar, with their credits phasing down for projects that begin construction after 2033. Wind and solar are cut much sooner: a wind or solar facility loses the clean-electricity production and investment credits unless it begins construction by July 4, 2026 or is placed in service by the end of 2027. A newly added 2.5% production credit for metallurgical coal used in steelmaking covers 2026 through 2029. Reuters called the Senate bill a big blow to renewable energy, and community-solar developers warned it would strand thousands of projects already under development. Other provisions of the same law expanded federal oil, gas and coal leasing, cut oil and gas royalty rates, cut the federal coal royalty rate from 12.5% to no more than 7% through September 2034, and postponed the Inflation Reduction Act's methane waste-emissions charge until 2034. On July 7, 2025, Trump signed Executive Order 14315 directing the Treasury to strictly enforce the wind and solar termination. Treasury and the IRS followed with Notice 2025-42, which, for projects not begun before September 2, 2025, took away the long-used 5% cost safe harbor for showing that construction had begun (except for solar facilities of 1.5 megawatts or less), leaving the physical-work test. On Monday, August 18, 2025, at an event in Lebanon, Tennessee, Agriculture Secretary Brooke Rollins announced USDA would no longer fund solar and wind projects on productive farmland; USDA's press release followed on August 19. Effective immediately, wind and solar projects became ineligible for Rural Development's Business and Industry Guaranteed Loan program, and ground-mount solar systems larger than 50kW, or unable to document historical energy usage, became ineligible for the Rural Energy for America Program (REAP) guaranteed-loan program and no longer receive priority points for REAP grants. An internal USDA memo, reported by Agri-Pulse and Canary Media, also denied REAP loan guarantees to projects on land the Farm Service Agency certifies as cropland and to systems with any component made in a country named as a foreign adversary, which Canary Media noted covers almost all solar panels; the memo cited Trump's July 7 executive order and carried an August 31, 2026 expiration date. Rollins justified the change by saying 'our prime farmland should not be wasted and replaced with green new deal subsidized solar panels,' and wrote on X that 'millions of acres of prime farmland is left unusable' and that 'this destruction of our farms and prime soil is taking away the futures of the next generation of farmers.' USDA's own research undercuts the scale of that claim: a 2024 USDA Economic Research Service study, summarized in its Amber Waves magazine in September 2024, found wind turbines and solar farms directly affected about 424,000 acres of rural land in 2020, less than 0.05% of the roughly 897 million acres used for farmland, and that agricultural land near solar and wind projects usually remained in agricultural production after development. On March 31, 2026, USDA halted REAP grant applications, saying there would be no further REAP grants until it rewrote the program's regulations to comply with the same executive order; REAP guaranteed-loan applications stayed open, and DTN reported that USDA had awarded no new REAP grants since the administration took office. On June 6, 2026, Judge Colleen Kollar-Kotelly of the U.S. District Court for the District of Columbia declared Notice 2025-42 arbitrary and capricious under the Administrative Procedure Act, vacated it and remanded it to the IRS, restoring the 5% safe harbor for wind and large solar projects about four weeks before the July 4, 2026 construction deadline; law firms advising developers warned that the risk of reversal on appeal would limit reliance on it, but the government filed no notice of appeal by the August 5, 2026 deadline, Clifford Chance reported in September. On September 28, 2026, the Environmental Law & Policy Center and Earthjustice sued USDA in the same court on behalf of farmers, solar developers and farm and solar groups, alleging that USDA violated the Administrative Procedure Act by acting against the farm-bill statutes that govern REAP, effectively writing solar out of the program, and, on March 31, 2026, retroactively applied its anti-solar policy to applications already submitted or approved; one plaintiff, Book Family Farms in Dixon, Illinois, says USDA cancelled $446,000 in approved funding for two solar arrays the family had already begun work on. The suit asks the court to invalidate the policy and order USDA to process applications under the rules in place when it received them. On October 1, 2026, USDA published REAP's rewritten regulations in the Federal Register as a final rule with comment period, effective October 16, 2026, with a public comment period that ran to November 2. Under the rule, projects must be fully built and operational before the applicant ever applies, and applicants submit 12 months of actual energy production or savings data; applicants must cover at least 75% of project cost, so a grant can pay at most a quarter, where Reuters reported the program had let farmers apply before breaking ground for grants of as much as half the cost. Ground-mount solar and wind on cropland, solar and wind systems installed after the rule's publication with any component made in a country named as a foreign adversary, and multilocation projects are ineligible, writing the internal memo's exclusions into regulation. Rollins said 'for too long many applicants have prioritized unreliable energy sources and have not fully delivered on their stated goals, as of today that ends.' Reuters reported that REAP had invested more than $4.8 billion in grants and loan guarantees from 2014 to 2025 and helped fund more than 19,000 projects in the last decade, according to the National Sustainable Agriculture Coalition, and that nearly 64% of REAP projects since 2017 were solar arrays, according to USDA data; NSAC's Richa Patel said of the build-first requirement, 'For a lot of farmers, that just simply won't be possible.' New application windows open only when USDA publishes its annual program notices.",
     "primary_proponent": {
       "name": "Donald Trump, President; Brooke Rollins, Secretary of Agriculture",
       "role": "Trump signed the OBBBA tax-credit phase-out into law; Rollins announced and directed the USDA farmland-funding cancellation",
@@ -15157,7 +15229,7 @@
     "confidence_note": "HIGH confidence on both actions. The OBBBA's wind/solar deadlines are stated in the IRS's own Notice 2025-42 and in law-firm analyses of the enacted text (Sidley Austin, Kirkland & Ellis); the USDA changes are stated in USDA's own August 19, 2025 press release and corroborated by Reuters, DTN/Progressive Farmer and pv magazine USA. The internal-memo details (cropland and foreign-adversary component exclusions, August 31, 2026 expiration) rest on Agri-Pulse and Canary Media reporting on an internal memo both outlets obtained. The 424,000-acre/0.05% figure comes from USDA's own Economic Research Service research, not an advocacy estimate. The May 22, 2025 House-passage details rest on The Guardian's reporting; the Cartersville example rests on AP's June 30, 2025 reporting, widely republished (GPB, WABE, 11Alive, Fortune), so the copies are not independent corroboration. The job and energy-cost projections are Energy Innovation's modeling, not an agency estimate. The REAP final rule's terms (build first, 12 months of performance data, 75% applicant cost share, cropland and foreign-component exclusions, 15-day effective date) are read from the Federal Register document itself and USDA's October 2, 2026 release; the REAP investment and solar-share figures are NSAC and USDA data as reported by Reuters, read via a syndicated copy because the Reuters page is bot-walled. The account of retroactive cancellations is the plaintiffs' allegation in the ELPC/Earthjustice suit, not a court finding. The June 6, 2026 vacatur of Notice 2025-42 is read from the court's own order; Clifford Chance reported on September 4, 2026 that the government had not filed a notice of appeal by the August 5 deadline, and a CourtListener docket search found no appeal filing. Re-verified 2026-11-21: the REAP rule took effect October 16, 2026, and the Federal Register shows no further REAP document since October 1; the farmers' suit (Iowa Farmers Union v. USDA, No. 1:26-cv-03384, D.D.C., assigned to Judge Carl J. Nichols) shows only service and appearance filings through November 4, and the court has not ruled.",
     "pull_quote": "AP reported that Cartersville, Georgia, in a county that backed Trump with 75% of the vote all three times he was on the ballot, is home to a $5 billion battery factory under construction and a $2.3 billion solar-panel plant, an investment that federal subsidies the bill would cut helped land.",
     "short_summary": "OBBBA compressed wind and solar's tax-credit window while adding a metallurgical-coal credit; USDA separately cut farmland solar and wind support despite its own data showing minimal farmland impact.",
-    "last_verified": "2026-11-21",
+    "last_verified": "2026-12-10",
     "date_added": "2026-09-09",
     "sources": [
       {
@@ -15295,7 +15367,15 @@
       "confidence_note": "Both actions rest on primary documents (IRS notice, USDA releases, REAP rule, court order) plus law-firm, wire and trade reporting; memo details rely on Agri-Pulse and Canary Media.",
       "status": "Enacted: wind/solar credits end for projects not begun by July 4, 2026 unless in service by end-2027; USDA's REAP rewrite took effect Oct. 16, 2026; a farmers' suit is pending, with no ruling yet."
     },
-    "last_substantive_update": "2026-11-21",
+    "cause": "[TAP Analysis, not sourced] **Both Treasury's Notice 2025-42 and USDA's solar restrictions followed Trump's July 7, 2025 executive order directing strict enforcement of the wind and solar termination.** See also: the entry on the 5% construction safe harbor.",
+    "cause_references": [
+      {
+        "match": "the entry on the 5% construction safe harbor",
+        "tracker": "deregulation",
+        "id": "irs-notice-2025-42-wind-solar-safe-harbor-2025"
+      }
+    ],
+    "last_substantive_update": "2026-12-10",
     "glance": {
       "who": "Donald Trump, Brooke Rollins (USDA Secretary)",
       "what": "Compressed wind and solar tax-credit deadlines; USDA cut farmland solar and wind funding",
@@ -15304,7 +15384,7 @@
         "certainty": "projected",
         "who": "Renewable projects and farm lease income"
       },
-      "reviewed": "2026-11-21"
+      "reviewed": "2026-12-10"
     },
     "status_stage": "In court",
     "key_events": [
@@ -16003,7 +16083,7 @@
     "status": "Completed comparison-period figure (April-September 2025 vs. the same months of 2024); senators asked DOL to answer by March 4, 2026, and no public DOL reply has been reported. OSHA head David Keeling said in September 2026 that OSHA had hired more than 120 new inspectors since May.",
     "date_of_action": "April-September 2025 (comparison period), data released 2026-02-18",
     "original_rule_summary": "OSHA conducts workplace inspections and issues violation findings -- including 'willful' violation findings, reserved for the most serious, knowing violations of safety standards -- as its primary enforcement mechanism for existing workplace-safety rules, independent of any specific rule needing to change.",
-    "what_changed": "OSHA statistics provided confidentially to Sen. Elizabeth Warren's office, and released by Warren and five other Democratic senators in a February 18, 2026 letter to the Labor Department, showed OSHA conducted 20% fewer workplace inspections in April through September 2025 than in the same months of 2024, alongside a 42% drop in findings of 'willful' violations -- the most serious enforcement category, reserved for violations OSHA determines were committed with plain indifference to or intentional disregard for employee safety. As with this tracker's separately documented collapse in EPA civil enforcement, this decline was achieved through reduced enforcement activity rather than any formal repeal of the underlying workplace-safety standards, meaning the rules remain on the books but are being enforced against far fewer violators.",
+    "what_changed": "OSHA statistics provided confidentially to Sen. Elizabeth Warren's office, and released by Warren and five other Democratic senators in a February 18, 2026 letter to the Labor Department, showed OSHA conducted 20% fewer workplace inspections in April through September 2025 than in the same months of 2024, alongside a 42% drop in findings of 'willful' violations -- the most serious enforcement category, reserved for violations OSHA determines were committed with plain indifference to or intentional disregard for employee safety. This decline was achieved through reduced enforcement activity rather than any formal repeal of the underlying workplace-safety standards, meaning the rules remain on the books but are being enforced against far fewer violators.",
     "primary_proponent": {
       "name": "Department of Labor / OSHA",
       "role": "Federal agency responsible for the reduced inspection and enforcement activity",
@@ -16036,9 +16116,9 @@
     "confidence_note": "MODERATE-HIGH confidence -- the specific percentage figures are drawn from Sen. Warren's office's data release as reported by The New York Times and set out in the senators' February 18, 2026 letter; this is a Democratic senator's office characterization of OSHA's own data rather than an independent nonpartisan audit, though the underlying inspection/violation-finding statistics themselves are OSHA's own enforcement records. Re-verified 2026-10-06: the senators' February 18 letter confirms the 20% and 42% figures and dates the comparison to April-September 2025 (not late 2025), so the period was corrected; Warren's February 19 press release says only \"in 2025\"; no formal DOL response was found.",
     "pull_quote": "This decline mirrors a separately-documented pattern at EPA, where civil enforcement also collapsed without any formal repeal of the underlying environmental standards — the rules stay on the books but are enforced against far fewer violators.",
     "short_summary": "OSHA conducted 20% fewer inspections and found 42% fewer 'willful' violations in April-September 2025 than the same months of 2024, per OSHA data released by Sen. Warren and five other senators.",
-    "last_verified": "2026-11-24",
+    "last_verified": "2026-12-10",
     "date_added": "2026-08-05",
-    "last_updated": "2026-10-06",
+    "last_updated": "2026-12-10",
     "sources": [
       {
         "name": "New York Times -- report on decline in OSHA workplace inspections (Feb. 18, 2026)",
@@ -16067,7 +16147,15 @@
       "confidence_note": "Underlying figures are OSHA's own enforcement statistics, released and characterized by a Democratic senator's office rather than an independent nonpartisan audit.",
       "status": "Completed comparison of April-September 2025 with the same months of 2024; senators sought a DOL answer by March 4, 2026, none reported; OSHA says it hired 120+ inspectors."
     },
-    "last_substantive_update": "2026-11-24",
+    "cause": "[TAP Analysis, not sourced] **As with the collapse in EPA civil enforcement, this OSHA decline came through reduced enforcement activity rather than formal repeal of the underlying standards.** See also: the entry on the collapse in EPA civil enforcement.",
+    "cause_references": [
+      {
+        "match": "the entry on the collapse in EPA civil enforcement",
+        "tracker": "deregulation",
+        "id": "epa-civil-enforcement-collapse-2025"
+      }
+    ],
+    "last_substantive_update": "2026-12-10",
     "glance": {
       "who": "Department of Labor (OSHA)",
       "what": "OSHA inspections fell 20% and 'willful' violation findings 42% in April-September 2025 vs. 2024",
@@ -16076,7 +16164,7 @@
         "certainty": "documented",
         "who": "Workplace safety enforcement"
       },
-      "reviewed": "2026-11-24"
+      "reviewed": "2026-12-10"
     },
     "status_stage": "Unchallenged",
     "key_events": [
@@ -16283,7 +16371,7 @@
     "primary_proponent": {
       "name": "Lee Zeldin",
       "role": "EPA Administrator",
-      "note": "Part of the same broader deregulatory package targeting power plant pollution rules and the endangerment finding. The related Endangerment Finding rescission (see separate entry), finalized Feb 12, 2026, rests on the view that the Clean Air Act does not authorize regulation based on global climate change concerns -- the same theory EPA has now proposed for power plants in its September 2026 supplemental proposal."
+      "note": "Part of the same broader deregulatory package targeting power plant pollution rules and the endangerment finding. The related Endangerment Finding rescission, finalized Feb 12, 2026, rests on the view that the Clean Air Act does not authorize regulation based on global climate change concerns -- the same theory EPA has now proposed for power plants in its September 2026 supplemental proposal."
     },
     "corporate_beneficiaries": [
       "Coal-fired power plant operators",
@@ -16323,7 +16411,15 @@
       "confidence_note": "Final rule published; it rests on cost and feasibility, while the 'not significant' theory EPA's own data undercuts is still only proposed; litigation is underway.",
       "status": "Mostly repealed: the final rule, effective Nov. 16, 2026, scraps existing-plant limits; a proposal to end all power-plant GHG rules closed for comment Nov. 2; 21 states sued."
     },
-    "last_verified": "2026-11-08",
+    "cause": "[TAP Analysis, not sourced] **EPA's September 2026 supplemental proposal for power plants rests on the same view as the Endangerment Finding rescission: that the Clean Air Act does not authorize regulation based on global climate change concerns.** See also: the Endangerment Finding rescission entry.",
+    "cause_references": [
+      {
+        "match": "the Endangerment Finding rescission entry",
+        "tracker": "deregulation",
+        "id": "endangerment-finding-rescission-trump2"
+      }
+    ],
+    "last_verified": "2026-12-10",
     "date_added": "2026-07-03",
     "sources": [
       {
@@ -16380,7 +16476,7 @@
       }
     ],
     "short_summary": "Repealed most carbon emissions limits for coal and gas power plants, and proposed to bar future administrations from restoring them.",
-    "last_substantive_update": "2026-11-08",
+    "last_substantive_update": "2026-12-10",
     "glance": {
       "who": "Lee Zeldin (EPA Administrator)",
       "what": "Repealed most power-plant carbon limits and proposed barring future administrations from restoring them",
@@ -16389,7 +16485,7 @@
         "certainty": "projected",
         "who": "People near power plants; the climate"
       },
-      "reviewed": "2026-11-08"
+      "reviewed": "2026-12-10"
     },
     "status_stage": "In court",
     "key_events": [
