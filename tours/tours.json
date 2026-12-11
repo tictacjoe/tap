@@ -15,10 +15,25 @@
    "title": "Estimated impact",
    "tour": "the-numbers"
   },
+  "harm-certainty": {
+   "html": "<p>How sure TAP is that the harm happened: <strong>Documented</strong> (on the record: an official record, a court finding or an admission), <strong>Projected</strong> (the action happened; the harm is expected), <strong>Alleged</strong> (claimed by critics and disputed, or no official record) or <strong>Averted</strong> (blocked or withdrawn before it took effect). Averted harms never happened, so they are kept out of the total.</p>",
+   "title": "Certainty",
+   "tour": "the-numbers"
+  },
+  "harm-kind": {
+   "html": "<p>The kind of harm: Physical / life, Rights &amp; liberty, Livelihood, Money, Environment, or Institutional integrity. Each harm is filed under one kind. The number beside each choice is how many harms it would show.</p>",
+   "title": "Kind",
+   "tour": "the-numbers"
+  },
   "illegality": {
    "html": "<p>The laws this entry may involve, each with how far the legal question has gone: <strong>Violation found</strong>, <strong>Court found likely violation</strong>, <strong>Violation alleged</strong> or <strong>Possible violation</strong>. Alleged and proven conduct are always kept apart.</p>",
    "title": "Possible illegality",
    "tour": null
+  },
+  "illegality-view": {
+   "html": "<p>Every entry, from all trackers, where TAP has named a law that may have been broken, with how far each legal claim has gone: found, likely, alleged or possible. Only <strong>Violation found</strong> means a court or an official body ruled that the law was violated. The <strong>Criminal</strong> and <strong>Civil/constitutional</strong> labels describe the law, not the case: they do not mean anyone was charged or sued.</p>",
+   "title": "Possible illegality",
+   "tour": "was-it-illegal"
   },
   "reporting-label": {
    "html": "<p>An automated archive of news coverage from established news organizations. Unlike the trackers, these items are <strong>not vetted entry by entry</strong>, so treat them as leads, not TAP findings.</p>",
@@ -44,6 +59,11 @@
    "html": "<p>The sources this entry is built on, with links back to the original material. Primary sources are used first, wherever they exist, and the entry says which kind of source it relies on.</p>",
    "title": "Sources",
    "tour": null
+  },
+  "status-key": {
+   "html": "<p><strong>List by individual</strong> gathers each official&#x27;s entries together. <strong>Group by status</strong> lists entries under the stage each matter has reached, from <strong>Reversed or withdrawn</strong> down to <strong>No formal challenge yet</strong>; an entry that meets more than one stage is listed only under the first that applies. <strong>No formal challenge yet</strong> is not a finding that the action was legal.</p>",
+   "title": "View and status",
+   "tour": "filter-sort"
   },
   "suggest-topic": {
    "html": "<p>Send TAP a topic, story, government action or claim to research. Describe it and add a source link if you have one. TAP reviews each suggestion before anything is published.</p>",

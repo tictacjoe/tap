@@ -205,6 +205,14 @@
     "who-head": () => firstShown(["#entries .who-head"]),
     "harms-tiers": () => firstShown(["#entries .harms-tier"]),
     "reporting-label": () => firstShown(["#reporting-feed-label"]),
+    // 2026-12-10 (Joe): four more "?" markers. The Harms view's Kind and
+    // Certainty dropdown fields, the Status key line, and the Possible
+    // illegality view's heading.
+    "harm-kind": () => { const s = firstShown(["#harms-kind"]); return s ? s.closest(".dd-field") || s : null; },
+    "harm-certainty": () => { const s = firstShown(["#harms-certainty"]); return s ? s.closest(".dd-field") || s : null; },
+    "status-key": () => firstShown(["#status-key-tab", "#status-key-records"]) ||
+      (firstShown(["#status-group-label"]) ? (byId("group-mode").closest(".dd-field") || null) : null),
+    "illegality-view": () => firstShown(["#entries .ill-view .ill-title"]),
   };
 
   // Returns the Element for a target name, or null (unknown name, or the
@@ -1274,6 +1282,37 @@
       const field = sortField();
       return field ? { host: field, before: null } : null;
     }
+    // The Harms view's Kind and Certainty dropdowns: the same spot as Where
+    // it stands and Sort (last child of the .dd-field, pinned to the label
+    // line). The old layout has no .dd-field: no marker there.
+    if (name === "harm-kind" || name === "harm-certainty") {
+      const sel = firstShown([name === "harm-kind" ? "#harms-kind" : "#harms-certainty"]);
+      const field = sel && sel.closest(".dd-field");
+      return field ? { host: field, before: null } : null;
+    }
+    // The status stages. The old layout's Status key: at the end of its
+    // "Status key:" label (the key is a grid, so a sibling of the label
+    // would take a grid cell of its own). The cards layout has no key, so
+    // the marker goes on the View dropdown's label line (same spot as the
+    // other dropdown markers), and only where the "Group by status"
+    // checkbox beside it shows (Cabinet-Level). Beside the checkbox itself
+    // it wrapped onto a line of its own: that row is full. The site redraws
+    // the key and shows/hides the checkbox; the observers put it back.
+    if (name === "status-key") {
+      const key = firstShown(["#status-key-tab", "#status-key-records"]);
+      const label = key && key.querySelector(".status-key-label");
+      if (label) return { host: label, before: null };
+      if (!firstShown(["#status-group-label"])) return null;
+      const field = byId("group-mode") && byId("group-mode").closest(".dd-field");
+      return field ? { host: field, before: null } : null;
+    }
+    // The Possible illegality view: a sibling just before its heading, never
+    // inside it (the heading's text is read by the site's tests). tour.css
+    // floats it right, on the heading's line.
+    if (name === "illegality-view") {
+      const title = firstShown(["#entries .ill-view .ill-title"]);
+      return title ? { host: title.parentNode, before: title } : null;
+    }
     // Top-bar "Suggest a topic": right after the button, never inside it (a
     // button in a button is invalid, and its click would open the form).
     if (name === "suggest-topic") {
@@ -1293,7 +1332,8 @@
   }
 
   // Page-level names that get a marker (pageAnchor knows where each goes).
-  const PAGE_MARKERS = ["search-box", "tracker-tabs", "where-it-stands", "sort", "suggest-topic", "reporting-label"];
+  const PAGE_MARKERS = ["search-box", "tracker-tabs", "where-it-stands", "sort", "suggest-topic", "reporting-label",
+    "harm-kind", "harm-certainty", "status-key", "illegality-view"];
 
   const ENTRY_TARGETS = ["entry-status", "entry-at-issue", "confidence-note", "sources", "illegality",
     "estimated-impact", "request-update"];
@@ -1509,6 +1549,11 @@
     ["tab-controls", "headlines-controls"].forEach(id => {
       const row = byId(id);
       if (row) obs.observe(row, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "style"] });
+    });
+    // The Status keys are redrawn (innerHTML) and shown/hidden per view.
+    ["status-key-tab", "status-key-records"].forEach(id => {
+      const key = byId(id);
+      if (key) obs.observe(key, { childList: true, attributes: true, attributeFilter: ["hidden"] });
     });
     const rlabel = byId("reporting-feed-label");
     if (rlabel) obs.observe(rlabel, { attributes: true, attributeFilter: ["hidden"] });

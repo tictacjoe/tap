@@ -41,3 +41,19 @@ Send a topic.
 ## reporting-label
 title: Uncurated reporting
 Not vetted.
+
+## harm-kind
+title: Kind
+The kind of harm.
+
+## harm-certainty
+title: Certainty
+How sure.
+
+## status-key
+title: Status key
+The stages.
+
+## illegality-view
+title: Possible illegality
+Not findings.

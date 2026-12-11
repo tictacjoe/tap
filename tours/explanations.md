@@ -67,3 +67,27 @@ title: Uncurated reporting
 tour: the-trackers
 
 An automated archive of news coverage from established news organizations. Unlike the trackers, these items are **not vetted entry by entry**, so treat them as leads, not TAP findings.
+
+## harm-kind
+title: Kind
+tour: the-numbers
+
+The kind of harm: Physical / life, Rights & liberty, Livelihood, Money, Environment, or Institutional integrity. Each harm is filed under one kind. The number beside each choice is how many harms it would show.
+
+## harm-certainty
+title: Certainty
+tour: the-numbers
+
+How sure TAP is that the harm happened: **Documented** (on the record: an official record, a court finding or an admission), **Projected** (the action happened; the harm is expected), **Alleged** (claimed by critics and disputed, or no official record) or **Averted** (blocked or withdrawn before it took effect). Averted harms never happened, so they are kept out of the total.
+
+## status-key
+title: View and status
+tour: filter-sort
+
+**List by individual** gathers each official's entries together. **Group by status** lists entries under the stage each matter has reached, from **Reversed or withdrawn** down to **No formal challenge yet**; an entry that meets more than one stage is listed only under the first that applies. **No formal challenge yet** is not a finding that the action was legal.
+
+## illegality-view
+title: Possible illegality
+tour: was-it-illegal
+
+Every entry, from all trackers, where TAP has named a law that may have been broken, with how far each legal claim has gone: found, likely, alleged or possible. Only **Violation found** means a court or an official body ruled that the law was violated. The **Criminal** and **Civil/constitutional** labels describe the law, not the case: they do not mean anyone was charged or sued.

@@ -327,3 +327,9 @@ body.tour-running .tour-help { display: none; }
    field's last child, pinned to its top right on the small label line, so
    it adds no height. The field is already position: relative. */
 .dd-field > .tour-help { position: absolute; top: -0.2rem; right: 0; margin: 0; font-size: 0.62rem; }
+/* The Possible illegality view's heading (2026-12-10): the marker comes just
+   before the heading and floats right, onto the heading's line. */
+.ill-view > .tour-help { float: right; margin: 0.45rem 0.1rem 0 0.4em; }
+/* The Status key: inside its "Status key:" label, which is small uppercase
+   monospace; the marker keeps its own font and case. */
+.status-key-label > .tour-help { font-size: 0.95em; margin-left: 0.35em; }

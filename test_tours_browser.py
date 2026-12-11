@@ -1369,3 +1369,72 @@ def test_reporting_label_marker_only_when_shown(page):
     _open_tracker(page, "govservices")
     page.wait_for_timeout(400)
     assert _markers(page, "reporting-label") == 0
+
+
+# ---- Four more "?" markers (2026-12-10, Joe): the Harms view's Kind and
+# Certainty, the Status key, and the Possible illegality view.
+
+@pytest.mark.parametrize("name", ["harm-kind", "harm-certainty"])
+def test_harms_dropdown_markers_on_field_label_line(page, name):
+    _prime_markers(page)
+    assert _markers(page, name) == 0
+    _open_tracker(page, "harms")
+    assert _markers(page, name) == 1
+    g = page.evaluate(_FIELD_BOX, name)
+    assert g and g["inField"] and g["shown"] and not g["inHead"], g
+    assert g["withinField"] and g["aboveSelect"], g
+
+
+def test_harms_markers_survive_filter_redraw(page):
+    _prime_markers(page)
+    _open_tracker(page, "harms")
+    page.select_option("#harms-certainty", "documented")
+    page.wait_for_timeout(500)
+    assert _markers(page, "harm-kind") == 1
+    assert _markers(page, "harm-certainty") == 1
+    # Gone once the Harms view is left.
+    _open_tracker(page, "govservices")
+    page.wait_for_timeout(400)
+    assert _markers(page, "harm-kind") == 0
+    assert _markers(page, "harm-certainty") == 0
+
+
+def test_status_marker_on_view_field_with_group_by_status(page):
+    # Cards layout: no Status key, so the marker sits on the View dropdown's
+    # label line, and only where "Group by status" shows (Cabinet-Level).
+    _prime_markers(page)
+    _open_tracker(page, "govservices")
+    assert _markers(page, "status-key") == 0
+    _open_tracker(page, "prosecution")
+    assert _markers(page, "status-key") == 1
+    g = page.evaluate(_FIELD_BOX, "status-key")
+    assert g and g["inField"] and g["shown"] and not g["inHead"], g
+    assert g["withinField"] and g["aboveSelect"], g
+    assert page.evaluate("document.querySelector('.tour-help[data-help=\"status-key\"]').parentNode.contains(document.getElementById('group-mode'))")
+    page.click('.tour-help[data-help="status-key"]')
+    assert page.locator("#tour-help-pop").is_visible()
+
+
+def test_status_marker_survives_grouping(page):
+    _prime_markers(page)
+    _open_tracker(page, "prosecution")
+    page.check("#status-group-toggle")
+    page.wait_for_timeout(500)
+    assert _markers(page, "status-key") == 1
+
+
+def test_illegality_view_marker_beside_heading(page):
+    _prime_markers(page)
+    assert _markers(page, "illegality-view") == 0
+    _open_tracker(page, "illegality")
+    assert _markers(page, "illegality-view") == 1
+    g = page.evaluate("""() => {
+      const t = document.querySelector('#entries .ill-view .ill-title');
+      const m = document.querySelector('.tour-help[data-help="illegality-view"]');
+      const tr = t.getBoundingClientRect(), mr = m.getBoundingClientRect(), mid = (mr.top + mr.bottom) / 2;
+      return { next: m.nextElementSibling === t, text: t.textContent.trim(),
+               onLine: mid >= tr.top && mid <= tr.bottom, right: mr.left > tr.left + tr.width / 2 }; }""")
+    assert g["next"] and g["onLine"] and g["right"], g
+    assert g["text"] == "Possible illegality (all trackers)", g
+    page.click('.tour-help[data-help="illegality-view"]')
+    assert page.locator("#tour-help-pop").is_visible()
