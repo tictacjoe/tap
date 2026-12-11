@@ -326,7 +326,4 @@ body.tour-running .tour-help { display: none; }
 /* Labeled dropdowns (Where it stands, Sort; 2026-12-10): the marker is the
    field's last child, pinned to its top right on the small label line, so
    it adds no height. The field is already position: relative. */
-/* The Uncurated reporting label's marker: a sibling just before the label
-   (inside, it would join the label's text), floated onto the label's line. */
-.tour-help[data-help="reporting-label"] { float: right; margin: 0.15rem 0.1rem 0 0.4em; }
 .dd-field > .tour-help { position: absolute; top: -0.2rem; right: 0; margin: 0; font-size: 0.62rem; }

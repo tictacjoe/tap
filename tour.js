@@ -1282,15 +1282,12 @@
     }
     // The "Uncurated reporting" label over the Reporting feed (the cards
     // layout hides the feed tabs, so the label is what names the feed).
-    // A sibling placed just before the label, never inside it: inside, its
-    // "?" became part of the label's text ("Uncurated reporting?"), which
-    // the site's tests read. tour.css floats it right, on the label's line.
-    // The label's parent stays visible when the label is hidden, so check
-    // the label itself.
+    // Inside the label, at its end: the label is pinned (sticky) as the
+    // feed scrolls, and a marker beside it would scroll away. Nothing in the
+    // site reads this label's text (its test skips .tour-help).
     if (name === "reporting-label") {
       const label = byId("reporting-feed-label");
-      return label && label.parentNode && label.getClientRects().length > 0
-        ? { host: label.parentNode, before: label } : null;
+      return label ? { host: label, before: null } : null;
     }
     return null;
   }

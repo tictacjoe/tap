@@ -1354,14 +1354,17 @@ def test_reporting_label_marker_only_when_shown(page):
     assert _markers(page, "reporting-label") == 0
     _open_tracker(page, "tracker")
     assert _markers(page, "reporting-label") == 1
-    # Beside the label, not inside it: the label's own text is unchanged.
+    # Inside the pinned label, so it stays on screen with it as the feed
+    # scrolls (a sibling scrolled away: 2026-12-10 screenshot check).
+    page.mouse.wheel(0, 4000)
+    page.wait_for_timeout(500)
     g = page.evaluate("""() => {
       const l = document.getElementById('reporting-feed-label');
       const m = document.querySelector('.tour-help[data-help="reporting-label"]');
       const lr = l.getBoundingClientRect(), mr = m.getBoundingClientRect(), mid = (mr.top + mr.bottom) / 2;
-      return { next: m.nextElementSibling === l, text: l.textContent.trim(),
-               onLine: mid >= lr.top && mid <= lr.bottom }; }""")
-    assert g["next"] and g["text"] == "Uncurated reporting" and g["onLine"], g
+      return { inside: m.parentNode === l, onLine: mid >= lr.top && mid <= lr.bottom,
+               onScreen: mr.top >= 0 && mr.bottom <= innerHeight, scrolled: scrollY > 0 }; }""")
+    assert g["inside"] and g["onLine"] and g["onScreen"] and g["scrolled"], g
     # Gone again once the Reporting label is hidden.
     _open_tracker(page, "govservices")
     page.wait_for_timeout(400)
