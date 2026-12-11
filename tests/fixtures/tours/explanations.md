@@ -17,3 +17,27 @@ Where each claim comes from.
 ## tracker-tabs
 title: Trackers
 Pick a tracker to browse one subject.
+
+## where-it-stands
+title: Where it stands
+Pick a stage.
+
+## sort
+title: Sort
+Change the order.
+
+## estimated-impact
+title: Estimated impact
+What it costs.
+
+## request-update
+title: Request an update
+Ask for a recheck.
+
+## suggest-topic
+title: Suggest a topic
+Send a topic.
+
+## reporting-label
+title: Uncurated reporting
+Not vetted.

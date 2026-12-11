@@ -192,6 +192,11 @@
     // Wave 3 (2026-12-09): list views, the Who page and the top bar.
     "filters": controlsRow,
     "sort": sortField,
+    // 2026-12-10: the visible "Where it stands" dropdown field (its "?" marker).
+    "where-it-stands": () => {
+      const s = firstShown(["#status-filter", "#headlines-status-filter"]);
+      return s ? s.closest(".dd-field") || s : null;
+    },
     "view-mode": () => { const s = byId("group-mode"); return shown(s) ? s.closest(".dd-field") || s : null; },
     "result-count": () => firstShown(["#count", "#headlines-count", "#entries .harms-total"]),
     "first-result": () => firstShown(["#entries .entry", "#headlines-view .entry"]),
@@ -1253,10 +1258,48 @@
       const title = byId("tracker-menu-title");
       return { host: wrap, before: title || wrap.firstChild };
     }
+    // Labeled dropdowns (2026-12-10, Joe): the "Where it stands" filter of
+    // the view on screen (a tracker's #status-filter or Records'
+    // #headlines-status-filter) and the visible Sort. The marker goes in the
+    // .dd-field, after the select, and tour.css pins it to the field's top
+    // right, on the small label line, so it adds no height. Not inside
+    // .dd-head: that is aria-hidden, which would hide the button from
+    // screen readers. The old layout has no .dd-field: no marker there.
+    if (name === "where-it-stands") {
+      const sel = firstShown(["#status-filter", "#headlines-status-filter"]);
+      const field = sel && sel.closest(".dd-field");
+      return field ? { host: field, before: null } : null;
+    }
+    if (name === "sort") {
+      const field = sortField();
+      return field ? { host: field, before: null } : null;
+    }
+    // Top-bar "Suggest a topic": right after the button, never inside it (a
+    // button in a button is invalid, and its click would open the form).
+    if (name === "suggest-topic") {
+      const b = byId("suggest-claim-link");
+      return b && b.parentNode ? { host: b.parentNode, before: b.nextSibling } : null;
+    }
+    // The "Uncurated reporting" label over the Reporting feed (the cards
+    // layout hides the feed tabs, so the label is what names the feed).
+    // A sibling placed just before the label, never inside it: inside, its
+    // "?" became part of the label's text ("Uncurated reporting?"), which
+    // the site's tests read. tour.css floats it right, on the label's line.
+    // The label's parent stays visible when the label is hidden, so check
+    // the label itself.
+    if (name === "reporting-label") {
+      const label = byId("reporting-feed-label");
+      return label && label.parentNode && label.getClientRects().length > 0
+        ? { host: label.parentNode, before: label } : null;
+    }
     return null;
   }
 
-  const ENTRY_TARGETS = ["entry-status", "entry-at-issue", "confidence-note", "sources", "illegality"];
+  // Page-level names that get a marker (pageAnchor knows where each goes).
+  const PAGE_MARKERS = ["search-box", "tracker-tabs", "where-it-stands", "sort", "suggest-topic", "reporting-label"];
+
+  const ENTRY_TARGETS = ["entry-status", "entry-at-issue", "confidence-note", "sources", "illegality",
+    "estimated-impact", "request-update"];
 
   // Entry-level targets: the end of the first line or heading.
   //  - The two one-line facts (Status, At issue) get it appended at the end
@@ -1277,6 +1320,11 @@
     if (!el || !open.contains(el)) return null;
     if (name === "entry-status" || name === "entry-at-issue") {
       return { host: el, before: null };
+    }
+    // "Request an update for this entry": right after the button in its
+    // row, never inside it (its click opens the request form).
+    if (name === "request-update") {
+      return { host: el.parentNode, before: el.nextSibling };
     }
     // findTarget climbs to the .field-group for these three; anything else
     // (an older page without the wrapper) gets no marker.
@@ -1312,7 +1360,7 @@
     });
     for (const name of Object.keys(explanations)) {
       const ex = explanations[name];
-      if (!ex || !(ENTRY_TARGETS.includes(name) || name === "search-box" || name === "tracker-tabs")) continue;
+      if (!ex || !(ENTRY_TARGETS.includes(name) || PAGE_MARKERS.includes(name))) continue;
       const a = anchorFor(name);
       const have = [...document.querySelectorAll('.tour-help[data-help="' + name + '"]')];
       // Keep one marker that is already where it belongs (a direct child of
@@ -1459,6 +1507,14 @@
     if (entries) obs.observe(entries, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
     // The site redraws the tracker menu from scratch (and un-hides it later).
     if (tmenu) obs.observe(tmenu, { childList: true, attributes: true, attributeFilter: ["hidden"] });
+    // The control rows redraw their dropdowns (Where it stands, Sort), and
+    // the Reporting label is shown and hidden as the feed changes.
+    ["tab-controls", "headlines-controls"].forEach(id => {
+      const row = byId(id);
+      if (row) obs.observe(row, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "style"] });
+    });
+    const rlabel = byId("reporting-feed-label");
+    if (rlabel) obs.observe(rlabel, { attributes: true, attributeFilter: ["hidden"] });
     if (window.TAPGuideHooks && window.TAPGuideHooks.onViewChange) {
       window.TAPGuideHooks.onViewChange(scheduleMarkers);
     }

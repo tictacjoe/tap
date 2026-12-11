@@ -1248,3 +1248,121 @@ def test_failed_load_is_retried_next_time(browser, site_url):
     page.wait_for_timeout(300)
     assert page.locator('.tour-help[data-help="search-box"]').count() == 1
     context.close()
+
+
+# ---- More "?" markers (2026-12-10, Joe): Where it stands, Sort, Estimated
+# impact, Request an update, Suggest a topic, Uncurated reporting.
+
+HHS = "hhs-early-2025-workforce-purge-hiv-office-elimination"
+
+
+def _open_tracker(page, value):
+    page.evaluate(f"TAPTour.runAction({{name:'open-tracker', args:['{value}']}}, {{}})")
+    page.wait_for_timeout(800)
+    page.evaluate("TAPTour.refreshMarkers()")
+    page.wait_for_timeout(300)
+
+
+_FIELD_BOX = """name => {
+  const m = document.querySelector('.tour-help[data-help="' + name + '"]');
+  if (!m) return null;
+  const f = m.parentNode, s = f.querySelector('select');
+  const fr = f.getBoundingClientRect(), mr = m.getBoundingClientRect();
+  return { inField: f.classList.contains('dd-field'), shown: !!s && s.getClientRects().length > 0,
+           inHead: !!m.closest('.dd-head'), withinField: mr.top >= fr.top - 6 && mr.right <= fr.right + 1,
+           aboveSelect: mr.bottom <= s.getBoundingClientRect().top + 2 };
+}"""
+
+
+@pytest.mark.parametrize("name", ["where-it-stands", "sort"])
+def test_dropdown_markers_sit_on_field_label_line(page, name):
+    _open_tracker(page, "govservices")
+    _prime_markers(page)
+    assert _markers(page, name) == 1
+    g = page.evaluate(_FIELD_BOX, name)
+    assert g and g["inField"] and g["shown"] and not g["inHead"], g
+    assert g["withinField"] and g["aboveSelect"], g
+
+
+def test_dropdown_markers_add_no_height(page):
+    _open_tracker(page, "govservices")
+    h = "() => Math.round(document.getElementById('tab-controls').getBoundingClientRect().height)"
+    before = page.evaluate(h)
+    _prime_markers(page)
+    page.wait_for_timeout(300)
+    assert _markers(page, "sort") == 1
+    assert page.evaluate(h) == before
+
+
+def test_dropdown_marker_survives_tracker_switch(page):
+    _prime_markers(page)
+    _open_tracker(page, "govservices")
+    _open_tracker(page, "deregulation")
+    page.wait_for_timeout(500)
+    assert _markers(page, "where-it-stands") == 1
+    assert _markers(page, "sort") == 1
+
+
+def test_suggest_topic_marker_beside_button(page):
+    _prime_markers(page)
+    assert _markers(page, "suggest-topic") == 1
+    beside = page.evaluate("""() => {
+      const b = document.getElementById('suggest-claim-link');
+      const m = document.querySelector('.tour-help[data-help="suggest-topic"]');
+      return m.previousSibling === b && !b.contains(m); }""")
+    assert beside
+    page.click('.tour-help[data-help="suggest-topic"]')
+    assert page.locator("#tour-help-pop").is_visible()
+    assert page.locator("#suggest-backdrop").is_hidden()
+
+
+def test_request_update_marker_beside_button_and_click_safe(page):
+    _prime_markers(page)
+    assert _markers(page, "request-update") == 0
+    _open_abrego(page)
+    sel = '#entries .entry.open .tour-help[data-help="request-update"]'
+    assert page.locator(sel).count() == 1
+    beside = page.evaluate("""() => {
+      const m = document.querySelector('#entries .entry.open .tour-help[data-help="request-update"]');
+      const b = m.previousElementSibling;
+      return !!b && b.classList.contains('request-update-btn') && !b.contains(m); }""")
+    assert beside
+    page.locator(sel).scroll_into_view_if_needed()
+    page.click(sel)
+    assert page.locator("#tour-help-pop").is_visible()
+    assert not page.evaluate("document.querySelector('#entries .entry.open .request-update-btn').disabled")
+
+
+def test_estimated_impact_marker_on_card(page):
+    _prime_markers(page)
+    page.evaluate(f"TAPGuideHooks.openEntry('govservices', '{HHS}')")
+    page.wait_for_selector("#entries .entry.open", timeout=10000)
+    page.evaluate("TAPTour.refreshMarkers()")
+    page.wait_for_timeout(300)
+    g = page.evaluate("""() => {
+      const m = document.querySelector('#entries .entry.open .tour-help[data-help="estimated-impact"]');
+      if (!m) return null;
+      const head = m.parentNode.querySelector('summary, .field-label');
+      return { group: m.parentNode.classList.contains('field-group'), inLabel: !!m.closest('summary, .field-label'),
+               label: head && head.textContent.trim() }; }""")
+    assert g and g["group"] and not g["inLabel"], g
+    assert g["label"].startswith("Estimated impact") and "?" not in g["label"], g
+
+
+def test_reporting_label_marker_only_when_shown(page):
+    _prime_markers(page)
+    assert _markers(page, "reporting-label") == 0
+    _open_tracker(page, "tracker")
+    assert _markers(page, "reporting-label") == 1
+    # Beside the label, not inside it: the label's own text is unchanged.
+    g = page.evaluate("""() => {
+      const l = document.getElementById('reporting-feed-label');
+      const m = document.querySelector('.tour-help[data-help="reporting-label"]');
+      const lr = l.getBoundingClientRect(), mr = m.getBoundingClientRect(), mid = (mr.top + mr.bottom) / 2;
+      return { next: m.nextElementSibling === l, text: l.textContent.trim(),
+               onLine: mid >= lr.top && mid <= lr.bottom }; }""")
+    assert g["next"] and g["text"] == "Uncurated reporting" and g["onLine"], g
+    # Gone again once the Reporting label is hidden.
+    _open_tracker(page, "govservices")
+    page.wait_for_timeout(400)
+    assert _markers(page, "reporting-label") == 0

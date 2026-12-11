@@ -6,13 +6,28 @@
    "tour": null
   },
   "entry-status": {
-   "html": "<p>Where the matter stands: no formal challenge yet, under investigation, finding issued, in court, court ruled, or reversed or withdrawn. Entries are rechecked after they publish, and one whose status may have changed is flagged so it can be corrected.</p>",
+   "html": "<p>Where the matter stands: no formal challenge yet, under investigation, finding issued, in court, court ruled, or reversed or withdrawn. <strong>No formal challenge yet</strong> means no lawsuit, watchdog finding or investigation has been found so far; it is not a finding that the action was legal. Entries are rechecked after they publish, and one whose status may have changed is flagged so it can be corrected.</p>",
    "title": "Status",
    "tour": "getting-started"
+  },
+  "estimated-impact": {
+   "html": "<p>What the action costs and who bears it, in plain words. Figures come from the sources listed with them, and a projection always names who made it. A <strong>Caveat</strong> says how far a figure stretches.</p>",
+   "title": "Estimated impact",
+   "tour": "the-numbers"
   },
   "illegality": {
    "html": "<p>The laws this entry may involve, each with how far the legal question has gone: <strong>Violation found</strong>, <strong>Court found likely violation</strong>, <strong>Violation alleged</strong> or <strong>Possible violation</strong>. Alleged and proven conduct are always kept apart.</p>",
    "title": "Possible illegality",
+   "tour": null
+  },
+  "reporting-label": {
+   "html": "<p>An automated archive of news coverage from established news organizations. Unlike the trackers, these items are <strong>not vetted entry by entry</strong>, so treat them as leads, not TAP findings.</p>",
+   "title": "Uncurated reporting",
+   "tour": "the-trackers"
+  },
+  "request-update": {
+   "html": "<p>One click asks TAP to recheck this entry against its sources; nothing else is needed. Requests are worked through in batches, reader requests first. On your device the button then reads <strong>Update requested ✓</strong> until the entry has been rechecked.</p>",
+   "title": "Request an update",
    "tour": null
   },
   "search-box": {
@@ -20,15 +35,30 @@
    "title": "Search",
    "tour": null
   },
+  "sort": {
+   "html": "<p>Changes the order of the list without removing anything: by when the action started, when the entry was last updated, by stage, or by who acted.</p>",
+   "title": "Sort",
+   "tour": "filter-sort"
+  },
   "sources": {
    "html": "<p>The sources this entry is built on, with links back to the original material. Primary sources are used first, wherever they exist, and the entry says which kind of source it relies on.</p>",
    "title": "Sources",
    "tour": null
   },
+  "suggest-topic": {
+   "html": "<p>Send TAP a topic, story, government action or claim to research. Describe it and add a source link if you have one. TAP reviews each suggestion before anything is published.</p>",
+   "title": "Suggest a topic",
+   "tour": "is-it-true"
+  },
   "tracker-tabs": {
    "html": "<p>Each tracker covers one kind of action and is sourced to match it. Pick one to browse just that tracker, or <strong>All trackers</strong> to see everything.</p>",
    "title": "Trackers",
    "tour": null
+  },
+  "where-it-stands": {
+   "html": "<p>Shows only the entries at one stage, from <strong>No formal challenge yet</strong> through <strong>In court</strong> and <strong>Court ruled</strong> to <strong>Reversed</strong>. The number beside each choice is how many entries are at that stage. <strong>No formal challenge yet</strong> is not a finding that the action was legal, only that no one has taken it to a court or watchdog so far.</p>",
+   "title": "Where it stands",
+   "tour": "filter-sort"
   }
  },
  "tours": [

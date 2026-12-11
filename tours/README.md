@@ -129,7 +129,7 @@ tour: getting-started
 One to three sentences.
 ```
 
-The heading is the target name. `title:` is the popover heading and `tour:` (optional) names the tour its "Take the tour on this" link starts; it must be the slug of a tour file in this folder, or the build stops with an error. In wave 1 "?" markers can have these targets: `search-box`, `tracker-tabs`, `entry-status`, `entry-at-issue`, `confidence-note`, `sources` and `illegality`. An explanation for any other target is ignored (no marker is shown for it).
+The heading is the target name. `title:` is the popover heading and `tour:` (optional) names the tour its "Take the tour on this" link starts; it must be the slug of a tour file in this folder, or the build stops with an error. "?" markers can have these targets: `search-box`, `tracker-tabs`, `where-it-stands` (the Where it stands dropdown), `sort`, `suggest-topic` and `reporting-label` on the page, and `entry-status`, `entry-at-issue`, `confidence-note`, `sources`, `illegality`, `estimated-impact` and `request-update` in an opened entry (the last two added 2026-12-10, with the four page targets after `tracker-tabs`). An explanation for any other target is ignored (no marker is shown for it).
 
 ## Checks
 
