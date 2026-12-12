@@ -20,10 +20,12 @@ schemas, and workflows. This file is a pointer, not a source of truth.
   (`ACCURACY.md`, `RECHECKS.md`, `LEGAL-LABELS.md`,
   `FACTS-AND-ESTIMATES.md`) — edit these, then run
   `python3 build_legal_pages.py` to regenerate the `.html` pages
-- `docs/tap-homepage-banner.md`, `docs/tap-methodology.md` —
-  site-specific content
-- `docs/tap-file-map.md` — this repo's own file map; points to the
-  private repo's `docs/superpowers/tap-file-map.md` for the full two-repo picture
+- `docs/tap-source-check-method.html` — the evidence-check method page
+  the site links to; `docs/tap-about.md` — Markdown copy of the About page,
+  edited in step with `about.html`. Nothing else lives in `docs/` (the old
+  built webdocs pages, `audio/` and three stale Markdown files were removed
+  2026-12-12; tag `archive-2026-12b`). Full two-repo file map:
+  `~/gjoe/tap-data/docs/superpowers/tap-file-map.md`
 - `publish_exclude.txt` — entries withheld from publish; needs periodic
   review against each entry's *current* confidence, not just checked when
   originally excluded (the Waltz entry incident: the comment at the top

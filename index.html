@@ -2591,7 +2591,8 @@
 
 
 <!-- Suggest-a-Topic modal: posts to the same Google Form the site used to
-     link out to (docs/tap-submission-triage.md), styled to match the site
+     link out to (triage: tap-data docs/superpowers/tap-candidate-discovery.md,
+     Intake queues), styled to match the site
      instead of leaving for Google's default Forms UI. See the JS section
      near the bottom for the hidden-iframe submission mechanism and why. -->
 <div class="suggest-backdrop" id="suggest-backdrop" hidden>
@@ -12997,7 +12998,8 @@ if (CARDS_ON) {
    visitors to Google's default Forms UI, but still submits to the exact
    same Google Form/Sheet -- same two fields (entry.677815272 = Claim,
    entry.1667762837 = source link), same formResponse endpoint, same
-   submission triage pipeline (docs/tap-submission-triage.md). The
+   submission triage pipeline (tap-data docs/superpowers/
+   tap-candidate-discovery.md, Intake queues). The
    hidden <form target="suggest-target-frame"> posts into a hidden
    <iframe> rather than fetch() -- this is the same mechanism Google's
    own iframe-embed feature uses, not a fragile workaround, but a
