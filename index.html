@@ -2398,7 +2398,7 @@
     select { max-width: 100%; }
   }
   /* On a phone the top search box switches to Georgia, as the cards-mode
-     dropdowns do: at 16px its monospace placeholder ("Name, agency or
+     dropdowns do: at 16px its monospace placeholder (then "Name, agency or
      topic", 202px) overran the 174px box on a 360px phone; Georgia is 145px.
      Guarded by test_who_browser.py test_search_placeholder_fits. */
   @media (max-width: 600px) {
@@ -2574,7 +2574,7 @@
 
   <div class="global-search-box" id="search-mode-box">
     <span class="search-icon">🔍</span>
-    <input type="text" id="global-search" placeholder="Search everything — try &quot;EPA&quot;, &quot;Supreme Court&quot;, or a name...">
+    <input type="text" id="global-search" placeholder="Search text">
     <button id="global-search-clear-btn" class="clear-search-btn" type="button" title="Clear search text">✕</button>
     <button type="button" class="search-advanced-btn" id="search-advanced-btn" aria-expanded="false" aria-controls="search-advanced-panel">Advanced &#9662;</button>
   </div>
@@ -11721,7 +11721,7 @@ function isScopedSearchView(view, trackers, illegalityView) {
 /* scoped-search-view:end */
 
 /* The box's placeholder says its scope: "Search Corporate Deregulation" in a
-   scoped view, the everything wording elsewhere (shorter on a phone). A phone
+   scoped view, "Search text" elsewhere (Joe, 2026-12-12; fits a phone too). A phone
    box shows ~21 characters (deferred minor, 2026-12-05): a longer scoped
    placeholder falls back to "Search this tracker" ("Search these entries" on
    Possible illegality, its old box's wording). */
@@ -11734,7 +11734,7 @@ function searchPlaceholderFor(view, trackers, labels, phone) {
     if (phone && text.length > 21) return view === illegalityView ? "Search these entries" : "Search this tracker";
     return text;
   }
-  return phone ? "Name, agency or topic" : "Search a person, agency or topic";
+  return "Search text";
 }
 /* search-placeholder-for:end */
 

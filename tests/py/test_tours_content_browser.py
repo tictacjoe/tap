@@ -173,8 +173,7 @@ SHOWCASE_IN_RESULTS = ("the showcase entry's card is in the results",
                        "return !!document.querySelector('#entries .entry[data-entry-id=\"' + ctx.id + '\"]');")
 NOT_SCOPED = ("search covers all trackers (no single tracker selected)",
               "return !isScopedSearchView(activeTracker, TRACKERS, ILLEGALITY_VIEW) && "
-              "['Search a person, agency or topic', 'Name, agency or topic']"
-              ".includes(document.getElementById('global-search').placeholder);")
+              "document.getElementById('global-search').placeholder === 'Search text';")
 GETTING_STARTED_CHECKS = {
     ("search-box", "type-search"): [SHOWCASE_IN_RESULTS, NOT_SCOPED],
     ("search-results", None): [

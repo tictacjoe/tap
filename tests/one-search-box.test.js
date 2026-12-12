@@ -35,8 +35,8 @@ test("placeholder names the scope", () => {
   assert.equal(searchPlaceholderFor("illegality", T, { illegality: "Possible illegality" }, true), "Search these entries");
   assert.equal(searchPlaceholderFor("deregulation", T, {}, true), "Search this tracker");
   assert.equal(searchPlaceholderFor("dai", { dai: { label: "DHS and ICE" } }, {}, true), "Search DHS and ICE");
-  assert.equal(searchPlaceholderFor("headlines", T, {}, false), "Search a person, agency or topic");
-  assert.equal(searchPlaceholderFor("harms", T, {}, true), "Name, agency or topic");
+  assert.equal(searchPlaceholderFor("headlines", T, {}, false), "Search text");
+  assert.equal(searchPlaceholderFor("harms", T, {}, true), "Search text");
 });
 
 test("scoped count text", () => {

@@ -134,8 +134,7 @@ def test_one_box_in_tracker(site_url, browser, phone):
                 want = "Search this tracker"
             assert page.get_attribute("#global-search", "placeholder") == want
         _pick(page, "all")
-        assert page.get_attribute("#global-search", "placeholder") in (
-            "Search a person, agency or topic", "Name, agency or topic")
+        assert page.get_attribute("#global-search", "placeholder") == "Search text"
     finally:
         context.close()
 

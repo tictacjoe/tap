@@ -534,8 +534,8 @@ def test_front_page_order_on_phone(browser, site_url):
     ys = page.evaluate("""['#global-search', '#front-who', '#headlines-status-filter', '#headlines-view .entry-cardmode']
       .map(s => document.querySelector(s).getBoundingClientRect().top)""")
     assert ys == sorted(ys) and len(set(ys)) == 4, ys
-    # Phone width: the short placeholder (deferred minor 2026-12-05).
-    assert page.get_attribute("#global-search", "placeholder") == "Name, agency or topic"
+    # Phone width: the same everything placeholder fits.
+    assert page.get_attribute("#global-search", "placeholder") == "Search text"
     assert "search-large" in page.get_attribute("#search-mode-box", "class")
     page.context.close()
 
@@ -803,7 +803,7 @@ def test_no_front_blocks_without_flag(browser, site_url):
     assert not page.locator("#front-who").is_visible()
     assert page.locator("#front-status").count() == 0
     assert page.evaluate("document.getElementById('front-who').innerHTML.trim()") == ""
-    assert page.get_attribute("#global-search", "placeholder").startswith("Search everything")
+    assert page.get_attribute("#global-search", "placeholder") == "Search text"
     page.context.close()
 
 
