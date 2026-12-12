@@ -30,7 +30,8 @@ schemas, and workflows. This file is a pointer, not a source of truth.
   review against each entry's *current* confidence, not just checked when
   originally excluded (the Waltz entry incident: the comment at the top
   of the file)
-- `tests/`, `test_publish.py` — run with `pytest -q`
+- `tests/` (Node `*.test.js`) and `tests/py/` (pytest, incl. `test_publish.py`;
+  moved from the repo root 2026-12-12) — run with `pytest -q`
 
 ## Large generated files — never read in full
 
