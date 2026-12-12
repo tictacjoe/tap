@@ -11,17 +11,23 @@ schemas, and workflows. This file is a pointer, not a source of truth.
 ## This repo
 
 - `index.html` — the live site
-- `data/*.json` — `deregulation.json`, `government-services.json`,
-  `prosecution.json`, `tracker.json` (Reporting) — written by `publish.py`,
-  not hand-edited
+- `data/*.json` — one file per tracker (`prosecution.json`,
+  `deregulation.json`, `government-services.json`, `trumpfamily.json`,
+  `dai.json`, `community-topics.json`, `tracker.json` for Reporting), plus
+  `illegality.json`, `claim-checks.json`, `moved-ids.json`, `site_meta.json`, `responsible-names.json` and the slim `data/index/` files —
+  all written by `publish.py`, never hand-edited
+- `TERMS.md`, `LICENSE.md`, `SUBSCRIBE.md` and the method pages
+  (`ACCURACY.md`, `RECHECKS.md`, `LEGAL-LABELS.md`,
+  `FACTS-AND-ESTIMATES.md`) — edit these, then run
+  `python3 build_legal_pages.py` to regenerate the `.html` pages
 - `docs/tap-homepage-banner.md`, `docs/tap-methodology.md` —
   site-specific content
 - `docs/tap-file-map.md` — this repo's own file map; points to the
   private repo's `docs/superpowers/tap-file-map.md` for the full two-repo picture
 - `publish_exclude.txt` — entries withheld from publish; needs periodic
   review against each entry's *current* confidence, not just checked when
-  originally excluded (see `~/gjoe/tap-data/docs/handoffs/` for the
-  Waltz entry incident)
+  originally excluded (the Waltz entry incident: the comment at the top
+  of the file)
 - `tests/`, `test_publish.py` — run with `pytest -q`
 
 ## Large generated files — never read in full
