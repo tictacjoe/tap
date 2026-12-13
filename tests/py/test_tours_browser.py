@@ -1251,7 +1251,7 @@ def test_failed_load_is_retried_next_time(browser, site_url):
 
 
 # ---- More "?" markers (2026-12-10, Joe): Where it stands, Sort, Estimated
-# impact, Request an update, Suggest a topic, Uncurated reporting.
+# impact, Request an update, Ask TAP, Uncurated reporting.
 
 HHS = "hhs-early-2025-workforce-purge-hiv-office-elimination"
 

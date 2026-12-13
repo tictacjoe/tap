@@ -445,7 +445,7 @@ def test_search_default_sort_is_updated_not_impact(browser, site_url):
 
 def test_search_claimchecks_and_reporting_groups_get_no_curated_cards(browser, site_url):
     # The Reporting group draws Reporting cards since 2026-12-04, and the
-    # Claim-checks group Claim-checks cards since 2026-12-09; still no
+    # Ask TAP group Ask TAP cards since 2026-12-09; still no
     # curated cards or sort dropdown outside the curated group.
     page = _open_records(browser, site_url)
     _search(page, "tariff")
@@ -1061,7 +1061,7 @@ def test_back_from_a_related_link_restores_the_search(browser, site_url):
 
 def test_coverage_tag_on_a_closed_card_backs_to_the_list(browser, site_url):
     page = _open_tab(browser, site_url, key="communitytopics")
-    # The card's "Also in:" line link (Claim-checks cards, 2026-12-09).
+    # The card's "Also in:" line link (Ask TAP cards, 2026-12-09).
     tag = page.locator("#entries .entry:not(.open) .card-also a.related-entry-link").first
     assert tag.count() == 1
     tag.click()

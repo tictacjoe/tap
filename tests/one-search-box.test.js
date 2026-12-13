@@ -17,7 +17,7 @@ const { isScopedSearchView, searchPlaceholderFor, scopedCountText, elsewhereClau
   names.map(n => extractFunction(source, n)).join("\n") +
   "\n({ isScopedSearchView, searchPlaceholderFor, scopedCountText, elsewhereClause });");
 
-test("scoped views: curated trackers, Claim-checks and Possible illegality", () => {
+test("scoped views: curated trackers, Ask TAP and Possible illegality", () => {
   const T = { deregulation: {}, communitytopics: {}, tracker: {} };
   assert.equal(isScopedSearchView("deregulation", T, "illegality"), true);
   assert.equal(isScopedSearchView("communitytopics", T, "illegality"), true);

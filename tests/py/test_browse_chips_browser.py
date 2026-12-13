@@ -3,7 +3,7 @@
 History: a row of solid-color tracker chips (2026-11-19) replaced the old
 "browse by tracker" button and dialog; since 2026-12-02 (Joe, mockup D) the
 chips are a contents table -- a "Trackers" box (the five curated trackers
-plus Claim-checks, OEA retired 2026-11-19) and an "Across all trackers" box
+plus Ask TAP, OEA retired 2026-11-19) and an "Across all trackers" box
 (Harms, Possible illegality, Uncurated reporting). Each row is still a
 button.browse-chip with data-tracker or data-view, opening its tracker or
 view in one click; rows show an entry count once data has loaded, and hover
@@ -70,7 +70,7 @@ def _open(browser, site_url, width=1280, wait_loaded=True):
 
 def _expected_tracker_order(page):
     # Same order as the old chips (2026-11-21): DHS and ICE, then Trump Family,
-    # after the other curated trackers; Claim-checks last.
+    # after the other curated trackers; Ask TAP last.
     return page.evaluate(
         "(() => { const ks = visibleTrackerKeys(TRACKERS).filter(k => k !== 'tracker');"
         " const second = ['dai', 'trumpfamily'];"

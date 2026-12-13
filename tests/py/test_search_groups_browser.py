@@ -1,5 +1,5 @@
 """Browser tests for global search results in three groups: TAP entries,
-Claim-checks, and Reporting (uncurated). Search terms are chosen
+Ask TAP, and Reporting (uncurated). Search terms are chosen
 at test time from the loaded data so they never go stale. Skips if
 Playwright or Chromium is missing."""
 
@@ -102,7 +102,7 @@ def test_groups_in_order(browser, site_url):
         "#entries section.search-group > h2.search-group-heading", "els => els.map(e => e.textContent)")
     assert headings == [
         f"TAP entries ({counts['curated']})",
-        f"Claim-checks ({counts['claimchecks']})",
+        f"Ask TAP ({counts['claimchecks']})",
         f"Reporting, uncurated ({counts['reporting']})",
     ]
 

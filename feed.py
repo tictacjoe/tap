@@ -42,7 +42,7 @@ FEED_SOURCES = [
     ("government-services.json", "govservices", "Government Service Redirection", "title"),
     ("trumpfamily.json", "trumpfamily", "Trump Family", "title"),
     ("dai.json", "dai", "DHS and ICE", "title"),
-    ("community-topics.json", "communitytopics", "Claim-check", "topic"),
+    ("community-topics.json", "communitytopics", "Ask TAP", "topic"),
 ]
 
 
@@ -68,7 +68,7 @@ def _item_text(entry, label, title_field):
 
     Title: the glance one-liner ("what") is the best headline TAP writes;
     fall back to the tracker's titleField. Description: short_summary
-    (or a claim-check's summary), then glance.what, plus the status.
+    (or an Ask TAP entry's summary), then glance.what, plus the status.
     """
     glance = entry.get("glance") if isinstance(entry.get("glance"), dict) else {}
     headline = glance.get("what") or entry.get(title_field) or entry.get("id", "")

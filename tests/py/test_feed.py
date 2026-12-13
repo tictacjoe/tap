@@ -61,7 +61,7 @@ def test_limit_and_community_topics_use_topic_and_summary(tmp_path):
     ])
     items = _items(build_feed(tmp_path, hidden=set(), today=date(2026, 11, 23), limit=3))
     assert len(items) == 3
-    assert items[0].findtext("title") == "Claim-check: Topic 5"
+    assert items[0].findtext("title") == "Ask TAP: Topic 5"
     assert items[0].findtext("description").startswith("Summary 5")
 
 

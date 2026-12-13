@@ -24,9 +24,28 @@ TAP chooses what to track: it is an accountability project, not a neutral news s
 | Government Service Redirection | Public services cut, defunded or reassigned, and what courts or oversight bodies found |
 | Trump Family | Family business dealings that touch government power, and the money involved |
 | DHS and ICE | Immigration enforcement: raids, detention, removals, use of force and the courts |
-| Claim-checks | Reader-suggested topics, researched and given a verdict |
+| Ask TAP | Questions and claims sent in by readers, each researched and given a verdict with sources; lighter checks than the five curated trackers |
 | Reporting | A running archive of news coverage; TAP collects it but does not verify it |
 
-## Claim-checks
+## How Ask TAP works
 
-Anyone can suggest a claim, topic or government action with the Suggest a Topic button. Each one gets a researched, sourced entry and a verdict: Confirmed, Partially Confirmed, Unable to Verify, or Misleading as Stated. The standard is lighter than the curated trackers', and a topic that clears a curated tracker's bar moves there.
+Anyone can ask TAP about a government action or send a claim to check, with the Ask TAP button. TAP researches every real submission; turning one away is the rare exception.
+
+**What an Ask TAP check is.** Each answer gives TAP's plain restatement of the question, a verdict, a short summary of what research found, and real sources. The reader's own wording is shown too, marked "As submitted."
+
+**The four verdicts.**
+
+- **Confirmed**: backed by two or more independent sources, or by one authoritative primary source such as a government document or court filing.
+- **Partially Confirmed**: the core fact is real, but part of the claim (its scope, size or cause) isn't supported.
+- **Unable to Verify**: research found nothing that confirms or refutes it. TAP uses this only after real research, never as a stand-in for "didn't look."
+- **Misleading as Stated**: the concern points at something real, but the claim overstates, understates or misdescribes it. The summary explains the more accurate version.
+
+**Why it's a lighter check.** TAP's five curated trackers hold a higher bar: each entry names a specific official, ties to a specific action or rule, and has at least two independent sources, with a full evidence record mapping each piece of evidence to what it supports. Ask TAP questions are often broader than one named action. An Ask TAP answer is a real, sourced check, but not a full accountability record.
+
+**How it ties into the curated trackers.**
+
+1. **Already covered.** If a curated tracker already covers the subject, the answer points to that entry rather than repeating its research. Look for the "Related" callout.
+2. **Promoted later.** If further research turns up a named official, a specific action and enough sources, the topic moves into a curated tracker. The Ask TAP entry then points to its new home, so the same story never lives in two places.
+3. **Promoted right away.** A submission that meets the curated bar at first review can go straight into a tracker, and the Ask TAP entry records what the question became.
+
+So Ask TAP is also how readers help add to the curated trackers.

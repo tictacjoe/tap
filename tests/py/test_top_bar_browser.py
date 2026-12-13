@@ -64,7 +64,7 @@ def test_top_bar_links(browser, site_url):
         assert page.locator(f"#top-bar {sel}").count() == 1
     # Back to Top left the bar for a floating button (2026-11-20).
     assert page.locator("#top-bar #back-to-top-btn").count() == 0
-    assert page.locator("#suggest-claim-link").inner_text().strip().endswith("Suggest a topic")
+    assert page.locator("#suggest-claim-link").inner_text().strip().endswith("Ask TAP")
     page.click("#suggest-claim-link")
     assert page.locator("#suggest-backdrop").is_visible()
 

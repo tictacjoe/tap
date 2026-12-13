@@ -2,7 +2,7 @@
 
 History: the TFS Phase B cutover review (2026-10-17) found the page still
 counting Trump Family as hidden, and by 2026-12-13 it said "Six trackers"
-and "three areas" while leaving Claim-checks out of the table. The
+and "three areas" while leaving Ask TAP out of the table. The
 2026-12-13 trust-first rewrite dropped the count sentences, so these tests
 now check the table itself and any count that comes back.
 """
@@ -12,7 +12,7 @@ from pathlib import Path
 ABOUT = (Path(__file__).parents[2] / "about.html").read_text(encoding="utf-8")
 WORDS = {"three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8}
 
-# Every public tab on the site (seven since Claim-checks was renamed from
+# Every public tab on the site (seven since Claim-checks, now Ask TAP, was renamed from
 # User Topics, 2026-12-10).
 TRACKERS = {
     "Corporate Deregulation",
@@ -20,11 +20,11 @@ TRACKERS = {
     "Government Service Redirection",
     "Trump Family",
     "DHS and ICE",
-    "Claim-checks",
+    "Ask TAP",
     "Reporting",
 }
 # The two lighter trackers; every other row is curated.
-NOT_CURATED = {"Claim-checks", "Reporting"}
+NOT_CURATED = {"Ask TAP", "Reporting"}
 
 
 def _table_rows():

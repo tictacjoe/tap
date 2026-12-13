@@ -71,7 +71,7 @@ The target says what the spotlight points at.
 13. `illegality` : the Possible illegality card (the spotlight covers the whole card, not just its label).
 14. `request-update` : the Request an update button.
 15. `copy-link` : the Copy link button.
-16. `suggest-topic` : the Suggest a topic link.
+16. `suggest-topic` : the Ask TAP button (formerly Suggest a topic).
 17. `fact:<f>/<k>` : one marked fact inside the tour's entry.
 18. `key-events` : the Timeline of key events in the open entry.
 19. `full-story` : the Read the full story card, including its Updates.
@@ -81,7 +81,7 @@ The target says what the spotlight points at.
 23. `anticipated-defense` : the card holding Anticipated Defense and TAP's Rebuttal.
 24. `estimated-impact` : the Estimated impact card, including its Caveat.
 25. `by-the-numbers` : the By the numbers card.
-26. `verdict` : a Claim-check's verdict (Confirmed, Partially confirmed, and so on).
+26. `verdict` : an Ask TAP entry's verdict (Confirmed, Partially confirmed, and so on).
 27. `filters` : the filter controls of the list showing now: a tracker's or the home list's Where it stands row, the Harms Kind and Certainty row, the Possible illegality row, or a Who page's status buttons.
 28. `sort` : the Sort dropdown of the list showing now.
 29. `view-mode` : a tracker's View dropdown (Individual entries, List by individual).
@@ -93,7 +93,7 @@ The target says what the spotlight points at.
 35. `harms-tiers` : the first ranked group on the Harms view.
 36. `reporting-label` : the Uncurated reporting heading over the Reporting list.
 
-Targets 27 to 36 are page-level: they find the part in whatever view is showing, so set the view first (`open-tracker`, `open-who`). Targets 18 to 26 exist only on entries that have that part; for example `anticipated-defense` is on Cabinet-Level entries, `estimated-impact` and `by-the-numbers` on entries with impact figures, and `verdict` on Claim-checks. Pick a showcase entry that has every part the tour points at. The `open-tracker` action also takes `illegality`, which opens the Possible illegality view.
+Targets 27 to 36 are page-level: they find the part in whatever view is showing, so set the view first (`open-tracker`, `open-who`). Targets 18 to 26 exist only on entries that have that part; for example `anticipated-defense` is on Cabinet-Level entries, `estimated-impact` and `by-the-numbers` on entries with impact figures, and `verdict` on Ask TAP. Pick a showcase entry that has every part the tour points at. The `open-tracker` action also takes `illegality`, which opens the Possible illegality view.
 
 A step whose target is not found on the page is skipped.
 

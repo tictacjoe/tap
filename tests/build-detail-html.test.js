@@ -69,6 +69,8 @@ const principalRepeatSource = extractFunction(source, "principal-repeat");
 // callouts) check isHiddenRelatedTarget() against TRACKERS, so a link to a
 // hidden tracker (Trump Family, Phase A) renders as plain text / no callout.
 const relatedTrackerFieldToKeySource = extractFunction(source, "related-tracker-field-to-key");
+// Added 2026-12-13: the Ask TAP detail view ends with askTapFooterHtml().
+const askTapFooterSource = extractFunction(source, "asktap-footer");
 const trackersStubSource = 'const TRACKERS = { trumpfamily: { label: "Trump Family", hidden: true }, prosecution: { label: "Cabinet-Level Accountability" } };\n' +
   'function verdictLabel(v) { return String(v || ""); }';
 
@@ -97,7 +99,7 @@ const combined = escapeHtmlFunctionSource + "\n" + summaryLineFunctionSource + "
   updateTimelineFunctionSource + "\n" + buildConfidenceNoteHtmlFunctionSource + "\n" +
   safeHrefFunctionSource + "\n" + reportingSourcesSource + "\n" + buildPullQuoteHtmlFunctionSource + "\n" + buildEntryColsHtmlFunctionSource + "\n" +
   buildFiguresHtmlStubSource + "\n" + evidenceDrawerFunctionSource + "\n" + glanceHeadFunctionSource + "\n" +
-  principalRepeatSource + "\n" + buildSourcesCardHtmlFunctionSource + "\n" + relatedTrackerFieldToKeySource + "\n" + trackersStubSource + "\n" +
+  principalRepeatSource + "\n" + buildSourcesCardHtmlFunctionSource + "\n" + relatedTrackerFieldToKeySource + "\n" + askTapFooterSource + "\n" + trackersStubSource + "\n" +
   buildMoreDefensesHtmlFunctionSource + "\n" + buildDetailHtmlFunctionSource;
 const buildDetailHtml = (0, eval)(`${combined}\nbuildDetailHtml;`);
 const buildTriageButtonHtml = (0, eval)(`${combined}\nbuildTriageButtonHtml;`);

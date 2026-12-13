@@ -175,11 +175,11 @@ test("globalSearchNoMatchesText lists visible non-Reporting tracker labels", () 
   const trk = { deregulation: { label: "Corporate Deregulation" }, prosecution: { label: "Cabinet-Level Accountability" },
                 govservices: { label: "Government Service Redirection" },
                 trumpfamily: { label: "Trump Family", hidden: true },
-                tracker: { label: "Reporting" }, communitytopics: { label: "Claim-checks" } };
+                tracker: { label: "Reporting" }, communitytopics: { label: "Ask TAP" } };
   assert.equal(fns.globalSearchNoMatchesText(trk),
-    "No matches in Corporate Deregulation, Cabinet-Level Accountability, Government Service Redirection, or Claim-checks.");
+    "No matches in Corporate Deregulation, Cabinet-Level Accountability, Government Service Redirection, or Ask TAP.");
   trk.trumpfamily.hidden = false;
-  assert.match(fns.globalSearchNoMatchesText(trk), /Redirection, Trump Family, or Claim-checks\.$/);
+  assert.match(fns.globalSearchNoMatchesText(trk), /Redirection, Trump Family, or Ask TAP\.$/);
   assert.equal(fns.globalSearchNoMatchesText({ a: { label: "A" }, tracker: { label: "Reporting" }, b: { label: "B" } }),
     "No matches in A or B.");
   assert.equal(fns.globalSearchNoMatchesText({ a: { label: "A" } }), "No matches in A.");

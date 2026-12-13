@@ -1,4 +1,4 @@
-"""Browser test: the Claim-checks tab (User Topics) lists newest entries first by
+"""Browser test: the Ask TAP tab (User Topics) lists newest entries first by
 default (2026-10-31, Joe's call -- new submissions were landing mid-list under the
 generic impact-score default and were easy to miss). Newest = date_added, then
 date_submitted. The site is served from this repo's own directory on a free port.

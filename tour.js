@@ -125,7 +125,7 @@
     };
   }
 
-  // A Claim-checks entry's verdict ("Confirmed", "Misleading as stated", ...):
+  // An Ask TAP entry's verdict ("Confirmed", "Misleading as stated", ...):
   // in the card layout, the card's "Verdict:" line (index.html,
   // claimcheck-card region, 2026-12-09); in the old layout, the value after
   // the "Verdict" label in .entry-detail (community-topics detail builder).
@@ -1323,7 +1323,7 @@
       const title = firstShown(["#entries .ill-view .ill-title"]);
       return title ? { host: title.parentNode, before: title } : null;
     }
-    // Top-bar "Suggest a topic": right after the button, never inside it (a
+    // Top-bar "Ask TAP": right after the button, never inside it (a
     // button in a button is invalid, and its click would open the form).
     if (name === "suggest-topic") {
       const b = byId("suggest-claim-link");

@@ -1,4 +1,4 @@
-// Claim-checks card markup (cards mode, 2026-12-09; spec tap-data
+// Ask TAP card markup (cards mode, 2026-12-09; spec tap-data
 // docs/superpowers/specs/2026-12-09-claimchecks-cards-design.md): the same
 // card shape as the curated trackers -- date line, bold headline button, then
 // bold-labeled Claim / Verdict / Also in lines -- and an opened part with the
@@ -20,7 +20,7 @@ function region(name) {
 
 const { claimCheckDateLabel, buildClaimCheckCardHeadHtml, buildClaimCheckOpenedHtml, escapeHtml } = (0, eval)(
   "const location = { href: \"https://example.org/\" };\n" +
-  ["escape-html", "safe-href", "card-sorts", "triage-form-config", "build-triage-button-html", "reporting-card", "verdict-label", "claimcheck-card"].map(region).join("\n") +
+  ["escape-html", "safe-href", "card-sorts", "triage-form-config", "build-triage-button-html", "reporting-card", "verdict-label", "asktap-footer", "claimcheck-card"].map(region).join("\n") +
   "\n({ claimCheckDateLabel, buildClaimCheckCardHeadHtml, buildClaimCheckOpenedHtml, escapeHtml });"
 );
 
@@ -72,4 +72,14 @@ test("opened: tools row, callouts, summary, safe sources, back link; no repeated
   assert.doesNotMatch(html, /Submitter-provided/);
   const withLink = buildClaimCheckOpenedHtml({ ...E, submitter_source_link: "https://x.org/a" }, hl, "", "");
   assert.match(withLink, /Submitter-provided source/);
+});
+
+test("opened: Ask TAP footer says lighter check, or promoted when promoted_to is set", () => {
+  const plain = buildClaimCheckOpenedHtml(E, hl, "", "");
+  assert.match(plain, /This is an Ask TAP check: lighter than a curated tracker entry\./);
+  assert.match(plain, /href="about.html#how-ask-tap-works"/);
+  assert.ok(plain.indexOf("asktap-footer") < plain.indexOf("back-home-link"), "footer before back link");
+  const promoted = buildClaimCheckOpenedHtml({ ...E, promoted_to: "deregulation/x" }, hl, "", "");
+  assert.match(promoted, /This question was promoted to a curated tracker\./);
+  assert.doesNotMatch(promoted, /lighter than a curated tracker entry/);
 });

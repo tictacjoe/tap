@@ -1,8 +1,8 @@
-"""Browser tests for the Claim-checks cards (2026-12-09; spec tap-data
+"""Browser tests for the Ask TAP cards (2026-12-09; spec tap-data
 docs/superpowers/specs/2026-12-09-claimchecks-cards-design.md). In the card
-layout, Claim-checks draw the curated card shape -- slate left bar, date
+layout, Ask TAP draw the curated card shape -- slate left bar, date
 line, headline button, Claim / Verdict / Also in lines -- on their tracker
-page and in the Claim-checks search group, and open like a curated card;
+page and in the Ask TAP search group, and open like a curated card;
 ?cards=0 keeps the old card. The site is served from this repo's own
 directory on a free port. Skips if Playwright or Chromium is missing."""
 
@@ -120,7 +120,7 @@ def test_also_in_link_jumps_without_opening_the_card(browser, site_url):
     target = link.get_attribute("data-id")
     link.click()
     page.wait_for_timeout(1500)
-    # Left Claim-checks: the linked curated entry is on screen and open.
+    # Left Ask TAP: the linked curated entry is on screen and open.
     assert page.locator(f'#entries .claimcheck-card[data-entry-id="{card_id}"].open').count() == 0
     assert page.locator(f'#entries .entry-cardmode[data-entry-id="{target}"]').count() == 1
     page.close()

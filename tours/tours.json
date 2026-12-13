@@ -66,8 +66,8 @@
    "tour": "filter-sort"
   },
   "suggest-topic": {
-   "html": "<p>Send TAP a topic, story, government action or claim to research. Describe it and add a source link if you have one. TAP reviews each suggestion before anything is published.</p>",
-   "title": "Suggest a topic",
+   "html": "<p>Send TAP a question, story, government action or claim to research. Describe it and add a source link if you have one. TAP reviews each suggestion before anything is published.</p>",
+   "title": "Ask TAP",
    "tour": "is-it-true"
   },
   "tracker-tabs": {
@@ -641,7 +641,7 @@
     },
     {
      "action": null,
-     "html": "<p>Curated entries come first. Further down are <strong>Claim-checks</strong>: claims readers sent in, each researched and given a verdict.</p>",
+     "html": "<p>Curated entries come first. Further down are <strong>Ask TAP</strong> answers: questions and claims readers sent in, each researched and given a verdict.</p>",
      "target": "search-results",
      "title": "What comes back"
     },
@@ -650,7 +650,7 @@
       "args": [],
       "name": "open-entry"
      },
-     "html": "<p>This Claim-check starts from the claim as it was submitted: &quot;people are losing food stamps.&quot; Below it are a summary of what research found and the sources. Where TAP already documents the subject in detail, links at the top lead to the fuller curated entries.</p>",
+     "html": "<p>This Ask TAP answer starts from the claim as it was submitted: &quot;people are losing food stamps.&quot; Below it are a summary of what research found and the sources. Where TAP already documents the subject in detail, links at the top lead to the fuller curated entries.</p>",
      "target": "entry",
      "title": "A checked claim"
     },
@@ -659,15 +659,15 @@
       "args": [],
       "name": "scroll-to"
      },
-     "html": "<p>Every Claim-check gets a <strong>Verdict</strong>: <strong>Confirmed</strong>, <strong>Partially Confirmed</strong>, <strong>Unable to Verify</strong> or <strong>Misleading as Stated</strong>. This one is <strong>Confirmed</strong>. Claim-checks are researched to a lighter standard than the curated trackers, since they don&#x27;t map evidence to legal elements, but each has real sources.</p>",
+     "html": "<p>Every Ask TAP answer gets a <strong>Verdict</strong>: <strong>Confirmed</strong>, <strong>Partially Confirmed</strong>, <strong>Unable to Verify</strong> or <strong>Misleading as Stated</strong>. This one is <strong>Confirmed</strong>. Ask TAP answers are lighter checks than the curated trackers, since they don&#x27;t carry a full evidence record, but each has real sources. When a question meets the curated bar, it moves into a tracker.</p>",
      "target": "verdict",
      "title": "The verdict"
     },
     {
      "action": null,
-     "html": "<p>If TAP has nothing on what you heard, <strong>Suggest a topic</strong>. It sends TAP a topic, story, government action or claim to research. Describe it, and add a source link if you have one.</p>",
+     "html": "<p>If TAP has nothing on what you heard, use <strong>Ask TAP</strong>. It sends TAP a question, story, government action or claim to research. Describe it, and add a source link if you have one.</p>",
      "target": "suggest-topic",
-     "title": "Didn't find it? Suggest it"
+     "title": "Didn't find it? Ask TAP"
     },
     {
      "action": {
@@ -676,7 +676,7 @@
       ],
       "name": "open-tracker"
      },
-     "html": "<p>Real, government-related actions get researched. If it doesn&#x27;t clear the bar for a curated tracker, it still gets a researched entry here, in <strong>Claim-checks</strong>, rather than being turned away, with a plain-language summary, real sources and a verdict.</p>",
+     "html": "<p>Real, government-related actions get researched. If it doesn&#x27;t clear the bar for a curated tracker, it still gets a researched answer here, in <strong>Ask TAP</strong>, rather than being turned away, with a plain-language summary, real sources and a verdict.</p>",
      "target": "first-result",
      "title": "Where it goes"
     },
@@ -796,7 +796,7 @@
     },
     {
      "action": null,
-     "html": "<p><strong>Subscribe</strong> explains how to follow TAP in a feed reader, with no account or email signup. The feed carries newly added entries from the curated trackers and Claim-checks, each with its one-line summary and status. It does not carry Reporting, or updates to entries already published.</p>",
+     "html": "<p><strong>Subscribe</strong> explains how to follow TAP in a feed reader, with no account or email signup. The feed carries newly added entries from the curated trackers and Ask TAP, each with its one-line summary and status. It does not carry Reporting, or updates to entries already published.</p>",
      "target": "subscribe",
      "title": "Get new entries as they publish"
     }
@@ -818,7 +818,7 @@
       ],
       "name": "open-tracker"
      },
-     "html": "<p>TAP sorts actions by kind, not by target. Each tracker answers a different question and is sourced to match: <strong>Corporate Deregulation</strong>, <strong>Cabinet-Level Accountability</strong>, <strong>Government Service Redirection</strong>, <strong>Trump Family</strong>, <strong>DHS and ICE</strong>, <strong>Claim-checks</strong>, and <strong>Uncurated reporting</strong>.</p>",
+     "html": "<p>TAP sorts actions by kind, not by target. Each tracker answers a different question and is sourced to match: <strong>Corporate Deregulation</strong>, <strong>Cabinet-Level Accountability</strong>, <strong>Government Service Redirection</strong>, <strong>Trump Family</strong>, <strong>DHS and ICE</strong>, <strong>Ask TAP</strong>, and <strong>Uncurated reporting</strong>.</p>",
      "target": "tracker-tabs",
      "title": "Seven trackers"
     },
@@ -857,7 +857,7 @@
       ],
       "name": "open-tracker"
      },
-     "html": "<p>The menu also offers views across every tracker: <strong>Possible illegality</strong> gathers the legal questions, and <strong>Harms</strong> ranks who was hurt. <strong>Claim-checks</strong> holds topics readers suggested, each researched and given a verdict. <strong>All trackers</strong> brings you back here.</p>",
+     "html": "<p>The menu also offers views across every tracker: <strong>Possible illegality</strong> gathers the legal questions, and <strong>Harms</strong> ranks who was hurt. <strong>Ask TAP</strong> holds questions and claims readers sent in, each researched and given a verdict. <strong>All trackers</strong> brings you back here.</p>",
      "target": "tracker-tabs",
      "title": "More ways in"
     }

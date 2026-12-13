@@ -40,7 +40,7 @@
     --trk-deregulation: #b0561a;
     --trk-dai: #3462b0;
     --trk-trumpfamily: #a3303f;
-    /* Claim-checks: browse-row swatch only (2026-11-19; swatch since 2026-12-02). */
+    /* Ask TAP: browse-row swatch only (2026-11-19; swatch since 2026-12-02). */
     --trk-communitytopics: #4f5b66;
     --paper-card: #F7F8F2;
     --ink: #1D2220;
@@ -256,7 +256,7 @@
   /* ================= TOP BAR ================= */
   /* Slim bar above the masthead: updated date on the left, text links on
      the right. Replaced the old fixed floating side buttons. */
-  /* Sticky (Joe, 2026-11-20) so About / Suggest a topic / Start Over stay
+  /* Sticky (Joe, 2026-11-20) so About / Ask TAP / Start Over stay
      reachable while scrolling; once scrolled (.scrolled) it drops the
      Updated date to stay one thin line. */
   .top-bar {
@@ -351,6 +351,11 @@
     margin: 0 0 0.5rem;
     color: var(--ink);
   }
+  /* Ask TAP intro and footer (2026-12-13). */
+  .asktap-intro { margin: 0 0 1rem; line-height: 1.5; }
+  .asktap-intro p { margin: 0.4rem 0; }
+  .asktap-intro .asktap-subtitle { font-weight: 600; }
+  .asktap-footer { margin-top: 0.9rem; font-size: 0.9em; opacity: 0.85; }
   .suggest-modal p.suggest-desc {
     font-size: 0.85rem;
     color: var(--ink-soft);
@@ -1338,7 +1343,7 @@
   .impact-caveat { margin: 0.6rem 0 0; }
 
   /* Columnar entry-detail layout (2026-09-18, Deregulation/Government
-     Services/Prosecution only -- Reporting and Claim-checks keep the
+     Services/Prosecution only -- Reporting and Ask TAP keep the
      old flat layout since they don't have enough fields to split).
      Narrows the free-text fields to a comfortable reading measure and
      gives short/list-shaped fields (Primary proponent, Sources,
@@ -2163,7 +2168,7 @@
   .card-what { font-weight: 700; color: var(--ink); line-height: 1.3; margin-bottom: 0.3rem; }
   /* The headline is a real button (keyboard and screen-reader toggle): no
      button chrome, so it reads as the card's title. */
-  /* Claim-checks card opened part (2026-12-09): the summary paragraph and
+  /* Ask TAP card opened part (2026-12-09): the summary paragraph and
      the Back link get the spacing the curated opened top gives its parts. */
   .claimcheck-card .claimcheck-summary { margin: 0.9rem 0 1rem; line-height: 1.5; }
   .claimcheck-card .claimcheck-back { margin-top: 0.9rem; }
@@ -2482,7 +2487,7 @@
   .who-missing { font-size: 1.05rem; }
   a.who-link { color: inherit; text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 2px; }
   a.who-link:hover { text-decoration-color: currentColor; }
-  /* Claim-checks card "Also in" link reads like a Who link (2026-12-09). */
+  /* Ask TAP card "Also in" link reads like a Who link (2026-12-09). */
   .card-also a.related-entry-link { color: inherit; text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 2px; }
   .card-also a.related-entry-link:hover { text-decoration-color: currentColor; }
   p.who-go { margin: 0 0 0.9rem; font-weight: 600; }
@@ -2560,7 +2565,7 @@
     <!-- How-to-subscribe page (2026-11-23; built from SUBSCRIBE.md by
          build_legal_pages.py), which links on to the RSS feed.xml. -->
     <a class="nav-action-btn" id="top-bar-subscribe" href="subscribe.html" title="Get new TAP entries in a feed reader (RSS)">Subscribe</a>
-    <button id="suggest-claim-link" class="nav-action-btn" type="button" title="Suggest a topic or submit a claim for TAP to check">Suggest a topic</button>
+    <button id="suggest-claim-link" class="nav-action-btn" type="button" title="Send TAP a question or claim to research">Ask TAP</button>
     <button id="start-over-btn" class="nav-action-btn" type="button" title="Clear search/filters and return to the default view">↻ Start Over</button>
   </nav>
 </div>
@@ -2601,19 +2606,20 @@
   <div class="suggest-modal" role="dialog" aria-modal="true" aria-labelledby="suggest-modal-title">
     <button class="suggest-close-btn" id="suggest-close-btn" type="button" title="Close">✕</button>
     <div id="suggest-form-view">
-      <h2 id="suggest-modal-title">Claim-check</h2>
-      <p class="suggest-desc">Submit a topic or claim for TAP to research and add. Describe it below. Your claim will be verified or contested using TAP's checks. Source link is optional.</p>
-      <label class="suggest-field-label" for="suggest-claim-input">Topic</label>
-      <textarea id="suggest-claim-input" required></textarea>
+      <h2 id="suggest-modal-title">Ask TAP</h2>
+      <p class="suggest-desc">Ask about a government action, or send a claim you want checked. TAP researches every real submission and posts what it finds, with sources, under Ask TAP. A source link helps but isn't required.</p>
+      <p class="suggest-desc">Every real question gets a researched answer. Strong ones can become full entries in TAP's curated trackers.</p>
+      <label class="suggest-field-label" for="suggest-claim-input">Your question or claim</label>
+      <textarea id="suggest-claim-input" required placeholder="e.g. Did the Labor Department really stop enforcing overtime rules?"></textarea>
       <label class="suggest-field-label" for="suggest-source-input">Source link if available</label>
       <input type="url" id="suggest-source-input" placeholder="https://...">
       <div class="suggest-submit-row">
-        <button class="suggest-submit-btn" id="suggest-submit-btn" type="button">Submit</button>
+        <button class="suggest-submit-btn" id="suggest-submit-btn" type="button">Send to TAP</button>
       </div>
     </div>
     <div id="suggest-success-view" class="suggest-success" hidden>
       <div class="stamp-check">✓</div>
-      <p>Thanks — your submission was received. TAP reviews new submissions periodically and adds sourced entries on real, government-related actions to the site.</p>
+      <p>Thanks, TAP got your question. Submissions are reviewed periodically. Each real one gets researched and answered under Ask TAP, and stronger ones may become full entries in a tracker.</p>
     </div>
   </div>
 </div>
@@ -2650,6 +2656,11 @@
 <div class="records-tab-row" id="records-tab-row"></div>
 
 <main>
+  <!-- Ask TAP intro (2026-12-13): shown only on the Ask TAP tab, toggled in renderEntriesList. -->
+  <div class="asktap-intro" id="asktap-intro" hidden>
+    <p class="asktap-subtitle">Questions and claims readers sent in, researched by TAP.</p>
+    <p>Ask TAP answers are real, sourced checks, but lighter than the curated trackers: a verdict, a plain summary and sources, without the full evidence record. When a question meets the curated bar, it moves into a tracker, and the answer here points to it. <a href="about.html#how-ask-tap-works">How Ask TAP works</a></p>
+  </div>
   <div class="controls" id="tab-controls">
     <input type="text" id="search" placeholder="Search entries...">
     <button id="search-clear-btn" class="clear-search-btn" type="button" title="Clear search text">✕</button>
@@ -2827,7 +2838,7 @@ const TRACKERS = {
     kind: "tracker",
   },
   communitytopics: {
-    label: "Claim-checks",
+    label: "Ask TAP",
     data: [],
     titleField: "topic",
     idField: "id",
@@ -3529,7 +3540,7 @@ function adaptCommunityTopicEntry(entry) {
     date: entry.date_submitted || entry.date_added || null,
     tracker: "communitytopics",
     category: null,
-    // Added 2026-09-18 alongside making Claim-checks explicitly
+    // Added 2026-09-18 alongside making Ask TAP explicitly
     // selectable in Records' tracker filter -- entries do carry a
     // stable id (TRACKERS.communitytopics.idField is "id"), so the
     // jump-to-card deep link works the same way it does for every
@@ -3579,7 +3590,7 @@ function buildHeadlineItems() {
   if (!TRACKERS.dai.hidden) TRACKERS.dai.data.forEach(e => items.push(adaptDaiEntry(e, true)));
   TRACKERS.prosecution.data.forEach(e => items.push(adaptProsecutionEntry(e, true)));
   TRACKERS.tracker.data.forEach(e => items.push(adaptReportingEntry(e)));
-  // Claim-checks (community-submitted topics) are adapted only when the
+  // Ask TAP (community-submitted topics) are adapted only when the
   // tracker filter is explicitly "communitytopics" (opt-in, Joe 2026-09-18).
   // renderHeadlinesView() filters them out of both feeds otherwise, so
   // adapting them every render was wasted work.
@@ -3786,8 +3797,20 @@ function buildReportingCardHtml(entry, displayDate, hl, todayNum, isOwner) {
 }
 /* reporting-card:end */
 
+/* asktap-footer:start */
+// Ask TAP footer (2026-12-13): says this is the lighter check, or, once the
+// topic was promoted, that the full record lives in a curated tracker.
+function askTapFooterHtml(entry) {
+  const text = entry.promoted_to
+    ? "This question was promoted to a curated tracker. The full record is there."
+    : "This is an Ask TAP check: lighter than a curated tracker entry.";
+  return '<div class="asktap-footer">' + text +
+    ' <a href="about.html#how-ask-tap-works">How Ask TAP works</a></div>';
+}
+/* asktap-footer:end */
+
 /* claimcheck-card:start */
-/* Claim-checks card (cards mode, Joe 2026-12-09; spec tap-data
+/* Ask TAP card (cards mode, Joe 2026-12-09; spec tap-data
    docs/superpowers/specs/2026-12-09-claimchecks-cards-design.md): the same
    shape as a curated card. Head: the submitted date (never date_added, which
    is bookkeeping), the topic as the headline button, then bold-labeled
@@ -3831,7 +3854,8 @@ function buildClaimCheckOpenedHtml(entry, hl, calloutsHtml, shareBtnHtml) {
     (entry.summary ? '<div class="field-value claimcheck-summary">' + hl(entry.summary) + '</div>' : '') +
     (sources ? '<div class="field-label">Sources</div><ul class="exhibit-list">' + sources + '</ul>' : '') +
     submitter +
-    '<div class="field-value claimcheck-back"><a href="#" class="tracker-home-link back-home-link" data-tracker-key="communitytopics">← Back to Claim-checks</a></div>';
+    askTapFooterHtml(entry) +
+    '<div class="field-value claimcheck-back"><a href="#" class="tracker-home-link back-home-link" data-tracker-key="communitytopics">← Back to Ask TAP</a></div>';
 }
 /* claimcheck-card:end */
 
@@ -3896,7 +3920,7 @@ const HEADLINE_TRACKER_MEDIUM = {
   trumpfamily: "Trump Family Self-Dealing",
   dai: "DHS and ICE Enforcement",
   tracker: "Reporting",
-  communitytopics: "Claim-checks",
+  communitytopics: "Ask TAP",
 };
 const HEADLINE_TRACKER_ABBR = {
   deregulation: "CDR",
@@ -3905,7 +3929,7 @@ const HEADLINE_TRACKER_ABBR = {
   trumpfamily: "TFS",
   dai: "DAI",
   tracker: "RPT",
-  communitytopics: "CC",
+  communitytopics: "ASK",
 };
 
 // Same hex values as the --trk-<key> custom properties in :root.
@@ -3917,7 +3941,7 @@ const TRACKER_COLORS = {
   trumpfamily: "#a3303f",
 };
 
-// Chip markup for a curated tracker key; "" for Reporting, Claim-checks and
+// Chip markup for a curated tracker key; "" for Reporting, Ask TAP and
 // unknown keys. Holds both the medium label and the 3-letter code so the
 // existing <600px CSS swap still picks one. Labels are static, no escaping.
 function trackerChipHtml(key) {
@@ -4694,7 +4718,7 @@ const RENDER_STEP = 300;
 let headlinesRenderLimit = RENDER_STEP;
 
 /* Visible curated tracker keys: every visible tracker except Reporting
-   and Claim-checks. */
+   and Ask TAP. */
 function headlinesCuratedKeys() {
   return visibleTrackerKeys(TRACKERS).filter(k => k !== "tracker" && k !== "communitytopics");
 }
@@ -4791,7 +4815,7 @@ function renderHeadlinesView(appendOnly) {
     return;
   }
 
-  // Claim-checks never appear in either feed.
+  // Ask TAP never appear in either feed.
   if (headlinesFeed === "reporting") {
     items = items.filter(i => i.tracker === "tracker");
   } else {
@@ -7067,7 +7091,8 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
       '<div class="field-label">Sources</div><ul class="exhibit-list">' + (entry.sources || []).map(s => '<li><a href="' + escapeHtml(safeHref(s.url)) + '" target="_blank" rel="noopener">' + hl(s.name) + '</a></li>').join("") + '</ul>' +
       (entry.submitter_source_link ? '<div class="field-label">Submitter-provided source</div><div class="field-value"><a href="' + escapeHtml(safeHref(entry.submitter_source_link)) + '" target="_blank" rel="noopener">' + hl(entry.submitter_source_link) + '</a></div>' : '') +
       '<div class="field-label">Submitted</div><div class="field-value">' + hl(entry.date_submitted) + '</div>' +
-      '<div class="field-value" style="margin-top:0.9rem;"><a href="#" class="tracker-home-link back-home-link" data-tracker-key="communitytopics">← Back to Claim-checks</a></div>';
+      askTapFooterHtml(entry) +
+      '<div class="field-value" style="margin-top:0.9rem;"><a href="#" class="tracker-home-link back-home-link" data-tracker-key="communitytopics">← Back to Ask TAP</a></div>';
   }
   // prosecution (default)
   // "Broader Pattern" (renamed from "Root Cause" 2026-09-18, Joe's
@@ -7514,7 +7539,7 @@ function buildCauseFieldHtml(entry, term, useRegex) {
     return '<a href="#" class="related-entry-link cause-reference-link" data-tracker="' + escapeHtml(seg.ref.tracker) + '" data-id="' + escapeHtml(seg.ref.id) + '">' + inner + '</a>';
   }).join("");
 }
-/* The "fuller record" callouts at the top of an opened Claim-check (old
+/* The "fuller record" callouts at the top of an opened Ask TAP entry (old
    layout detail and the card's opened part share them). */
 function claimCheckCalloutsHtml(entry, hl) {
   // promoted_to callout renders before related_entries, and both
@@ -8898,7 +8923,7 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
   // buildCardHeadHtml(); opening works as in row mode below (detail built
   // on first open, Copy link and Listen at its top). Cards show no "who"
   // line, so cardOpts.hideWho has nothing to hide here.
-  // Claim-checks card (2026-12-09): curated card shape, own head and opened
+  // Ask TAP card (2026-12-09): curated card shape, own head and opened
   // part (claimcheck-card region); opens, loads and closes like a curated card.
   if (cardOpts && cardOpts.card && cfg.kind === "communitytopics") {
     div.classList.add("entry-cardmode", "curated-card", "claimcheck-card");
@@ -9247,7 +9272,7 @@ function leaveCardFullscreen() {
   } else closeCardFullscreen();
 }
 document.addEventListener("keydown", (e) => {
-  // A modal open above the card (Suggest a topic) takes Escape first.
+  // A modal open above the card (Ask TAP) takes Escape first.
   if (e.key !== "Escape" || !document.getElementById("suggest-backdrop").hidden) return;
   if (document.querySelector(".entry.card-fullscreen")) leaveCardFullscreen();
 });
@@ -10244,7 +10269,7 @@ function compareByCardTitle(cfg) {
    rebuilds). "Default" always means whatever renderEntries() falls
    back to below when sortValue is "" -- impact score for most
    trackers, date-of-action recency for Government Service
-   Redirection, newest added first for Claim-checks -- so it's never
+   Redirection, newest added first for Ask TAP -- so it's never
    mislabeled here.
    "Most recent entries added" only makes sense for the curated
    trackers, which carry a hand-stamped date_added field -- Reporting
@@ -10504,6 +10529,7 @@ function renderEntriesList() {
   const countEl = COUNT_EL;
   parkCountLine(countEl, container); // before any wipe of the list
   updateStatusKey("status-key-tab", !!cfg.statusStageLive);
+  document.getElementById("asktap-intro").hidden = cfg.kind !== "communitytopics";
   // The sort dropdown sits in the controls row beside the filters (Joe
   // 2026-12-06), drawn before any early return so it always matches the tab.
   const tabControls = document.getElementById("tab-controls");
@@ -10604,7 +10630,7 @@ function renderEntriesList() {
     // date_added instead (activityDate(), 2026-11-01).
     filtered.sort((a, b) => activityDate(b) - activityDate(a));
   } else if (cfg.kind === "communitytopics") {
-    // Default ordering: Claim-checks lists newest first (2026-10-31, Joe's
+    // Default ordering: Ask TAP lists newest first (2026-10-31, Joe's
     // call) -- new submissions landed mid-list under the impact-score
     // default and were easy to miss. Same plain YYYY-MM-DD comparison as
     // the "added" sort above, with date_submitted breaking same-day ties.
@@ -10700,7 +10726,7 @@ function renderEntriesList() {
 }
 
 /* Card layout (?cards=1) applies to this tracker's list: curated trackers
-   only; Reporting and Claim-checks keep their own lists. */
+   only; Reporting and Ask TAP keep their own lists. */
 function cardsOnFor(cfg) {
   return CARDS_ON && !!ROW_ADAPTERS[cfg.trackerKey || cfg.kind];
 }
@@ -10961,8 +10987,8 @@ function buildCoverageTagHtml(entry) {
 /* Switches to a tracker's tab with search/filter cleared, landing on
    its plain, unfiltered list. The shared "go to this tracker's home
    view" step behind both jumpToRelatedEntry() (which then also opens a
-   specific card on top of it) and the Claim-checks detail view's own
-   "Back to Claim-checks" link (which doesn't target any specific card,
+   specific card on top of it) and the Ask TAP detail view's own
+   "Back to Ask TAP" link (which doesn't target any specific card,
    just wants the tab reset to its default list). */
 function goToTrackerHome(key) {
   if (!TRACKERS[key]) return;
@@ -11339,7 +11365,7 @@ function wireTriageButtons(container) {
 }
 
 /* Global search shows up to three groups, in this order: TAP entries
-   (curated trackers), Claim-checks, and Reporting (third-party,
+   (curated trackers), Ask TAP, and Reporting (third-party,
    uncurated). A group with no matches is not rendered at all. */
 const SEARCH_REPORTING_CAP = 50;
 const SEARCH_GROUP_CAP = 300;
@@ -11414,7 +11440,7 @@ function renderSearchCards(section, matches, term, useRegex) {
   });
 }
 
-/* All-tracker search over every visible curated tracker and Claim-checks
+/* All-tracker search over every visible curated tracker and Ask TAP
    (Reporting is searched separately, plain text, own group). The one place
    that matching lives: the results page and a scoped view's "N more in other
    trackers" count both read it. */
@@ -11691,7 +11717,7 @@ function renderGlobalResults(term, useRegex, useOneLiners, useImpactSort) {
     container.appendChild(section);
   }
   if (claimMatches.length) {
-    const section = buildSearchGroup("claimchecks", "Claim-checks (" + claimMatches.length + ")");
+    const section = buildSearchGroup("claimchecks", "Ask TAP (" + claimMatches.length + ")");
     if (CARDS_ON) claimMatches.slice(0, SEARCH_GROUP_CAP).forEach(m =>
       section.appendChild(buildEntryCard(m.entry, m.cfg, "", m.sourceLabel, term, useRegex, { card: true })));
     else renderSearchMatches(section, claimMatches.slice(0, SEARCH_GROUP_CAP), term, useRegex, useOneLiners);
@@ -11712,7 +11738,7 @@ function searchReportingMatches(term) {
 
 /* One search box (spec 2026-12-07, cards layout). What the Tracker menu shows
    decides what the box searches: a scoped view (one curated tracker,
-   Claim-checks, Possible illegality) narrows itself; every other view (home,
+   Ask TAP, Possible illegality) narrows itself; every other view (home,
    All trackers, Harms, Uncurated reporting, a Who page) searches everything.
    "tracker" is the Reporting card view, an everything view. */
 /* scoped-search-view:start */
@@ -11755,7 +11781,7 @@ function scopedCountText(c) {
 /* scoped-count-text:end */
 
 /* The "what is elsewhere" clause after a scoped count (no leading " · "):
-   otherN matches in the other curated trackers and Claim-checks, repN in
+   otherN matches in the other curated trackers and Ask TAP, repN in
    Reporting. acrossAll (Possible illegality, which spans every tracker): the
    all-tracker total instead. pending: the other trackers or Reporting are
    still loading, so a zero would be a guess. "" when nothing is elsewhere. */
@@ -12671,7 +12697,7 @@ function renderBrowseChips() {
   // Cards mode: the tracker menu (renderTrackerMenu) replaces these boxes.
   if (CARDS_ON) return;
   // Contents table (Joe, 2026-12-02, mockup D): a "Trackers" box with one row
-  // per curated tracker plus Claim-checks, then an "Across all trackers" box
+  // per curated tracker plus Ask TAP, then an "Across all trackers" box
   // with Harms, Possible illegality and Uncurated reporting. Rows stay
   // <button class="browse-chip"> with data-tracker / data-view so every
   // existing hook keeps working; only the look changed.
@@ -12718,7 +12744,7 @@ function renderBrowseChips() {
 
   const trackersBox = makeBox("Trackers");
   // Order kept from the chip rows (Joe, 2026-11-21): DHS and ICE, then Trump
-  // Family, after the other curated trackers; Claim-checks last.
+  // Family, after the other curated trackers; Ask TAP last.
   const SECOND_LINE = ["dai", "trumpfamily"];
   const chipKeys = visibleTrackerKeys(TRACKERS).filter(key => key !== "tracker");
   const ordered = chipKeys.filter(k => !SECOND_LINE.includes(k) && k !== "communitytopics")

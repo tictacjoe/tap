@@ -2,7 +2,7 @@
 
 In the cards layout the big search box (#global-search) is the only search box.
 The Tracker menu decides what it searches: a scoped view (one curated tracker,
-Claim-checks, Possible illegality) narrows itself and the count line says how
+Ask TAP, Possible illegality) narrows itself and the count line says how
 many matches are elsewhere; every other view searches everything.
 """
 
@@ -119,7 +119,7 @@ _VISIBLE_INPUTS = """() => [...document.querySelectorAll('input[type=text],input
 
 LABELS = {"deregulation": "Corporate Deregulation", "prosecution": "Cabinet-Level Accountability",
           "govservices": "Government Service Redirection", "trumpfamily": "Trump Family",
-          "dai": "DHS and ICE", "communitytopics": "Claim-checks"}
+          "dai": "DHS and ICE", "communitytopics": "Ask TAP"}
 
 
 @pytest.mark.parametrize("phone", [False, True], ids=["desktop", "phone"])

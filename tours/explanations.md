@@ -57,10 +57,10 @@ title: Request an update
 One click asks TAP to recheck this entry against its sources; nothing else is needed. Requests are worked through in batches, reader requests first. On your device the button then reads **Update requested ✓** until the entry has been rechecked.
 
 ## suggest-topic
-title: Suggest a topic
+title: Ask TAP
 tour: is-it-true
 
-Send TAP a topic, story, government action or claim to research. Describe it and add a source link if you have one. TAP reviews each suggestion before anything is published.
+Send TAP a question, story, government action or claim to research. Describe it and add a source link if you have one. TAP reviews each suggestion before anything is published.
 
 ## reporting-label
 title: Uncurated reporting

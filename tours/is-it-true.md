@@ -13,30 +13,30 @@ Heard something and want to check it? Type the claim, or its key words, into the
 ## What comes back
 target: search-results
 
-Curated entries come first. Further down are **Claim-checks**: claims readers sent in, each researched and given a verdict.
+Curated entries come first. Further down are **Ask TAP** answers: questions and claims readers sent in, each researched and given a verdict.
 
 ## A checked claim
 target: entry
 action: open-entry
 
-This Claim-check starts from the claim as it was submitted: "people are losing food stamps." Below it are a summary of what research found and the sources. Where TAP already documents the subject in detail, links at the top lead to the fuller curated entries.
+This Ask TAP answer starts from the claim as it was submitted: "people are losing food stamps." Below it are a summary of what research found and the sources. Where TAP already documents the subject in detail, links at the top lead to the fuller curated entries.
 
 ## The verdict
 target: verdict
 action: scroll-to
 
-Every Claim-check gets a **Verdict**: **Confirmed**, **Partially Confirmed**, **Unable to Verify** or **Misleading as Stated**. This one is **Confirmed**. Claim-checks are researched to a lighter standard than the curated trackers, since they don't map evidence to legal elements, but each has real sources.
+Every Ask TAP answer gets a **Verdict**: **Confirmed**, **Partially Confirmed**, **Unable to Verify** or **Misleading as Stated**. This one is **Confirmed**. Ask TAP answers are lighter checks than the curated trackers, since they don't carry a full evidence record, but each has real sources. When a question meets the curated bar, it moves into a tracker.
 
-## Didn't find it? Suggest it
+## Didn't find it? Ask TAP
 target: suggest-topic
 
-If TAP has nothing on what you heard, **Suggest a topic**. It sends TAP a topic, story, government action or claim to research. Describe it, and add a source link if you have one.
+If TAP has nothing on what you heard, use **Ask TAP**. It sends TAP a question, story, government action or claim to research. Describe it, and add a source link if you have one.
 
 ## Where it goes
 target: first-result
 action: open-tracker communitytopics
 
-Real, government-related actions get researched. If it doesn't clear the bar for a curated tracker, it still gets a researched entry here, in **Claim-checks**, rather than being turned away, with a plain-language summary, real sources and a verdict.
+Real, government-related actions get researched. If it doesn't clear the bar for a curated tracker, it still gets a researched answer here, in **Ask TAP**, rather than being turned away, with a plain-language summary, real sources and a verdict.
 
 ## It can move up
 target: tracker-tabs
