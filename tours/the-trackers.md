@@ -3,11 +3,11 @@ goal: What each tracker covers, and how the curated entries differ from Reportin
 group: finding
 order: 2
 
-## Six trackers
+## Seven trackers
 target: tracker-tabs
 action: open-tracker all
 
-TAP sorts actions by kind, not by target. Each tracker answers a different question and is sourced to match: **Corporate Deregulation**, **Cabinet-Level Accountability**, **Government Service Redirection**, **Trump Family**, **DHS and ICE**, and **Uncurated reporting**.
+TAP sorts actions by kind, not by target. Each tracker answers a different question and is sourced to match: **Corporate Deregulation**, **Cabinet-Level Accountability**, **Government Service Redirection**, **Trump Family**, **DHS and ICE**, **Claim-checks**, and **Uncurated reporting**.
 
 ## A curated tracker
 target: first-result
@@ -19,7 +19,7 @@ The five curated trackers are built the same way: a plain-language summary, a co
 target: reporting-label
 action: open-tracker tracker
 
-**Uncurated reporting** is an automated archive of news coverage, sourced to established news organizations. It is broader than the curated trackers and is not vetted entry by entry.
+**Uncurated reporting** is an automated archive of news coverage. It is broader than the curated trackers, and TAP collects it but does not verify it.
 
 ## Reading a Reporting item
 target: first-result
@@ -30,4 +30,4 @@ Each item gives the date, the outlet, and a plain description of what happened a
 target: tracker-tabs
 action: open-tracker all
 
-The menu also offers views across every tracker: **Possible illegality** gathers the legal questions, and **Harms** ranks who was hurt. **Claim-checks** holds topics readers suggested. **All trackers** brings you back here.
+The menu also offers views across every tracker: **Possible illegality** gathers the legal questions, and **Harms** ranks who was hurt. **Claim-checks** holds topics readers suggested, each researched and given a verdict. **All trackers** brings you back here.
