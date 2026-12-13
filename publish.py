@@ -893,8 +893,8 @@ def main():
     else:
         print(f"Done. Now review and commit in the site repo:")
         print(f"  cd {site}")
-        print(f"  git diff data/")
-        print(f"  git add data/ tours/tours.json")
+        print(f"  git diff data/ feed.xml tours/tours.json")
+        print(f"  git add data/ feed.xml tours/tours.json")
         print(f"  git commit -m \"publish: update site data ($(date +%Y-%m-%d))\"")
         print(f"  git push")
 
