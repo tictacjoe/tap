@@ -82,6 +82,8 @@ def render_page(md_text, title):
 {body}
 </main>
 
+<!-- GoatCounter page-view counting, same snippet as index.html and about.html (2026-12-12) -->
+<script data-goatcounter="https://tap-site.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
 """
