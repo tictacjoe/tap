@@ -4,7 +4,7 @@
 
 ## What TAP is
 
-The Accountability Project keeps sourced records of executive branch actions since January 2025: what was done, who did it, and what it cost. Each record gathers a story's scattered daily coverage into one entry and is updated as the story develops.
+The Accountability Project keeps sourced records of executive branch actions since January 2025: what was done, who did it, and what it cost. Each record gathers a story's scattered daily coverage into one entry, lays out its key events as a timeline with a source for every event, and is updated as the story develops.
 
 ## Why you can trust it
 
