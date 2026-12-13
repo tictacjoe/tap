@@ -6740,7 +6740,8 @@ function claimStateOf(checks, index) {
 // TAP's own dated recheck notes ("Re-verified 2026-08-18: no new ..." / "Re-verification ...")
 // sit in entry.evidence but are not sources, so the drawer leaves them out. Only a description
 // that BEGINS with the word counts; one that mentions "re-verified" later in its text is a source.
-// The published check file still holds a check for every note; it is simply never shown.
+// The published check file may still hold an older check on a note (claim refreshes skip notes);
+// any such check is simply never shown.
 function isRecheckNote(item) {
   return /^\s*Re-verif(?:ied|ication)\b/i.test((item && item.description) || "");
 }
