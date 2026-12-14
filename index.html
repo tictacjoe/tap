@@ -5555,6 +5555,11 @@ function classifyOffenseCategory(raw) {
     // Appended last, so an entry naming an earlier law first (e.g. the BOP
     // gender-affirming-care entry's APA finding) keeps its label.
     [/eighth amendment|cruel and unusual punishment/, "Eighth Amendment (Cruel and Unusual Punishment) Violation"],
+    // Added 2026-12-14 (owner call, Possible Illegality IL1 side queue): the
+    // Wyoming judges' May 15, 2026 joint order dismissed nine indictments on
+    // Fifth Amendment Grand Jury / Due Process Clause grounds. Anchored to the
+    // entry's own exact phrase; bare "grand jury" stays a concern.
+    [/prosecutorial misconduct before a grand jury/, "Grand Jury Misconduct (Fifth Amendment)"],
   ];
 
   for (const [pattern, label] of rules) {

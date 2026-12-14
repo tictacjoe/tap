@@ -42,6 +42,8 @@ test("classifyOffenseCategory recognizes the new statute/doctrine-named patterns
   assert.equal(classifyOffenseCategory("Eighth Amendment (cruel and unusual punishment) -- a federal judge has repeatedly found that specific transgender women are likely to succeed"), "Eighth Amendment (Cruel and Unusual Punishment) Violation");
   // An APA finding named first keeps its earlier label (BOP gender-affirming-care entry)
   assert.equal(classifyOffenseCategory("likely arbitrary and capricious under the Administrative Procedure Act; the inmates' Eighth Amendment (cruel and unusual punishment) claims are undecided"), "APA Violation");
+  // 2026-12-14 (owner call): Wyoming grand jury entry, dismissed on Fifth Amendment Grand Jury / Due Process grounds
+  assert.equal(classifyOffenseCategory("Prosecutorial Misconduct Before a Grand Jury -- calling defendants 'murderers' to grand jurors"), "Grand Jury Misconduct (Fifth Amendment)");
   assert.equal(classifyOffenseCategory("Removals challenged under the Civil Service Reform Act"), "Civil Service Reform Act Violation");
   assert.equal(classifyOffenseCategory("Order exceeding presidential power under the Elections Clause, as courts found"), "Elections Clause Violation");
   assert.equal(classifyOffenseCategory("Alleged Federal Election Campaign Act soft-money violation"), "Federal Election Campaign Act Violation");
