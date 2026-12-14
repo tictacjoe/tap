@@ -1,6 +1,6 @@
 {
  "version": 1,
- "as_of": "2026-12-12",
+ "as_of": "2026-12-14",
  "checks": {
   "abrego-garcia-vindictive-prosecution-2025-2026": {
    "0": {
@@ -5698,10 +5698,10 @@
     "archive": false
    },
    "8": {
-    "state": "partly",
-    "why": "The excerpt supports the harassment-policy finding, the 'seemingly aware ... failed to take action' language, and the driver/performer incident, and the provided text also states the OIG did not decide the EEO-law question. The claim that the report 'does not address the allegations against her husband' is not supported by the provided text, which is truncated and mentions her husband elsewhere.",
+    "state": "unopened",
+    "why": "",
     "host": "oig.dol.gov",
-    "date": "2026-12-12",
+    "date": "2026-12-14",
     "kind": "fact",
     "archive": false
    },
@@ -9362,6 +9362,38 @@
     "date": "2026-10-27",
     "kind": "fact",
     "archive": false
+   },
+   "11": {
+    "state": "partly",
+    "why": "The excerpt confirms the 174 signers, the October 26 date, the addressee, and both quoted conclusions, but the provided text ends before the signature list, so the claim that Nancy Gertner signed first cannot be checked.",
+    "host": "democracydefendersfund.org",
+    "date": "2026-12-14",
+    "kind": "fact",
+    "archive": false
+   },
+   "12": {
+    "state": "supports",
+    "why": "The article states that on Monday 174 former judges asked Colloton to dismiss the complaint, that the statements concerned court administration and the rule of law, and quotes Gertner as claimed; it separately reports their argument that Colloton lacks authority to force recusal.",
+    "host": "minnesotareformer.com",
+    "date": "2026-12-14",
+    "kind": "fact",
+    "archive": false
+   },
+   "13": {
+    "state": "not_found",
+    "why": "The docket text provided cuts off at entry 18, so entry 23 (the November 12 response) and the absence of any order on the disqualification motion cannot be confirmed; only entry 17, the USA's October 20 motion to disqualify, is visible.",
+    "host": "courtlistener.com",
+    "date": "2026-12-14",
+    "kind": "fact",
+    "archive": false
+   },
+   "14": {
+    "state": "partly",
+    "why": "The excerpt confirms Ahmed's November 13 response (entry 19) and a November 17 notice canceling the motion hearing (entry 20), but the text is truncated before the quoted language about Judge Schiltz ruling on the papers, and the absence of a ruling cannot be confirmed from a truncated docket.",
+    "host": "courtlistener.com",
+    "date": "2026-12-14",
+    "kind": "fact",
+    "archive": false
    }
   },
   "doj-ms13-vulcan-case-dismissals-bukele-2025": {
@@ -9809,9 +9841,9 @@
    },
    "8": {
     "state": "partly",
-    "why": "The Clearinghouse text supports the quashal, the quoted holding, the injunction, the amended-order context, and the ECF 1 and 28 motions. The 'ECF No. 44' attribution is not shown in the provided text, and the source says the subpoena was 'issued' on July 9, 2025, not 'served' that day.",
+    "why": "The case summary supports the substance (both motions to quash granted, subpoena 25-1431-032 issued July 9, 2025 under 18 U.S.C. 3486 for an FDCA investigation, lacking a congressionally authorized purpose, improper purpose, privacy, permanent injunction), but the provided text does not contain the ECF No. 44 docket text, the quoted holding or injunction wording, or mention of an emergency motion to clarify.",
     "host": "clearinghouse.net",
-    "date": "2026-12-12",
+    "date": "2026-12-14",
     "kind": "fact",
     "archive": false
    },
