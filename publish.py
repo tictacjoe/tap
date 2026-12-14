@@ -40,6 +40,7 @@ Usage:
   python3 publish.py --dry-run
 """
 
+import importlib
 import json
 import re
 import unicodedata
@@ -278,24 +279,29 @@ def publish_tracker(source_file: Path, dest_file: Path, dry_run: bool = False,
     return len(data)
 
 
-def load_needs_category(working: Path):
-    """needs_category from the working repo's tracker/reporting_categories.py,
-    the same import pattern as load_glance_checker below."""
+def tracker_module(working: Path, name: str, first: bool = False):
+    """Imports module `name` from the working repo's tracker/ folder, so
+    publish and the authoring tools share one set of rules. first=True moves
+    tracker/ to the front of sys.path even if it is already on it (needed for
+    illegality: the repo root's illegality/ data folder would otherwise
+    shadow the module as a namespace package)."""
     tracker_dir = str(working / "tracker")
+    if first and tracker_dir in sys.path:
+        sys.path.remove(tracker_dir)
     if tracker_dir not in sys.path:
         sys.path.insert(0, tracker_dir)
-    from reporting_categories import needs_category
-    return needs_category
+    return importlib.import_module(name)
+
+
+def load_needs_category(working: Path):
+    """needs_category from the working repo's tracker/reporting_categories.py."""
+    return tracker_module(working, "reporting_categories").needs_category
 
 
 def load_glance_checker(working: Path):
     """Imports check_glance from the working repo's tracker/validate_glance.py
     so the publish guard and the authoring tools share one set of rules."""
-    tracker_dir = str(working / "tracker")
-    if tracker_dir not in sys.path:
-        sys.path.insert(0, tracker_dir)
-    from validate_glance import check_glance
-    return check_glance
+    return tracker_module(working, "validate_glance").check_glance
 
 
 def load_responsible_checker(working: Path, names_root: Path = None):
@@ -305,51 +311,36 @@ def load_responsible_checker(working: Path, names_root: Path = None):
     working). None when the name list doesn't exist yet: no entry can
     carry `responsible` before it does (responsible_batch.py apply needs
     it)."""
-    tracker_dir = str(working / "tracker")
-    if tracker_dir not in sys.path:
-        sys.path.insert(0, tracker_dir)
-    from validate_responsible import NAMES_FILE, check_responsible, load_names
+    vr = tracker_module(working, "validate_responsible")
     root = Path(names_root) if names_root is not None else working
-    if not (root / NAMES_FILE).exists():
+    if not (root / vr.NAMES_FILE).exists():
         return None
-    names = load_names(root)
-    return lambda value: check_responsible(value, names)
+    names = vr.load_names(root)
+    return lambda value: vr.check_responsible(value, names)
 
 
 def load_at_issue_checker(working: Path):
     """check_at_issue from the working repo's tracker/validate_at_issue.py
     (a one-argument checker returning a list of problems), or None when
     that checkout predates the field."""
-    tracker_dir = working / "tracker"
-    if not (tracker_dir / "validate_at_issue.py").exists():
+    if not (working / "tracker" / "validate_at_issue.py").exists():
         return None
-    if str(tracker_dir) not in sys.path:
-        sys.path.insert(0, str(tracker_dir))
-    from validate_at_issue import check_at_issue
-    return check_at_issue
+    return tracker_module(working, "validate_at_issue").check_at_issue
 
 
 def load_court_outcome_checker(working: Path):
     """check_court_outcome from the working repo's tracker/validate_at_issue.py,
     or None when that checkout predates the field (2026-12-04)."""
-    tracker_dir = working / "tracker"
-    if not (tracker_dir / "validate_at_issue.py").exists():
+    if not (working / "tracker" / "validate_at_issue.py").exists():
         return None
-    if str(tracker_dir) not in sys.path:
-        sys.path.insert(0, str(tracker_dir))
-    import validate_at_issue
-    return getattr(validate_at_issue, "check_court_outcome", None)
+    return getattr(tracker_module(working, "validate_at_issue"), "check_court_outcome", None)
 
 
 def load_update_markers(working: Path):
     """Imports update_markers from the working repo's tracker/ folder so
     publish and the tests share one parser (same pattern as
     load_glance_checker)."""
-    tracker_dir = str(working / "tracker")
-    if tracker_dir not in sys.path:
-        sys.path.insert(0, tracker_dir)
-    import update_markers
-    return update_markers
+    return tracker_module(working, "update_markers")
 
 
 CLAIMS_RELATIVE = Path("tracker/output/atomic-claims/claims.json")
@@ -359,11 +350,7 @@ def load_claim_checks(working: Path):
     """Imports claim_checks_public from the working repo's tracker/ folder so
     publish and the tests share one mapping and one guard (same pattern as
     load_glance_checker / load_update_markers)."""
-    tracker_dir = str(working / "tracker")
-    if tracker_dir not in sys.path:
-        sys.path.insert(0, tracker_dir)
-    import claim_checks_public
-    return claim_checks_public
+    return tracker_module(working, "claim_checks_public")
 
 
 def publish_claim_checks(module, claims_file: Path, published_entries: list,
@@ -398,12 +385,7 @@ def load_illegality(working: Path):
     pattern as load_claim_checks). tracker/ must be FIRST on sys.path: the
     repo root also has an illegality/ data directory that would otherwise
     shadow the module as a namespace package."""
-    tracker_dir = str(working / "tracker")
-    if tracker_dir in sys.path:
-        sys.path.remove(tracker_dir)
-    sys.path.insert(0, tracker_dir)
-    import illegality
-    return illegality
+    return tracker_module(working, "illegality", first=True)
 
 
 def illegality_problems(module, working: Path, site=None) -> list:
