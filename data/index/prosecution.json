@@ -278,13 +278,13 @@
         "certainty": "alleged",
         "who": "Oversight of Venezuela's public funds"
       },
-      "reviewed": "2026-12-01"
+      "reviewed": "2026-12-14"
     },
     "status_stage": "Unchallenged",
     "date_of_action": "2026-01-09 (Executive Order 14373 places Venezuelan resource revenue in Treasury custody) through 2026-12-01 (the New York Times reports banks refused some Treasury-requested transfers from the fund)",
     "date_added": "2026-12-01",
-    "last_verified": "2026-12-01",
-    "last_substantive_update": "2026-12-01",
+    "last_verified": "2026-12-14",
+    "last_substantive_update": "2026-12-14",
     "started": "2026-01-09",
     "responsible": [
       {
@@ -301,13 +301,15 @@
       }
     ],
     "section_summaries": {
-      "incident_summary": "Treasury holds Venezuela's oil money under a January order; banks reportedly refused some transfers it pressed them to make, citing money-laundering risks."
+      "incident_summary": "Treasury holds Venezuela's oil money under a January order; banks reportedly refused some transfers, citing money-laundering risks, and senators now seek KPMG's records."
     },
     "contested": true,
     "offense_category": "Stewardship and oversight of foreign sovereign funds in U.S. custody -- billions in Venezuelan oil revenue held and disbursed by Treasury and State under an emergency executive order, with transfers that banks' compliance officers reportedly flagged as possible anti-money-laundering risks. No law is alleged to have been broken and Treasury denies seeking transfers to shell companies; the concern is control of the money with little disclosure of who receives it",
-    "status": "Unresolved: no court, watchdog or congressional finding exists. Treasury denies seeking transfers to shell companies; the banks and the New York Fed declined comment. Senate Democrats seek records from the banks and the New York Fed, and Rep. Maxine Waters plans to call bank executives to testify.",
+    "status": "Unresolved: no court, watchdog or congressional finding exists. Treasury denies seeking shell-company transfers. Senate Democrats seek records from banks and the New York Fed and asked KPMG, the account's monitor, to preserve its files; Rep. Maxine Waters plans to call bank executives to testify.",
     "confidence_note": "MODERATE",
     "evidence": [
+      {},
+      {},
       {},
       {},
       {},
@@ -5436,6 +5438,52 @@
     ]
   },
   {
+    "id": "duffy-california-highway-funds-cdl-withholding-2026",
+    "official": "Sean Duffy, Secretary of Transportation",
+    "glance": {
+      "who": "Sean Duffy (Transportation Secretary)",
+      "what": "Withheld California highway funds over noncitizen truck licenses; a court ruled the penalty contrary to law",
+      "harm": {
+        "kind": "money",
+        "certainty": "documented",
+        "who": "California highway funding"
+      },
+      "reviewed": "2026-12-14"
+    },
+    "status_stage": "Court ruled",
+    "date_of_action": "2026-01-07 (FMCSA Final Determination withholding California highway funds) through 2026-12-11 (D.C. Circuit holds it contrary to law)",
+    "date_added": "2026-12-14",
+    "last_verified": "2026-12-14",
+    "last_substantive_update": "2026-12-14",
+    "started": "2026-01-07",
+    "responsible": [
+      {
+        "display": "Sean Duffy",
+        "sort": "duffy",
+        "kind": "person",
+        "slug": "sean-duffy"
+      }
+    ],
+    "section_summaries": {
+      "incident_summary": "FMCSA cut California's highway funds over noncitizen truck licenses under a requirement the rules then in force didn't contain; Duffy announced it, and the D.C. Circuit ordered the money released."
+    },
+    "contested": false,
+    "offense_category": "Agency action contrary to law under the Administrative Procedure Act (5 U.S.C. 706(2)(A)) -- the Transportation Department's Federal Motor Carrier Safety Administration, in a penalty Secretary Sean Duffy announced, withheld 4% of California's federal highway funds over commercial driver's licenses issued to noncitizens, enforcing a license-expiration requirement that a federal appeals court held federal regulations did not contain at the time; a civil ruling against the agency, not a personal or criminal charge",
+    "status": "Court ruled for California: on Dec. 11, 2026, a unanimous D.C. Circuit panel held FMCSA's penalty contrary to law and ordered the $31.2 million withheld released forthwith; no release reported yet. The stricter March 2026 license rule stands; a separate challenge to it is pending.",
+    "confidence_note": "HIGH",
+    "evidence": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+    ]
+  },
+  {
     "id": "duffy-hatch-act-michigan-super-pac-2026",
     "official": "Sean Duffy, Secretary of Transportation",
     "glance": {
@@ -7102,6 +7150,56 @@
     ]
   },
   {
+    "id": "hegseth-kelly-retirement-grade-censure-2026",
+    "official": "Pete Hegseth, Secretary of Defense",
+    "glance": {
+      "who": "Pete Hegseth (Secretary of Defense)",
+      "what": "Censured Sen. Mark Kelly and moved to cut his retired rank and pay over a video; courts have blocked it",
+      "harm": {
+        "kind": "rights",
+        "certainty": "averted",
+        "who": "Sen. Mark Kelly's free speech rights"
+      },
+      "reviewed": "2026-12-14"
+    },
+    "status_stage": "In court",
+    "date_of_action": "2026-01-05 (Hegseth censures Kelly and opens retirement grade proceedings) through 2026-12-11 (D.C. Circuit affirms the preliminary injunction)",
+    "date_added": "2026-12-14",
+    "last_verified": "2026-12-14",
+    "last_substantive_update": "2026-12-14",
+    "started": "2026-01-05",
+    "responsible": [
+      {
+        "display": "Pete Hegseth",
+        "sort": "hegseth",
+        "kind": "person",
+        "slug": "pete-hegseth"
+      }
+    ],
+    "section_summaries": {
+      "incident_summary": "Hegseth censured retired Navy Capt. and Sen. Mark Kelly and moved to cut his retired rank and pay over an illegal-orders video; two courts have blocked it as likely retaliation."
+    },
+    "contested": true,
+    "offense_category": "First Amendment Retaliation -- Hegseth formally censured Sen. Mark Kelly, a retired Navy captain, and opened proceedings under 10 U.S.C. § 1370(f) to cut his retired grade and pay over a video telling troops they can refuse illegal orders; a district judge and a divided D.C. Circuit panel found Kelly likely to succeed on his retaliation claim at the preliminary-injunction stage -- a civil constitutional claim, not a criminal charge",
+    "status": "Litigation ongoing: a preliminary injunction blocks the censure and the retirement grade review while Kelly's suit continues, and a divided D.C. Circuit panel affirmed it on December 11, 2026. Hegseth says he will go to the Supreme Court; no rehearing or Supreme Court petition has been reported yet.",
+    "confidence_note": "HIGH",
+    "evidence": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+    ]
+  },
+  {
     "id": "hegseth-kuwait-drone-strike-accountability-2026",
     "official": "Pete Hegseth, Secretary of Defense",
     "glance": {
@@ -7110,15 +7208,15 @@
       "harm": {
         "kind": "physical",
         "certainty": "documented",
-        "who": "Soldiers killed at Port Shuaiba"
+        "who": "Soldiers killed, wounded at Port Shuaiba"
       },
-      "reviewed": "2026-12-09"
+      "reviewed": "2026-12-14"
     },
     "status_stage": "Finding issued",
     "date_of_action": "2026-03-01 (Iranian drone strike kills 6 soldiers at Port Shuaiba) through 2026-07-12 (Washington Post reports commanders ignored warnings)",
     "date_added": "2026-07-27",
-    "last_verified": "2026-12-09",
-    "last_substantive_update": "2026-12-09",
+    "last_verified": "2026-12-14",
+    "last_substantive_update": "2026-12-14",
     "started": "2026-03-01",
     "responsible": [
       {
@@ -7133,9 +7231,12 @@
     },
     "contested": true,
     "offense_category": "Command Negligence / Public Misrepresentation of a Combat Incident -- Hegseth publicly described a facility soldiers say was essentially undefended against drones as 'fortified,' while survivors allege commanders ignored specific warnings and left soldiers to rescue and treat the wounded themselves -- NOT charged, contested facts, included for reference only",
-    "status": "The Army's review, obtained by the AP but unreleased, says every effort was made and radar missed the drone; its open portions recommend no discipline. Soldiers' sworn statements in it contradict it. An Army IG letter found no misconduct by Barnes; whistleblower complaints are pending.",
+    "status": "The Army's unreleased review says every effort was made and recommends no discipline; soldiers' sworn statements in it contradict it. Its copy for Congress redacted the wounded count (at least 43, per the Post), and Lt. Gen. Frank couldn't tell senators why. Whistleblower complaints are pending.",
     "confidence_note": "HIGH",
     "evidence": [
+      {},
+      {},
+      {},
       {},
       {},
       {},
@@ -7224,13 +7325,13 @@
         "certainty": "alleged",
         "who": "Civilians in Iran, Yemen and at sea"
       },
-      "reviewed": "2026-11-19"
+      "reviewed": "2026-12-14"
     },
     "status_stage": "Under investigation",
     "date_of_action": "2026-09-15 (Massie introduces eight articles of impeachment) through 2026-11-10 (House refers the reintroduced resolution to the Judiciary Committee 211-204)",
     "date_added": "2026-11-14",
-    "last_verified": "2026-11-19",
-    "last_substantive_update": "2026-11-19",
+    "last_verified": "2026-12-14",
+    "last_substantive_update": "2026-12-14",
     "started": "2026-09-15",
     "responsible": [
       {
@@ -8831,13 +8932,13 @@
         "certainty": "alleged",
         "who": "U.S. export-control enforcement"
       },
-      "reviewed": "2026-12-11"
+      "reviewed": "2026-12-14"
     },
     "status_stage": "Under investigation",
     "date_of_action": "2025-10-13 (Sen. Cotton asks Commerce to investigate Megaspeed) through 2026-11-23 (Commerce adds three Megaspeed companies and four other firms to the Entity List)",
     "date_added": "2026-11-15",
-    "last_verified": "2026-12-11",
-    "last_substantive_update": "2026-12-11",
+    "last_verified": "2026-12-14",
+    "last_substantive_update": "2026-12-14",
     "started": "2025-10-13",
     "responsible": [
       {
@@ -8855,6 +8956,7 @@
     "status": "A Dec. 8 indictment alleges Megaspeed facilitated Nvidia chip diversion to China; it isn't charged. Insiders told CBS Lutnick and Kessler stalled dozens of chip probes; his spokesman denies it. Megaspeed was listed Nov. 23. Lutnick says he'll testify publicly Dec. 17 or face a possible subpoena.",
     "confidence_note": "MODERATE",
     "evidence": [
+      {},
       {},
       {},
       {},
@@ -10793,13 +10895,13 @@
         "certainty": "averted",
         "who": "Six Democratic lawmakers"
       },
-      "reviewed": "2026-11-15"
+      "reviewed": "2026-12-14"
     },
     "status_stage": "Under investigation",
     "date_of_action": "2025-11-20 (Trump threatens Democratic lawmakers over 'seditious' video) through 2026-02-23 (grand jury declines to indict them on 2026-02-10; Pirro's office's decision to drop the case is reported on 2026-02-23)",
     "date_added": "2026-08-05",
-    "last_verified": "2026-11-15",
-    "last_substantive_update": "2026-11-15",
+    "last_verified": "2026-12-14",
+    "last_substantive_update": "2026-12-14",
     "started": "2025-11-20",
     "responsible": [
       {
@@ -10836,19 +10938,19 @@
     "official": "Jeanine Pirro, U.S. Attorney for the District of Columbia",
     "glance": {
       "who": "Jeanine Pirro (U.S. Attorney, D.C.)",
-      "what": "Grand-jury subpoenas sought anonymous ICE critics' identities; one upheld, on appeal; ACLU suing",
+      "what": "Grand-jury subpoenas sought anonymous ICE critics' identities; Bluesky threatened with prosecution",
       "harm": {
         "kind": "rights",
         "certainty": "alleged",
-        "who": "Anonymous ICE critics on Reddit and X"
+        "who": "Anonymous ICE critics on social media"
       },
-      "reviewed": "2026-12-01"
+      "reviewed": "2026-12-14"
     },
     "status_stage": "Court ruled",
     "date_of_action": "2026-03-31 (grand jury subpoena issued to Reddit; X subpoena followed by early May 2026)",
     "date_added": "2026-08-02",
-    "last_verified": "2026-12-01",
-    "last_substantive_update": "2026-12-01",
+    "last_verified": "2026-12-14",
+    "last_substantive_update": "2026-12-14",
     "started": "2026-03-31",
     "responsible": [
       {
@@ -10859,13 +10961,15 @@
       }
     ],
     "section_summaries": {
-      "incident_summary": "Pirro's office used grand jury subpoenas to seek two anonymous ICE critics' identities from Reddit and X; a judge upheld the Reddit one, and an ACLU class action alleges dozens more."
+      "incident_summary": "Pirro's office used grand jury subpoenas to unmask anonymous ICE critics; a judge upheld one to Reddit, Bluesky got 47 and was threatened with prosecution, and an ACLU suit seeks to block them."
     },
     "contested": true,
     "offense_category": "Use of Grand Jury Subpoena Power to Unmask Anonymous Political Speech -- no criminal charge has been identified against any of the targeted social media users; this is a First Amendment/investigative-power-abuse claim",
-    "status": "An ACLU class action for four anonymous users challenging grand jury subpoenas to Meta, Bluesky and X awaits the government's Dec. 14 response and a Jan. 6 injunction hearing. The Reddit subpoena, upheld by the district court, is on appeal; the X challenge is unresolved; no user has been charged.",
+    "status": "After Pirro's office warned Bluesky on Dec. 8 that refusing its grand jury subpoenas without a court order would be a crime, the ACLU class action sought a restraining order, set for a Dec. 17 hearing before a Jan. 6 injunction hearing. The Reddit subpoena is on appeal; no user has been charged.",
     "confidence_note": "HIGH",
     "evidence": [
+      {},
+      {},
       {},
       {},
       {},

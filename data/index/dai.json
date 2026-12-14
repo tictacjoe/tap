@@ -927,13 +927,13 @@
         "certainty": "documented",
         "who": "Nine killed; others wounded"
       },
-      "reviewed": "2026-12-10"
+      "reviewed": "2026-12-14"
     },
     "status_stage": "In court",
     "date_of_action": "2025-01-20 (Border Patrol agent shoots two people at a Vermont stop) through 2026-12-04 (an ICE officer shoots José Marcos Izaguirre Cardoza in San Antonio)",
     "date_added": "2026-10-19",
-    "last_verified": "2026-12-10",
-    "last_substantive_update": "2026-12-10",
+    "last_verified": "2026-12-14",
+    "last_substantive_update": "2026-12-14",
     "started": "2025-01-20",
     "responsible": [
       {
@@ -2817,20 +2817,20 @@
     "id": "fbi-defers-ice-investigations-hsi-2026",
     "title": "FBI Told to Stop Investigating Confrontations Involving Immigration Agents, Shifting Oversight to ICE's Own Investigative Arm",
     "glance": {
-      "who": "DOJ under Todd Blanche, FBI under Kash Patel",
-      "what": "Reportedly told the FBI to stop investigating confrontations with ICE agents, shifting them to ICE's own HSI",
+      "who": "Blanche's DOJ, Patel's FBI, Mullin's DHS",
+      "what": "Moved probes of shootings and clashes involving ICE agents from the FBI toward ICE's own HSI",
       "harm": {
         "kind": "institutional",
         "certainty": "alleged",
         "who": "Independent oversight of ICE conduct"
       },
-      "reviewed": "2026-11-20"
+      "reviewed": "2026-12-14"
     },
     "status_stage": "Unchallenged",
-    "date_of_action": "2026-07 (guidance distributed to FBI agents)",
+    "date_of_action": "2026-07 (guidance distributed to FBI agents); 2026-12-04 (DHS memo naming HSI the lead)",
     "date_added": "2026-07-27",
-    "last_verified": "2026-11-20",
-    "last_substantive_update": "2026-11-20",
+    "last_verified": "2026-12-14",
+    "last_substantive_update": "2026-12-14",
     "started": "2026-07",
     "responsible": [
       {
@@ -2844,17 +2844,24 @@
         "sort": "patel",
         "kind": "person",
         "slug": "kash-patel"
+      },
+      {
+        "display": "Markwayne Mullin",
+        "sort": "mullin",
+        "kind": "person",
+        "slug": "markwayne-mullin"
       }
     ],
     "section_summaries": {
-      "what_changed": "Internal guidance told FBI agents to stop investigating confrontations involving ICE agents, shifting them to ICE's own HSI arm; DOJ and DHS publicly denied any policy change."
+      "what_changed": "FBI agents were told in July to leave clashes with ICE agents to ICE's own HSI, which DOJ and DHS denied; a Dec. 4 DHS memo then made HSI the lead on serious shootings."
     },
     "category": "policy_leadership",
     "agencies": [
       "ICE HSI",
       "FBI",
       "DOJ",
-      "DHS"
+      "DHS",
+      "CBP"
     ],
     "people": {
       "officials": [
@@ -2865,6 +2872,10 @@
         {
           "name": "Kash Patel",
           "role": "FBI Director; Sens. Blumenthal and Schiff wrote to him that he and the Attorney General 'apparently' made the decision"
+        },
+        {
+          "name": "Markwayne Mullin",
+          "role": "Secretary of Homeland Security; sent DHS leaders the Dec. 4, 2026 memo naming HSI the DHS lead for serious shooting investigations, per The New York Times"
         }
       ]
     },
@@ -2877,6 +2888,9 @@
           "value": "Six people, including three U.S. citizens"
         },
         {
+          "value": "nine killed and 14 wounded in at least 31 shootings"
+        },
+        {
           "value": "more than 550"
         },
         {
@@ -2885,6 +2899,8 @@
       ]
     },
     "sources": [
+      {},
+      {},
       {},
       {},
       {},
@@ -4720,6 +4736,67 @@
     ]
   },
   {
+    "id": "ice-imperial-solitary-confinement-medical-requests-2026",
+    "title": "Disability Watchdog Found ICE's Imperial Detention Center in California Isolates Detainees Who Ask for Medical and Mental Health Care; ICE Said Its Policy Is to Ensure Timely Care",
+    "glance": {
+      "who": "U.S. Immigration and Customs Enforcement",
+      "what": "A disability watchdog found an ICE center in California isolates detainees who ask for medical care",
+      "harm": {
+        "kind": "physical",
+        "certainty": "alleged",
+        "who": "Detainees at Imperial, Calexico"
+      },
+      "reviewed": "2026-12-14"
+    },
+    "status_stage": "Finding issued",
+    "date_of_action": "2026-06 (monitoring visit June 17-18, 2026; report released December 8, 2026)",
+    "date_added": "2026-12-14",
+    "last_verified": "2026-12-14",
+    "last_substantive_update": "2026-12-14",
+    "started": "2026-06",
+    "responsible": [
+      {
+        "display": "ICE",
+        "sort": "ice",
+        "kind": "agency",
+        "slug": "ice"
+      }
+    ],
+    "section_summaries": {
+      "what_changed": "A state disability watchdog found that ICE's contractor-run Imperial center isolates people who ask for medical or mental health care and calls its conditions abuse and neglect."
+    },
+    "category": "detention_deaths_conditions",
+    "agencies": [
+      "ICE"
+    ],
+    "people": {
+      "officials": []
+    },
+    "human_toll": {
+      "figures": [
+        {
+          "value": "515 (capacity 782)"
+        },
+        {
+          "value": "Two licensed marriage and family therapists and one telehealth psychiatrist, per facility staff"
+        },
+        {
+          "value": "2 (September 2025 and January 2026)"
+        },
+        {
+          "value": "At least 10,588"
+        }
+      ]
+    },
+    "sources": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ]
+  },
+  {
     "id": "ice-lyons-memo-warrantless-home-entry-2025-2026",
     "title": "A secret ICE memo let officers force their way into homes on an ICE-signed form, not a judge's warrant; it is paused but not rescinded",
     "glance": {
@@ -5122,13 +5199,13 @@
         "certainty": "documented",
         "who": "Oversight and accountability of ICE"
       },
-      "reviewed": "2026-12-05"
+      "reviewed": "2026-12-14"
     },
     "status_stage": "In court",
     "date_of_action": "2025-10-22 (NBC reports ICE hiring-surge vetting failures) through 2026-09-20 (ICE agent shoots Austin asylum seeker Wilber Rafael Garcés Pérez)",
     "date_added": "2026-08-05",
-    "last_verified": "2026-12-05",
-    "last_substantive_update": "2026-12-05",
+    "last_verified": "2026-12-14",
+    "last_substantive_update": "2026-12-14",
     "started": "2025-10-22",
     "responsible": [
       {
@@ -5145,7 +5222,7 @@
       }
     ],
     "section_summaries": {
-      "what_changed": "AP found 24+ ICE staff charged since 2020 as ICE doubled via a $75B surge with cut training and lagging vetting; DHS limited lawmakers' facility visits despite court blocks; two named people shot."
+      "what_changed": "AP found 24+ ICE staff charged since 2020 as ICE grew with cut training and lagging vetting; DHS limited lawmakers' visits despite court blocks; an IG audit found ICE's misconduct records unreliable."
     },
     "category": "policy_leadership",
     "agencies": [
@@ -5186,6 +5263,9 @@
       ]
     },
     "sources": [
+      {},
+      {},
+      {},
       {},
       {},
       {},
