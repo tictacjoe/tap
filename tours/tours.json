@@ -79,6 +79,11 @@
    "html": "<p>Shows only the entries at one stage, from <strong>No formal challenge yet</strong> through <strong>In court</strong> and <strong>Court ruled</strong> to <strong>Reversed</strong>. The number beside each choice is how many entries are at that stage. <strong>No formal challenge yet</strong> is not a finding that the action was legal, only that no one has taken it to a court or watchdog so far.</p>",
    "title": "Where it stands",
    "tour": "filter-sort"
+  },
+  "who-menu": {
+   "html": "<p>Pick a person or agency to see every entry that names them as responsible. The list shows those named most often; <strong>See everyone</strong> opens the full list of people and agencies.</p>",
+   "title": "Browse by who",
+   "tour": "one-official"
   }
  },
  "tours": [
@@ -1038,9 +1043,18 @@
     {
      "action": {
       "args": [],
+      "name": "clear-search"
+     },
+     "html": "<p><strong>Browse by who</strong>, under the search box, lists the people and agencies TAP names most often as responsible. Pick a name to open their page, or <strong>See everyone</strong> for the full list.</p>",
+     "target": "who-menu",
+     "title": "Browse by who"
+    },
+    {
+     "action": {
+      "args": [],
       "name": "open-who"
      },
-     "html": "<p><strong>Who&#x27;s responsible</strong> lists every official and agency TAP names as responsible, with how many entries name each one. Names on any card are links to these pages too.</p>",
+     "html": "<p><strong>See everyone</strong> opens <strong>Who&#x27;s responsible</strong>: every official and agency TAP names as responsible, with how many entries name each one. Names on any card are links to these pages too.</p>",
      "target": "search-results",
      "title": "Who's responsible"
     },

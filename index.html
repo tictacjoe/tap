@@ -727,6 +727,22 @@
     margin: 0.25rem 0.8rem;
     border-top: 1px solid var(--rule-strong);
   }
+  /* Browse by who: entry counts at the right, small People/Agencies
+     headings over each side. */
+  .tracker-menu-count {
+    margin-left: auto;
+    padding-left: 1rem;
+    color: var(--ink-soft);
+  }
+  .tracker-menu-heading {
+    padding: 0.4rem 0.8rem 0.15rem;
+    font-family: ui-monospace, monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
 
   /* ================= MAIN ================= */
   /* Matches #headlines-wrap's width/position below -- both fill the full
@@ -2500,6 +2516,8 @@
   .front-title { font-size: 1.15rem; line-height: 1.25; margin: 0 0 0.3rem; color: var(--ink); }
   .front-who .who-sides { margin: 0.4rem 0 0.6rem; }
   a.who-see-all { display: inline-block; margin-top: 0.6rem; padding: 0.3rem 0; font-weight: 600; }
+  .who-everyone { margin: 0 0 0.4rem; }
+  .who-everyone a.who-see-all { margin-top: 0; }
   /* Larger only where it fits: on a phone the box is already full width and
      a bigger monospace font cuts the placeholder off sooner. */
   @media (min-width: 601px) {
@@ -2592,6 +2610,7 @@
 
   <div class="regex-error" id="regex-error"></div>
   <div class="tracker-menu" id="tracker-menu" hidden></div>
+  <div class="tracker-menu who-menu" id="who-menu" hidden></div>
   <nav class="browse-chips" id="browse-chips" aria-label="Browse by tracker"></nav>
 
 </header>
@@ -4338,6 +4357,33 @@ function whoLinkHistory(place, placeUrl, slug) {
     { op: "push", state: { type: "who", slug, status: "", scrollY: 0 },
       url: "#" + WHO_VIEW + (slug ? "/" + encodeURIComponent(slug) : "") },
   ];
+}
+
+/* Browse by who menu (Joe 2026-12-14): its items from a buildWhoIndex
+   result. "See everyone (N)", then the top `nPeople` people and `nAgencies`
+   agencies by entry count (buildWhoIndex's order), each side ending in a
+   "More" item when it has more names. Item values are slugs, or the
+   WHO_MENU_* values (a leading "_", which no slug has). */
+const WHO_MENU_ALL = "_all";
+const WHO_MENU_MORE_PEOPLE = "_people";
+const WHO_MENU_MORE_AGENCIES = "_agencies";
+const WHO_MENU_PEOPLE = 8;
+const WHO_MENU_AGENCIES = 5;
+function whoMenuItems(idx, nPeople, nAgencies) {
+  const total = idx.people.length + idx.agencies.length;
+  const items = [{ value: WHO_MENU_ALL, label: "See everyone (" + total + ")" }];
+  const side = (list, n, heading, noun, moreValue) => {
+    if (!list.length) return;
+    items.push({ divider: true }, { heading });
+    list.slice(0, n).forEach(i => items.push({
+      value: i.slug, label: i.display, count: i.count,
+      ariaLabel: i.display + ", " + i.count + (i.count === 1 ? " entry" : " entries"),
+    }));
+    if (list.length > n) items.push({ value: moreValue, label: "More " + noun + "…" });
+  };
+  side(idx.people, nPeople, "People", "people", WHO_MENU_MORE_PEOPLE);
+  side(idx.agencies, nAgencies, "Agencies", "agencies", WHO_MENU_MORE_AGENCIES);
+  return items;
 }
 
 /* Sort switch for the Who index and the front block (Joe 2026-12-02/03):
@@ -9642,23 +9688,25 @@ function setTrackerChoice(value) {
   else switchToTracker(value);
 }
 
-// Draws #tracker-menu (cards mode): a button showing the current choice and
-// a listbox of every choice from trackerMenuItems(). During a global search
-// the button reads "All trackers"; on a view with no choice (a Who page) it
-// reads "Choose a tracker" with nothing selected. Keyboard: Enter/Space or
-// Up/Down on the button open the list; in the list Up/Down move (the first
-// press lands on the current choice), Home/End jump, Enter/Space choose,
-// Escape closes back to the button. Focus leaving the menu (Tab) or a
-// pointerdown outside it (the module-level listener below, for iOS taps on
-// non-focusable content that don't blur) closes it.
-let closeTrackerMenu = null;
-function renderTrackerMenu() {
-  const wrap = document.getElementById("tracker-menu");
-  if (!wrap) return;
-  const searching = document.getElementById("global-search").value.trim() !== "" && !scopedSearchActive();
-  const current = searching ? ALL_TRACKERS_VIEW : trackerMenuValue(activeTracker, headlinesFeed, TRACKERS);
-  const items = trackerMenuItems(TRACKERS, reportingOptionText());
-  const chosen = items.find(it => !it.divider && it.value === current) || null;
+// The "Browse by" menus (cards mode): Browse by tracker (#tracker-menu) and
+// Browse by who (#who-menu, Joe 2026-12-14). drawListMenu draws one into
+// its wrapper: a visible heading, a button showing the current choice and a
+// listbox of choices. Keyboard: Enter/Space or Up/Down on the button open
+// the list; in the list Up/Down move (the first press lands on the current
+// choice), Home/End jump, Enter/Space choose, Escape closes back to the
+// button. Focus leaving the menu (Tab) or a pointerdown outside it (the
+// module-level listener below, for iOS taps on non-focusable content that
+// don't blur) closes it.
+//
+// cfg: prefix (ids: <prefix>-title, -btn, -current, -list, -opt-<value>),
+// title, listLabel, items, current (value or null), buttonLabel,
+// buttonSwatch (optional), onChoose(value). An item is {divider: true},
+// {heading: "People"} or an option {value, label, swatch?, count?,
+// ariaLabel?}. Both menus share the .tracker-menu-* classes, so they look
+// the same.
+const menuClosers = {};
+function drawListMenu(wrap, cfg) {
+  const { prefix, items, current } = cfg;
   const swatchEl = (color) => {
     const sw = document.createElement("span");
     sw.className = "tracker-menu-swatch";
@@ -9672,10 +9720,12 @@ function renderTrackerMenu() {
     lb.textContent = text;
     return lb;
   };
+  // Options line up with swatched ones only when the menu has swatches.
+  const anySwatch = items.some(it => it.swatch);
 
   // A redraw while the list is open (Reporting arriving, say) keeps it open on
   // the same option, and keeps focus in it if it was there.
-  const oldList = document.getElementById("tracker-menu-list");
+  const oldList = document.getElementById(prefix + "-list");
   const reopen = oldList && !oldList.hidden ? {
     value: (document.getElementById(oldList.getAttribute("aria-activedescendant") || "") || {}).dataset?.value,
     focused: wrap.contains(document.activeElement),
@@ -9685,50 +9735,60 @@ function renderTrackerMenu() {
   wrap.innerHTML = "";
   const btn = document.createElement("button");
   btn.type = "button";
-  btn.id = "tracker-menu-btn";
+  btn.id = prefix + "-btn";
   btn.className = "tracker-menu-btn";
   btn.dataset.value = current || "";
   btn.setAttribute("aria-haspopup", "listbox");
   btn.setAttribute("aria-expanded", "false");
-  btn.setAttribute("aria-controls", "tracker-menu-list");
-  if (chosen && chosen.swatch) btn.appendChild(swatchEl(chosen.swatch));
-  const btnLabel = labelEl(chosen ? chosen.label : "Choose a tracker");
-  btnLabel.id = "tracker-menu-current";
+  btn.setAttribute("aria-controls", prefix + "-list");
+  if (cfg.buttonSwatch) btn.appendChild(swatchEl(cfg.buttonSwatch));
+  const btnLabel = labelEl(cfg.buttonLabel);
+  btnLabel.id = prefix + "-current";
   btn.appendChild(btnLabel);
   // Visible heading (2026-12-04) telling visitors what the menu is for; it
   // also names the button for screen readers ("Browse by tracker, All
   // trackers"), with the current choice after it.
   const title = document.createElement("h2");
-  title.id = "tracker-menu-title";
+  title.id = prefix + "-title";
   title.className = "front-title tracker-menu-title";
-  title.textContent = "Browse by tracker";
-  btn.setAttribute("aria-labelledby", "tracker-menu-title tracker-menu-current");
+  title.textContent = cfg.title;
+  btn.setAttribute("aria-labelledby", prefix + "-title " + prefix + "-current");
 
   const list = document.createElement("ul");
-  list.id = "tracker-menu-list";
+  list.id = prefix + "-list";
   list.className = "tracker-menu-list";
   list.setAttribute("role", "listbox");
-  list.setAttribute("aria-label", "Trackers");
+  list.setAttribute("aria-label", cfg.listLabel);
   list.tabIndex = -1;
   list.hidden = true;
   const opts = [];
   items.forEach(it => {
     const li = document.createElement("li");
-    if (it.divider) {
-      li.className = "tracker-menu-divider";
-      // role=separator is not an allowed listbox child; hide it from AT.
+    if (it.divider || it.heading) {
+      // Not options: role=separator is not an allowed listbox child, and a
+      // heading's word is in each option's accessible name instead; hide
+      // both from AT.
+      li.className = it.divider ? "tracker-menu-divider" : "tracker-menu-heading";
+      if (it.heading) li.textContent = it.heading;
       li.setAttribute("role", "presentation");
       li.setAttribute("aria-hidden", "true");
       list.appendChild(li);
       return;
     }
-    li.id = "tracker-menu-opt-" + it.value;
-    li.className = "tracker-menu-opt" + (it.swatch ? "" : " no-swatch");
+    li.id = prefix + "-opt-" + it.value;
+    li.className = "tracker-menu-opt" + (it.swatch || !anySwatch ? "" : " no-swatch");
     li.setAttribute("role", "option");
     li.setAttribute("aria-selected", String(it.value === current));
+    if (it.ariaLabel) li.setAttribute("aria-label", it.ariaLabel);
     li.dataset.value = it.value;
     if (it.swatch) li.appendChild(swatchEl(it.swatch));
     li.appendChild(labelEl(it.label));
+    if (it.count != null) {
+      const ct = document.createElement("span");
+      ct.className = "tracker-menu-count";
+      ct.textContent = String(it.count);
+      li.appendChild(ct);
+    }
     li.addEventListener("click", () => choose(it.value));
     list.appendChild(li);
     opts.push(li);
@@ -9757,16 +9817,16 @@ function renderTrackerMenu() {
     setActive(-1);
     if (refocus) btn.focus({ preventScroll: true });
   };
-  // The pick re-renders the menu (renderDispatch -> renderTabs), so focus
+  // The pick re-renders the menus (renderDispatch -> renderTabs), so focus
   // goes to the new button.
   const choose = (value) => {
     close(false);
-    setTrackerChoice(value);
-    const newBtn = document.getElementById("tracker-menu-btn");
+    cfg.onChoose(value);
+    const newBtn = document.getElementById(prefix + "-btn");
     if (newBtn) newBtn.focus({ preventScroll: true });
   };
   const step = (dir) => setActive(Math.min(opts.length - 1, Math.max(0, active + dir)));
-  closeTrackerMenu = () => { if (!list.hidden) close(false); };
+  menuClosers[wrap.id] = () => { if (!list.hidden) close(false); };
 
   // Safari doesn't focus a <button> on mousedown; its default action blurs
   // the open list (focusout, relatedTarget null) and the click would then
@@ -9802,13 +9862,82 @@ function renderTrackerMenu() {
     if (reopen.focused) list.focus({ preventScroll: true });
   }
 }
-// One listener for the page's life (the menu itself is redrawn often): a
-// pointerdown outside #tracker-menu closes an open list. Cards mode only.
+// One listener for the page's life (the menus are redrawn often): a
+// pointerdown outside a menu closes its open list. Cards mode only.
 if (CARDS_ON) document.addEventListener("pointerdown", (e) => {
-  const wrap = document.getElementById("tracker-menu");
-  if (closeTrackerMenu && wrap && !wrap.contains(e.target)) closeTrackerMenu();
+  Object.keys(menuClosers).forEach(id => {
+    const wrap = document.getElementById(id);
+    if (wrap && !wrap.contains(e.target)) menuClosers[id]();
+  });
 });
 
+// Draws #tracker-menu: every choice from trackerMenuItems(). During a global
+// search the button reads "All trackers"; on a view with no choice (a Who
+// page) it reads "Choose a tracker" with nothing selected. Also redraws the
+// Who menu below it, so every caller keeps both in step.
+function renderTrackerMenu() {
+  const wrap = document.getElementById("tracker-menu");
+  if (!wrap) return;
+  const searching = document.getElementById("global-search").value.trim() !== "" && !scopedSearchActive();
+  const current = searching ? ALL_TRACKERS_VIEW : trackerMenuValue(activeTracker, headlinesFeed, TRACKERS);
+  const items = trackerMenuItems(TRACKERS, reportingOptionText());
+  const chosen = items.find(it => !it.divider && it.value === current) || null;
+  drawListMenu(wrap, {
+    prefix: "tracker-menu",
+    title: "Browse by tracker",
+    listLabel: "Trackers",
+    items,
+    current,
+    buttonLabel: chosen ? chosen.label : "Choose a tracker",
+    buttonSwatch: chosen && chosen.swatch,
+    onChoose: setTrackerChoice,
+  });
+  renderWhoMenu();
+}
+
+// Draws #who-menu (Browse by who, Joe 2026-12-14): "See everyone", the most
+// named people and agencies, and "More people/agencies" (whoMenuItems).
+// Hidden until the curated data has names. On a Who page the button names
+// that person or agency; on the index it reads "Everyone".
+function renderWhoMenu() {
+  const wrap = document.getElementById("who-menu");
+  if (!wrap) return;
+  const idx = curatedWhoIndex();
+  if (!idx.people.length && !idx.agencies.length) { wrap.hidden = true; return; }
+  const onWho = activeTracker === WHO_VIEW && !document.getElementById("global-search").value.trim();
+  const slug = onWho ? whoState.slug : null;
+  const items = whoMenuItems(idx, WHO_MENU_PEOPLE, WHO_MENU_AGENCIES);
+  const item = slug ? idx.bySlug[slug] : null;
+  drawListMenu(wrap, {
+    prefix: "who-menu",
+    title: "Browse by who",
+    listLabel: "People and agencies",
+    items,
+    current: slug === "" ? WHO_MENU_ALL : (item ? slug : null),
+    buttonLabel: slug === "" ? "Everyone" : (item ? item.display : "Choose a person or agency"),
+    onChoose: chooseWho,
+  });
+}
+
+// A Who menu pick: a name opens its page; "See everyone" the index on the
+// side last shown; "More people/agencies" the index on that side, most
+// entries first (continuing the menu's list).
+function chooseWho(value) {
+  let slug = value;
+  if (value === WHO_MENU_MORE_PEOPLE || value === WHO_MENU_MORE_AGENCIES) {
+    whoState.side = value === WHO_MENU_MORE_PEOPLE ? "people" : "agencies";
+    whoState.order = "count";
+    slug = "";
+  } else if (value === WHO_MENU_ALL) slug = "";
+  const searching = document.getElementById("global-search").value.trim() !== "";
+  if (activeTracker === WHO_VIEW && slug === whoState.slug && !searching) {
+    // Already on this page: redraw in place (the side may have changed).
+    history.replaceState(whoCurrentState(), "", location.href);
+    renderDispatch();
+    return;
+  }
+  openWho(slug, whoReturnPlace(document.querySelector("#entries .entry.open")), location.href);
+}
 function renderTabs() {
   const select = document.getElementById("tabs");
   select.innerHTML = "";
@@ -12273,8 +12402,15 @@ function renderWhoView() {
   if (whoState.status && !pairs.some(p => p.entry.status_stage === whoState.status)) whoState.status = "";
   el.innerHTML = '<div class="who-view who-page" data-slug="' + escapeHtml(whoState.slug) + '">' +
     '<div class="who-head">' + whoHeaderHtml(item, whoRole(whoState.slug)) + '</div>' +
+    '<p class="who-everyone"><a class="who-link who-see-all" href="#' + WHO_VIEW + '" data-slug="">See everyone</a></p>' +
     '<div class="who-status-slot"></div></div>';
   const page = el.querySelector(".who-page");
+  // "See everyone" (Joe 2026-12-14): the index, on this name's side.
+  page.querySelector(".who-everyone a").addEventListener("click", (e) => {
+    e.preventDefault();
+    whoState.side = item.kind === "agency" ? "agencies" : "people";
+    openWho("", whoReturnPlace(null), location.href);
+  });
   const list = document.createElement("div");
   list.className = "who-cards";
   const slot = page.querySelector(".who-status-slot");

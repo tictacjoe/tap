@@ -4,11 +4,17 @@ group: using
 order: 1
 entry: prosecution/bondi-james-vindictive-prosecution-2025-2026
 
+## Browse by who
+target: who-menu
+action: clear-search
+
+**Browse by who**, under the search box, lists the people and agencies TAP names most often as responsible. Pick a name to open their page, or **See everyone** for the full list.
+
 ## Who's responsible
 target: search-results
 action: open-who
 
-**Who's responsible** lists every official and agency TAP names as responsible, with how many entries name each one. Names on any card are links to these pages too.
+**See everyone** opens **Who's responsible**: every official and agency TAP names as responsible, with how many entries name each one. Names on any card are links to these pages too.
 
 ## One official's page
 target: who-head

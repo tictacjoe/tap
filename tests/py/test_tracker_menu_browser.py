@@ -74,7 +74,7 @@ def _btn_text(page):
 
 def _pick(page, value):
     page.click("#tracker-menu-btn")
-    page.click(f'.tracker-menu-opt[data-value="{value}"]')
+    page.click(f'#tracker-menu .tracker-menu-opt[data-value="{value}"]')
     page.wait_for_timeout(400)
 
 
@@ -100,7 +100,7 @@ def test_menu_swatches(browser, site_url):
     page, errors = _page(browser, site_url)
     page.click("#tracker-menu-btn")
     assert page.locator("#tracker-menu-list").is_visible()
-    opts = page.evaluate("""() => [...document.querySelectorAll('.tracker-menu-opt')].map(o => {
+    opts = page.evaluate("""() => [...document.querySelectorAll('#tracker-menu .tracker-menu-opt')].map(o => {
       const sw = o.querySelector('.tracker-menu-swatch');
       const prev = o.previousElementSibling;
       return { value: o.dataset.value, swatch: sw ? getComputedStyle(sw).backgroundColor : null,
@@ -115,7 +115,7 @@ def test_menu_swatches(browser, site_url):
     assert by_value["harms"]["swatch"] == ink
     assert by_value["illegality"]["swatch"] == ink
     assert by_value["tracker"]["swatch"] == page.evaluate(_COLOR_OF, "var(--ink-faint)")
-    assert page.locator(".tracker-menu-divider").count() == 2
+    assert page.locator("#tracker-menu .tracker-menu-divider").count() == 2
     assert by_value["all"]["prevDivider"] is True
     assert by_value["tracker"]["prevDivider"] is True
     assert by_value["harms"]["prevDivider"] is False
@@ -196,7 +196,7 @@ def test_menu_keyboard(browser, site_url):
 def test_each_choice_lands(browser, site_url):
     page, errors = _page(browser, site_url)
     page.click("#tracker-menu-btn")
-    values = page.eval_on_selector_all(".tracker-menu-opt", "os => os.map(o => o.dataset.value)")
+    values = page.eval_on_selector_all("#tracker-menu .tracker-menu-opt", "os => os.map(o => o.dataset.value)")
     page.keyboard.press("Escape")
     assert len(values) == 10, values
     for value in values:
@@ -214,7 +214,7 @@ def test_each_choice_lands(browser, site_url):
         else:
             assert page.locator("#tab-controls").is_visible(), value
             assert page.evaluate("activeTracker") == value
-        assert page.get_attribute(f'.tracker-menu-opt[data-value="{value}"]', "aria-selected") == "true"
+        assert page.get_attribute(f'#tracker-menu .tracker-menu-opt[data-value="{value}"]', "aria-selected") == "true"
     assert errors == []
     page.context.close()
 
@@ -241,7 +241,7 @@ def test_who_page_menu(browser, site_url):
     page.wait_for_selector("#entries .who-page h2.who-name", timeout=15000)
     assert page.locator("#tracker-menu").is_visible()
     assert _btn_text(page) == "Choose a tracker"
-    assert page.locator('.tracker-menu-opt[aria-selected="true"]').count() == 0
+    assert page.locator('#tracker-menu .tracker-menu-opt[aria-selected="true"]').count() == 0
     assert errors == []
     page.context.close()
 
@@ -256,7 +256,7 @@ def test_reporting_loading_text(browser, site_url):
     page.goto(site_url + "/index.html?cards=1", wait_until="load")
     page.wait_for_function("curatedLoaded === true", timeout=60000)
     page.wait_for_timeout(500)
-    opt = '.tracker-menu-opt[data-value="tracker"]'
+    opt = '#tracker-menu .tracker-menu-opt[data-value="tracker"]'
     assert page.evaluate("reportingLoaded") is False
     loading = page.evaluate("reportingOptionText()")
     assert page.locator(opt).text_content().strip() == loading
@@ -324,7 +324,7 @@ def test_select_database_tab_reporting_opens_its_card_view(browser, site_url):
     assert page.evaluate("activeTracker") == "tracker"
     assert page.locator("#count").is_visible()
     assert page.get_attribute("#tracker-menu-btn", "data-value") == "tracker"
-    assert page.get_attribute('.tracker-menu-opt[data-value="tracker"]', "aria-selected") == "true"
+    assert page.get_attribute('#tracker-menu .tracker-menu-opt[data-value="tracker"]', "aria-selected") == "true"
     assert _btn_text(page) == page.evaluate("reportingOptionText()")
     assert errors == []
     page.context.close()
@@ -522,7 +522,7 @@ def test_menu_open_activates_current(browser, site_url):
     _pick(page, "deregulation")
     page.click("#tracker-menu-btn")
     assert page.get_attribute("#tracker-menu-list", "aria-activedescendant") == "tracker-menu-opt-deregulation"
-    assert page.locator(".tracker-menu-opt.active").get_attribute("data-value") == "deregulation"
+    assert page.locator("#tracker-menu .tracker-menu-opt.active").get_attribute("data-value") == "deregulation"
     page.keyboard.press("Escape")
     # Down on the closed button opens without moving past the current choice.
     page.focus("#tracker-menu-btn")
@@ -577,7 +577,7 @@ def test_menu_pointerdown_outside_closes(browser, site_url):
     page, errors = _page(browser, site_url)
     page.click("#tracker-menu-btn")
     assert page.locator("#tracker-menu-list").is_visible()
-    page.dispatch_event('.tracker-menu-opt[data-value="harms"]', "pointerdown")
+    page.dispatch_event('#tracker-menu .tracker-menu-opt[data-value="harms"]', "pointerdown")
     assert page.locator("#tracker-menu-list").is_visible()
     assert page.evaluate("document.activeElement.id") == "tracker-menu-list"
     page.dispatch_event("header.masthead", "pointerdown")
@@ -670,7 +670,7 @@ def test_menu_phone_tap(browser, site_url):
                          device_scale_factor=3, is_mobile=True, has_touch=True)
     page.tap("#tracker-menu-btn")
     assert page.locator("#tracker-menu-list").is_visible()
-    page.tap('.tracker-menu-opt[data-value="harms"]')
+    page.tap('#tracker-menu .tracker-menu-opt[data-value="harms"]')
     page.wait_for_selector("#entries h2.harms-title")
     assert _btn_text(page).startswith("Harms (all trackers)")
     # A tap outside an open list closes it (top corner: the list covers
@@ -694,7 +694,7 @@ def test_reporting_deep_link_selects_reporting(browser, site_url):
     page, errors = _page(browser, site_url, hash_=f"#tracker/{item}")
     page.wait_for_function("activeTracker === 'tracker' && reportingLoaded === true", timeout=60000)
     assert page.get_attribute("#tracker-menu-btn", "data-value") == "tracker"
-    assert page.get_attribute('.tracker-menu-opt[data-value="tracker"]', "aria-selected") == "true"
+    assert page.get_attribute('#tracker-menu .tracker-menu-opt[data-value="tracker"]', "aria-selected") == "true"
     assert _btn_text(page) == page.evaluate("reportingOptionText()")
     assert errors == []
     page.context.close()

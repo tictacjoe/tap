@@ -180,6 +180,7 @@
     "search-box": bySel("#search-mode-box"),
     "search-results": bySel("#entries"),
     "tracker-tabs": bySel("#tracker-menu"),
+    "who-menu": bySel("#who-menu"),
     "entry": entryEl,
     "entry-status": inEntry(".opened-status"),
     "entry-at-issue": inEntry(".opened-issue"),
@@ -1276,6 +1277,12 @@
       const title = byId("tracker-menu-title");
       return { host: wrap, before: title || wrap.firstChild };
     }
+    // Browse by who (2026-12-14): the same spot as Browse by tracker.
+    if (name === "who-menu") {
+      const wrap = byId("who-menu");
+      if (!wrap || wrap.hidden) return null;
+      return { host: wrap, before: byId("who-menu-title") || wrap.firstChild };
+    }
     // Labeled dropdowns (2026-12-10, Joe): the "Where it stands" filter of
     // the view on screen (a tracker's #status-filter or Records'
     // #headlines-status-filter) and the visible Sort. The marker goes in the
@@ -1342,7 +1349,7 @@
   }
 
   // Page-level names that get a marker (pageAnchor knows where each goes).
-  const PAGE_MARKERS = ["search-box", "tracker-tabs", "where-it-stands", "sort", "suggest-topic", "reporting-label",
+  const PAGE_MARKERS = ["search-box", "tracker-tabs", "who-menu", "where-it-stands", "sort", "suggest-topic", "reporting-label",
     "harm-kind", "harm-certainty", "status-key", "illegality-view"];
 
   const ENTRY_TARGETS = ["entry-status", "entry-at-issue", "confidence-note", "sources", "illegality",
@@ -1549,11 +1556,12 @@
     else setTimeout(idle, 1500);
 
     const obs = new MutationObserver(scheduleMarkers);
-    const entries = byId("entries"), tmenu = byId("tracker-menu");
+    const entries = byId("entries"), tmenu = byId("tracker-menu"), wmenu = byId("who-menu");
     // Cards opening/closing (class) and their detail being built (children).
     if (entries) obs.observe(entries, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
     // The site redraws the tracker menu from scratch (and un-hides it later).
     if (tmenu) obs.observe(tmenu, { childList: true, attributes: true, attributeFilter: ["hidden"] });
+    if (wmenu) obs.observe(wmenu, { childList: true, attributes: true, attributeFilter: ["hidden"] });
     // The control rows redraw their dropdowns (Where it stands, Sort), and
     // the Reporting label is shown and hidden as the feed changes.
     ["tab-controls", "headlines-controls"].forEach(id => {

@@ -910,3 +910,111 @@ def test_who_page_header_lines_up_with_cards(browser, site_url):
     }""")
     assert got == [], got
     page.context.close()
+
+
+# Browse by who menu (Joe 2026-12-14): under Browse by tracker, same look
+# and keyboard model; names open their page, "See everyone" and the "More"
+# items open the index. A Who page has a "See everyone" link of its own.
+
+def test_who_menu_shown_with_top_names(browser, site_url):
+    page = _page(browser)
+    _load(page, site_url)
+    assert page.locator("#who-menu").is_visible()
+    assert page.locator("#who-menu-title").inner_text() == "Browse by who"
+    assert page.locator("#who-menu-current").inner_text() == "Choose a person or agency"
+    page.click("#who-menu-btn")
+    assert page.locator("#who-menu-list").is_visible()
+    opts = page.locator("#who-menu-list [role=option]")
+    first = opts.first.inner_text()
+    assert first.startswith("See everyone (")
+    n_people = page.evaluate("Math.min(curatedWhoIndex().people.length, WHO_MENU_PEOPLE)")
+    assert page.locator("#who-menu-list .tracker-menu-count").count() >= n_people
+    # Same box as the tracker menu: equal width and left edge.
+    boxes = page.evaluate("""() => ['tracker-menu-btn', 'who-menu-btn'].map(id => {
+      const r = document.getElementById(id).getBoundingClientRect(); return [r.left, r.width]; })""")
+    assert boxes[0] == boxes[1], boxes
+    page.context.close()
+
+
+def test_who_menu_name_opens_page_and_names_it(browser, site_url):
+    page = _page(browser)
+    _load(page, site_url)
+    slug = page.evaluate("curatedWhoIndex().people[0].slug")
+    page.click("#who-menu-btn")
+    page.click("#who-menu-opt-" + slug)
+    page.wait_for_selector("#entries .who-page h2.who-name", timeout=15000)
+    assert "#who/" + slug in page.url
+    assert page.locator("#who-menu-current").inner_text() == page.locator("#entries .who-page h2.who-name").inner_text()
+    assert page.get_attribute("#who-menu-opt-" + slug, "aria-selected") == "true"
+    # Back returns to Records.
+    page.go_back()
+    page.wait_for_function("activeTracker === 'headlines'", timeout=15000)
+    page.context.close()
+
+
+def test_who_menu_keyboard_see_everyone(browser, site_url):
+    page = _page(browser)
+    _load(page, site_url)
+    page.focus("#who-menu-btn")
+    page.keyboard.press("ArrowDown")
+    assert page.evaluate("document.activeElement.id") == "who-menu-list"
+    page.keyboard.press("Enter")
+    page.wait_for_selector("#entries .who-index", timeout=15000)
+    assert page.url.endswith("#who")
+    assert page.locator("#who-menu-current").inner_text() == "Everyone"
+    assert page.evaluate("document.activeElement.id") == "who-menu-btn"
+    page.context.close()
+
+
+def test_who_menu_more_agencies_opens_agency_index(browser, site_url):
+    page = _page(browser)
+    _load(page, site_url)
+    page.click("#who-menu-btn")
+    page.click("#who-menu-opt-_agencies")
+    page.wait_for_selector("#entries .who-index", timeout=15000)
+    assert page.get_attribute('#entries .who-side[data-side="agencies"]', "aria-pressed") == "true"
+    assert page.get_attribute('#entries .who-order[data-order="count"]', "aria-pressed") == "true"
+    # From the index, More people switches side in place.
+    page.click("#who-menu-btn")
+    page.click("#who-menu-opt-_people")
+    page.wait_for_function("""document.querySelector('#entries .who-side[data-side="people"]')
+      && document.querySelector('#entries .who-side[data-side="people"]').getAttribute('aria-pressed') === 'true'""", timeout=15000)
+    page.context.close()
+
+
+def test_who_menu_closes_on_outside_tap_and_tracker_menu(browser, site_url):
+    page = _page(browser)
+    _load(page, site_url)
+    page.click("#who-menu-btn")
+    assert page.locator("#who-menu-list").is_visible()
+    page.mouse.click(5, 400)
+    assert page.locator("#who-menu-list").is_hidden()
+    # Opening one menu closes the other.
+    page.click("#who-menu-btn")
+    page.click("#tracker-menu-btn")
+    assert page.locator("#who-menu-list").is_hidden()
+    assert page.locator("#tracker-menu-list").is_visible()
+    page.context.close()
+
+
+def test_who_menu_hidden_without_cards(browser, site_url):
+    page = _page(browser)
+    page.goto(site_url + "/index.html?cards=0", wait_until="networkidle")
+    page.wait_for_function("curatedLoaded === true", timeout=60000)
+    assert page.locator("#who-menu").is_hidden()
+    page.context.close()
+
+
+def test_who_page_see_everyone_link(browser, site_url):
+    page = _open_who(browser, site_url, "ice")
+    link = page.locator("#entries .who-page .who-everyone a")
+    assert link.inner_text() == "See everyone"
+    assert link.get_attribute("href") == "#who"
+    link.click()
+    page.wait_for_selector("#entries .who-index", timeout=15000)
+    # An agency's link opens the index on the Agencies side.
+    assert page.get_attribute('#entries .who-side[data-side="agencies"]', "aria-pressed") == "true"
+    page.go_back()
+    page.wait_for_selector("#entries .who-page h2.who-name", timeout=15000)
+    assert page.locator("#entries .who-page h2.who-name").inner_text() == "ICE"
+    page.context.close()

@@ -92,8 +92,9 @@ The target says what the spotlight points at.
 34. `who-head` : the top of an official's or agency's page (name, role, trackers).
 35. `harms-tiers` : the first ranked group on the Harms view.
 36. `reporting-label` : the Uncurated reporting heading over the Reporting list.
+37. `who-menu` : the Browse by who menu, under Browse by tracker (added 2026-12-14).
 
-Targets 27 to 36 are page-level: they find the part in whatever view is showing, so set the view first (`open-tracker`, `open-who`). Targets 18 to 26 exist only on entries that have that part; for example `anticipated-defense` is on Cabinet-Level entries, `estimated-impact` and `by-the-numbers` on entries with impact figures, and `verdict` on Ask TAP. Pick a showcase entry that has every part the tour points at. The `open-tracker` action also takes `illegality`, which opens the Possible illegality view.
+Targets 27 to 37 are page-level: they find the part in whatever view is showing, so set the view first (`open-tracker`, `open-who`). Targets 18 to 26 exist only on entries that have that part; for example `anticipated-defense` is on Cabinet-Level entries, `estimated-impact` and `by-the-numbers` on entries with impact figures, and `verdict` on Ask TAP. Pick a showcase entry that has every part the tour points at. The `open-tracker` action also takes `illegality`, which opens the Possible illegality view.
 
 A step whose target is not found on the page is skipped.
 
@@ -129,7 +130,7 @@ tour: getting-started
 One to three sentences.
 ```
 
-The heading is the target name. `title:` is the popover heading and `tour:` (optional) names the tour its "Take the tour on this" link starts; it must be the slug of a tour file in this folder, or the build stops with an error. "?" markers can have these targets: `search-box`, `tracker-tabs`, `where-it-stands` (the Where it stands dropdown), `sort`, `suggest-topic` and `reporting-label` on the page, and `entry-status`, `entry-at-issue`, `confidence-note`, `sources`, `illegality`, `estimated-impact` and `request-update` in an opened entry (the last two added 2026-12-10, with the four page targets after `tracker-tabs`). An explanation for any other target is ignored (no marker is shown for it).
+The heading is the target name. `title:` is the popover heading and `tour:` (optional) names the tour its "Take the tour on this" link starts; it must be the slug of a tour file in this folder, or the build stops with an error. "?" markers can have these targets: `search-box`, `tracker-tabs`, `who-menu`, `where-it-stands` (the Where it stands dropdown), `sort`, `suggest-topic` and `reporting-label` on the page, and `entry-status`, `entry-at-issue`, `confidence-note`, `sources`, `illegality`, `estimated-impact` and `request-update` in an opened entry (the last two added 2026-12-10, with the four page targets after `tracker-tabs`). An explanation for any other target is ignored (no marker is shown for it).
 
 ## Checks
 

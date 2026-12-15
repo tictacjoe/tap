@@ -12,6 +12,12 @@ title: Trackers
 
 Each tracker covers one kind of action and is sourced to match it. Pick one to browse just that tracker, or **All trackers** to see everything.
 
+## who-menu
+title: Browse by who
+tour: one-official
+
+Pick a person or agency to see every entry that names them as responsible. The list shows those named most often; **See everyone** opens the full list of people and agencies.
+
 ## entry-status
 title: Status
 tour: getting-started

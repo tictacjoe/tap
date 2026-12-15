@@ -1018,6 +1018,27 @@ def test_tracker_marker_present_and_survives_menu_redraw(page):
     assert _markers(page, "tracker-tabs") == 1
 
 
+def test_who_menu_marker_present_and_survives_redraw(page):
+    """Browse by who (2026-12-14) gets its own "?" marker, from the live
+    tours/tours.json explanation, on its heading line."""
+    page.wait_for_selector("#who-menu-btn", timeout=30000)
+    live = (ROOT / "tours" / "tours.json").read_text()
+    page.evaluate(f"TAPTour.load({live})")
+    page.evaluate("TAPTour.refreshMarkers()")
+    assert page.locator('#who-menu > .tour-help[data-help="who-menu"]').count() == 1
+    m = page.locator('.tour-help[data-help="who-menu"]')
+    assert m.get_attribute("aria-label") == "What's this: Browse by who"
+    # Not inside the heading (it names the button).
+    assert page.locator("#who-menu-title .tour-help").count() == 0
+    page.evaluate("renderWhoMenu()")
+    page.wait_for_timeout(500)
+    assert _markers(page, "who-menu") == 1
+    m.click()
+    pop = page.locator("#tour-help-pop")
+    assert pop.is_visible()
+    assert "See everyone" in pop.inner_text()
+
+
 def test_entry_markers_only_in_open_entry(page):
     _prime_markers(page)
     for name in ("entry-status", "confidence-note", "sources"):
