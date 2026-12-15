@@ -1,6 +1,8 @@
 // Browse by who menu items (Joe 2026-12-14): whoMenuItems over a
 // buildWhoIndex result. The menu is the full list (there is no index page):
-// every person, then every agency, most entries first, with counts.
+// every person, then every agency, with counts; A to Z by last name unless
+// the Sort switch says most entries first, and the Show switch can keep just
+// one side (Joe 2026-12-15).
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -19,8 +21,8 @@ const api = (0, eval)(
 );
 const { whoMenuItems } = api;
 
-const person = (slug, count) => ({ slug, display: slug.toUpperCase(), kind: "person", count });
-const agency = (slug, count) => ({ slug, display: slug.toUpperCase(), kind: "agency", count });
+const person = (slug, count, sort = slug) => ({ slug, display: slug.toUpperCase(), kind: "person", count, sort });
+const agency = (slug, count, sort = slug) => ({ slug, display: slug.toUpperCase(), kind: "agency", count, sort });
 const shape = items => items.map(i => i.divider ? "--" : i.heading ? "#" + i.heading : i.value);
 
 test("every person, then every agency, each under its heading with counts", () => {
@@ -44,4 +46,28 @@ test("singular entry; an empty side is left out with no leading divider", () => 
   assert.deepEqual(shape(whoMenuItems({ people: [person("a", 1)], agencies: [] })), ["#People", "a"]);
   assert.equal(whoMenuItems({ people: [person("a", 1)], agencies: [] })[1].ariaLabel, "A, 1 entry");
   assert.deepEqual(shape(whoMenuItems({ people: [], agencies: [agency("x", 3)] })), ["#Agencies", "x"]);
+});
+
+// Joe 2026-12-15: A to Z by last name is the default; Most entries keeps
+// buildWhoIndex's order (count, ties A to Z).
+test("default order is A to Z by sort key, then display", () => {
+  const idx = {
+    people: [person("zed", 9, "adams"), person("amy", 5, "zane"), person("don", 1, "trump"), person("ivanka", 1, "trump")],
+    agencies: [agency("y", 4), agency("x", 2)],
+  };
+  assert.deepEqual(shape(whoMenuItems(idx)), ["#People", "zed", "don", "ivanka", "amy", "--", "#Agencies", "x", "y"]);
+  assert.deepEqual(shape(whoMenuItems(idx, { order: "az" })), shape(whoMenuItems(idx)));
+});
+
+test("order count keeps the index's most-entries-first order", () => {
+  const idx = { people: [person("b", 9, "b"), person("a", 1, "a")], agencies: [agency("y", 4), agency("x", 2)] };
+  assert.deepEqual(shape(whoMenuItems(idx, { order: "count" })), ["#People", "b", "a", "--", "#Agencies", "y", "x"]);
+});
+
+test("show people or agencies keeps one side, with no stray divider", () => {
+  const idx = { people: [person("b", 9), person("a", 1)], agencies: [agency("y", 4), agency("x", 2)] };
+  assert.deepEqual(shape(whoMenuItems(idx, { show: "people" })), ["#People", "a", "b"]);
+  assert.deepEqual(shape(whoMenuItems(idx, { show: "agencies" })), ["#Agencies", "x", "y"]);
+  assert.deepEqual(shape(whoMenuItems(idx, { show: "agencies", order: "count" })), ["#Agencies", "y", "x"]);
+  assert.deepEqual(whoMenuItems({ people: idx.people, agencies: [] }, { show: "agencies" }), []);
 });

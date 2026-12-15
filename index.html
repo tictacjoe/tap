@@ -4366,13 +4366,19 @@ function whoLinkHistory(place, placeUrl, slug) {
 
 /* Browse by who menu (Joe 2026-12-14): its items from a buildWhoIndex
    result. Every person under a People heading, then every agency under an
-   Agencies heading, each side most entries first (buildWhoIndex's order)
-   with its count. There is no index page any more: the menu is the full
-   list. Item values are slugs. */
-function whoMenuItems(idx) {
+   Agencies heading, each with its count. There is no index page any more:
+   the menu is the full list. Item values are slugs.
+   opts (Joe 2026-12-15, the menu's Sort and Show switches): order "az"
+   (default; A to Z by last-name sort key, whoSortItems) or "count"
+   (buildWhoIndex's most-entries-first order); show "all" (default),
+   "people" or "agencies" (just that side). */
+function whoMenuItems(idx, opts = {}) {
+  const order = opts.order === "count" ? "count" : "az";
+  const show = opts.show === "people" || opts.show === "agencies" ? opts.show : "all";
   const items = [];
   const side = (list, heading) => {
     if (!list.length) return;
+    list = whoSortItems(list, order);
     if (items.length) items.push({ divider: true });
     items.push({ heading });
     list.forEach(i => items.push({
@@ -4380,8 +4386,8 @@ function whoMenuItems(idx) {
       ariaLabel: i.display + ", " + i.count + (i.count === 1 ? " entry" : " entries"),
     }));
   };
-  side(idx.people, "People");
-  side(idx.agencies, "Agencies");
+  if (show !== "agencies") side(idx.people, "People");
+  if (show !== "people") side(idx.agencies, "Agencies");
   return items;
 }
 
