@@ -705,6 +705,47 @@
     box-shadow: 0 4px 14px rgba(29, 34, 32, 0.15);
   }
   .tracker-menu-list[hidden] { display: none; }
+  /* A menu with a switch row (Browse by who's Sort and Show, Joe
+     2026-12-15): the popup box holds the row and the list, and only the
+     names scroll, so the row stays put. */
+  .tracker-menu-pop {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 2px);
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    max-height: min(70vh, 32rem);
+    background: var(--paper-card);
+    border: 1px solid var(--rule-strong);
+    border-radius: 3px;
+    box-shadow: 0 4px 14px rgba(29, 34, 32, 0.15);
+  }
+  .tracker-menu-pop[hidden] { display: none; }
+  .tracker-menu-pop .tracker-menu-list {
+    position: static;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .tracker-menu-switches {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.5rem 0.8rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .tracker-menu-switches .who-sides { margin: 0; align-items: center; }
+  .tracker-menu-switch-label {
+    min-width: 3.2rem;
+    font-family: ui-monospace, monospace;
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+  }
   .tracker-menu-opt {
     display: flex;
     align-items: center;
@@ -9687,7 +9728,12 @@ function setTrackerChoice(value) {
 //
 // cfg: prefix (ids: <prefix>-title, -btn, -current, -list, -opt-<value>),
 // title, listLabel, items, current (value or null), buttonLabel,
-// buttonSwatch (optional), onChoose(value). An item is {divider: true},
+// buttonSwatch (optional), onChoose(value), toolbar (optional; Joe
+// 2026-12-15): switch groups [{label, key, value, choices: [{value, label}],
+// onPick(key, value)}] drawn as a row of pressed/unpressed buttons above the
+// list, inside one popup box (.tracker-menu-pop) with it. The row is outside
+// the listbox; Tab and Shift+Tab move between it and the list, Down from a
+// switch goes to the list, Escape closes. An item is {divider: true},
 // {heading: "People"} or an option {value, label, swatch?, count?,
 // ariaLabel?}. Both menus share the .tracker-menu-* classes, so they look
 // the same.
@@ -9780,7 +9826,54 @@ function drawListMenu(wrap, cfg) {
     list.appendChild(li);
     opts.push(li);
   });
-  wrap.append(title, btn, list);
+  // The switch row (cfg.toolbar) and the popup box holding it and the list.
+  let pop = null, switches = null;
+  if (cfg.toolbar && cfg.toolbar.length) {
+    pop = document.createElement("div");
+    pop.className = "tracker-menu-pop";
+    pop.hidden = true;
+    switches = document.createElement("div");
+    switches.className = "tracker-menu-switches";
+    cfg.toolbar.forEach(group => {
+      const row = document.createElement("div");
+      row.className = "who-sides";
+      row.setAttribute("role", "group");
+      row.setAttribute("aria-label", group.label);
+      const lab = document.createElement("span");
+      lab.className = "tracker-menu-switch-label";
+      lab.setAttribute("aria-hidden", "true");
+      lab.textContent = group.label + ":";
+      row.appendChild(lab);
+      group.choices.forEach(ch => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "who-order who-menu-switch";
+        b.dataset.key = group.key;
+        b.dataset.value = ch.value;
+        b.setAttribute("aria-pressed", String(ch.value === group.value));
+        b.textContent = ch.label;
+        // Keep focus where it is on mousedown (Safari doesn't focus buttons
+        // and the list's focusout would close the menu); the click below
+        // moves focus to the redrawn switch.
+        b.addEventListener("mousedown", (e) => e.preventDefault());
+        b.addEventListener("click", () => {
+          group.onPick(group.key, ch.value);
+          const again = wrap.querySelector('.who-menu-switch[data-key="' + group.key + '"][data-value="' + ch.value + '"]');
+          if (again) again.focus({ preventScroll: true });
+        });
+        row.appendChild(b);
+      });
+      switches.appendChild(row);
+    });
+    // Tab from the last switch reaches the list.
+    list.tabIndex = 0;
+    pop.append(switches, list);
+  }
+  wrap.append(title, btn, pop || list);
+  const shown = (on) => {
+    list.hidden = !on;
+    if (pop) pop.hidden = !on;
+  };
 
   let active = -1;
   const selectedIndex = opts.findIndex(o => o.dataset.value === current);
@@ -9793,13 +9886,13 @@ function drawListMenu(wrap, cfg) {
   };
   // Opening lands on the current choice (none current: the first option).
   const open = () => {
-    list.hidden = false;
+    shown(true);
     btn.setAttribute("aria-expanded", "true");
     setActive(selectedIndex >= 0 ? selectedIndex : 0);
     list.focus({ preventScroll: true });
   };
   const close = (refocus) => {
-    list.hidden = true;
+    shown(false);
     btn.setAttribute("aria-expanded", "false");
     setActive(-1);
     if (refocus) btn.focus({ preventScroll: true });
@@ -9837,12 +9930,20 @@ function drawListMenu(wrap, cfg) {
     else return;
     e.preventDefault();
   });
-  list.addEventListener("focusout", (e) => {
+  // Focus leaving the popup (the list or the switch row) for outside the menu
+  // closes it.
+  (pop || list).addEventListener("focusout", (e) => {
     if (!wrap.contains(e.relatedTarget)) close(false);
+  });
+  if (switches) switches.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") close(true);
+    else if (e.key === "ArrowDown") list.focus({ preventScroll: true });
+    else return;
+    e.preventDefault();
   });
 
   if (reopen) {
-    list.hidden = false;
+    shown(true);
     btn.setAttribute("aria-expanded", "true");
     const i = opts.findIndex(o => o.dataset.value === reopen.value);
     setActive(i >= 0 ? i : (selectedIndex >= 0 ? selectedIndex : 0));
@@ -9883,8 +9984,15 @@ function renderTrackerMenu() {
 }
 
 // Draws #who-menu (Browse by who, Joe 2026-12-14): every person, then every
-// agency, most entries first (whoMenuItems). Hidden until the curated data
-// has names. On a Who page the button names that person or agency.
+// agency (whoMenuItems), A to Z unless the Sort switch says most entries
+// first, all or one side by the Show switch (Joe 2026-12-15; the choices
+// last for the visit, whoMenuOpts). Hidden until the curated data has names.
+// On a Who page the button names that person or agency.
+const whoMenuOpts = { order: "az", show: "all" };
+function pickWhoMenuOpt(key, value) {
+  whoMenuOpts[key] = value;
+  renderWhoMenu();
+}
 function renderWhoMenu() {
   const wrap = document.getElementById("who-menu");
   if (!wrap) return;
@@ -9896,7 +10004,13 @@ function renderWhoMenu() {
     prefix: "who-menu",
     title: "Browse by who",
     listLabel: "People and agencies",
-    items: whoMenuItems(idx),
+    items: whoMenuItems(idx, whoMenuOpts),
+    toolbar: [
+      { label: "Sort", key: "order", value: whoMenuOpts.order, onPick: pickWhoMenuOpt,
+        choices: [{ value: "az", label: "A\u2013Z" }, { value: "count", label: "Most entries" }] },
+      { label: "Show", key: "show", value: whoMenuOpts.show, onPick: pickWhoMenuOpt,
+        choices: [{ value: "all", label: "All" }, { value: "people", label: "People" }, { value: "agencies", label: "Agencies" }] },
+    ],
     current: item ? whoState.slug : null,
     buttonLabel: item ? item.display : "Choose a person or agency",
     onChoose: chooseWho,

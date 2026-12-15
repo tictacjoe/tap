@@ -833,8 +833,8 @@ def test_who_page_controls_line_up_with_cards(browser, site_url):
 
 
 # Browse by who menu (Joe 2026-12-14): under Browse by tracker, same look
-# and keyboard model. It lists every person, then every agency, most entries
-# first, with counts; a name opens its page. No See everyone / More items.
+# and keyboard model. It lists every person, then every agency, A to Z by
+# default (Sort and Show switches, Joe 2026-12-15), with counts; a name opens its page. No See everyone / More items.
 
 def test_who_menu_lists_everyone(browser, site_url):
     page = _page(browser)
@@ -846,8 +846,10 @@ def test_who_menu_lists_everyone(browser, site_url):
     assert page.locator("#who-menu-list").is_visible()
     got = page.evaluate("""[...document.querySelectorAll('#who-menu-list li')]
       .map(li => li.getAttribute('role') === 'option' ? li.dataset.value : (li.textContent || '--'))""")
+    # A to Z by last name by default (Joe 2026-12-15).
     want = page.evaluate("""(() => { const idx = curatedWhoIndex();
-      return ['People', ...idx.people.map(i => i.slug), '--', 'Agencies', ...idx.agencies.map(i => i.slug)]; })()""")
+      const az = l => whoSortItems(l, 'az').map(i => i.slug);
+      return ['People', ...az(idx.people), '--', 'Agencies', ...az(idx.agencies)]; })()""")
     assert got == want
     assert len(got) > 40
     text = page.locator("#who-menu-list").inner_text()
@@ -864,7 +866,7 @@ def test_who_menu_lists_everyone(browser, site_url):
 def test_who_menu_name_opens_page_and_names_it(browser, site_url):
     page = _page(browser)
     _load(page, site_url)
-    slug = page.evaluate("curatedWhoIndex().people[0].slug")
+    slug = page.evaluate("whoSortItems(curatedWhoIndex().people, 'az')[0].slug")
     page.click("#who-menu-btn")
     page.click("#who-menu-opt-" + slug)
     page.wait_for_selector("#entries .who-page #who-status-filter", timeout=15000)
@@ -880,7 +882,7 @@ def test_who_menu_name_opens_page_and_names_it(browser, site_url):
 def test_who_menu_keyboard_opens_a_page(browser, site_url):
     page = _page(browser)
     _load(page, site_url)
-    second = page.evaluate("curatedWhoIndex().people[1]")
+    second = page.evaluate("whoSortItems(curatedWhoIndex().people, 'az')[1]")
     page.focus("#who-menu-btn")
     page.keyboard.press("ArrowDown")
     assert page.evaluate("document.activeElement.id") == "who-menu-list"
@@ -945,4 +947,63 @@ def test_who_page_is_laid_out_like_a_tracker_tab(browser, site_url):
     assert tops[0] == tops[1], tops
     order = page.evaluate("[...document.querySelector('#entries .who-page').children].map(c => c.className)")
     assert order == ["controls who-controls", "result-count who-result-count", "who-cards"], order
+    page.context.close()
+
+
+# Sort and Show switches at the top of the open menu (Joe 2026-12-15).
+def _menu_values(page):
+    return page.evaluate("""[...document.querySelectorAll('#who-menu-list li')]
+      .map(li => li.getAttribute('role') === 'option' ? li.dataset.value : (li.textContent || '--'))""")
+
+
+def test_who_menu_sort_and_show_switches(browser, site_url):
+    page = _page(browser)
+    _load(page, site_url)
+    page.click("#who-menu-btn")
+    sw = page.locator("#who-menu .who-menu-switch")
+    assert sw.count() == 5
+    pressed = page.evaluate("""[...document.querySelectorAll('#who-menu .who-menu-switch[aria-pressed=true]')]
+      .map(b => b.textContent)""")
+    assert pressed == ["A\u2013Z", "All"]
+    # The switches are not inside the listbox.
+    assert page.locator("#who-menu-list .who-menu-switch").count() == 0
+    # Most entries: the index's order; the menu stays open and the button keeps focus.
+    page.click("#who-menu .who-menu-switch[data-value=count]")
+    assert page.locator("#who-menu-list").is_visible()
+    assert page.evaluate("document.activeElement.dataset.value") == "count"
+    want = page.evaluate("""(() => { const idx = curatedWhoIndex();
+      return ['People', ...idx.people.map(i => i.slug), '--', 'Agencies', ...idx.agencies.map(i => i.slug)]; })()""")
+    assert _menu_values(page) == want
+    # Agencies only: no People heading, every option an agency.
+    page.click("#who-menu .who-menu-switch[data-value=agencies]")
+    got = _menu_values(page)
+    assert got[0] == "Agencies" and "People" not in got and "--" not in got
+    assert got[1:] == page.evaluate("curatedWhoIndex().agencies.map(i => i.slug)")
+    # Down from a switch goes into the list; Escape closes to the button.
+    page.keyboard.press("ArrowDown")
+    assert page.evaluate("document.activeElement.id") == "who-menu-list"
+    page.keyboard.press("Escape")
+    assert page.locator("#who-menu-list").is_hidden()
+    assert page.locator("#who-menu .who-menu-switch").first.is_hidden()
+    assert page.evaluate("document.activeElement.id") == "who-menu-btn"
+    # The choices last for the visit: reopening keeps Agencies, Most entries.
+    page.click("#who-menu-btn")
+    assert _menu_values(page)[0] == "Agencies"
+    # Escape from a switch closes too; the Tracker menu has no switches.
+    page.focus("#who-menu .who-menu-switch[data-value=all]")
+    page.keyboard.press("Escape")
+    assert page.locator("#who-menu-list").is_hidden()
+    page.click("#tracker-menu-btn")
+    assert page.locator("#tracker-menu .who-menu-switch").count() == 0
+    page.context.close()
+
+
+def test_who_menu_switch_row_stays_while_names_scroll(browser, site_url):
+    page = _page(browser)
+    _load(page, site_url)
+    page.click("#who-menu-btn")
+    top = page.evaluate("document.querySelector('#who-menu .who-menu-switch').getBoundingClientRect().top")
+    page.evaluate("document.getElementById('who-menu-list').scrollTop = 400")
+    assert page.evaluate("document.getElementById('who-menu-list').scrollTop") > 0
+    assert page.evaluate("document.querySelector('#who-menu .who-menu-switch').getBoundingClientRect().top") == top
     page.context.close()
