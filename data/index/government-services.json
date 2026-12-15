@@ -2665,13 +2665,13 @@
         "certainty": "projected",
         "who": "Accuracy of the 2030 census"
       },
-      "reviewed": "2026-11-08"
+      "reviewed": "2026-12-15"
     },
     "status_stage": "Unchallenged",
     "date_of_action": "2026-05-01 through 2026-08-31 (2026 Census Test field period; plan announced 2026-02-03)",
     "date_added": "2026-08-05",
-    "last_verified": "2026-11-08",
-    "last_substantive_update": "2026-11-08",
+    "last_verified": "2026-12-15",
+    "last_substantive_update": "2026-12-15",
     "started": "2026-05-01",
     "responsible": [
       {
@@ -2702,6 +2702,7 @@
       ]
     },
     "sources": [
+      {},
       {},
       {},
       {},
@@ -4387,22 +4388,22 @@
   },
   {
     "id": "dhs-counterterrorism-grants-immigration-condition-2025",
-    "title": "DHS Tied Counterterrorism/Homeland-Security Grants to Immigration-Enforcement Cooperation; Courts Blocked It Twice, DHS Kept Trying",
+    "title": "DHS Tied Counterterrorism/Homeland-Security Grants to Immigration-Enforcement Cooperation; Courts Kept Blocking It, DHS Kept Trying",
     "glance": {
       "who": "DHS under Kristi Noem, then Markwayne Mullin",
-      "what": "Tied homeland-security grants to immigration-enforcement cooperation; courts blocked it twice, DHS kept trying",
+      "what": "Tied homeland-security grants to immigration-enforcement cooperation; courts kept blocking it, DHS kept trying",
       "harm": {
         "kind": "money",
         "certainty": "projected",
         "who": "States' homeland-security grants ($1B+)"
       },
-      "reviewed": "2026-12-10"
+      "reviewed": "2026-12-15"
     },
     "status_stage": "Reversed or withdrawn",
-    "date_of_action": "2025 (conditions first imposed) through 2026-07-23 (latest multi-state suit filed)",
+    "date_of_action": "2025 (conditions first imposed) through 2026-12-14 (summary judgment for the states in the July 2026 suit)",
     "date_added": "2026-09-11",
-    "last_verified": "2026-12-10",
-    "last_substantive_update": "2026-12-10",
+    "last_verified": "2026-12-15",
+    "last_substantive_update": "2026-12-15",
     "started": "2025",
     "responsible": [
       {
@@ -4419,7 +4420,7 @@
       }
     ],
     "section_summaries": {
-      "what_changed": "DHS tied FEMA homeland-security grants to immigration cooperation; courts struck it and a punitive reallocation in 2025. In November 2026 a judge blocked the reimposed FY2026 immigration terms."
+      "what_changed": "DHS tied FEMA homeland-security grants to immigration cooperation; courts struck it and a punitive reallocation in 2025. In late 2026 a judge blocked, then vacated, the reimposed FY2026 terms."
     },
     "domain": "funding_redirection",
     "estimated_impact": {
@@ -4437,11 +4438,16 @@
           "value": "$1,000,000,000+"
         },
         {
+          "value": "~$2,000,000,000"
+        },
+        {
           "value": "23 states, the District of Columbia, and the governors of Kentucky and Pennsylvania"
         }
       ]
     },
     "sources": [
+      {},
+      {},
       {},
       {},
       {},
@@ -6645,6 +6651,68 @@
       {},
       {},
       {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+    ]
+  },
+  {
+    "id": "dol-unemployment-modernization-grants-cancelled-2025-2026",
+    "title": "Labor Department Cancels Pandemic-Era Grants to Modernize State Unemployment Systems; 14 States Sue, and Cyberattacks Later Hit State Unemployment Systems",
+    "glance": {
+      "who": "U.S. Department of Labor",
+      "what": "Cancelled ARPA grants for state unemployment-system upgrades; 14 states sued",
+      "harm": {
+        "kind": "money",
+        "certainty": "documented",
+        "who": "State unemployment agencies"
+      },
+      "reviewed": "2026-12-15"
+    },
+    "status_stage": "In court",
+    "date_of_action": "2025-05-22 (grant terminations) through 2026-12-12 (cyberattacks on state unemployment systems; Social Security Administration suspends connections)",
+    "date_added": "2026-12-15",
+    "last_verified": "2026-12-15",
+    "last_substantive_update": "2026-12-15",
+    "started": "2025-05-22",
+    "responsible": [
+      {
+        "display": "Department of Labor",
+        "sort": "department of labor",
+        "kind": "agency",
+        "slug": "department-of-labor"
+      }
+    ],
+    "section_summaries": {
+      "what_changed": "Labor cancelled ARPA unemployment-modernization grants in May 2025, 14 states sued in October 2026, and in December attacks hit state unemployment systems in 17+ states."
+    },
+    "domain": "funding_redirection",
+    "estimated_impact": {
+      "figures": [
+        {
+          "value": "More than $780 million through six grant programs"
+        },
+        {
+          "value": "More than $45 million, including $29 million promised to Wisconsin"
+        },
+        {
+          "value": "Up to about $400 million"
+        },
+        {
+          "value": "28 percent ($219 million of the total)"
+        },
+        {
+          "value": "At least 17 states initially known; more than two dozen per The New York Times"
+        }
+      ]
+    },
+    "sources": [
       {},
       {},
       {},
@@ -11271,6 +11339,60 @@
       {},
       {},
       {},
+      {},
+      {},
+      {},
+      {}
+    ]
+  },
+  {
+    "id": "fema-minnesota-disaster-aid-freeze-2026",
+    "title": "FEMA Halts All Disaster Aid and Grants to Minnesota Days After OMB Director Threatens 'Major Actions'",
+    "glance": {
+      "who": "FEMA, after OMB's Russell Vought",
+      "what": "Halted all disaster aid and grants to Minnesota days after Vought threatened 'major actions'",
+      "harm": {
+        "kind": "money",
+        "certainty": "documented",
+        "who": "Minnesota agencies and local governments"
+      },
+      "reviewed": "2026-12-15"
+    },
+    "status_stage": "Unchallenged",
+    "date_of_action": "2026-12-14",
+    "date_added": "2026-12-15",
+    "last_verified": "2026-12-15",
+    "last_substantive_update": "2026-12-15",
+    "started": "2026-12-14",
+    "responsible": [
+      {
+        "display": "FEMA",
+        "sort": "fema",
+        "kind": "agency",
+        "slug": "fema"
+      }
+    ],
+    "section_summaries": {
+      "what_changed": "FEMA froze all disaster aid and grants to Minnesota, citing an unexplained review of fraud allegations, two days after OMB's Vought promised 'major actions' against the state."
+    },
+    "domain": "funding_redirection",
+    "estimated_impact": {
+      "figures": [
+        {
+          "value": "About $40 million"
+        },
+        {
+          "value": "$51.8 million"
+        },
+        {
+          "value": "About 40"
+        },
+        {
+          "value": "About $31 million"
+        }
+      ]
+    },
+    "sources": [
       {},
       {},
       {},
