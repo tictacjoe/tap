@@ -42,6 +42,24 @@ test("no trailing divider when Reporting is hidden", () => {
   assert.deepEqual(items.map(i => i.value), ["illegality", "harms", undefined, "all", "deregulation"]);
 });
 
+// Ask TAP below the bottom divider, after Reporting (Joe, 2026-12-14).
+test("Ask TAP sits below the divider, after Reporting", () => {
+  const withAsk = { deregulation: t.deregulation,
+    communitytopics: { label: "Ask TAP", data: [1, 2, 3] }, tracker: t.tracker };
+  const items = trackerMenuItems(withAsk, "RT");
+  assert.deepEqual(items.map(i => i.value),
+    ["illegality", "harms", undefined, "all", "deregulation", undefined, "tracker", "communitytopics"]);
+  assert.equal(items[7].label, "Ask TAP (3)");
+  assert.equal(items[7].swatch, "var(--trk-communitytopics)");
+});
+
+test("Ask TAP alone still gets the divider when Reporting is hidden", () => {
+  const items = trackerMenuItems({ deregulation: t.deregulation,
+    communitytopics: { label: "Ask TAP", data: [] } }, "RT");
+  assert.deepEqual(items.map(i => i.value),
+    ["illegality", "harms", undefined, "all", "deregulation", undefined, "communitytopics"]);
+});
+
 test("labels and swatches", () => {
   const by = Object.fromEntries(trackerMenuItems(t, "RT").filter(i => i.value).map(i => [i.value, i]));
   assert.equal(by.deregulation.label, "Corporate Deregulation (2)");

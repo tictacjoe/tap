@@ -72,4 +72,4 @@ action: scroll-to
 ## Each tracker, its own tools
 target: tracker-tabs
 
-**Browse by tracker** opens any one of them. Each has filters and views of its own: Corporate Deregulation filters by kind of rule, Cabinet-Level lists entries by official, Trump Family by family member, and DHS and ICE by agency or official.
+**Browse by type of action** opens any one of them. Each has filters and views of its own: Corporate Deregulation filters by kind of rule, Cabinet-Level lists entries by official, Trump Family by family member, and DHS and ICE by agency or official.

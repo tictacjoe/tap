@@ -2607,7 +2607,7 @@
   <div class="regex-error" id="regex-error"></div>
   <div class="tracker-menu" id="tracker-menu" hidden></div>
   <div class="tracker-menu who-menu" id="who-menu" hidden></div>
-  <nav class="browse-chips" id="browse-chips" aria-label="Browse by tracker"></nav>
+  <nav class="browse-chips" id="browse-chips" aria-label="Browse by type of action"></nav>
 
 </header>
 
@@ -9614,7 +9614,9 @@ function reportingOptionText() {
 // wording stays in one place.
 function trackerMenuItems(trackers, reportingText) {
   // Possible illegality and Harms sit above the trackers, set off by a divider
-  // (Joe, 2026-12-06); a second divider sets Reporting off below them.
+  // (Joe, 2026-12-06); a second divider sets Reporting off below them, and
+  // Ask TAP sits below that divider too, after Reporting (Joe, 2026-12-14:
+  // neither is a type of action, the menu's heading).
   const items = [
     { value: ILLEGALITY_VIEW, label: "Possible illegality (all trackers)", swatch: "var(--ink)" },
     { value: HARMS_VIEW, label: "Harms (all trackers)", swatch: "var(--ink)" },
@@ -9622,16 +9624,19 @@ function trackerMenuItems(trackers, reportingText) {
     { value: ALL_TRACKERS_VIEW, label: "All trackers", swatch: null },
   ];
   const keys = visibleTrackerKeys(trackers);
-  keys.filter(k => k !== "tracker").forEach(k => items.push({
+  // A tracker whose file failed reads "(unavailable)", not "(0)".
+  const trackerItem = k => ({
     value: k,
-    // A tracker whose file failed reads "(unavailable)", not "(0)".
     label: withLoadCount(trackers[k].label, trackers[k].data.length, trackers[k].loadFailed),
     swatch: "var(--trk-" + k + ")",
-  }));
-  if (keys.includes("tracker")) {
-    items.push({ divider: true });
+  });
+  const below = ["tracker", "communitytopics"].filter(k => keys.includes(k));
+  keys.filter(k => !below.includes(k)).forEach(k => items.push(trackerItem(k)));
+  if (below.length) items.push({ divider: true });
+  if (below.includes("tracker")) {
     items.push({ value: "tracker", label: reportingText, swatch: "var(--ink-faint)" });
   }
+  if (below.includes("communitytopics")) items.push(trackerItem("communitytopics"));
   return items;
 }
 
@@ -9664,7 +9669,7 @@ function setTrackerChoice(value) {
   else switchToTracker(value);
 }
 
-// The "Browse by" menus (cards mode): Browse by tracker (#tracker-menu) and
+// The "Browse by" menus (cards mode): Browse by type of action (#tracker-menu) and
 // Browse by who (#who-menu, Joe 2026-12-14). drawListMenu draws one into
 // its wrapper: a visible heading, a button showing the current choice and a
 // listbox of choices. Keyboard: Enter/Space or Up/Down on the button open
@@ -9722,7 +9727,7 @@ function drawListMenu(wrap, cfg) {
   btnLabel.id = prefix + "-current";
   btn.appendChild(btnLabel);
   // Visible heading (2026-12-04) telling visitors what the menu is for; it
-  // also names the button for screen readers ("Browse by tracker, All
+  // also names the button for screen readers ("Browse by type of action, All
   // trackers"), with the current choice after it.
   const title = document.createElement("h2");
   title.id = prefix + "-title";
@@ -9860,7 +9865,7 @@ function renderTrackerMenu() {
   const chosen = items.find(it => !it.divider && it.value === current) || null;
   drawListMenu(wrap, {
     prefix: "tracker-menu",
-    title: "Browse by tracker",
+    title: "Browse by type of action",
     listLabel: "Trackers",
     items,
     current,

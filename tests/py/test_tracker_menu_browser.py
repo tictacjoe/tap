@@ -119,6 +119,9 @@ def test_menu_swatches(browser, site_url):
     assert by_value["all"]["prevDivider"] is True
     assert by_value["tracker"]["prevDivider"] is True
     assert by_value["harms"]["prevDivider"] is False
+    # Ask TAP comes last, below the divider right after Reporting (Joe 2026-12-14).
+    if "communitytopics" in by_value:
+        assert [o["value"] for o in opts][-2:] == ["tracker", "communitytopics"]
     assert errors == []
     page.context.close()
 

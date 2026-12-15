@@ -62,7 +62,7 @@ The target says what the spotlight points at.
 4. `take-tour` : the Take the Tour button.
 5. `search-box` : the search box.
 6. `search-results` : the list of results.
-7. `tracker-tabs` : the Browse by tracker menu.
+7. `tracker-tabs` : the Browse by type of action menu (#tracker-menu).
 8. `entry` : the entry card that is open.
 9. `entry-status` : the Status line of the open entry.
 10. `entry-at-issue` : the At issue line of the open entry.
@@ -92,7 +92,7 @@ The target says what the spotlight points at.
 34. `where-it-stands` : the Where it stands dropdown of the list showing now: a tracker's, the home list's or a Who page's (replaced `who-head` 2026-12-14, when Who pages lost their name heading).
 35. `harms-tiers` : the first ranked group on the Harms view.
 36. `reporting-label` : the Uncurated reporting heading over the Reporting list.
-37. `who-menu` : the Browse by who menu, under Browse by tracker (added 2026-12-14).
+37. `who-menu` : the Browse by who menu, under Browse by type of action (added 2026-12-14).
 
 Targets 27 to 37 are page-level: they find the part in whatever view is showing, so set the view first (`open-tracker`, `open-who`). Targets 18 to 26 exist only on entries that have that part; for example `anticipated-defense` is on Cabinet-Level entries, `estimated-impact` and `by-the-numbers` on entries with impact figures, and `verdict` on Ask TAP. Pick a showcase entry that has every part the tour points at. The `open-tracker` action also takes `illegality`, which opens the Possible illegality view.
 
@@ -104,7 +104,7 @@ An action sets the page up before the step is shown. Every action starts from wh
 
 1. `type-search <text>` : types the text into the search box. Widens to All trackers first.
 2. `clear-search` : empties the search box. Widens to All trackers first.
-3. `open-tracker <tracker>` : picks a tracker in the Browse by tracker menu, after emptying the search box (a word left in the box would narrow the list the tour describes).
+3. `open-tracker <tracker>` : picks a tracker in the Browse by type of action menu (#tracker-menu), after emptying the search box (a word left in the box would narrow the list the tour describes).
 4. `open-entry [tracker/id]` : opens an entry card; with no argument it opens the tour's `entry:`.
 5. `scroll-to` : scrolls the target into view. If it is in a closed section, that section is opened.
 6. `set-filter <value>` : picks a value in the showing list's filters, e.g. `set-filter Court ruled`, or `set-filter documented` on Harms (it finds the dropdown that offers the value). It matches the option's stored value, not its label: `Unchallenged`, not `No formal challenge yet`; `Reversed or withdrawn`, not `Reversed`. On a Who page it presses that status button. `set-filter all` sets every filter back to All.

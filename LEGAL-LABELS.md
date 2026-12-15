@@ -70,7 +70,7 @@ The two lines can look as if they disagree. A referral is an allegation, but it 
 
 ## The Possible illegality view
 
-Choose **Possible illegality (all trackers)** in the **Browse by tracker** menu to see every entry TAP has listed under a specific law, from all five curated trackers, in one list. Narrow it by label (criminal or civil), by where it stands, by tracker, or by the law itself.
+Choose **Possible illegality (all trackers)** in the **Browse by type of action** menu to see every entry TAP has listed under a specific law, from all five curated trackers, in one list. Narrow it by label (criminal or civil), by where it stands, by tracker, or by the law itself.
 
 ## What these labels do not do
 
