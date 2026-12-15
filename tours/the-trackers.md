@@ -7,7 +7,7 @@ order: 2
 target: tracker-tabs
 action: open-tracker all
 
-TAP sorts actions by kind, not by target. Each tracker answers a different question and is sourced to match: **Corporate Deregulation**, **Cabinet-Level Accountability**, **Government Service Redirection**, **Trump Family**, **DHS and ICE**, **Ask TAP**, and **Uncurated reporting**.
+TAP sorts actions by kind, not by target. Each tracker answers a different question and is sourced to match: **Corporate Deregulation**, **Cabinet-Level Accountability**, **Government Service Redirection**, **Trump Family**, **DHS and ICE**, **Uncurated reporting**, and **Ask TAP**.
 
 ## A curated tracker
 target: first-result
