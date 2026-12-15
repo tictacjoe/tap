@@ -59,7 +59,7 @@ The target says what the spotlight points at.
 1. `none` : no spotlight, the card sits in the middle.
 2. `top-bar` : the bar across the top of the page.
 3. `masthead` : the TAP title block.
-4. `take-tour` : the Take the Tour button.
+4. `take-tour` : the Take a Tour button.
 5. `search-box` : the search box.
 6. `search-results` : the list of results.
 7. `tracker-tabs` : the Browse by type of action menu (#tracker-menu).
@@ -93,8 +93,12 @@ The target says what the spotlight points at.
 35. `harms-tiers` : the first ranked group on the Harms view.
 36. `reporting-label` : the Uncurated reporting heading over the Reporting list.
 37. `who-menu` : the Browse by who menu, under Browse by type of action (added 2026-12-14).
+38. `harm-kind` : the Harms view's Kind dropdown.
+39. `harm-certainty` : the Harms view's Certainty dropdown.
+40. `status-key` : the status stages: the View dropdown beside Cabinet-Level's "Group by status" checkbox (the old layout's Status key line).
+41. `illegality-view` : the Possible illegality view's heading.
 
-Targets 27 to 37 are page-level: they find the part in whatever view is showing, so set the view first (`open-tracker`, `open-who`). Targets 18 to 26 exist only on entries that have that part; for example `anticipated-defense` is on Cabinet-Level entries, `estimated-impact` and `by-the-numbers` on entries with impact figures, and `verdict` on Ask TAP. Pick a showcase entry that has every part the tour points at. The `open-tracker` action also takes `illegality`, which opens the Possible illegality view.
+Targets 27 to 41 are page-level: they find the part in whatever view is showing, so set the view first (`open-tracker`, `open-who`). Targets 18 to 26 exist only on entries that have that part; for example `anticipated-defense` is on Cabinet-Level entries, `estimated-impact` and `by-the-numbers` on entries with impact figures, and `verdict` on Ask TAP. Pick a showcase entry that has every part the tour points at. The `open-tracker` action also takes `illegality`, which opens the Possible illegality view.
 
 A step whose target is not found on the page is skipped.
 
@@ -107,7 +111,7 @@ An action sets the page up before the step is shown. Every action starts from wh
 3. `open-tracker <tracker>` : picks a tracker in the Browse by type of action menu (#tracker-menu), after emptying the search box (a word left in the box would narrow the list the tour describes).
 4. `open-entry [tracker/id]` : opens an entry card; with no argument it opens the tour's `entry:`.
 5. `scroll-to` : scrolls the target into view. If it is in a closed section, that section is opened.
-6. `set-filter <value>` : picks a value in the showing list's filters, e.g. `set-filter Court ruled`, or `set-filter documented` on Harms (it finds the dropdown that offers the value). It matches the option's stored value, not its label: `Unchallenged`, not `No formal challenge yet`; `Reversed or withdrawn`, not `Reversed`. On a Who page it presses that status button. `set-filter all` sets every filter back to All.
+6. `set-filter <value>` : picks a value in the showing list's filters, e.g. `set-filter Court ruled`, or `set-filter documented` on Harms (it finds the dropdown that offers the value). It matches the option's stored value, not its label: `Unchallenged`, not `No formal challenge yet`; `Reversed or withdrawn`, not `Reversed`. On a Who page it picks the value in the Where it stands dropdown (status buttons until 2026-12-14). `set-filter all` sets every filter back to All.
 7. `set-sort <key:dir>` : picks a sort, e.g. `set-sort updated:desc` (Updated: newest first) or `set-sort status:asc`.
 8. `group-by <mode>` : a tracker's View: `individual` (List by individual) or `entries` (Individual entries); trackers with more View choices (Trump Family, DHS and ICE) also take those values, e.g. `family`, `agency`, `official`.
 9. `open-who <slug>` : opens an official's or agency's page, e.g. `open-who pam-bondi`. The slug is required: there is no Who's responsible index any more (removed 2026-12-14), so with no slug it does nothing.
@@ -130,7 +134,7 @@ tour: getting-started
 One to three sentences.
 ```
 
-The heading is the target name. `title:` is the popover heading and `tour:` (optional) names the tour its "Take the tour on this" link starts; it must be the slug of a tour file in this folder, or the build stops with an error. "?" markers can have these targets: `search-box`, `tracker-tabs`, `who-menu`, `where-it-stands` (the Where it stands dropdown), `sort`, `suggest-topic` and `reporting-label` on the page, and `entry-status`, `entry-at-issue`, `confidence-note`, `sources`, `illegality`, `estimated-impact` and `request-update` in an opened entry (the last two added 2026-12-10, with the four page targets after `tracker-tabs`). An explanation for any other target is ignored (no marker is shown for it).
+The heading is the target name. `title:` is the popover heading and `tour:` (optional) names the tour its "Take a tour on this" link starts; it must be the slug of a tour file in this folder, or the build stops with an error. "?" markers can have these targets: `search-box`, `tracker-tabs`, `who-menu`, `where-it-stands` (the Where it stands dropdown), `sort`, `suggest-topic` and `reporting-label` on the page, `harm-kind`, `harm-certainty`, `status-key` and `illegality-view` on their views (added 2026-12-10), and `entry-status`, `entry-at-issue`, `confidence-note`, `sources`, `illegality`, `estimated-impact` and `request-update` in an opened entry (the last two added 2026-12-10, with the four page targets after `tracker-tabs`). An explanation for any other target is ignored (no marker is shown for it).
 
 ## Checks
 
