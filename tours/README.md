@@ -82,14 +82,14 @@ The target says what the spotlight points at.
 24. `estimated-impact` : the Estimated impact card, including its Caveat.
 25. `by-the-numbers` : the By the numbers card.
 26. `verdict` : an Ask TAP entry's verdict (Confirmed, Partially confirmed, and so on).
-27. `filters` : the filter controls of the list showing now: a tracker's or the home list's Where it stands row, the Harms Kind and Certainty row, the Possible illegality row, or a Who page's status buttons.
+27. `filters` : the filter controls of the list showing now: a tracker's or the home list's Where it stands row, the Harms Kind and Certainty row, the Possible illegality row, or a Who page's Where it stands and Sort row.
 28. `sort` : the Sort dropdown of the list showing now.
 29. `view-mode` : a tracker's View dropdown (Individual entries, List by individual).
 30. `result-count` : the line saying how many entries (or harms) are shown.
 31. `first-result` : the first card in the list showing now.
 32. `updated-date` : the "Updated" date in the top bar.
 33. `subscribe` : the Subscribe button in the top bar.
-34. `who-head` : the top of an official's or agency's page (name, role, trackers).
+34. `where-it-stands` : the Where it stands dropdown of the list showing now: a tracker's, the home list's or a Who page's (replaced `who-head` 2026-12-14, when Who pages lost their name heading).
 35. `harms-tiers` : the first ranked group on the Harms view.
 36. `reporting-label` : the Uncurated reporting heading over the Reporting list.
 37. `who-menu` : the Browse by who menu, under Browse by tracker (added 2026-12-14).
@@ -110,7 +110,7 @@ An action sets the page up before the step is shown. Every action starts from wh
 6. `set-filter <value>` : picks a value in the showing list's filters, e.g. `set-filter Court ruled`, or `set-filter documented` on Harms (it finds the dropdown that offers the value). It matches the option's stored value, not its label: `Unchallenged`, not `No formal challenge yet`; `Reversed or withdrawn`, not `Reversed`. On a Who page it presses that status button. `set-filter all` sets every filter back to All.
 7. `set-sort <key:dir>` : picks a sort, e.g. `set-sort updated:desc` (Updated: newest first) or `set-sort status:asc`.
 8. `group-by <mode>` : a tracker's View: `individual` (List by individual) or `entries` (Individual entries); trackers with more View choices (Trump Family, DHS and ICE) also take those values, e.g. `family`, `agency`, `official`.
-9. `open-who [slug]` : opens an official's or agency's page, e.g. `open-who pam-bondi`; with no slug, the Who's responsible index.
+9. `open-who <slug>` : opens an official's or agency's page, e.g. `open-who pam-bondi`. The slug is required: there is no Who's responsible index any more (removed 2026-12-14), so with no slug it does nothing.
 
 ## Preview a tour
 

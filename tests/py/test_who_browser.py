@@ -1,9 +1,12 @@
 """Browser tests for the Who view (cards redesign phase 4, 2026-12-02; spec
 tap-data/docs/superpowers/specs/2026-12-02-cards-redesign-design.md, "Person
-/ agency page"). With ?cards=1, #who opens the full Who's responsible index
-and #who/<slug> a person or agency page (header, status buttons, sort row,
-their cards); a card's Who names link there. Back always returns to
-where the visitor was. Without the flag a #who hash is ignored. The site is
+/ agency page"). In cards mode #who/<slug> opens a person or agency page,
+laid out like a tracker tab since Joe 2026-12-14: a Where it stands and Sort
+row, the count line and their cards (no name heading: Browse by who names
+the page). There is no Who's responsible index any more: Browse by who
+lists everyone, and a bare #who lands on Records. A card's Who names link
+to the pages. Back always returns to where the visitor was. With ?cards=0
+a #who hash is ignored. The site is
 served from this repo's own directory on a free port. Skips if Playwright or
 Chromium is missing."""
 
@@ -78,8 +81,13 @@ def _load(page, site_url, query="?cards=1", hash_=""):
 def _open_who(browser, site_url, slug, **ctx):
     page = _page(browser, **ctx)
     _load(page, site_url, hash_="#who/" + slug)
-    page.wait_for_selector("#entries .who-page h2.who-name", timeout=15000)
+    page.wait_for_selector("#entries .who-page #who-status-filter", timeout=15000)
     return page
+
+
+def _who_name(page):
+    """The name a Who page shows: Browse by who's button (no heading now)."""
+    return page.locator("#who-menu-current").inner_text()
 
 
 def _settled_scroll_y(page):
@@ -96,7 +104,7 @@ def _settled_scroll_y(page):
 
 
 def _all_count(page):
-    label = page.locator('#entries .who-status-btn[data-stage=""]').inner_text()
+    label = page.locator('#who-status-filter option[value=""]').inner_text()
     return int(re.search(r"\((\d+)\)", label).group(1))
 
 
@@ -122,10 +130,10 @@ def test_deep_link_opens_person_page(browser, site_url):
     page.route(is_full, lambda route: held.append(route))
     page.goto(site_url + "/index.html?cards=1#who/kristi-noem")
     page.wait_for_function("curatedLoaded === true", timeout=60000)
-    page.wait_for_selector("#entries .who-page h2.who-name", timeout=15000)
+    page.wait_for_selector("#entries .who-page #who-status-filter", timeout=15000)
     # Drawn from the slim index: no full file has arrived.
     assert page.evaluate("Object.values(fullEntriesLoaded).some(Boolean)") is False
-    assert page.locator("#entries .who-page h2.who-name").inner_text() == "Kristi Noem"
+    assert _who_name(page) == "Kristi Noem"
     n = _all_count(page)
     assert n > 0 and len(_card_ids(page)) == n
     assert "#who/kristi-noem" in page.url
@@ -151,18 +159,10 @@ def test_unknown_slug_shows_message(browser, site_url):
     _load(page, site_url, hash_="#who/nobody-here")
     msg = page.locator("#entries p.who-missing")
     assert msg.inner_text() == "No one by that name on TAP."
-    link = page.locator('#entries a.who-link[href="#who"]')
-    assert link.inner_text() == "See everyone"
-    link.click()
-    page.wait_for_selector("#entries .who-index h2")
-    assert page.locator("#entries .who-index h2").inner_text() == "Who's responsible"
-    assert page.locator("#entries .who-index .who-btn").count() > 20
-    assert page.url.endswith("#who")
-    # Back returns to the missing-name page, not off the site.
-    page.go_back()
-    page.wait_for_selector("#entries p.who-missing")
-    assert page.locator("#entries p.who-missing").count() == 1
-    assert page.url.startswith(site_url)
+    # No "See everyone" link (the index is gone, Joe 2026-12-14): Browse by
+    # who above is the way on.
+    assert page.locator("#entries a").count() == 0
+    assert page.locator("#who-menu").is_visible()
     page.context.close()
 
 
@@ -181,92 +181,67 @@ def test_malformed_hash_is_ignored_without_error(browser, site_url, hash_):
     page.context.close()
 
 
-def test_full_index_lists_a_to_z_with_people_agencies_switch(browser, site_url):
+def test_bare_who_hash_lands_on_records(browser, site_url):
+    """Joe 2026-12-14: no Who's responsible index. A bare #who (an old link)
+    loads the normal front page and the hash is cleared."""
     page = _page(browser)
     _load(page, site_url, hash_="#who")
-    sides = page.locator("#entries button.who-side")
-    assert sides.count() == 2
-    assert sides.nth(0).get_attribute("aria-pressed") == "true"
-    names = page.evaluate("[...document.querySelectorAll('#entries .who-btn')].map(a => a.dataset.slug)")
-    assert "kristi-noem" in names
-    # A to Z by the sort key (the full index is for lookup, not ranking).
-    sorts = page.evaluate("""(() => { const idx = buildWhoIndex(TRACKERS, headlinesCuratedKeys());
-      return [...document.querySelectorAll('#entries .who-btn')].map(a => String(idx.bySlug[a.dataset.slug].sort)); })()""")
-    assert sorts == page.evaluate("s => s.slice().sort((a, b) => a.localeCompare(b))", sorts)
-    assert len(names) == page.evaluate("buildWhoIndex(TRACKERS, headlinesCuratedKeys()).people.length")
-    sides.nth(1).click()
-    page.wait_for_function("whoState.side === 'agencies'")
-    assert page.locator("#entries button.who-side").nth(1).get_attribute("aria-pressed") == "true"
-    kinds = page.evaluate("""[...document.querySelectorAll('#entries .who-btn')]
-      .map(a => buildWhoIndex(TRACKERS, headlinesCuratedKeys()).bySlug[a.dataset.slug].kind)""")
-    assert kinds and set(kinds) == {"agency"}
-    # A name opens its page; Back returns to the index on the Agencies side.
-    first = page.locator("#entries .who-btn").first
-    slug = first.get_attribute("data-slug")
-    first.click()
-    page.wait_for_selector("#entries .who-page h2.who-name")
-    assert page.url.endswith("#who/" + slug)
-    page.go_back()
-    page.wait_for_selector("#entries .who-index .who-btn")
-    assert page.url.endswith("#who")
-    assert page.locator("#entries button.who-side").nth(1).get_attribute("aria-pressed") == "true"
+    page.wait_for_selector("#headlines-view .entry-cardmode", timeout=15000)
+    assert page.evaluate("activeTracker") == "headlines"
+    page.wait_for_function("!location.hash")
+    assert page.locator("#entries .who-view").count() == 0
+    assert page.locator(".who-grid").count() == 0
     page.context.close()
 
 
-def _index_rows(page):
-    """(sort key, count) for every button on the full index, in page order."""
-    return page.evaluate("""(() => { const idx = buildWhoIndex(TRACKERS, headlinesCuratedKeys());
-      return [...document.querySelectorAll('#entries .who-btn')]
-        .map(a => [String(idx.bySlug[a.dataset.slug].sort), idx.bySlug[a.dataset.slug].count]); })()""")
-
-
-def test_full_index_sort_switch_a_to_z_and_most_entries(browser, site_url):
-    # Joe 2026-12-02 phone check: the full index sorts A to Z or by number of entries.
-    page = _page(browser)
-    _load(page, site_url, hash_="#who")
-    orders = page.locator("#entries button.who-order")
-    assert [orders.nth(i).inner_text() for i in range(orders.count())] == ["A to Z", "Most entries"]
-    assert orders.nth(0).get_attribute("aria-pressed") == "true"
-    a_to_z = _index_rows(page)
-    orders.nth(1).click()
-    page.wait_for_function("document.querySelectorAll('#entries button.who-order')[1].getAttribute('aria-pressed') === 'true'")
-    by_count = _index_rows(page)
-    # Same names, now most entries first, ties A to Z.
-    assert sorted(by_count) == sorted(a_to_z)
-    assert by_count == sorted(by_count, key=lambda r: (-r[1], r[0]))
-    assert by_count != a_to_z
-    # The order survives switching sides, and applies to agencies too.
-    page.locator("#entries button.who-side").nth(1).click()
-    page.wait_for_function("document.querySelectorAll('#entries button.who-side')[1].getAttribute('aria-pressed') === 'true'")
-    assert page.locator("#entries button.who-order").nth(1).get_attribute("aria-pressed") == "true"
-    agencies = _index_rows(page)
-    assert agencies == sorted(agencies, key=lambda r: (-r[1], r[0]))
-    # Back from a person page keeps the chosen order.
-    first = page.locator("#entries .who-btn").first
-    slug = first.get_attribute("data-slug")
-    first.click()
-    page.wait_for_function("location.hash === '#who/' + " + repr(slug))
-    page.go_back()
-    page.wait_for_function("location.hash === '#who'")
-    page.wait_for_selector("#entries button.who-order")
-    assert page.locator("#entries button.who-order").nth(1).get_attribute("aria-pressed") == "true"
-    page.context.close()
-
-
-def test_status_buttons_filter_cards(browser, site_url):
+def test_old_index_history_step_lands_on_records(browser, site_url):
+    """A history step saved by the old index ({type: "who", slug: ""})
+    restores Records, not an empty Who view."""
     page = _open_who(browser, site_url, "kristi-noem")
-    stages = page.locator('#entries .who-status-btn:not([data-stage=""])')
-    assert stages.count() >= 2
-    btn = stages.nth(1)
-    stage = btn.get_attribute("data-stage")
-    want = int(re.search(r"\((\d+)\)", btn.inner_text()).group(1))
-    btn.click()
+    page.evaluate("""() => { history.pushState({ type: "who", slug: "", status: "", side: "people", order: "az", scrollY: 0 }, "", "#who");
+      history.pushState({ type: "who", slug: "kristi-noem", status: "", scrollY: 0 }, "", "#who/kristi-noem"); }""")
+    page.go_back()
+    page.wait_for_function("activeTracker === 'headlines'")
+    page.wait_for_selector("#headlines-view .entry-cardmode", timeout=15000)
+    assert page.locator("#entries .who-view").count() == 0 or not page.locator("#entries .who-view").is_visible()
+    page.context.close()
+
+
+def test_where_it_stands_dropdown_filters_cards(browser, site_url):
+    """Joe 2026-12-14: the round status buttons became the labeled Where it
+    stands dropdown, built like Records' (All (N), every stage with its
+    count, empty stages disabled; "on" when filtered, with a chip)."""
+    page = _open_who(browser, site_url, "kristi-noem")
+    sel = page.locator("#who-status-filter")
+    opts = page.evaluate("""[...document.querySelectorAll('#who-status-filter option')]
+      .map(o => [o.value, o.textContent, o.disabled])""")
+    n = _all_count(page)
+    assert opts[0] == ["", "All (%d)" % n, False]
+    assert len(opts) == 7  # All plus the six stages
+    for value, text, disabled in opts[1:]:
+        count = int(re.search(r"\((\d+)\)$", text).group(1))
+        assert disabled == (count == 0), (value, text)
+    assert sum(int(re.search(r"\((\d+)\)$", t).group(1)) for _, t, _ in opts[1:]) <= n
+    field = page.locator("#entries .who-controls .dd-field").first
+    assert field.get_attribute("data-label") == "Where it stands"
+    assert "dd-on" not in field.get_attribute("class")
+    assert page.locator("#entries .who-result-count").inner_text().startswith("%d of %d entries shown" % (n, n))
+    stage, text = [(v, t) for v, t, d in opts[1:] if not d][1]
+    want = int(re.search(r"\((\d+)\)$", text).group(1))
+    sel.select_option(stage)
     page.wait_for_function("whoState.status === %r" % stage)
-    assert page.locator('#entries .who-status-btn[data-stage="%s"]' % stage).get_attribute("aria-pressed") == "true"
+    assert "dd-on" in field.get_attribute("class")
     lines = page.evaluate("[...document.querySelectorAll('#entries .entry-cardmode .card-status')].map(e => e.textContent.replace('Status:', '').trim())")
     assert len(lines) == want and len(_card_ids(page)) == want
     assert all(t == stage for t in lines), lines
     assert page.evaluate("history.state && history.state.status") == stage
+    assert page.locator("#entries .who-result-count").inner_text().startswith("%d of %d entries shown" % (want, n))
+    # The chip clears the pick and keeps the step in step.
+    page.click("#entries .who-result-count .filter-chip")
+    page.wait_for_function("whoState.status === ''")
+    assert sel.input_value() == ""
+    assert page.evaluate("history.state.status") == ""
+    assert len(_card_ids(page)) == n
     page.context.close()
 
 
@@ -293,9 +268,9 @@ def test_responsible_line_links_to_page_and_back_restores_records(browser, site_
     slug = link.get_attribute("data-slug")
     assert link.get_attribute("href") == "#who/" + slug
     link.click()
-    page.wait_for_selector("#entries .who-page h2.who-name")
+    page.wait_for_selector("#entries .who-page #who-status-filter")
     assert page.evaluate("window.__opens") == 0
-    assert page.locator("#entries .who-page h2.who-name").is_visible()
+    assert page.locator("#entries .who-page #who-status-filter").is_visible()
     assert page.url.endswith("#who/" + slug)
     page.go_back()
     page.wait_for_function("activeTracker === 'headlines'")
@@ -316,7 +291,7 @@ def test_responsible_link_from_a_person_page_backs_to_it(browser, site_url):
     assert page.url.endswith("#who/" + slug)
     page.go_back()
     page.wait_for_function("whoState.slug === 'kristi-noem'")
-    assert page.locator("#entries .who-page h2.who-name").inner_text() == "Kristi Noem"
+    assert _who_name(page) == "Kristi Noem"
     assert page.url.endswith("#who/kristi-noem")
     page.context.close()
 
@@ -362,7 +337,7 @@ def test_leaving_who_then_back_and_forward_shows_the_view_left_to(browser, site_
     link = page.locator("#headlines-view .entry-cardmode .card-resp a.who-link").first
     slug = link.get_attribute("data-slug")
     link.click()
-    page.wait_for_selector("#entries .who-page h2.who-name")
+    page.wait_for_selector("#entries .who-page #who-status-filter")
     assert page.url.endswith("#who/" + slug)
     view = _LEAVE_TO[how]
     _leave_who(page, how)
@@ -378,24 +353,6 @@ def test_leaving_who_then_back_and_forward_shows_the_view_left_to(browser, site_
 
 
 _PHONE_360 = {"viewport": {"width": 360, "height": 780}}
-_FITS_360 = """() => {
-  const w = document.documentElement.clientWidth;
-  const counts = [...document.querySelectorAll('#entries .who-count')].map(e => e.getBoundingClientRect());
-  return { scroll: document.documentElement.scrollWidth, w,
-           outside: counts.filter(r => r.left < 0 || r.right > w).length, n: counts.length };
-}"""
-
-
-def test_full_index_fits_a_360px_phone(browser, site_url):
-    page = _page(browser, **_PHONE_360)
-    _load(page, site_url, hash_="#who")
-    for side in ("people", "agencies"):
-        page.click('#entries button.who-side[data-side="%s"]' % side)
-        page.wait_for_function("whoState.side === %r" % side)
-        fit = page.evaluate(_FITS_360)
-        assert fit["n"] > 0, side
-        assert fit["scroll"] <= 360 and fit["outside"] == 0, (side, fit)
-    page.context.close()
 
 
 @pytest.mark.parametrize("slug", ["joint-task-force-southern-border", "robert-f-kennedy-jr",
@@ -403,7 +360,7 @@ def test_full_index_fits_a_360px_phone(browser, site_url):
 def test_person_page_fits_a_360px_phone(browser, site_url, slug):
     page = _page(browser, **_PHONE_360)
     _load(page, site_url, hash_="#who/" + slug)
-    page.wait_for_selector("#entries .who-page h2.who-name", timeout=15000)
+    page.wait_for_selector("#entries .who-page #who-status-filter", timeout=15000)
     assert page.evaluate("document.documentElement.scrollWidth") <= 360
     page.context.close()
 
@@ -413,15 +370,15 @@ def test_search_from_who_page_returns_there(browser, site_url):
     page.fill("#global-search", "court")
     page.wait_for_function("!document.querySelector('#entries .who-page')")
     page.click("#global-search-clear-btn")
-    page.wait_for_selector("#entries .who-page h2.who-name")
-    assert page.locator("#entries .who-page h2.who-name").inner_text() == "Kristi Noem"
+    page.wait_for_selector("#entries .who-page #who-status-filter")
+    assert _who_name(page) == "Kristi Noem"
     assert page.url.endswith("#who/kristi-noem")
     page.context.close()
 
 
 def test_related_link_back_returns_to_person_page(browser, site_url):
     page = _open_who(browser, site_url, RELATED_PERSON)
-    page.click('#entries .who-status-btn[data-stage="%s"]' % RELATED_STAGE)
+    page.select_option("#who-status-filter", RELATED_STAGE)
     page.wait_for_function("whoState.status === %r" % RELATED_STAGE)
     page.evaluate("ensureFullEntries()")
     page.wait_for_function("fullEntriesLoaded.govservices === true", timeout=60000)
@@ -436,33 +393,34 @@ def test_related_link_back_returns_to_person_page(browser, site_url):
     assert "#who" not in page.url
     page.go_back()
     page.wait_for_function("activeTracker === 'who'")
-    page.wait_for_selector('#entries .who-status-btn[aria-pressed="true"]')
+    page.wait_for_selector("#who-status-filter")
     assert page.url.endswith("#who/" + RELATED_PERSON)
-    assert page.locator('#entries .who-status-btn[data-stage="%s"]' % RELATED_STAGE).get_attribute("aria-pressed") == "true"
+    assert page.input_value("#who-status-filter") == RELATED_STAGE
     assert RELATED_FROM in _card_ids(page)
     page.context.close()
 
 
 def test_who_page_sort_redraws_only_the_cards(browser, site_url):
     """Deferred minor (2026-12-05): a sort change used to rebuild the whole
-    Who page and redraw the header. Now only the sort bar and the cards are
-    redrawn; the status pick and keyboard focus stay (the fold-out key it
-    once also kept is gone, 2026-12-06)."""
+    Who page. Now only the cards (and the count and options) are redrawn;
+    both dropdowns, the stage pick and keyboard focus stay (the fold-out
+    key it once also kept is gone, 2026-12-06)."""
     page = _open_who(browser, site_url, "kristi-noem")
-    stage = page.locator('#entries .who-status-btn:not([data-stage=""])').first.get_attribute("data-stage")
-    page.click('#entries .who-status-btn[data-stage="%s"]' % stage)
+    stage = page.evaluate("[...document.querySelectorAll('#who-status-filter option')].find(o => o.value && !o.disabled).value")
+    page.select_option("#who-status-filter", stage)
     page.wait_for_function("whoState.status === %r" % stage)
     want = len(_card_ids(page))
     assert page.locator("#entries .who-page .status-key-toggle").count() == 0  # no fold-out link now
     # Marks on nodes outside the cards: a full rebuild would drop them.
-    page.evaluate("document.querySelector('#entries .who-head').__kept = 1")
+    page.evaluate("document.getElementById('who-status-filter').__kept = 1")
     sel = "#entries .who-page .card-sort-select"
     value = page.evaluate("s => [...document.querySelector(s).options].map(o => o.value).find(v => !v.startsWith(cardSort.key + ':'))", sel)
     key = value.split(":")[0]
     page.focus(sel)
     page.select_option(sel, value)
     page.wait_for_function("cardSort.key === %r" % key)
-    assert page.evaluate("document.querySelector('#entries .who-head').__kept") == 1
+    assert page.evaluate("document.getElementById('who-status-filter').__kept") == 1
+    assert page.input_value("#who-status-filter") == stage
     assert page.locator("#entries .who-page .status-key-toggle").count() == 0
     assert not page.locator("#entries .who-page .status-key:visible").count()
     assert page.input_value(sel) == value
@@ -470,29 +428,6 @@ def test_who_page_sort_redraws_only_the_cards(browser, site_url):
     assert page.evaluate("document.activeElement.className") == "card-sort-select"
     lines = page.evaluate("[...document.querySelectorAll('#entries .entry-cardmode .card-status')].map(e => e.textContent.replace('Status:', '').trim())")
     assert len(lines) == want and all(t == stage for t in lines)
-    page.context.close()
-
-
-def test_index_side_and_order_live_in_the_history_step(browser, site_url):
-    """Deferred minor (2026-12-05): People/Agencies and the sort were kept
-    only in memory, shared with the front Who block. Each index step now
-    holds its own, so Forward shows the step as it was left."""
-    page = _front(browser, site_url)
-    page.click("#front-who a.who-see-all")
-    page.wait_for_selector("#entries .who-index .who-btn")
-    page.click('#entries button.who-side[data-side="agencies"]')
-    page.click('#entries button.who-order[data-order="count"]')
-    assert page.evaluate("[history.state.side, history.state.order]") == ["agencies", "count"]
-    page.go_back()
-    page.wait_for_function("activeTracker === 'headlines'")
-    page.wait_for_selector("#front-who .who-btn")
-    # The front block shares whoState.side: switching it there changes memory.
-    page.click('#front-who button.who-side[data-side="people"]')
-    page.wait_for_function("whoState.side === 'people'")
-    page.go_forward()
-    page.wait_for_selector("#entries .who-index .who-btn")
-    assert page.get_attribute('#entries button.who-side[data-side="agencies"]', "aria-pressed") == "true"
-    assert page.get_attribute('#entries button.who-order[data-order="count"]', "aria-pressed") == "true"
     page.context.close()
 
 
@@ -592,8 +527,8 @@ def test_who_rail_narrow_desktop(browser, site_url, width):
 
 def test_who_rail_fits_short_window(browser, site_url):
     """Deferred minor (phase4-roles): on a short desktop window the sticky
-    rail was taller than the viewport, so its bottom (See all) was out of
-    reach until the page ended. It is now capped to the window and scrolls
+    rail was taller than the viewport, so its bottom (its last name; See all
+    until 2026-12-14) was out of reach until the page ended. It is now capped to the window and scrolls
     on its own."""
     page = _front(browser, site_url, viewport={"width": 1280, "height": 420})
     page.wait_for_selector("#front-who .who-btn")
@@ -604,8 +539,8 @@ def test_who_rail_fits_short_window(browser, site_url):
               scrolls: f.scrollHeight > f.clientHeight}; }""")
     assert fit["h"] + fit["top"] <= fit["vh"], fit
     assert fit["overflow"] == "auto" and fit["scrolls"], fit
-    page.locator("#front-who a.who-see-all").scroll_into_view_if_needed()
-    assert page.locator("#front-who a.who-see-all").is_visible()
+    page.locator("#front-who .who-btn").last.scroll_into_view_if_needed()
+    assert page.locator("#front-who .who-btn").last.is_visible()
     page.context.close()
 
 
@@ -625,15 +560,6 @@ def test_front_cards_rows_follow_the_markup(browser, site_url):
     # gridTemplateRows would also count implicit rows, so it can't tell.)
     assert spans["rows"] == "repeat(%d, auto) 1fr" % (spans["children"] - 1), spans
     assert spans["end"] == "-1", spans
-    page.context.close()
-
-
-def test_who_role_whitespace_only_is_empty(browser, site_url):
-    """Deferred minor (phase4-roles): a whitespace-only role rendered an
-    empty role line; whoRole trims it."""
-    page = _front(browser, site_url)
-    assert page.evaluate("""() => { RESPONSIBLE_NAMES = {x: {role: '   '}, y: {role: ' AG '}};
-      return [whoRole('x'), whoRole('y')]; }""") == ["", "AG"]
     page.context.close()
 
 
@@ -662,21 +588,15 @@ def test_who_top8_and_switch(browser, site_url):
     slug = first.get_attribute("data-slug")
     want = int(first.locator(".who-count").inner_text())
     first.click()
-    page.wait_for_selector("#entries .who-page h2.who-name")
+    page.wait_for_selector("#entries .who-page #who-status-filter")
     assert page.url.endswith("#who/" + slug)
     assert _all_count(page) == want
     page.go_back()
     page.wait_for_function("activeTracker === 'headlines'")
     page.wait_for_selector("#front-who .who-btn")
-    # See all opens the full index.
-    see_all = page.locator("#front-who a.who-see-all")
-    assert see_all.get_attribute("href") == "#who"
-    see_all.click()
-    page.wait_for_selector("#entries .who-index .who-btn")
-    assert page.url.endswith("#who")
-    assert page.locator("#entries .who-index .who-btn").count() > 8
-    page.go_back()
-    page.wait_for_function("activeTracker === 'headlines'")
+    # No "See all" link: the index it opened is gone (Joe 2026-12-14).
+    assert page.locator("#front-who a.who-see-all").count() == 0
+    assert page.locator('#front-who a[href="#who"]').count() == 0
     page.context.close()
 
 
@@ -792,7 +712,7 @@ def test_front_who_block_off_by_default(browser, site_url):
     page.context.close()
     # The Who pages still work.
     who = _open_who(browser, site_url, "kristi-noem")
-    assert who.locator("#entries .who-page h2.who-name").inner_text() == "Kristi Noem"
+    assert _who_name(who) == "Kristi Noem"
     who.context.close()
 
 
@@ -815,8 +735,8 @@ def test_search_exact_name_offers_page_link(browser, site_url):
     link = page.locator("#entries p.who-go a.who-link")
     assert link.inner_text() == "Go to Pete Hegseth’s page"
     link.click()
-    page.wait_for_selector("#entries .who-page h2.who-name", timeout=15000)
-    assert page.locator("#entries .who-page h2.who-name").inner_text() == "Pete Hegseth"
+    page.wait_for_selector("#entries .who-page #who-status-filter", timeout=15000)
+    assert _who_name(page) == "Pete Hegseth"
     page.go_back()
     page.wait_for_selector("#entries p.who-go", timeout=15000)
     assert page.input_value("#global-search") == "Pete Hegseth"
@@ -899,11 +819,11 @@ def test_who_page_cards_capped(browser, site_url):
     page.context.close()
 
 
-def test_who_page_header_lines_up_with_cards(browser, site_url):
+def test_who_page_controls_line_up_with_cards(browser, site_url):
     page = _open_who(browser, site_url, "kristi-noem", viewport={"width": 1440, "height": 900})
     got = page.evaluate("""() => {
       const card = document.querySelector('#entries .entry-cardmode').getBoundingClientRect().left;
-      return ['.who-head', '.who-status-slot', '.card-sort-bar'].map(sel => {
+      return ['.who-controls', '.who-result-count', '.who-cards'].map(sel => {
         const l = document.querySelector('#entries .who-page ' + sel).getBoundingClientRect().left;
         return Math.abs(l - card) <= 2 ? null : [sel, l, card];
       }).filter(Boolean);
@@ -913,10 +833,10 @@ def test_who_page_header_lines_up_with_cards(browser, site_url):
 
 
 # Browse by who menu (Joe 2026-12-14): under Browse by tracker, same look
-# and keyboard model; names open their page, "See everyone" and the "More"
-# items open the index. A Who page has a "See everyone" link of its own.
+# and keyboard model. It lists every person, then every agency, most entries
+# first, with counts; a name opens its page. No See everyone / More items.
 
-def test_who_menu_shown_with_top_names(browser, site_url):
+def test_who_menu_lists_everyone(browser, site_url):
     page = _page(browser)
     _load(page, site_url)
     assert page.locator("#who-menu").is_visible()
@@ -924,11 +844,16 @@ def test_who_menu_shown_with_top_names(browser, site_url):
     assert page.locator("#who-menu-current").inner_text() == "Choose a person or agency"
     page.click("#who-menu-btn")
     assert page.locator("#who-menu-list").is_visible()
-    opts = page.locator("#who-menu-list [role=option]")
-    first = opts.first.inner_text()
-    assert first.startswith("See everyone (")
-    n_people = page.evaluate("Math.min(curatedWhoIndex().people.length, WHO_MENU_PEOPLE)")
-    assert page.locator("#who-menu-list .tracker-menu-count").count() >= n_people
+    got = page.evaluate("""[...document.querySelectorAll('#who-menu-list li')]
+      .map(li => li.getAttribute('role') === 'option' ? li.dataset.value : (li.textContent || '--'))""")
+    want = page.evaluate("""(() => { const idx = curatedWhoIndex();
+      return ['People', ...idx.people.map(i => i.slug), '--', 'Agencies', ...idx.agencies.map(i => i.slug)]; })()""")
+    assert got == want
+    assert len(got) > 40
+    text = page.locator("#who-menu-list").inner_text()
+    assert "See everyone" not in text and "More people" not in text and "More agencies" not in text
+    n = page.evaluate("curatedWhoIndex().people.length + curatedWhoIndex().agencies.length")
+    assert page.locator("#who-menu-list .tracker-menu-count").count() == n
     # Same box as the tracker menu: equal width and left edge.
     boxes = page.evaluate("""() => ['tracker-menu-btn', 'who-menu-btn'].map(id => {
       const r = document.getElementById(id).getBoundingClientRect(); return [r.left, r.width]; })""")
@@ -942,9 +867,9 @@ def test_who_menu_name_opens_page_and_names_it(browser, site_url):
     slug = page.evaluate("curatedWhoIndex().people[0].slug")
     page.click("#who-menu-btn")
     page.click("#who-menu-opt-" + slug)
-    page.wait_for_selector("#entries .who-page h2.who-name", timeout=15000)
+    page.wait_for_selector("#entries .who-page #who-status-filter", timeout=15000)
     assert "#who/" + slug in page.url
-    assert page.locator("#who-menu-current").inner_text() == page.locator("#entries .who-page h2.who-name").inner_text()
+    assert _who_name(page) == page.evaluate("curatedWhoIndex().bySlug[%r].display" % slug)
     assert page.get_attribute("#who-menu-opt-" + slug, "aria-selected") == "true"
     # Back returns to Records.
     page.go_back()
@@ -952,33 +877,32 @@ def test_who_menu_name_opens_page_and_names_it(browser, site_url):
     page.context.close()
 
 
-def test_who_menu_keyboard_see_everyone(browser, site_url):
+def test_who_menu_keyboard_opens_a_page(browser, site_url):
     page = _page(browser)
     _load(page, site_url)
+    second = page.evaluate("curatedWhoIndex().people[1]")
     page.focus("#who-menu-btn")
     page.keyboard.press("ArrowDown")
     assert page.evaluate("document.activeElement.id") == "who-menu-list"
+    # Opening lands on the first name; Down moves to the second.
+    page.keyboard.press("ArrowDown")
     page.keyboard.press("Enter")
-    page.wait_for_selector("#entries .who-index", timeout=15000)
-    assert page.url.endswith("#who")
-    assert page.locator("#who-menu-current").inner_text() == "Everyone"
+    page.wait_for_selector("#entries .who-page #who-status-filter", timeout=15000)
+    assert page.url.endswith("#who/" + second["slug"])
+    assert _who_name(page) == second["display"]
     assert page.evaluate("document.activeElement.id") == "who-menu-btn"
     page.context.close()
 
 
-def test_who_menu_more_agencies_opens_agency_index(browser, site_url):
+def test_who_menu_agency_opens_its_page(browser, site_url):
     page = _page(browser)
     _load(page, site_url)
     page.click("#who-menu-btn")
-    page.click("#who-menu-opt-_agencies")
-    page.wait_for_selector("#entries .who-index", timeout=15000)
-    assert page.get_attribute('#entries .who-side[data-side="agencies"]', "aria-pressed") == "true"
-    assert page.get_attribute('#entries .who-order[data-order="count"]', "aria-pressed") == "true"
-    # From the index, More people switches side in place.
-    page.click("#who-menu-btn")
-    page.click("#who-menu-opt-_people")
-    page.wait_for_function("""document.querySelector('#entries .who-side[data-side="people"]')
-      && document.querySelector('#entries .who-side[data-side="people"]').getAttribute('aria-pressed') === 'true'""", timeout=15000)
+    page.click("#who-menu-opt-ice")
+    page.wait_for_selector("#entries .who-page #who-status-filter", timeout=15000)
+    assert page.url.endswith("#who/ice")
+    assert _who_name(page) == "ICE"
+    assert page.get_attribute("#who-menu-opt-ice", "aria-selected") == "true"
     page.context.close()
 
 
@@ -1005,16 +929,20 @@ def test_who_menu_hidden_without_cards(browser, site_url):
     page.context.close()
 
 
-def test_who_page_see_everyone_link(browser, site_url):
+def test_who_page_is_laid_out_like_a_tracker_tab(browser, site_url):
+    """Joe 2026-12-14: "just the dropdown and then the tracker list as
+    before". No name heading, role, entry count, tracker chips, status
+    buttons or See everyone link: Where it stands and Sort side by side,
+    the count line, then the cards."""
     page = _open_who(browser, site_url, "ice")
-    link = page.locator("#entries .who-page .who-everyone a")
-    assert link.inner_text() == "See everyone"
-    assert link.get_attribute("href") == "#who"
-    link.click()
-    page.wait_for_selector("#entries .who-index", timeout=15000)
-    # An agency's link opens the index on the Agencies side.
-    assert page.get_attribute('#entries .who-side[data-side="agencies"]', "aria-pressed") == "true"
-    page.go_back()
-    page.wait_for_selector("#entries .who-page h2.who-name", timeout=15000)
-    assert page.locator("#entries .who-page h2.who-name").inner_text() == "ICE"
+    who = page.locator("#entries .who-page")
+    for gone in [":scope > h2", ".who-head", ".who-role", ".who-meta", ".tracker-chip:not(.entry-cardmode *)",
+                 ".who-status-btn", ".who-everyone", 'a[href="#who"]']:
+        assert who.locator(gone).count() == 0, gone
+    labels = page.evaluate("[...document.querySelectorAll('#entries .who-controls .dd-field')].map(f => f.dataset.label)")
+    assert labels == ["Where it stands", "Sort"]
+    tops = page.evaluate("[...document.querySelectorAll('#entries .who-controls .dd-field')].map(f => Math.round(f.getBoundingClientRect().top))")
+    assert tops[0] == tops[1], tops
+    order = page.evaluate("[...document.querySelector('#entries .who-page').children].map(c => c.className)")
+    assert order == ["controls who-controls", "result-count who-result-count", "who-cards"], order
     page.context.close()

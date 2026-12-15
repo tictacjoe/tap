@@ -225,8 +225,10 @@ WAVE3_PAGE_TARGETS = [
     ("setTrackerChoice('harms')", "result-count", "harms"),
     ("setTrackerChoice('harms')", "harms-tiers", "LIFE AND HEALTH"),
     ("setTrackerChoice('tracker')", "reporting-label", "Uncurated reporting"),
-    ("TAPGuideHooks.openWho('pam-bondi')", "who-head", "Pam Bondi"),
+    ("TAPGuideHooks.openWho('pam-bondi')", "where-it-stands", "WHERE IT STANDS"),
     ("TAPGuideHooks.openWho('pam-bondi')", "filters", "All ("),
+    ("TAPGuideHooks.openWho('pam-bondi')", "result-count", "entries shown"),
+    ("TAPGuideHooks.openWho('pam-bondi')", "first-result", "Pam Bondi"),
     ("TAPGuideHooks.openWho('pam-bondi')", "sort", "SORT"),
 ]
 
@@ -276,7 +278,10 @@ def test_set_filter_on_harms_picks_the_right_dropdown(page):
 def test_set_filter_on_a_who_page(page):
     _act(page, "open-who", "pam-bondi")
     _act(page, "set-filter", "Court ruled")
-    assert page.evaluate("document.querySelector('.who-status-btn[aria-pressed=\"true\"]').dataset.stage") == "Court ruled"
+    assert page.input_value("#who-status-filter") == "Court ruled"
+    assert page.evaluate("whoState.status") == "Court ruled"
+    _act(page, "set-filter", "all")
+    assert page.input_value("#who-status-filter") == ""
 
 
 def test_set_sort(page):
@@ -299,9 +304,13 @@ def test_group_by(page):
 def test_open_who(page):
     _act(page, "open-who", "pam-bondi")
     page.wait_for_timeout(600)
-    assert "Pam Bondi" in (_text(page, "who-head") or "")
-    _act(page, "open-who", "")  # the index of everyone
-    assert page.evaluate("!!document.querySelector('#entries .who-grid')")
+    assert page.evaluate("whoState.slug") == "pam-bondi"
+    assert page.locator("#who-menu-current").inner_text() == "Pam Bondi"
+    # No slug: nothing (the Who's responsible index is gone, 2026-12-14).
+    _act(page, "open-who", "")
+    assert page.evaluate("whoState.slug") == "pam-bondi"
+    assert page.evaluate("!document.querySelector('.who-grid')")
+    assert page.evaluate("TAPGuideHooks.openWho('')") is False
 
 
 def test_second_typing_supersedes_first(page):
@@ -1036,7 +1045,8 @@ def test_who_menu_marker_present_and_survives_redraw(page):
     m.click()
     pop = page.locator("#tour-help-pop")
     assert pop.is_visible()
-    assert "See everyone" in pop.inner_text()
+    assert "people first, then agencies" in pop.inner_text()
+    assert "See everyone" not in pop.inner_text()
 
 
 def test_entry_markers_only_in_open_entry(page):
@@ -1303,6 +1313,23 @@ def test_dropdown_markers_sit_on_field_label_line(page, name):
     g = page.evaluate(_FIELD_BOX, name)
     assert g and g["inField"] and g["shown"] and not g["inHead"], g
     assert g["withinField"] and g["aboveSelect"], g
+
+
+@pytest.mark.parametrize("name", ["where-it-stands", "sort"])
+def test_dropdown_markers_on_a_who_page(page, name):
+    """Joe 2026-12-14: a Who page's Where it stands is a dropdown like a
+    tracker's, so it gets the same "?" marker, and the marker survives a
+    stage pick (the options are redrawn, the field is not)."""
+    _act(page, "open-who", "pam-bondi")
+    _prime_markers(page)
+    page.wait_for_timeout(300)
+    assert _markers(page, name) == 1
+    g = page.evaluate(_FIELD_BOX, name)
+    assert g and g["inField"] and g["shown"] and not g["inHead"], g
+    assert page.evaluate("document.querySelector('.tour-help[data-help=\"%s\"]').closest('.who-controls') !== null" % name)
+    _act(page, "set-filter", "Court ruled")
+    page.wait_for_timeout(300)
+    assert _markers(page, name) == 1
 
 
 def test_dropdown_markers_add_no_height(page):

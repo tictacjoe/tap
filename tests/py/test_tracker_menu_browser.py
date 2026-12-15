@@ -238,7 +238,7 @@ def test_pick_during_search_keeps_word(browser, site_url):
 
 def test_who_page_menu(browser, site_url):
     page, errors = _page(browser, site_url, hash_="#who/kristi-noem")
-    page.wait_for_selector("#entries .who-page h2.who-name", timeout=15000)
+    page.wait_for_selector("#entries .who-page #who-status-filter", timeout=15000)
     assert page.locator("#tracker-menu").is_visible()
     assert _btn_text(page) == "Choose a tracker"
     assert page.locator('#tracker-menu .tracker-menu-opt[aria-selected="true"]').count() == 0
@@ -451,13 +451,15 @@ def test_status_key_folded(browser, site_url):
 
 def test_status_key_on_who_page_and_search(browser, site_url):
     """A Who person page and search results show no key link either; the
-    Who status buttons carry the meaning as a title instead."""
+    Who page's Where it stands options carry the meaning (Joe 2026-12-14:
+    a dropdown, no longer buttons with titles)."""
     page, errors = _page(browser, site_url, hash_="#who/kristi-noem")
     page.wait_for_selector(".who-page .entry-cardmode")
     _check_no_key(page)
-    assert page.locator(".who-status-btn >> nth=1").get_attribute("title")
-    # A status button redraws the cards; still no key link.
-    page.click(".who-status-btn >> nth=1")
+    assert page.locator("#who-status-filter option >> nth=3").inner_text().startswith("In court: lawsuit or appeal pending (")
+    # A stage pick redraws the cards; still no key link.
+    stage = page.evaluate("[...document.querySelectorAll('#who-status-filter option')].find(o => o.value && !o.disabled).value")
+    page.select_option("#who-status-filter", stage)
     _check_no_key(page)
     page.context.close()
     page, errors2 = _page(browser, site_url)
@@ -532,7 +534,7 @@ def test_menu_open_activates_current(browser, site_url):
     page.context.close()
 
     page, errors2 = _page(browser, site_url, hash_="#who/kristi-noem")
-    page.wait_for_selector("#entries .who-page h2.who-name", timeout=15000)
+    page.wait_for_selector("#entries .who-page #who-status-filter", timeout=15000)
     page.click("#tracker-menu-btn")
     assert page.get_attribute("#tracker-menu-list", "aria-activedescendant") == "tracker-menu-opt-illegality"
     assert errors == [] and errors2 == []

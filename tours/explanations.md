@@ -16,7 +16,7 @@ Each tracker covers one kind of action and is sourced to match it. Pick one to b
 title: Browse by who
 tour: one-official
 
-Pick a person or agency to see every entry that names them as responsible. The list shows those named most often; **See everyone** opens the full list of people and agencies.
+Pick a person or agency to see every entry that names them as responsible. The list has everyone TAP names: people first, then agencies, each most entries first.
 
 ## entry-status
 title: Status

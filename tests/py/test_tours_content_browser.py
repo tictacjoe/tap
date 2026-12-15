@@ -252,11 +252,13 @@ WAVE3_CHECKS = {
                                      "return (c === 'documented' && (k === '' || k === 'physical')) || (k === '' && c === '');")],
     },
     "one-official": {
-        ("who-head", "open-who"): [("Pam Bondi's page is showing",
-                                    "return TAPTour.findTarget('who-head', {}).innerText.includes('Pam Bondi');")],
-        ("filters", "set-filter"): [("the Court ruled button is pressed",
-                                     "const b = document.querySelector('.who-status-btn[aria-pressed=\"true\"]'); "
-                                     "return !!b && b.dataset.stage === 'Court ruled';")],
+        ("first-result", "open-who"): [("Pam Bondi's page is showing",
+                                        "return whoState.slug === 'pam-bondi' && "
+                                        "document.getElementById('who-menu-current').textContent === 'Pam Bondi' && "
+                                        "TAPTour.findTarget('first-result', {}).innerText.includes('Pam Bondi');")],
+        ("where-it-stands", "set-filter"): [("Where it stands reads Court ruled",
+                                             "const s = document.getElementById('who-status-filter'); "
+                                             "return !!s && s.value === 'Court ruled';")],
         ("entry", "open-entry"): [_entry_says("Letitia James")],
     },
     # Spot something out of date?, folded into keeps-honest 2026-12-09

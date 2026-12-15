@@ -8,25 +8,19 @@ entry: prosecution/bondi-james-vindictive-prosecution-2025-2026
 target: who-menu
 action: clear-search
 
-**Browse by who**, under the search box, lists the people and agencies TAP names most often as responsible. Pick a name to open their page, or **See everyone** for the full list.
-
-## Who's responsible
-target: search-results
-action: open-who
-
-**See everyone** opens **Who's responsible**: every official and agency TAP names as responsible, with how many entries name each one. Names on any card are links to these pages too.
+**Browse by who**, under the search box, lists every person and agency TAP names as responsible, people first, each with how many entries name them. Pick a name to open their page. Names on any card are links to these pages too.
 
 ## One official's page
-target: who-head
+target: first-result
 action: open-who pam-bondi
 
-An official's page gathers every entry that names them as responsible, from every tracker. This tour uses **Pam Bondi**. The top shows their role and which trackers they appear in.
+An official's page gathers every entry that names them as responsible, from every tracker, listed the same way a tracker is. This tour uses **Pam Bondi**: **Browse by who** now shows her name.
 
 ## Narrow to what courts decided
-target: filters
+target: where-it-stands
 action: set-filter Court ruled
 
-For a conversation, start with what a court has already ruled on. These buttons narrow the page by where each matter stands; here, **Court ruled**.
+For a conversation, start with what a court has already ruled on. **Where it stands** narrows the page by where each matter stands; here, **Court ruled**.
 
 ## Open one entry
 target: entry

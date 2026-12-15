@@ -105,7 +105,7 @@ def test_no_status_key_link_in_cards(browser, site_url):
     page.context.close()
 
     page, errors = _open(browser, site_url, "#who/kristi-noem")
-    page.wait_for_selector(".who-status-btn")
+    page.wait_for_selector("#who-status-filter")
     assert page.evaluate(_NO_KEY) == {"toggles": 0, "keys": 0}
     page.context.close()
 

@@ -81,7 +81,7 @@
    "tour": "filter-sort"
   },
   "who-menu": {
-   "html": "<p>Pick a person or agency to see every entry that names them as responsible. The list shows those named most often; <strong>See everyone</strong> opens the full list of people and agencies.</p>",
+   "html": "<p>Pick a person or agency to see every entry that names them as responsible. The list has everyone TAP names: people first, then agencies, each most entries first.</p>",
    "title": "Browse by who",
    "tour": "one-official"
   }
@@ -1045,18 +1045,9 @@
       "args": [],
       "name": "clear-search"
      },
-     "html": "<p><strong>Browse by who</strong>, under the search box, lists the people and agencies TAP names most often as responsible. Pick a name to open their page, or <strong>See everyone</strong> for the full list.</p>",
+     "html": "<p><strong>Browse by who</strong>, under the search box, lists every person and agency TAP names as responsible, people first, each with how many entries name them. Pick a name to open their page. Names on any card are links to these pages too.</p>",
      "target": "who-menu",
      "title": "Browse by who"
-    },
-    {
-     "action": {
-      "args": [],
-      "name": "open-who"
-     },
-     "html": "<p><strong>See everyone</strong> opens <strong>Who&#x27;s responsible</strong>: every official and agency TAP names as responsible, with how many entries name each one. Names on any card are links to these pages too.</p>",
-     "target": "search-results",
-     "title": "Who's responsible"
     },
     {
      "action": {
@@ -1065,8 +1056,8 @@
       ],
       "name": "open-who"
      },
-     "html": "<p>An official&#x27;s page gathers every entry that names them as responsible, from every tracker. This tour uses <strong>Pam Bondi</strong>. The top shows their role and which trackers they appear in.</p>",
-     "target": "who-head",
+     "html": "<p>An official&#x27;s page gathers every entry that names them as responsible, from every tracker, listed the same way a tracker is. This tour uses <strong>Pam Bondi</strong>: <strong>Browse by who</strong> now shows her name.</p>",
+     "target": "first-result",
      "title": "One official's page"
     },
     {
@@ -1076,8 +1067,8 @@
       ],
       "name": "set-filter"
      },
-     "html": "<p>For a conversation, start with what a court has already ruled on. These buttons narrow the page by where each matter stands; here, <strong>Court ruled</strong>.</p>",
-     "target": "filters",
+     "html": "<p>For a conversation, start with what a court has already ruled on. <strong>Where it stands</strong> narrows the page by where each matter stands; here, <strong>Court ruled</strong>.</p>",
+     "target": "where-it-stands",
      "title": "Narrow to what courts decided"
     },
     {

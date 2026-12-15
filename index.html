@@ -2355,7 +2355,7 @@
     box-shadow: inset 4px 0 0 var(--brass); font-weight: 600;
   }
   html.cards-mode .dd-field > select:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
-  /* A sort-only row (search results, a Who page) fills its width like every
+  /* A sort-only row (search results) fills its width like every
      control row, so a lone Sort looks the same wherever it sits. */
   html.cards-mode .card-sort-bar { display: flex; }
   /* The search box takes a full row, its ✕ inside the box's right edge. */
@@ -2379,7 +2379,7 @@
   /* Filter chips (dropdown polish 2026-12-07): in the count line on tracker
      tabs and Records, in a chip line under the controls on Harms and
      Possible illegality. A chip's ✕ clears that filter; Clear filters, all. */
-  html.cards-mode #count, html.cards-mode #headlines-count,
+  html.cards-mode #count, html.cards-mode #headlines-count, html.cards-mode .who-result-count,
   html.cards-mode .filter-chip-line { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
   html.cards-mode .filter-chip-line { margin: 0 0 1rem; }
   html.cards-mode .filter-chip-line[hidden] { display: none; }
@@ -2433,7 +2433,7 @@
      Records every block except the Who sidebar shares the column; card
      lists in #entries (tracker and Who pages) cap the sort row and cards,
      and a tracker page's search/filters, status key and count, a Who
-     page's header and status buttons, and search result groups line up
+     page's controls and count, and search result groups line up
      with them. Cards mode only: the old layout keeps its full width. */
   @media (min-width: 901px) {
     html.cards-mode #headlines-wrap > *:not(#front-who),
@@ -2452,17 +2452,16 @@
     }
   }
 
-  /* Who view (cards redesign phase 4): #who is the full Who's responsible
-     index (People / Agencies switch, name buttons A to Z), #who/<slug> a
-     person or agency page (header, status buttons, then the card list). A
-     card's Responsible names are a.who-link links to those pages. */
+  /* Who view (cards redesign phase 4): #who/<slug> is a person or agency
+     page, laid out like a tracker tab (Joe 2026-12-14): the .controls row
+     with Where it stands and Sort, the count line, then the cards, all
+     styled by the shared .controls / .dd-field / .result-count rules. A
+     card's Responsible names are a.who-link links to those pages. The
+     .who-side/.who-order/.who-grid/.who-btn rules below are the front-page
+     Who block's (#front-who, behind &frontwho=1). */
   .who-view { margin: 0 0 1rem; }
-  .who-title, .who-page h2.who-name { font-size: 1.4rem; line-height: 1.25; margin: 0.2rem 0 0.4rem; color: var(--ink); }
-  .who-role { margin: 0 0 0.2rem; color: var(--ink-soft); }
-  .who-meta { margin: 0 0 0.4rem; color: var(--ink-soft); font-size: 0.9rem; }
-  .who-head .tracker-chip { margin: 0 0.35rem 0.3rem 0; display: inline-block; }
-  .who-sides, .who-status { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.7rem 0; }
-  .who-side, .who-order, .who-status-btn {
+  .who-sides { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.7rem 0; }
+  .who-side, .who-order {
     font: inherit;
     font-size: 0.85rem;
     min-height: 36px;
@@ -2473,7 +2472,7 @@
     color: var(--ink);
     cursor: pointer;
   }
-  .who-side[aria-pressed="true"], .who-order[aria-pressed="true"], .who-status-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .who-side[aria-pressed="true"], .who-order[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
   .who-grid {
     list-style: none;
     margin: 0;
@@ -2515,9 +2514,6 @@
   .front-who { margin: 0 0 1rem; }
   .front-title { font-size: 1.15rem; line-height: 1.25; margin: 0 0 0.3rem; color: var(--ink); }
   .front-who .who-sides { margin: 0.4rem 0 0.6rem; }
-  a.who-see-all { display: inline-block; margin-top: 0.6rem; padding: 0.3rem 0; font-weight: 600; }
-  .who-everyone { margin: 0 0 0.4rem; }
-  .who-everyone a.who-see-all { margin-top: 0; }
   /* Larger only where it fits: on a phone the box is already full width and
      a bigger monospace font cuts the placeholder off sooner. */
   @media (min-width: 601px) {
@@ -2540,7 +2536,7 @@
       top: 3rem;
       margin-bottom: 0;
       /* Never taller than the window, so a short desktop window can still
-         reach See all: the rail scrolls on its own (no popups inside to clip). */
+         reach its last name: the rail scrolls on its own (no popups inside to clip). */
       max-height: calc(100vh - 3.5rem);
       overflow-y: auto;
       overscroll-behavior: contain;
@@ -4267,9 +4263,9 @@ function relatedLinkHistory(place, url, targetKey, targetId) {
 /* opened-entry:end */
 /* who-index:start */
 /* Who index (cards redesign phase 4, 2026-12-02): who is named as responsible
-   across the trackers, and the small pure builders behind the #who view and
-   the front-page blocks. No DOM and no globals beyond STATUS_STAGES,
-   statusStageInfo, trackerChipHtml and escapeHtml; callers pass `trackers`
+   across the trackers, and the small pure builders behind the Browse by who
+   menu, the #who/<slug> pages and the front-page block. No DOM and no
+   globals beyond STATUS_STAGES and escapeHtml; callers pass `trackers`
    (the TRACKERS object) and `keys` (the tracker keys to count). */
 const WHO_VIEW = "who";
 
@@ -4323,15 +4319,21 @@ function whoEntries(trackers, keys, slug) {
   return out;
 }
 
-/* Stages present among the pairs, in STATUS_STAGES order. */
-function whoStatusCounts(pairs) {
-  return STATUS_STAGES.map(s => ({
-    stage: s.name,
-    count: pairs.filter(p => p.entry.status_stage === s.name).length,
-  })).filter(c => c.count > 0);
+/* {stage: count} over the pairs' status_stage, the shape stageFilterOptions
+   takes for a page's Where it stands dropdown. Pairs with no stage are
+   left out. */
+function whoStageCounts(pairs) {
+  const counts = {};
+  pairs.forEach(p => {
+    const st = p.entry.status_stage;
+    if (st) counts[st] = (counts[st] || 0) + 1;
+  });
+  return counts;
 }
 
-/* "#who" -> {slug: ""}; "#who/<slug>" -> {slug} (decoded); else null. */
+/* "#who" -> {slug: ""}; "#who/<slug>" -> {slug} (decoded); else null. A bare
+   "#who" (the old Who's responsible index, removed Joe 2026-12-14) is still
+   recognised so it can be cleared, but it no longer opens anything. */
 function whoHashParse(hash) {
   if (hash === "#" + WHO_VIEW) return { slug: "" };
   const prefix = "#" + WHO_VIEW + "/";
@@ -4339,18 +4341,21 @@ function whoHashParse(hash) {
   try { return { slug: decodeURIComponent(hash.slice(prefix.length)) }; } catch (e) { return null; }
 }
 
-/* The harmsHashAction contract: "load" opens the view; on "switch" a stale
-   who hash off the view is cleared. Never "set": the view writes its own
-   hash when it opens (the slug is not known here). */
+/* The harmsHashAction contract: "load" opens the view for #who/<slug> (a
+   bare #who opens nothing: the page loads as usual and the "switch" phase
+   clears the hash); on "switch" a stale who hash off the view is cleared.
+   Never "set": the view writes its own hash when it opens (the slug is not
+   known here). */
 function whoHashAction(hash, activeView, phase) {
-  const onWho = whoHashParse(hash) !== null;
-  if (phase === "load") return onWho ? "open" : null;
+  const who = whoHashParse(hash);
+  const onWho = who !== null;
+  if (phase === "load") return onWho && who.slug ? "open" : null;
   if (activeView !== WHO_VIEW && onWho) return "clear";
   return null;
 }
 
 /* History steps for opening a who page: stamp the visitor's place, then push
-   the page (empty slug = the index). */
+   the page. */
 function whoLinkHistory(place, placeUrl, slug) {
   return [
     { op: "replace", state: place, url: placeUrl },
@@ -4360,33 +4365,27 @@ function whoLinkHistory(place, placeUrl, slug) {
 }
 
 /* Browse by who menu (Joe 2026-12-14): its items from a buildWhoIndex
-   result. "See everyone (N)", then the top `nPeople` people and `nAgencies`
-   agencies by entry count (buildWhoIndex's order), each side ending in a
-   "More" item when it has more names. Item values are slugs, or the
-   WHO_MENU_* values (a leading "_", which no slug has). */
-const WHO_MENU_ALL = "_all";
-const WHO_MENU_MORE_PEOPLE = "_people";
-const WHO_MENU_MORE_AGENCIES = "_agencies";
-const WHO_MENU_PEOPLE = 8;
-const WHO_MENU_AGENCIES = 5;
-function whoMenuItems(idx, nPeople, nAgencies) {
-  const total = idx.people.length + idx.agencies.length;
-  const items = [{ value: WHO_MENU_ALL, label: "See everyone (" + total + ")" }];
-  const side = (list, n, heading, noun, moreValue) => {
+   result. Every person under a People heading, then every agency under an
+   Agencies heading, each side most entries first (buildWhoIndex's order)
+   with its count. There is no index page any more: the menu is the full
+   list. Item values are slugs. */
+function whoMenuItems(idx) {
+  const items = [];
+  const side = (list, heading) => {
     if (!list.length) return;
-    items.push({ divider: true }, { heading });
-    list.slice(0, n).forEach(i => items.push({
+    if (items.length) items.push({ divider: true });
+    items.push({ heading });
+    list.forEach(i => items.push({
       value: i.slug, label: i.display, count: i.count,
       ariaLabel: i.display + ", " + i.count + (i.count === 1 ? " entry" : " entries"),
     }));
-    if (list.length > n) items.push({ value: moreValue, label: "More " + noun + "…" });
   };
-  side(idx.people, nPeople, "People", "people", WHO_MENU_MORE_PEOPLE);
-  side(idx.agencies, nAgencies, "Agencies", "agencies", WHO_MENU_MORE_AGENCIES);
+  side(idx.people, "People");
+  side(idx.agencies, "Agencies");
   return items;
 }
 
-/* Sort switch for the Who index and the front block (Joe 2026-12-02/03):
+/* Sort switch for the front Who block (Joe 2026-12-02/03):
    "count" keeps buildWhoIndex's order (most entries first, ties A to Z);
    "az" sorts by sort key, then display (several Trumps share "trump"). */
 function whoSortItems(items, order) {
@@ -4410,27 +4409,6 @@ function whoButtonsHtml(items, limit) {
     '<li><a class="who-btn" href="#' + WHO_VIEW + '/' + encodeURIComponent(i.slug) +
     '" data-slug="' + escapeHtml(i.slug) + '"><span class="who-name">' + escapeHtml(i.display) +
     '</span><span class="who-count">' + i.count + '</span></a></li>').join("") + '</ul>';
-}
-
-/* Header of a who page: name, role (left out when empty), count, chips. */
-function whoHeaderHtml(item, role) {
-  return '<h2 class="who-name">' + escapeHtml(item.display) + '</h2>' +
-    (role ? '<p class="who-role">' + escapeHtml(role) + '</p>' : "") +
-    '<p class="who-meta">' + item.count + (item.count === 1 ? " entry" : " entries") + '</p>' +
-    item.trackers.map(trackerChipHtml).join("");
-}
-
-/* Status filter buttons: "All (N)" first, then one per stage present. */
-function whoStatusButtonsHtml(counts, total, active) {
-  // A stage button's title is its dropdown row without the count, so the
-  // meaning is one hover away now that the key link is gone.
-  const btn = (stage, label) =>
-    '<button type="button" class="who-status-btn" data-stage="' + escapeHtml(stage) + '"' +
-    (stage ? ' title="' + escapeHtml(stageOptionText(stage)) + '"' : '') +
-    (active === stage ? ' aria-pressed="true"' : ' aria-pressed="false"') + '>' + escapeHtml(label) + '</button>';
-  return '<div class="who-status" role="group" aria-label="Filter by where it stands">' +
-    btn("", "All (" + total + ")") +
-    counts.map(c => btn(c.stage, stageLabel(c.stage) + " (" + c.count + ")")).join("") + '</div>';
 }
 
 /* The one index item whose display equals `term` (trimmed, case-insensitive),
@@ -5012,19 +4990,20 @@ function renderHeadlinesCards(items, appendOnly, container, countEl) {
 }
 
 /* Front page lookup blocks on Records (cards redesign phase 4, ?cards=1).
-   #front-who: "Who's responsible", the People / Agencies switch (shares
-   whoState.side with the Who view), the top 8 names and "See all". Counted
-   like the Who view (every curated entry, no since-2025 cut), so a
-   button's count equals its page's "All" count; the tracker filter does
+   #front-who: "Who's responsible", the People / Agencies switch, the A to Z
+   / Most entries switch and the top 8 names (its "See all" link went with
+   the index, Joe 2026-12-14; Browse by who lists everyone). Counted like
+   the Who pages (every curated entry, no since-2025 cut), so a button's
+   count equals its page's "All" count; the tracker filter does
    not narrow it. Rebuilt on each full render. (The "Browse by status"
    pills were removed 2026-12-06; status is the controls-row dropdown.) */
 function renderFrontLookup() {
   renderFrontWho();
 }
 
-/* The front block's own sort (separate from the full index, which starts
-   A to Z): it starts on "count", the top 8 by entries; "az" shows the same
-   8 names alphabetically. */
+/* The front block's own side and sort: it starts on People and "count",
+   the top 8 by entries; "az" shows the same 8 names alphabetically. */
+let frontWhoSide = "people";
 let frontWhoOrder = "count";
 
 function renderFrontWho() {
@@ -5034,7 +5013,7 @@ function renderFrontWho() {
     el.innerHTML = "";
     return;
   }
-  const side = whoState.side === "agencies" ? "agencies" : "people";
+  const side = frontWhoSide === "agencies" ? "agencies" : "people";
   const idx = curatedWhoIndex();
   const sideBtn = (key, label) => '<button type="button" class="who-side" data-side="' + key +
     '" aria-pressed="' + (side === key) + '">' + label + '</button>';
@@ -5042,12 +5021,9 @@ function renderFrontWho() {
     '<div class="who-sides" role="group" aria-label="People or agencies">' +
     sideBtn("people", "People") + sideBtn("agencies", "Agencies") + '</div>' +
     whoOrderSwitchHtml(frontWhoOrder) +
-    whoButtonsHtml(whoSortItems(idx[side].slice(0, 8), frontWhoOrder), 0) +
-    // who-link: wireWhoLinks opens it via openWho("", ...) with Records as
-    // the Back place.
-    '<a class="who-link who-see-all" href="#' + WHO_VIEW + '" data-slug="">See all</a>';
+    whoButtonsHtml(whoSortItems(idx[side].slice(0, 8), frontWhoOrder), 0);
   el.querySelectorAll("button.who-side").forEach(btn => btn.addEventListener("click", () => {
-    whoState.side = btn.dataset.side;
+    frontWhoSide = btn.dataset.side;
     renderFrontWho();
     const again = el.querySelector('button.who-side[data-side="' + btn.dataset.side + '"]');
     if (again) again.focus();
@@ -9895,47 +9871,32 @@ function renderTrackerMenu() {
   renderWhoMenu();
 }
 
-// Draws #who-menu (Browse by who, Joe 2026-12-14): "See everyone", the most
-// named people and agencies, and "More people/agencies" (whoMenuItems).
-// Hidden until the curated data has names. On a Who page the button names
-// that person or agency; on the index it reads "Everyone".
+// Draws #who-menu (Browse by who, Joe 2026-12-14): every person, then every
+// agency, most entries first (whoMenuItems). Hidden until the curated data
+// has names. On a Who page the button names that person or agency.
 function renderWhoMenu() {
   const wrap = document.getElementById("who-menu");
   if (!wrap) return;
   const idx = curatedWhoIndex();
   if (!idx.people.length && !idx.agencies.length) { wrap.hidden = true; return; }
   const onWho = activeTracker === WHO_VIEW && !document.getElementById("global-search").value.trim();
-  const slug = onWho ? whoState.slug : null;
-  const items = whoMenuItems(idx, WHO_MENU_PEOPLE, WHO_MENU_AGENCIES);
-  const item = slug ? idx.bySlug[slug] : null;
+  const item = onWho && whoState.slug ? idx.bySlug[whoState.slug] : null;
   drawListMenu(wrap, {
     prefix: "who-menu",
     title: "Browse by who",
     listLabel: "People and agencies",
-    items,
-    current: slug === "" ? WHO_MENU_ALL : (item ? slug : null),
-    buttonLabel: slug === "" ? "Everyone" : (item ? item.display : "Choose a person or agency"),
+    items: whoMenuItems(idx),
+    current: item ? whoState.slug : null,
+    buttonLabel: item ? item.display : "Choose a person or agency",
     onChoose: chooseWho,
   });
 }
 
-// A Who menu pick: a name opens its page; "See everyone" the index on the
-// side last shown; "More people/agencies" the index on that side, most
-// entries first (continuing the menu's list).
-function chooseWho(value) {
-  let slug = value;
-  if (value === WHO_MENU_MORE_PEOPLE || value === WHO_MENU_MORE_AGENCIES) {
-    whoState.side = value === WHO_MENU_MORE_PEOPLE ? "people" : "agencies";
-    whoState.order = "count";
-    slug = "";
-  } else if (value === WHO_MENU_ALL) slug = "";
+// A Who menu pick opens that name's page (the name already showing: nothing
+// to do).
+function chooseWho(slug) {
   const searching = document.getElementById("global-search").value.trim() !== "";
-  if (activeTracker === WHO_VIEW && slug === whoState.slug && !searching) {
-    // Already on this page: redraw in place (the side may have changed).
-    history.replaceState(whoCurrentState(), "", location.href);
-    renderDispatch();
-    return;
-  }
+  if (activeTracker === WHO_VIEW && slug === whoState.slug && !searching) return;
   openWho(slug, whoReturnPlace(document.querySelector("#entries .entry.open")), location.href);
 }
 function renderTabs() {
@@ -12256,30 +12217,21 @@ function bindIllegalityRows(root) {
   });
 }
 
-/* ---- Who view wiring (cards redesign phase 4, 2026-12-02; ?cards=1) ----
-   #who is the full Who's responsible index, #who/<slug> a person or agency
-   page. The pure builders live in the who-index block; these functions do
-   the DOM and history work. Counted over the curated published trackers
-   (headlinesCuratedKeys: no Reporting, no User Topics, no hidden trackers)
-   with no pre-2025 cut, so a page lists every entry naming that slug. */
-let whoState = { slug: "", status: "", side: "people", order: "az" };
-// data/responsible-names.json ({slug: {display, kind, sort, role}}). Only the
-// role line reads it, so any failure leaves {} and pages show no role.
-let RESPONSIBLE_NAMES = {};
+/* ---- Who view wiring (cards redesign phase 4, 2026-12-02; cards only) ----
+   #who/<slug> is a person or agency page, opened from Browse by who or a
+   card's Who: link. There is no index page (removed Joe 2026-12-14; the
+   menu lists everyone), so a bare #who opens nothing. The pure builders
+   live in the who-index block; these functions do the DOM and history
+   work. Counted over the curated published trackers (headlinesCuratedKeys:
+   no Reporting, no Ask TAP, no hidden trackers) with no pre-2025 cut, so a
+   page lists every entry naming that slug. status is the page's Where it
+   stands pick ("" = All). */
+let whoState = { slug: "", status: "" };
 
-function whoRole(slug) {
-  const n = RESPONSIBLE_NAMES[slug];
-  // Trimmed: a whitespace-only role must not render an empty role line.
-  return (n && typeof n.role === "string") ? n.role.trim() : "";
-}
-
-// The Who page on screen as a history state (Back lands here). side and
-// order are the index's People/Agencies and sort, kept per step so the
-// front Who block (which shares whoState.side) can't change a step already
-// left (deferred minor, 2026-12-05).
+// The Who page on screen as a history state (Back lands here, with its
+// Where it stands pick).
 function whoCurrentState() {
-  return { type: "who", slug: whoState.slug, status: whoState.status,
-           side: whoState.side, order: whoState.order, scrollY: window.scrollY };
+  return { type: "who", slug: whoState.slug, status: whoState.status, scrollY: window.scrollY };
 }
 
 /* Where Back from a Who page opened by a link should land: the global
@@ -12297,15 +12249,17 @@ function whoReturnPlace(card) {
   };
 }
 
-/* Opens the index (slug "") or a page. `place`/`placeUrl` stamp where the
-   visitor was, so Back returns there (whoLinkHistory). A full-screen card
-   closes with no history.back(): the replace overwrites its cardfull step. */
+/* Opens a person or agency page (an empty slug does nothing). `place`/
+   `placeUrl` stamp where the visitor was, so Back returns there
+   (whoLinkHistory). A full-screen card closes with no history.back(): the
+   replace overwrites its cardfull step. */
 function openWho(slug, place, placeUrl) {
+  if (!slug) return;
   closeCardFullscreen();
   whoLinkHistory(place, placeUrl, slug).forEach(step =>
     step.op === "push" ? history.pushState(step.state, "", step.url) : history.replaceState(step.state, "", step.url));
   document.getElementById("global-search").value = "";
-  whoState = { slug, status: "", side: whoState.side, order: whoState.order };
+  whoState = { slug, status: "" };
   activeTracker = WHO_VIEW;
   renderDispatch();
   window.scrollTo(0, 0);
@@ -12320,6 +12274,7 @@ function wireWhoLinks(root) {
       e.preventDefault();
       e.stopPropagation();
       const slug = a.dataset.slug || "";
+      if (!slug) return;
       if (activeTracker === WHO_VIEW && slug === whoState.slug &&
           !document.getElementById("global-search").value.trim()) return; // already here
       openWho(slug, whoReturnPlace(a.closest(".entry")), location.href);
@@ -12357,97 +12312,63 @@ function whoLeaveState() {
   return null;
 }
 
-// Renders the index or the page for whoState into #entries.
+// Renders the page for whoState.slug into #entries (Joe 2026-12-14: laid out
+// like a tracker tab or Records, no name heading, role, chips or status
+// buttons; Browse by who above names the page). A controls row with the
+// labeled Where it stands dropdown (built like Records' in cards mode) and
+// Sort side by side, the count line (with a chip while a stage is picked),
+// then the cards. An unknown slug gets a one-line message.
 function renderWhoView() {
   const el = document.getElementById("entries");
-  const keys = headlinesCuratedKeys();
-  const idx = curatedWhoIndex();
-  if (!whoState.slug) {
-    // The full index sorts A to Z by sort key (the default, for lookup) or
-    // by entry count (Joe 2026-12-02). buildWhoIndex already returns each
-    // side most entries first, ties A to Z, so "count" keeps its order.
-    const side = whoState.side === "agencies" ? "agencies" : "people";
-    const order = whoState.order === "count" ? "count" : "az";
-    const items = whoSortItems(idx[side], order);
-    const sideBtn = (key, label) => '<button type="button" class="who-side" data-side="' + key +
-      '" aria-pressed="' + (side === key) + '">' + label + '</button>';
-    el.innerHTML = '<div class="who-view who-index"><h2 class="who-title">Who\'s responsible</h2>' +
-      '<div class="who-sides" role="group" aria-label="People or agencies">' +
-      sideBtn("people", "People") + sideBtn("agencies", "Agencies") + '</div>' +
-      whoOrderSwitchHtml(order) +
-      whoButtonsHtml(items, 0) + '</div>';
-    // Either switch re-renders and keeps focus on the button just pressed.
-    const wireSwitch = (cls, attr, apply) => el.querySelectorAll("button." + cls).forEach(btn =>
-      btn.addEventListener("click", () => {
-        apply(btn.dataset[attr]);
-        history.replaceState(whoCurrentState(), "", location.href);
-        renderWhoView();
-        const again = el.querySelector("button." + cls + "[data-" + attr + '="' + btn.dataset[attr] + '"]');
-        if (again) again.focus();
-      }));
-    wireSwitch("who-side", "side", v => { whoState.side = v; });
-    wireSwitch("who-order", "order", v => { whoState.order = v; });
-    wireWhoLinks(el);
-    return;
-  }
-  const item = idx.bySlug[whoState.slug];
+  const item = whoState.slug ? curatedWhoIndex().bySlug[whoState.slug] : null;
   if (!item) {
-    el.innerHTML = '<div class="who-view who-unknown"><p class="who-missing">No one by that name on TAP.</p>' +
-      '<p><a class="who-link" href="#' + WHO_VIEW + '" data-slug="">See everyone</a></p></div>';
-    wireWhoLinks(el);
+    el.innerHTML = '<div class="who-view who-unknown"><p class="who-missing">No one by that name on TAP.</p></div>';
     return;
   }
-  const pairs = whoEntries(TRACKERS, keys, whoState.slug);
-  // A status no entry has any more (new data since the step was saved) shows all.
-  if (whoState.status && !pairs.some(p => p.entry.status_stage === whoState.status)) whoState.status = "";
+  const pairs = whoEntries(TRACKERS, headlinesCuratedKeys(), whoState.slug);
+  const counts = whoStageCounts(pairs);
+  // A stage no entry has any more (new data since the step was saved) shows all.
+  if (whoState.status && !counts[whoState.status]) whoState.status = "";
   el.innerHTML = '<div class="who-view who-page" data-slug="' + escapeHtml(whoState.slug) + '">' +
-    '<div class="who-head">' + whoHeaderHtml(item, whoRole(whoState.slug)) + '</div>' +
-    '<p class="who-everyone"><a class="who-link who-see-all" href="#' + WHO_VIEW + '" data-slug="">See everyone</a></p>' +
-    '<div class="who-status-slot"></div></div>';
+    '<div class="controls who-controls"></div>' +
+    '<div class="result-count who-result-count"></div>' +
+    '<div class="who-cards"></div></div>';
   const page = el.querySelector(".who-page");
-  // "See everyone" (Joe 2026-12-14): the index, on this name's side.
-  page.querySelector(".who-everyone a").addEventListener("click", (e) => {
-    e.preventDefault();
-    whoState.side = item.kind === "agency" ? "agencies" : "people";
-    openWho("", whoReturnPlace(null), location.href);
-  });
-  const list = document.createElement("div");
-  list.className = "who-cards";
-  const slot = page.querySelector(".who-status-slot");
-  // A sort change redraws the cards only: the header, the status pick and
-  // the dropdown itself stay as they were (deferred minor, 2026-12-05).
-  page.appendChild(cardSortRow(buildCardSortBar(() => renderWhoCards(pairs, slot, list))));
-  page.appendChild(list);
-  // Status buttons re-render only themselves and the cards; the choice is
-  // kept in the history step so Back restores it.
-  slot.addEventListener("click", (e) => {
-    const btn = e.target.closest(".who-status-btn");
-    if (!btn) return;
-    whoState.status = btn.dataset.stage;
+  const row = page.querySelector(".who-controls");
+  const view = { pairs, counts, row, countEl: page.querySelector(".who-result-count"), list: page.querySelector(".who-cards") };
+  const sel = document.createElement("select");
+  sel.id = "who-status-filter";
+  sel.setAttribute("aria-label", "Filter by where it stands");
+  row.appendChild(sel);
+  view.sel = sel;
+  // A sort or stage change redraws the options, count and cards only: both
+  // dropdowns stay in place, so focus stays where it was.
+  placeCardSort(row, buildCardSortBar(() => renderWhoCards(view)));
+  // The pick is kept in the history step so Back restores it.
+  sel.addEventListener("change", () => {
+    whoState.status = sel.value;
     history.replaceState(whoCurrentState(), "", location.href);
-    renderWhoCards(pairs, slot, list);
-    const again = slot.querySelector('.who-status-btn[data-stage="' + CSS.escape(whoState.status) + '"]');
-    if (again) again.focus();
+    renderWhoCards(view);
   });
-  renderWhoCards(pairs, slot, list);
+  renderWhoCards(view);
 }
 
-function renderWhoCards(pairs, slot, list) {
-  slot.innerHTML = whoStatusButtonsHtml(whoStatusCounts(pairs), pairs.length, whoState.status);
+function renderWhoCards(view) {
+  const { pairs, counts, sel, countEl, list } = view;
+  sel.innerHTML = filterOptionsHtml(pairs.length, stageFilterOptions(counts), whoState.status);
+  sel.value = whoState.status;
+  labelDropdowns([[sel, "Where it stands", true]]);
   const shown = pairs.filter(p => !whoState.status || p.entry.status_stage === whoState.status).sort(compareCards);
+  countEl.textContent = shown.length + " of " + pairs.length + " entries shown";
+  showFilterChips(countEl, [sel], () => {
+    whoState.status = "";
+    history.replaceState(whoCurrentState(), "", location.href);
+    renderWhoCards(view);
+  });
   list.innerHTML = "";
   const frag = document.createDocumentFragment();
   shown.forEach(p => frag.appendChild(buildEntryCard(p.entry, p.cfg, "", null, "", false, { card: true })));
   list.appendChild(frag);
-}
-
-// Names file arrived after a page was drawn: add its role line in place.
-function refreshWhoRole() {
-  if (activeTracker !== WHO_VIEW || !whoState.slug || !whoRole(whoState.slug)) return;
-  const head = document.querySelector("#entries .who-page .who-head");
-  if (!head || head.querySelector(".who-role")) return;
-  const item = curatedWhoIndex().bySlug[whoState.slug];
-  if (item) head.innerHTML = whoHeaderHtml(item, whoRole(whoState.slug));
 }
 
 /* Top-level dispatcher: global search (if non-empty) takes over the
@@ -12599,8 +12520,10 @@ function renderDispatch() {
   }
 
   if (activeTracker === WHO_VIEW) {
-    // Like Harms: no tracker controls or count; the database dropdown is
-    // only visually hidden (the Who view is not one of its options).
+    // Like Harms: the tracker's own controls and count are hidden (the Who
+    // page draws its own Where it stands / Sort row and count in #entries);
+    // the database dropdown is only visually hidden (the Who view is not
+    // one of its options).
     setTabsHidden(true);
     mainEl.style.display = "";
     controlsEl.style.display = "none";
@@ -12764,19 +12687,6 @@ if (CARDS_ON) {
    leaves one empty auto row. */
 function setFrontCardsRows(wrap) {
   wrap.style.gridTemplateRows = "repeat(" + Math.max(1, wrap.children.length - 1) + ", auto) 1fr";
-}
-
-// Who pages' role lines (cards redesign phase 4; cards mode only). Same
-// non-blocking handling: any failure leaves RESPONSIBLE_NAMES {} and pages
-// simply show no role line.
-if (CARDS_ON) {
-  fetch("data/responsible-names.json")
-    .then(r => (r.ok ? r.json() : null))
-    .then(d => {
-      RESPONSIBLE_NAMES = d && typeof d === "object" && !Array.isArray(d) ? d : {};
-      refreshWhoRole();
-    })
-    .catch(() => {});
 }
 
 document.getElementById("back-to-top-btn").addEventListener("click", () => {
@@ -12991,8 +12901,8 @@ window.addEventListener("popstate", (e) => {
     if (illegalityHashAction(location.hash, activeTracker, "load") === "open") activeTracker = ILLEGALITY_VIEW;
     // And one started on a Who page (its #who/<slug> is kept on the step).
     const who = CARDS_ON ? whoHashParse(location.hash) : null;
-    if (who) {
-      whoState = { slug: who.slug, status: who.slug === whoState.slug ? whoState.status : "", side: whoState.side, order: whoState.order };
+    if (who && who.slug) {
+      whoState = { slug: who.slug, status: who.slug === whoState.slug ? whoState.status : "" };
       activeTracker = WHO_VIEW;
     }
     renderDispatch();
@@ -13012,14 +12922,18 @@ window.addEventListener("popstate", (e) => {
     renderDispatch();
     requestAnimationFrame(() => window.scrollTo(0, e.state.scrollY || 0));
   } else if (e.state.type === "who") {
-    // Back (or Forward) to a Who page or the index (whoLinkHistory, or the
-    // stamp a link on a Who page left): its status filter and scroll.
-    // Steps saved before side/order were kept fall back to the current ones.
-    whoState = { slug: e.state.slug || "", status: e.state.status || "",
-                 side: e.state.side === "agencies" || e.state.side === "people" ? e.state.side : whoState.side,
-                 order: e.state.order === "count" || e.state.order === "az" ? e.state.order : whoState.order };
-    activeTracker = WHO_VIEW;
+    // Back (or Forward) to a Who page (whoLinkHistory, or the stamp a link
+    // on a Who page left): its Where it stands pick and scroll. A step left
+    // by the old index (no slug, before 2026-12-14) lands on Records.
     document.getElementById("global-search").value = "";
+    if (!e.state.slug) {
+      activeTracker = "headlines";
+      renderDispatch();
+      requestAnimationFrame(() => window.scrollTo(0, 0));
+      return;
+    }
+    whoState = { slug: e.state.slug, status: e.state.status || "" };
+    activeTracker = WHO_VIEW;
     renderDispatch();
     const y = e.state.scrollY || 0;
     requestAnimationFrame(() => { setTopBarCompact(y); window.scrollTo(0, y); });
@@ -13064,9 +12978,10 @@ window.addEventListener("popstate", (e) => {
       notifyView({ type: "entry", tracker, id, slug: null });
       return opened;
     },
-    // Opens a Who page (empty slug: the Who index).
+    // Opens a Who page. An empty slug opens nothing (the Who index was
+    // removed 2026-12-14) and returns false.
     openWho(slug) {
-      if (typeof slug !== "string") return false;
+      if (typeof slug !== "string" || !slug) return false;
       openWho(slug, whoReturnPlace(document.querySelector("#entries .entry.open")), location.href);
       notifyView({ type: "who", tracker: null, id: null, slug });
       return true;
@@ -13567,10 +13482,11 @@ async function loadAllData() {
   if (harmsHashAction(location.hash, activeTracker, "load") === "open") activeTracker = HARMS_VIEW;
   // #illegality likewise opens the Possible Illegality view.
   if (illegalityHashAction(location.hash, activeTracker, "load") === "open") activeTracker = ILLEGALITY_VIEW;
-  // #who / #who/<slug> (cards only) opens the Who view, drawn from the slim
-  // index; the step gets a who state so Back from anything opened on it
-  // (or a full-screen card's base) comes back here. Not an entry link, so
-  // openEntryFromHash() is skipped.
+  // #who/<slug> (cards only) opens the Who view, drawn from the slim index;
+  // the step gets a who state so Back from anything opened on it (or a
+  // full-screen card's base) comes back here. Not an entry link, so
+  // openEntryFromHash() is skipped. A bare #who is not "open": the front
+  // page loads and syncWhoHash clears the hash.
   const whoOnLoad = CARDS_ON && whoHashAction(location.hash, activeTracker, "load") === "open";
   if (whoOnLoad) {
     activeTracker = WHO_VIEW;

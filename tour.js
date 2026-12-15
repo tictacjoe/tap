@@ -153,16 +153,18 @@
   }
   // The filter controls of the current view: a tracker's row (#tab-controls),
   // Records' row on the home page (#headlines-controls), the Harms and
-  // Possible illegality rows, or a Who page's status buttons.
+  // Possible illegality rows, or a Who page's Where it stands / Sort row
+  // (2026-12-14: a dropdown like a tracker's, no longer status buttons).
   const CONTROL_ROWS = ["#tab-controls", "#headlines-controls", ".harms-controls",
-    ".ill-controls", "#entries .who-page .who-status"];
+    ".ill-controls", "#entries .who-page .who-controls"];
   const controlsRow = () => firstShown(CONTROL_ROWS);
-  // The visible "Where it stands" dropdown: a tracker's #status-filter, or
-  // Records' #headlines-status-filter. Cabinet-Level filters by stage with
+  // The visible "Where it stands" dropdown: a tracker's #status-filter,
+  // Records' #headlines-status-filter, or a Who page's #who-status-filter
+  // (2026-12-14). Cabinet-Level filters by stage with
   // its main #filter dropdown, relabeled "Where it stands" (its #status-filter
   // stays hidden), so that one counts too, found by its field's label.
   function whereItStandsSelect() {
-    const s = firstShown(["#status-filter", "#headlines-status-filter"]);
+    const s = firstShown(["#status-filter", "#headlines-status-filter", "#who-status-filter"]);
     if (s) return s;
     const f = byId("filter"), field = f && f.closest(".dd-field");
     return shown(f) && field && field.dataset.label === "Where it stands" ? f : null;
@@ -209,11 +211,10 @@
       return s ? s.closest(".dd-field") || s : null;
     },
     "view-mode": () => { const s = byId("group-mode"); return shown(s) ? s.closest(".dd-field") || s : null; },
-    "result-count": () => firstShown(["#count", "#headlines-count", "#entries .harms-total"]),
+    "result-count": () => firstShown(["#count", "#headlines-count", "#entries .harms-total", "#entries .who-result-count"]),
     "first-result": () => firstShown(["#entries .entry", "#headlines-view .entry"]),
     "updated-date": bySel("#top-bar-updated"),
     "subscribe": bySel("#top-bar-subscribe"),
-    "who-head": () => firstShown(["#entries .who-head"]),
     "harms-tiers": () => firstShown(["#entries .harms-tier"]),
     "reporting-label": () => firstShown(["#reporting-feed-label"]),
     // 2026-12-10 (Joe): four more "?" markers. The Harms view's Kind and
@@ -397,20 +398,15 @@
 
     // set-filter <value>: picks <value> in the current view's filter
     // dropdowns (controlsRow): the first one that offers it, so on Harms
-    // "documented" lands in Certainty and a kind in Kind. On a Who page it
-    // presses the status button for that stage. `all` puts every filter of
+    // "documented" lands in Certainty and a kind in Kind. `all` puts every filter of
     // the view back to All. The view's Sort and View dropdowns are not
-    // filters and are never touched.
+    // filters and are never touched. A Who page's Where it stands dropdown
+    // is one of these filters (2026-12-14).
     "set-filter": async (args) => {
       const raw = (args && args[0]) || "";
       const want = raw.toLowerCase() === "all" ? "" : raw;
       const row = controlsRow();
       if (!row) return;
-      const btn = [...row.querySelectorAll(".who-status-btn")].find(b => b.dataset.stage === want);
-      if (btn) {
-        if (btn.getAttribute("aria-pressed") !== "true") btn.click();
-        return;
-      }
       // Re-query after each change: the site redraws the row on change, so
       // a reference taken before it would point at a detached dropdown.
       const filterSelects = () => [...(controlsRow() || row).querySelectorAll("select")]
@@ -463,14 +459,16 @@
     },
 
     // open-who <slug>: one official's (or agency's) page, through the guide
-    // hook, the path a click on a Who: name takes. No slug: the index of
-    // everyone. Waits up to 3 s for the page to be drawn.
+    // hook, the path a click on a Who: name takes. A slug is required (the
+    // Who's responsible index was removed 2026-12-14): without one it does
+    // nothing. Waits up to 3 s for the page to be drawn.
     "open-who": async (args) => {
       const slug = (args && args[0]) || "";
+      if (!slug) { console.warn("TAPTour: open-who needs a slug"); return; }
       if (!window.TAPGuideHooks || typeof window.TAPGuideHooks.openWho !== "function") return;
       window.TAPGuideHooks.openWho(slug);
       for (let i = 0; i < 60; i++) {
-        if (document.querySelector(slug ? "#entries .who-page" : "#entries .who-grid")) return;
+        if (document.querySelector("#entries .who-page")) return;
         await sleep(50);
       }
     },
@@ -1284,8 +1282,9 @@
       return { host: wrap, before: byId("who-menu-title") || wrap.firstChild };
     }
     // Labeled dropdowns (2026-12-10, Joe): the "Where it stands" filter of
-    // the view on screen (a tracker's #status-filter or Records'
-    // #headlines-status-filter) and the visible Sort. The marker goes in the
+    // the view on screen (a tracker's #status-filter, Records'
+    // #headlines-status-filter or a Who page's #who-status-filter) and the
+    // visible Sort. The marker goes in the
     // .dd-field, after the select, and tour.css pins it to the field's top
     // right, on the small label line, so it adds no height. Not inside
     // .dd-head: that is aria-hidden, which would hide the button from

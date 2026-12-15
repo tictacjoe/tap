@@ -149,21 +149,23 @@ def test_records_status_options(browser, site_url):
     page.context.close()
 
 
-def test_who_status_button_titles(browser, site_url):
+def test_who_page_where_it_stands_dropdown(browser, site_url):
+    """Joe 2026-12-14: a Who page's status buttons became the labeled Where
+    it stands dropdown, with the same rows as Records' and a tracker's, and
+    the brass "on" look while a stage is picked."""
     page, errors = _open(browser, site_url, "#who/kristi-noem")
-    page.wait_for_selector(".who-status-btn")
-    titles = {
-        b.get_attribute("data-stage"): b.get_attribute("title")
-        for b in page.locator(".who-status-btn").all()
-    }
-    by_stage = {
-        "Reversed or withdrawn": STAGE_ROWS[1], "Court ruled": STAGE_ROWS[2], "In court": STAGE_ROWS[3],
-        "Finding issued": STAGE_ROWS[4], "Under investigation": STAGE_ROWS[5], "Unchallenged": STAGE_ROWS[6],
-    }
-    stages = [s for s in titles if s]
-    assert stages
-    for stage in stages:
-        assert titles[stage] == by_stage[stage]
+    page.wait_for_selector("#who-status-filter")
+    texts = page.evaluate(_OPTS, "#who-status-filter")
+    assert [t.rsplit(" (", 1)[0] for t in texts] == STAGE_ROWS
+    assert sum(_count(t) for t in texts[1:]) <= _count(texts[0])
+    field = page.locator("#who-status-filter").locator("xpath=..")
+    assert "dd-field" in field.get_attribute("class")
+    assert "dd-on" not in field.get_attribute("class")
+    stage = page.evaluate("[...document.querySelectorAll('#who-status-filter option')].find(o => o.value && !o.disabled).value")
+    page.select_option("#who-status-filter", stage)
+    page.wait_for_function("whoState.status === %r" % stage)
+    assert "dd-on" in field.get_attribute("class")
+    assert page.evaluate(_OPTS, "#who-status-filter") == texts  # counts don't change with the pick
     assert errors == []
     page.context.close()
 

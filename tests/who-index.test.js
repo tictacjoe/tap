@@ -13,10 +13,10 @@ function region(name) {
 }
 const api = (0, eval)(
   ["escape-html", "tracker-colors", "status-stage", "filter-options", "who-index"].map(region).join("\n") +
-  "\n({ WHO_VIEW, buildWhoIndex, whoEntries, whoStatusCounts, whoHashParse, whoHashAction, whoLinkHistory, whoButtonsHtml, whoHeaderHtml, whoStatusButtonsHtml });"
+  "\n({ WHO_VIEW, buildWhoIndex, whoEntries, whoStageCounts, whoHashParse, whoHashAction, whoLinkHistory, whoButtonsHtml, stageFilterOptions, filterOptionsHtml });"
 );
-const { buildWhoIndex, whoEntries, whoStatusCounts, whoHashParse, whoHashAction, whoLinkHistory,
-  whoButtonsHtml, whoHeaderHtml, whoStatusButtonsHtml } = api;
+const { buildWhoIndex, whoEntries, whoStageCounts, whoHashParse, whoHashAction, whoLinkHistory,
+  whoButtonsHtml, stageFilterOptions, filterOptionsHtml } = api;
 
 const noem = { display: "Kristi Noem", kind: "person", sort: "noem", slug: "kristi-noem" };
 const homan = { display: "Tom Homan", kind: "person", sort: "homan", slug: "tom-homan" };
@@ -71,7 +71,10 @@ test("whoHashParse", () => {
   assert.equal(whoHashParse("#whom"), null);
 });
 test("whoHashAction clears a stale who hash off the view and never sets", () => {
-  assert.equal(whoHashAction("#who", "headlines", "load"), "open");
+  // A bare #who (the old index, removed 2026-12-14) opens nothing on load
+  // and is cleared like any stale who hash.
+  assert.equal(whoHashAction("#who", "headlines", "load"), null);
+  assert.equal(whoHashAction("#who", "headlines", "switch"), "clear");
   assert.equal(whoHashAction("#who/ice", "headlines", "load"), "open");
   assert.equal(whoHashAction("#harms", "headlines", "load"), null);
   assert.equal(whoHashAction("#who/ice", "headlines", "switch"), "clear");
@@ -85,22 +88,20 @@ test("whoLinkHistory replaces the place then pushes the page", () => {
     { op: "replace", state: place, url: "#p" },
     { op: "push", state: { type: "who", slug: "kristi-noem", status: "", scrollY: 0 }, url: "#who/kristi-noem" },
   ]);
-  assert.equal(whoLinkHistory(place, "#p", "")[1].url, "#who");
 });
-test("status counts follow STATUS_STAGES order and skip absent stages", () => {
+test("stage counts feed the page's Where it stands dropdown (Joe 2026-12-14)", () => {
   const pairs = whoEntries(TRACKERS_FX, ["dai", "govservices"], "kristi-noem");
-  assert.deepEqual(whoStatusCounts(pairs), [
-    { stage: "Court ruled", count: 1 }, { stage: "In court", count: 1 }, { stage: "Finding issued", count: 1 }]);
-  const html = whoStatusButtonsHtml(whoStatusCounts(pairs), 3, "In court");
-  assert.match(html, /role="group"/);
-  assert.match(html, /data-stage="" aria-pressed="false">All \(3\)</);
-  assert.match(html, /data-stage="In court" title="[^"]*" aria-pressed="true">In court \(1\)</);
-  // A stage button's title is its dropdown row without the count; All has none.
-  assert.match(html, /data-stage="In court" title="In court: lawsuit or appeal pending" aria-pressed="true"/);
-  assert.match(whoStatusButtonsHtml([{ stage: "Unchallenged", count: 1 }], 1, ""),
-    /data-stage="Unchallenged" title="No formal challenge yet"/);
+  const counts = whoStageCounts(pairs);
+  assert.deepEqual(counts, { "In court": 1, "Court ruled": 1, "Finding issued": 1 });
+  // Built like Records: All (N), then every stage with its count; a stage
+  // with none is disabled unless it is the current pick.
+  const html = filterOptionsHtml(pairs.length, stageFilterOptions(counts), "In court");
+  assert.match(html, /<option value="" data-name="All">All \(3\)<\/option>/);
+  assert.match(html, /value="In court" data-name="In court" selected>In court: lawsuit or appeal pending \(1\)/);
+  assert.match(html, /value="Unchallenged" data-name="No formal challenge yet" disabled>No formal challenge yet \(0\)/);
+  assert.deepEqual(whoStageCounts([{ entry: {} }]), {});
 });
-test("buttons and header escape names; empty role leaves no role line", () => {
+test("front-block buttons escape names and honour the limit", () => {
   const items = [{ slug: "a-b", display: "A <b>&", kind: "person", sort: "a", count: 2, trackers: ["dai"] },
     { slug: "c", display: "C", kind: "person", sort: "c", count: 1, trackers: ["dai"] }];
   const html = whoButtonsHtml(items, 1);
@@ -108,10 +109,4 @@ test("buttons and header escape names; empty role leaves no role line", () => {
   assert.match(html, /href="#who\/a-b" data-slug="a-b"/);
   assert.ok(!html.includes('data-slug="c"'));
   assert.ok(whoButtonsHtml(items, 0).includes('data-slug="c"'));
-  const h = whoHeaderHtml(items[0], "");
-  assert.ok(!h.includes("who-role"));
-  assert.match(h, /2 entries/);
-  assert.match(h, /tracker-chip/);
-  assert.match(whoHeaderHtml(items[1], "Role <i>"), /who-role">Role &lt;i&gt;/);
-  assert.match(whoHeaderHtml(items[1], ""), /1 entry</);
 });
