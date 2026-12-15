@@ -8,7 +8,7 @@ entry: prosecution/bondi-james-vindictive-prosecution-2025-2026
 target: who-menu
 action: clear-search
 
-**Browse by who**, under the search box, lists every person and agency TAP names as responsible, people first, each with how many entries name them. Pick a name to open their page. Names on any card are links to these pages too.
+**Browse by who**, under the search box, lists every person and agency TAP names as responsible, A to Z, each with how many entries name them. You can sort by most entries or show only people or agencies. Pick a name to open their page. Names on any card are links to these pages too.
 
 ## One official's page
 target: first-result

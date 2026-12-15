@@ -1045,7 +1045,7 @@ def test_who_menu_marker_present_and_survives_redraw(page):
     m.click()
     pop = page.locator("#tour-help-pop")
     assert pop.is_visible()
-    assert "people first, then agencies" in pop.inner_text()
+    assert "A to Z by last name" in pop.inner_text()
     assert "See everyone" not in pop.inner_text()
 
 

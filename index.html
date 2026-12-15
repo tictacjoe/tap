@@ -9865,6 +9865,11 @@ function drawListMenu(wrap, cfg) {
       });
       switches.appendChild(row);
     });
+    // A mousedown on the row's labels or gaps would move focus to <body> and
+    // the popup's focusout would close the menu (final review 2026-12-15).
+    switches.addEventListener("mousedown", (e) => {
+      if (!e.target.closest(".who-menu-switch")) e.preventDefault();
+    });
     // Tab from the last switch reaches the list.
     list.tabIndex = 0;
     pop.append(switches, list);
@@ -9880,7 +9885,8 @@ function drawListMenu(wrap, cfg) {
   const setActive = (i) => {
     active = i;
     opts.forEach((o, j) => o.classList.toggle("active", j === i));
-    if (i < 0) { list.removeAttribute("aria-activedescendant"); return; }
+    // No option there (Show leaving an empty side, final review 2026-12-15).
+    if (i < 0 || !opts[i]) { list.removeAttribute("aria-activedescendant"); return; }
     list.setAttribute("aria-activedescendant", opts[i].id);
     opts[i].scrollIntoView({ block: "nearest" });
   };

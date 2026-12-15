@@ -81,7 +81,7 @@
    "tour": "filter-sort"
   },
   "who-menu": {
-   "html": "<p>Pick a person or agency to see every entry that names them as responsible. The list has everyone TAP names: people first, then agencies, each most entries first.</p>",
+   "html": "<p>Pick a person or agency to see every entry that names them as responsible. The list has everyone TAP names, A to Z by last name, with how many entries name each one. At the top of the list, <strong>Sort</strong> switches to most entries first, and <strong>Show</strong> narrows it to just people or just agencies.</p>",
    "title": "Browse by who",
    "tour": "one-official"
   }
@@ -1045,7 +1045,7 @@
       "args": [],
       "name": "clear-search"
      },
-     "html": "<p><strong>Browse by who</strong>, under the search box, lists every person and agency TAP names as responsible, people first, each with how many entries name them. Pick a name to open their page. Names on any card are links to these pages too.</p>",
+     "html": "<p><strong>Browse by who</strong>, under the search box, lists every person and agency TAP names as responsible, A to Z, each with how many entries name them. You can sort by most entries or show only people or agencies. Pick a name to open their page. Names on any card are links to these pages too.</p>",
      "target": "who-menu",
      "title": "Browse by who"
     },

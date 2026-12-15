@@ -1007,3 +1007,32 @@ def test_who_menu_switch_row_stays_while_names_scroll(browser, site_url):
     assert page.evaluate("document.getElementById('who-menu-list').scrollTop") > 0
     assert page.evaluate("document.querySelector('#who-menu .who-menu-switch').getBoundingClientRect().top") == top
     page.context.close()
+
+
+# Final review fixes (2026-12-15): an empty side, and clicks on the row's
+# dead space.
+def test_who_menu_show_empty_side_does_not_throw(browser, site_url):
+    page = _page(browser)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    _load(page, site_url)
+    page.evaluate("""(() => { const orig = curatedWhoIndex;
+      window.curatedWhoIndex = () => { const i = orig(); return Object.assign({}, i, { agencies: [] }); }; })()""")
+    page.click("#who-menu-btn")
+    page.click("#who-menu .who-menu-switch[data-value=agencies]")
+    assert errors == []
+    assert page.locator("#who-menu-list li").count() == 0
+    assert page.evaluate("document.activeElement.dataset.value") == "agencies"
+    page.keyboard.press("Escape")
+    page.click("#who-menu-btn")
+    assert errors == []
+    page.context.close()
+
+
+def test_who_menu_click_on_switch_label_keeps_it_open(browser, site_url):
+    page = _page(browser)
+    _load(page, site_url)
+    page.click("#who-menu-btn")
+    page.click("#who-menu .tracker-menu-switch-label >> nth=1")
+    assert page.locator("#who-menu-list").is_visible()
+    page.context.close()
