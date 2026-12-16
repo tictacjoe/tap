@@ -454,3 +454,10 @@ test("classifyConcernType labels weakened internal oversight of Section 702 sear
   const text = "Weakening Internal Oversight of Warrantless Section 702 Searches of Americans' Communications -- the FBI demoted its own surveillance-audit office; not alleged as a legal violation";
   assert.equal(classifyConcernType(text), "Congressional or Internal Oversight Obstructed");
 });
+
+// Added 2026-12-16 (round4-batch68-held, paoletta-ncpc-lincoln-memorial-promenade-waiver-2026):
+// a planning commission waiving its own review of a project is an oversight bypass.
+test("classifyConcernType labels evasion of independent planning review", () => {
+  const text = "Evasion of independent planning review -- the chairman of the National Capital Planning Commission moved to have the commission waive its own approval authority; a waiver of review is not itself alleged to be a statutory violation";
+  assert.equal(classifyConcernType(text), "Congressional or Internal Oversight Obstructed");
+});
