@@ -160,3 +160,39 @@ def test_old_layout_keeps_old_cards(browser, site_url):
     assert page.locator("#entries .claimcheck-card").count() == 0
     assert page.locator("#entries .entry").count() == len(ENTRIES)
     page.close()
+
+
+def test_asktap_view_has_its_own_ask_button(browser, site_url):
+    # 2026-12-16 (Joe): the Ask TAP view carries its own Ask TAP button with
+    # a prompt line saying what it's for; it opens the top-bar form.
+    page = _open_tab(browser, site_url)
+    btn = page.locator("#asktap-intro #asktap-ask-btn")
+    assert btn.is_visible()
+    assert btn.inner_text().strip().lower() == "ask tap"
+    prompt = page.locator("#asktap-intro .asktap-ask-prompt").inner_text()
+    assert "question" in prompt
+    btn.click()
+    assert page.locator("#suggest-backdrop").is_visible()
+    page.close()
+
+
+def test_asktap_intro_and_button_hidden_after_leaving(browser, site_url):
+    # 2026-12-16 bug (Joe): the intro stayed up on home, Harms and
+    # Illegality after a visit to Ask TAP; only tracker lists reset it.
+    page = _open_tab(browser, site_url)
+    for view in ("", "harms", "illegality", "deregulation"):
+        page.evaluate(_SELECT_VIEW, "communitytopics")
+        page.wait_for_timeout(500)
+        assert page.locator("#asktap-intro").is_visible()
+        page.evaluate(_SELECT_VIEW, view)
+        page.wait_for_timeout(700)
+        assert not page.locator("#asktap-intro").is_visible(), view
+        assert not page.locator("#asktap-ask-btn").is_visible(), view
+    page.close()
+
+
+def test_asktap_ask_button_fits_on_a_phone(browser, site_url):
+    page = _open_tab(browser, site_url, width=375)
+    box = page.locator("#asktap-ask-btn").bounding_box()
+    assert box is not None and box["x"] >= 0 and box["x"] + box["width"] <= 375
+    page.close()

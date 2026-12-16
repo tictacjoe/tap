@@ -356,6 +356,11 @@
   .asktap-intro p { margin: 0.4rem 0; }
   .asktap-intro .asktap-subtitle { font-weight: 600; }
   .asktap-footer { margin-top: 0.9rem; font-size: 0.9em; opacity: 0.85; }
+  /* Ask TAP prompt row (2026-12-16): a filled button on the Ask TAP view
+     itself, same form as the top-bar Ask TAP link. Wraps under the
+     prompt line on narrow screens. */
+  .asktap-ask-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin: 0.7rem 0; }
+  .asktap-ask-row .asktap-ask-prompt { margin: 0; }
   .suggest-modal p.suggest-desc {
     font-size: 0.85rem;
     color: var(--ink-soft);
@@ -2720,6 +2725,10 @@
   <!-- Ask TAP intro (2026-12-13): shown only on the Ask TAP tab, toggled in renderEntriesList. -->
   <div class="asktap-intro" id="asktap-intro" hidden>
     <p class="asktap-subtitle">Questions and claims readers sent in, researched by TAP.</p>
+    <div class="asktap-ask-row">
+      <p class="asktap-ask-prompt">Have a question about a government action, or a claim you want checked?</p>
+      <button class="suggest-submit-btn" id="asktap-ask-btn" type="button" title="Send TAP a question or claim to research">Ask TAP</button>
+    </div>
     <p>Ask TAP answers are real, sourced checks, but lighter than the curated trackers: a verdict, a plain summary and sources, without the full evidence record. When a question meets the curated bar, it moves into a tracker, and the answer here points to it. <a href="about.html#how-ask-tap-works">How Ask TAP works</a></p>
   </div>
   <div class="controls" id="tab-controls">
@@ -12682,6 +12691,10 @@ function renderDispatch() {
   // bring both home before any view rewrites those containers.
   parkCountLine(COUNT_EL, document.getElementById("entries"));
   parkCountLine(HEADLINES_COUNT_EL, document.getElementById("headlines-view"));
+  // The Ask TAP intro is shown only by renderEntriesList on the Ask TAP tab;
+  // hide it here so home, Harms, Illegality, Who and search views never
+  // inherit it from a visit to Ask TAP (bug, Joe 2026-12-16).
+  document.getElementById("asktap-intro").hidden = true;
   const term = document.getElementById("global-search").value.trim();
   const useRegex = document.getElementById("global-regex").checked;
   const useOneLiners = document.getElementById("global-oneliner").checked;
@@ -13424,6 +13437,8 @@ function closeSuggestModal() {
 }
 
 document.getElementById("suggest-claim-link").addEventListener("click", openSuggestModal);
+// Same form from the Ask TAP view's own button (2026-12-16).
+document.getElementById("asktap-ask-btn").addEventListener("click", openSuggestModal);
 document.getElementById("suggest-close-btn").addEventListener("click", closeSuggestModal);
 suggestBackdrop.addEventListener("click", (e) => {
   if (e.target === suggestBackdrop) closeSuggestModal();
