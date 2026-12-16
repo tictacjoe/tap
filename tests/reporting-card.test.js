@@ -184,8 +184,10 @@ test("excluded Reporting categories no longer include Uncategorized", () => {
   assert.deepEqual([...REPORTING_EXCLUDED_CATEGORIES].sort(), ["Announcement", "Other", "White Supremacist"]);
 });
 
+// The filter slot holds the triage-status dropdown since 2026-12-16
+// (spec 2026-12-16-reporting-promoted-callout-design.md), not categories.
 test("Reporting tracker config has no category filter", () => {
   const block = source.match(/  tracker: \{[\s\S]*?kind: "tracker"/)[0];
-  assert.match(block, /filterField: null/);
+  assert.match(block, /filterField: "triage_status"/);
   assert.doesNotMatch(source, /id="headlines-subfilter"|id="reporting-category-note"/);
 });

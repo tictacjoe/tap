@@ -218,3 +218,86 @@ def test_reporting_has_no_category_labels(browser, site_url, query):
     page = _search(browser, site_url, "Hadrian", query=query)
     assert page.locator(REPORTING_GROUP + " .reporting-tag").count() == 0
     page.close()
+
+
+# --- Triage status (tap-data spec
+# docs/superpowers/specs/2026-12-16-reporting-promoted-callout-design.md) ---
+# A three-item data/tracker.json fixture: promoted (linked to a real visible
+# Government Service Redirection entry), declined, never triaged.
+import json as _json
+
+_GSR_TARGET = _json.loads((SITE_DIR / "data" / "government-services.json").read_text())[0]["id"]
+_TRIAGE_FIXTURE = _json.dumps([{
+    "date": "2026-12-10", "title": "Fixture post", "category": None, "url": "https://example.org/p",
+    "entries": [
+        {"id": "tri-promoted", "date": "2026-12-10", "category": "Corruption",
+         "what_happened": "Promoted item. More text.", "source_name": "A", "source_url": "https://a.example",
+         "promoted_to": "government-services/" + _GSR_TARGET, "triage_status": "promoted"},
+        {"id": "tri-declined", "date": "2026-12-09", "category": "Corruption",
+         "what_happened": "Declined item. More text.", "source_name": "B", "source_url": "https://b.example",
+         "triage_status": "declined", "triage_note": "not a federal action"},
+        {"id": "tri-never", "date": "2026-12-08", "category": "Corruption",
+         "what_happened": "Never item. More text.", "source_name": "C", "source_url": "https://c.example"},
+    ]}])
+
+
+def _triage_page(browser, site_url, owner=False):
+    page = browser.new_page(viewport={"width": 1100, "height": 900})
+    if owner:
+        page.add_init_script("try { localStorage.setItem('tap-owner', '1'); } catch (e) {}")
+    page.route("**/data/tracker.json", lambda r: r.fulfill(status=200, content_type="application/json", body=_TRIAGE_FIXTURE))
+    page.goto(site_url + "/index.html", wait_until="networkidle")
+    page.click("#tracker-menu-btn")
+    page.click('.tracker-menu-opt[data-value="tracker"]')
+    page.wait_for_function("reportingLoaded", timeout=60000)
+    page.wait_for_timeout(500)
+    return page
+
+
+def _option_texts(page, sel):
+    return page.eval_on_selector_all(sel + " option", "os => os.map(o => o.textContent)")
+
+
+def test_reporting_triage_filter_counts_after_load(browser, site_url):
+    page = _triage_page(browser, site_url)
+    # Records' Reporting feed (the Browse menu's Reporting pick)
+    assert _option_texts(page, "#headlines-triage-filter") == ["All (3)", "In a tracker (1)", "Not in a tracker (2)"]
+    # The Reporting database view (#filter slot)
+    page.evaluate("selectDatabaseTab('tracker')")
+    page.wait_for_timeout(500)
+    assert _option_texts(page, "#filter") == ["All (3)", "In a tracker (1)", "Not in a tracker (2)"]
+    page.close()
+
+
+def test_reporting_triage_filter_owner_options(browser, site_url):
+    page = _triage_page(browser, site_url, owner=True)
+    texts = _option_texts(page, "#headlines-triage-filter")
+    assert texts == ["All (3)", "In a tracker (1)", "Not in a tracker (2)", "Not yet triaged (1)", "Declined (1)", "In queue (0)"]
+    page.select_option("#headlines-triage-filter", "declined")
+    page.wait_for_timeout(300)
+    cards = page.locator("#headlines-view .reporting-card")
+    assert cards.count() == 1
+    cards.first.locator(".reporting-what").click()
+    assert "Declined: not a federal action" in cards.first.inner_text()
+    assert cards.first.locator(".triage-btn").text_content() == "Re-triage"
+    page.close()
+
+
+def test_promoted_card_link_opens_entry_without_triage_button(browser, site_url):
+    page = _triage_page(browser, site_url)
+    card = page.locator('#headlines-view .reporting-card[data-entry-id="tri-promoted"]')
+    card.locator(".reporting-what").click()
+    assert card.locator(".triage-btn").count() == 0
+    link = card.locator(".coverage-tag-promoted")
+    assert "In Government Service Redirection" in link.inner_text()
+    link.click()
+    page.wait_for_timeout(800)
+    assert page.evaluate("activeTracker") == "govservices"
+    assert page.locator(f'#entries .entry[data-entry-id="{_GSR_TARGET}"]').count() == 1
+    page.go_back()
+    page.wait_for_timeout(800)
+    assert page.evaluate("activeTracker") == "headlines"
+    assert page.evaluate("headlinesFeed") == "reporting"
+    back = page.locator('#headlines-view .reporting-card[data-entry-id="tri-promoted"]')
+    assert "reporting-opened" in (back.get_attribute("class") or "")
+    page.close()

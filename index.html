@@ -2747,6 +2747,7 @@
     <select id="headlines-sort"></select>
     <select id="headlines-tracker-filter"></select>
     <select id="headlines-status-filter" aria-label="Filter by where it stands" style="display:none"></select>
+    <select id="headlines-triage-filter" aria-label="Filter by triage status" style="display:none"></select>
   </div>
   <div class="status-key" id="status-key-records" hidden></div>
   <div class="result-count" id="headlines-count"></div>
@@ -2891,9 +2892,12 @@ const TRACKERS = {
     dateField: "date",
     dateAddedField: null,
     // No category filter (Joe, 2026-12-06): the Reporting labels and
-    // their dropdowns were removed; categories stay in the data.
-    filterField: null,
-    filterLabel: null,
+    // their dropdowns were removed; categories stay in the data. The slot
+    // holds the triage-status dropdown since 2026-12-16 (tap-data spec
+    // docs/superpowers/specs/2026-12-16-reporting-promoted-callout-design.md);
+    // its options and matching live in the reporting-triage-filter region.
+    filterField: "triage_status",
+    filterLabel: "triage status",
     statusField: null,
     kind: "tracker",
   },
@@ -4786,6 +4790,10 @@ let headlinesSortValue = "date-desc";
 let headlinesTrackerFilter = "";
 // TAP entries tab status dropdown (#headlines-status-filter, spec 5.6).
 let headlinesStatusFilter = "";
+// Records' Reporting feed triage-status pick (2026-12-16): a
+// reporting-triage-filter value or "". The feed is what the Browse menu's
+// Reporting pick opens, so it carries the same dropdown as the tab.
+let headlinesTriageFilter = "";
 // Which Records feed is showing: "curated" (TAP's own trackers) or
 // "reporting" (the uncurated third-party Reporting archive).
 let headlinesFeed = "curated";
@@ -4834,6 +4842,7 @@ function setHeadlinesFeed(feed, opts) {
   headlinesFeed = feed === "reporting" ? "reporting" : "curated";
   headlinesTrackerFilter = "";
   headlinesStatusFilter = "";
+  headlinesTriageFilter = "";
   headlinesSortValue = "date-desc";
   headlinesRenderLimit = RENDER_STEP;
   renderHeadlinesControls();
@@ -4899,6 +4908,18 @@ function renderHeadlinesView(appendOnly) {
   // Ask TAP never appear in either feed.
   if (headlinesFeed === "reporting") {
     items = items.filter(i => i.tracker === "tracker");
+    // Triage-status dropdown (2026-12-16): counts over the feed's items
+    // before the pick; an option this device can't show resets to All.
+    const owner = isOwnerDevice();
+    headlinesTriageFilter = reportingTriageFilterValue(headlinesTriageFilter, owner);
+    const triageRows = items.map(i => (i.id && reportingEntryById(i.id)) || {});
+    if (!appendOnly) {
+      const sel = document.getElementById("headlines-triage-filter");
+      sel.innerHTML = filterOptionsHtml(items.length, reportingTriageFilterOptions(triageRows, owner), headlinesTriageFilter);
+      sel.value = headlinesTriageFilter;
+      labelDropdowns([[sel, "Triage status", true]]);
+    }
+    if (headlinesTriageFilter) items = items.filter((i, n) => reportingTriageMatches(triageRows[n], headlinesTriageFilter));
   } else {
     items = items.filter(i => curatedKeys.includes(i.tracker));
     if (headlinesTrackerFilter) {
@@ -4999,8 +5020,9 @@ function showHeadlinesCount(countEl, shown, total) {
   countEl.textContent = shown < total
     ? shown + " shown of " + total + " records — sort or filter to narrow further, or load more below"
     : total + " record(s)";
-  showFilterChips(countEl, [document.getElementById("headlines-status-filter")], () => {
+  showFilterChips(countEl, [document.getElementById("headlines-status-filter"), document.getElementById("headlines-triage-filter")], () => {
     headlinesStatusFilter = "";
+    headlinesTriageFilter = "";
     headlinesRenderLimit = RENDER_STEP;
     renderHeadlinesView();
   });
@@ -5136,9 +5158,14 @@ function captureHeadlinesSnapshot() {
     feed: headlinesFeed,
     trackerFilter: headlinesTrackerFilter,
     statusFilter: headlinesStatusFilter,
+    triageFilter: headlinesTriageFilter,
     renderLimit: headlinesRenderLimit,
     cardSort: { ...cardSort },
     scrollY: window.scrollY,
+    // Opened Reporting cards, so Back from a card's "→ In" link (2026-12-16)
+    // lands on the card the visitor left open.
+    openedReporting: [...document.querySelectorAll("#headlines-view .reporting-card.reporting-opened")]
+      .map(c => c.dataset.entryId).filter(Boolean),
   };
 }
 
@@ -5147,11 +5174,16 @@ function restoreHeadlinesSnapshot(snap) {
   headlinesFeed = snap.feed === "reporting" ? "reporting" : "curated";
   headlinesTrackerFilter = snap.trackerFilter;
   headlinesStatusFilter = snap.statusFilter || "";
+  headlinesTriageFilter = snap.triageFilter || "";
   headlinesRenderLimit = snap.renderLimit;
   if (snap.cardSort && CARD_SORTS[snap.cardSort.key]) cardSort = { ...snap.cardSort };
   activeTracker = "headlines";
   document.getElementById("global-search").value = "";
   renderDispatch();
+  (snap.openedReporting || []).forEach(id => {
+    const card = [...document.querySelectorAll("#headlines-view .reporting-card")].find(c => c.dataset.entryId === id);
+    if (card && !card.classList.contains("reporting-opened")) card.querySelector(".card-head").click();
+  });
   // Scroll restoration has to wait a frame -- renderDispatch() just
   // rebuilt the row list, and clientHeight/scrollHeight aren't final
   // until the browser has laid the new DOM out.
@@ -5208,6 +5240,13 @@ function renderHeadlinesControls() {
   trackerSel.value = headlinesTrackerFilter;
 
   document.getElementById("reporting-feed-label").hidden = !isReporting;
+
+  // Triage-status dropdown: Reporting feed only, once its data has loaded
+  // (onReportingLoaded re-runs this); renderHeadlinesView fills the options.
+  const triageSel = document.getElementById("headlines-triage-filter");
+  const showTriage = isReporting && reportingLoaded;
+  triageSel.style.display = showTriage ? "" : "none";
+  if (!showTriage) { triageSel.innerHTML = ""; headlinesTriageFilter = ""; }
 
   // Status dropdown: the curated tab's third control, once every visible
   // curated tracker carries status_stage.
@@ -9651,6 +9690,7 @@ function showAllTrackers() {
   headlinesFeed = "curated";
   headlinesTrackerFilter = "";
   headlinesStatusFilter = "";
+  headlinesTriageFilter = "";
   renderDispatch();
   window.scrollTo(0, 0);
 }
@@ -9663,6 +9703,7 @@ function showReportingFeed() {
   headlinesFeed = "reporting";
   headlinesTrackerFilter = "";
   headlinesStatusFilter = "";
+  headlinesTriageFilter = "";
   headlinesSortValue = "date-desc";
   headlinesRenderLimit = RENDER_STEP;
   renderDispatch();
@@ -10187,6 +10228,39 @@ function filterOptionsHtml(allCount, options, current) {
   return html;
 }
 
+/* reporting-triage-filter:start */
+/* The Reporting tab's triage-status dropdown (tap-data spec
+   docs/superpowers/specs/2026-12-16-reporting-promoted-callout-design.md).
+   "Not in a tracker" spans several statuses, so Reporting has its own
+   matcher instead of the generic exact match. triage_status comes from
+   publish.py: "promoted", "declined", "queued", or none (never triaged).
+   The last three options show only on Joe's device. */
+const REPORTING_TRIAGE_OPTIONS = [
+  { value: "in-tracker", name: "In a tracker", owner: false, test: s => s === "promoted" },
+  { value: "not-in-tracker", name: "Not in a tracker", owner: false, test: s => s !== "promoted" },
+  { value: "never", name: "Not yet triaged", owner: true, test: s => !s },
+  { value: "declined", name: "Declined", owner: true, test: s => s === "declined" },
+  { value: "queued", name: "In queue", owner: true, test: s => s === "queued" },
+];
+function reportingTriageMatches(entry, value) {
+  const o = REPORTING_TRIAGE_OPTIONS.find(x => x.value === value);
+  return o ? o.test(entry.triage_status || "") : true;
+}
+function reportingTriageFilterOptions(rows, isOwner) {
+  return REPORTING_TRIAGE_OPTIONS.filter(o => isOwner || !o.owner).map(o => ({
+    value: o.value, name: o.name,
+    count: rows.reduce((n, e) => n + (o.test(e.triage_status || "") ? 1 : 0), 0),
+  }));
+}
+/* A pick this device can't show (an owner-only value from a shared link or
+   Back after the owner flag was cleared, or an unknown value) falls back to
+   All, so the list never filters by an option the dropdown lacks. */
+function reportingTriageFilterValue(value, isOwner) {
+  const o = REPORTING_TRIAGE_OPTIONS.find(x => x.value === value);
+  return o && (isOwner || !o.owner) ? value : "";
+}
+/* reporting-triage-filter:end */
+
 /* Sentence case for display: "Funding Redirection" -> "Funding redirection".
    A word whose letters are all capitals (2+ letters: DHS, ICE, EPA) is an
    acronym and stays, as does a one-capital code with a number (I-9, W-2); every other word is lowered, including after a / or &
@@ -10396,7 +10470,9 @@ function trackerEntryMatches(e, cfg, f) {
   const matchesSearch = !f.term || (CARDS_ON
     ? matchesTerm(visibleSearchText(e, cfg, { responsible: true }), f.term, !!f.regex) === true
     : matchesTerm(visibleSearchText(e, cfg), f.term, false));
-  const matchesFilter = !f.filter || filterBaseValue(e[effectiveFilterField(cfg)]) === f.filter;
+  const matchesFilter = !f.filter || (cfg.kind === "tracker"
+    ? reportingTriageMatches(e, f.filter)
+    : filterBaseValue(e[effectiveFilterField(cfg)]) === f.filter);
   const matchesStatus = !f.status || e.status_stage === f.status;
   return matchesSearch && matchesFilter && matchesStatus;
 }
@@ -10429,6 +10505,9 @@ function trackerSearchBase(cfg) {
    row's count. The search is tested once per entry, not once per facet. */
 function trackerFacetCounts(cfg, field) {
   const base = trackerSearchBase(cfg);
+  // Reporting: no status dropdown, and its triage options carry their own
+  // counts (reportingTriageFilterOptions), so skip the per-value pass.
+  if (cfg.kind === "tracker") return { stage: { total: 0, counts: {} }, filter: { total: base.length, counts: {} } };
   const facet = (dropKey, valueOf) => {
     const f = { term: "", filter: filterValue, status: statusStageFilter };
     f[dropKey] = "";
@@ -10458,6 +10537,15 @@ function renderFilterOptions(cfg) {
   if (!field) { sel.style.display = "none"; filterValue = ""; return; }
   sel.style.display = "";
   if (cards) sel.setAttribute("aria-label", field === "status_stage" ? "Filter by where it stands" : "Filter by " + cfg.filterLabel);
+  if (cfg.kind === "tracker") {
+    // Reporting triage status (2026-12-16): counts follow the tab search.
+    const owner = isOwnerDevice();
+    filterValue = reportingTriageFilterValue(filterValue, owner);
+    const base = trackerSearchBase(cfg);
+    sel.innerHTML = filterOptionsHtml(base.length, reportingTriageFilterOptions(base, owner), filterValue);
+    sel.value = filterValue;
+    return;
+  }
   if (field === "status_stage") {
     sel.innerHTML = cards
       ? filterOptionsHtml(facets.filter.total, stageFilterOptions(facets.filter.counts), filterValue)
@@ -12753,6 +12841,11 @@ document.getElementById("headlines-tracker-filter").addEventListener("change", (
   renderHeadlinesControls();
   renderHeadlinesView();
 });
+document.getElementById("headlines-triage-filter").addEventListener("change", (e) => {
+  headlinesTriageFilter = e.target.value;
+  headlinesRenderLimit = RENDER_STEP;
+  renderHeadlinesView();
+});
 document.getElementById("headlines-status-filter").addEventListener("change", (e) => {
   headlinesStatusFilter = e.target.value;
   headlinesRenderLimit = RENDER_STEP;
@@ -13207,6 +13300,7 @@ function startOver() {
   headlinesFeed = "curated";
   headlinesTrackerFilter = "";
   headlinesStatusFilter = "";
+  headlinesTriageFilter = "";
   headlinesSortValue = "date-desc";
   headlinesRenderLimit = RENDER_STEP;
   searchTerm = "";
