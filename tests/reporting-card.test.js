@@ -16,8 +16,11 @@ function region(name) {
   return source.slice(s + a.length, e);
 }
 
+// buildReportingCardHtml -> buildReportingTriageHtml -> buildCoverageTagHtml
+// reads the global TRACKERS for labels (2026-12-16).
+globalThis.TRACKERS = {};
 const { splitFirstSentence, reportingSourceLabel, reportingDateLabel, buildReportingCardHtml, escapeHtml, REPORTING_EXCLUDED_CATEGORIES } = (0, eval)(
-  "const location = { href: \"https://example.org/\" };\n" + ["escape-html", "safe-href", "card-sorts", "triage-form-config", "build-triage-button-html", "reporting-card"].map(region).join("\n") +
+  "const location = { href: \"https://example.org/\" };\n" + ["escape-html", "safe-href", "card-sorts", "triage-form-config", "build-triage-button-html", "related-tracker-field-to-key", "build-coverage-tag-html", "build-reporting-triage-html", "reporting-card"].map(region).join("\n") +
   "\n({ splitFirstSentence, reportingSourceLabel, reportingDateLabel, buildReportingCardHtml, escapeHtml, REPORTING_EXCLUDED_CATEGORIES });"
 );
 

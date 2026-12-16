@@ -2266,6 +2266,10 @@
   .reporting-full-text { font-size: 0.92rem; line-height: 1.45; margin-bottom: 0.5rem; overflow-wrap: anywhere; }
   .reporting-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
   .reporting-actions .update-request-row { margin: 0; }
+  /* Owner-only triage status line in an opened Reporting card (2026-12-16) */
+  .triage-status { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.7rem; color: var(--ink-faint); }
+  .triage-status-declined { color: var(--flag); }
+  .triage-status-queued { color: var(--return-link); }
   .reporting-open p { margin: 0 0 0.5rem; font-size: 0.92rem; line-height: 1.45; overflow-wrap: anywhere; }
   mark.card-hl { background: var(--brass-light); color: inherit; padding: 0 0.15em; border-radius: 2px; }
 
@@ -2969,6 +2973,11 @@ function flattenTrackerPosts(posts) {
         source_names: entry.source_names || null,
         source_urls: entry.source_urls || null,
         post_title: post.title || "",
+        // Triage outcome stamped by publish.py from candidates.json (spec
+        // 2026-12-16-reporting-promoted-callout-design.md).
+        promoted_to: entry.promoted_to || null,
+        triage_status: entry.triage_status || null,
+        triage_note: entry.triage_note || null,
       });
     });
   });
@@ -3827,7 +3836,7 @@ function buildReportingCardHtml(entry, displayDate, hl, todayNum, isOwner) {
     : escapeHtml(s.name)).join(", ");
   // Queue for triage + Copy link (2026-12-04, spec
   // 2026-12-04-reporting-card-open-design.md): both need the item's id.
-  const actions = buildTriageButtonHtml(entry, !!isOwner) + (entry.id
+  const actions = buildReportingTriageHtml(entry, !!isOwner) + (entry.id
     ? '<button type="button" class="share-link-btn" data-share-tracker="tracker" data-share-id="' + escapeHtml(entry.id) + '" title="Copy a link to this entry">🔗 Copy link</button>'
     : '');
   return '<div class="entry entry-cardmode reporting-card" data-tracker="tracker"' +
@@ -4536,8 +4545,9 @@ function buildReportingCard(item, displayDate, hl) {
     btn.setAttribute("aria-expanded", String(opening));
     open.hidden = !opening;
   });
-  // Queue for triage and Copy link sit in the opened part, outside
-  // .card-head, so their clicks never toggle the card.
+  // Queue for triage, Copy link and the "→ In" link sit in the opened part,
+  // outside .card-head, so their clicks never toggle the card.
+  wireRelatedEntryLinks(card);
   wireTriageButtons(card);
   wireShareLinkButtons(card);
   return card;
@@ -6340,17 +6350,42 @@ const TRIAGE_FORM = {
 /* build-triage-button-html:start */
 /* Reporting cards' "Triage this" button. Pure/testable like
    buildUpdateRequestHtml(); wireTriageButtons() does the browser-only
-   click wiring. isOwner = Joe's device (localStorage "tap-owner"). */
+   click wiring. isOwner = Joe's device (localStorage "tap-owner").
+   "Re-triage" on Joe's device for a declined item (2026-12-16). */
 function buildTriageButtonHtml(entry, isOwner, form) {
   form = form || TRIAGE_FORM;
   if (!entry.id || !form.action) return "";
   const title = (entry.what_happened || "").slice(0, 200);
   return '<div class="update-request-row">' +
     '<button class="suggest-submit-btn triage-btn" type="button" data-post-id="' + escapeHtml(entry.id) +
-    '" data-post-title="' + escapeHtml(title) + '">' + (isOwner ? "Queue for triage" : "Triage this") + '</button>' +
+    '" data-post-title="' + escapeHtml(title) + '">' + (isOwner ? (entry.triage_status === "declined" ? "Re-triage" : "Queue for triage") : "Triage this") + '</button>' +
     '</div>';
 }
 /* build-triage-button-html:end */
+
+/* build-reporting-triage-html:start */
+/* The opened Reporting card's triage piece (tap-data spec
+   docs/superpowers/specs/2026-12-16-reporting-promoted-callout-design.md):
+     promoted -> "→ In <tracker>" link (everyone), no Triage button
+     declined -> "Declined: <reason>" (Joe's device only), button kept
+                 ("Re-triage" on Joe's device)
+     queued   -> "In queue" (Joe's device only), no button
+     never    -> the button as before
+   Reads triage_status / triage_note / promoted_to from publish.py. */
+function buildReportingTriageHtml(entry, isOwner, form) {
+  const status = entry.triage_status;
+  const tag = buildCoverageTagHtml(entry);
+  let line = "";
+  if (isOwner && status === "declined") {
+    line = '<div class="triage-status triage-status-declined">Declined' +
+      (entry.triage_note ? ': ' + escapeHtml(entry.triage_note) : '') + '</div>';
+  } else if (isOwner && status === "queued") {
+    line = '<div class="triage-status triage-status-queued">In queue</div>';
+  }
+  const button = (status === "promoted" || status === "queued") ? "" : buildTriageButtonHtml(entry, isOwner, form);
+  return tag + line + button;
+}
+/* build-reporting-triage-html:end */
 
 /* Joe's device flag for the triage queue. try/catch: storage can be
    unavailable (private window, blocked site data). */
@@ -7109,7 +7144,7 @@ function buildDetailHtml(entry, cfg, term, useRegex, opts) {
   if (cfg.kind === "tracker") {
     return '<div class="field-label">What happened</div><div class="field-value">' + hl(entry.what_happened) + '</div>' +
       buildReportingSourcesListHtml(reportingSources(entry), hl) +
-      buildTriageButtonHtml(entry, isOwnerDevice());
+      buildReportingTriageHtml(entry, isOwnerDevice());
   }
   if (cfg.kind === "govservices") {
     // fieldLabels (Trump Family, 2026-10-17): a tracker sharing this

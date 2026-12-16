@@ -21,3 +21,18 @@ test("entries without source arrays get null", () => {
   assert.equal(e.source_names, null);
   assert.equal(e.source_urls, null);
 });
+
+// Triage fields stamped by publish.py (tap-data spec
+// docs/superpowers/specs/2026-12-16-reporting-promoted-callout-design.md).
+test("keeps triage fields", () => {
+  const flat = flattenTrackerPosts([{ date: "2026-12-01", entries: [
+    { id: "x", promoted_to: "dai/d1", triage_status: "promoted", triage_note: "n" },
+    { id: "y" },
+  ] }]);
+  assert.equal(flat[0].promoted_to, "dai/d1");
+  assert.equal(flat[0].triage_status, "promoted");
+  assert.equal(flat[0].triage_note, "n");
+  assert.ok(!("promoted_to" in flat[1]) || flat[1].promoted_to == null);
+  assert.ok(!("triage_status" in flat[1]) || flat[1].triage_status == null);
+  assert.ok(!("triage_note" in flat[1]) || flat[1].triage_note == null);
+});

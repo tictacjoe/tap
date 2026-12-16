@@ -26,6 +26,10 @@ const highlightMatchesFunctionSource = extractFunction(source, "highlight-matche
 const buildUpdateRequestHtmlFunctionSource = extractFunction(source, "build-update-request-html");
 const triageFormConfigSource = extractFunction(source, "triage-form-config");
 const buildTriageButtonHtmlSource = extractFunction(source, "build-triage-button-html");
+// Reporting's in-card triage piece (2026-12-16) wraps the button and the
+// coverage tag.
+const buildCoverageTagHtmlSource = extractFunction(source, "build-coverage-tag-html");
+const buildReportingTriageHtmlSource = extractFunction(source, "build-reporting-triage-html");
 const updateTimelineFunctionSource = extractFunction(source, "update-timeline");
 // Added 2026-11-03: the "What happened" cards now hold the key-events rail and
 // collapse the full story behind a disclosure.
@@ -94,7 +98,7 @@ const buildFiguresHtmlStubSource = "function buildFiguresHtml(figs) { return fig
 // field on all three curated-tracker kinds; calls escapeHtml directly).
 const combined = escapeHtmlFunctionSource + "\n" + summaryLineFunctionSource + "\n" +
   highlightMatchesFunctionSource + "\n" + buildUpdateRequestHtmlFunctionSource + "\n" +
-  triageFormConfigSource + "\n" + buildTriageButtonHtmlSource + "\n" + "function isOwnerDevice() { return false; }" + "\n" +
+  triageFormConfigSource + "\n" + buildTriageButtonHtmlSource + "\n" + buildCoverageTagHtmlSource + "\n" + buildReportingTriageHtmlSource + "\n" + "function isOwnerDevice() { return false; }" + "\n" +
   formatKeyEventDateSource + "\n" + keyEventsRailSource + "\n" + fullStoryDisclosureSource + "\n" +
   updateTimelineFunctionSource + "\n" + buildConfidenceNoteHtmlFunctionSource + "\n" +
   safeHrefFunctionSource + "\n" + reportingSourcesSource + "\n" + buildPullQuoteHtmlFunctionSource + "\n" + buildEntryColsHtmlFunctionSource + "\n" +
