@@ -183,6 +183,7 @@
     "search-results": bySel("#entries"),
     "tracker-tabs": bySel("#tracker-menu"),
     "who-menu": bySel("#who-menu"),
+    "more-menu": bySel("#more-menu"), // Browse more views (Joe 2026-12-16)
     "entry": entryEl,
     "entry-status": inEntry(".opened-status"),
     "entry-at-issue": inEntry(".opened-issue"),

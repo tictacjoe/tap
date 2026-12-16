@@ -108,6 +108,8 @@ def test_static_targets(page):
     assert page.evaluate("TAPTour.findTarget('none', {})") is None
     assert page.evaluate("TAPTour.findTarget('search-box', {}).id") == "search-mode-box"
     assert page.evaluate("TAPTour.findTarget('tracker-tabs', {}).id") == "tracker-menu"
+    # Browse more views (Joe 2026-12-16): the "More ways in" step points here.
+    assert page.evaluate("TAPTour.findTarget('more-menu', {}).id") == "more-menu"
     assert page.evaluate("TAPTour.findTarget('suggest-topic', {}).id") == "suggest-claim-link"
 
 

@@ -7,7 +7,7 @@ order: 2
 target: tracker-tabs
 action: open-tracker all
 
-TAP sorts actions by kind, not by target. Each tracker answers a different question and is sourced to match: **Corporate Deregulation**, **Cabinet-Level Accountability**, **Government Service Redirection**, **Trump Family**, **DHS and ICE**, **Uncurated reporting**, and **Ask TAP**.
+TAP sorts actions by kind, not by target. Each tracker answers a different question and is sourced to match: **Corporate Deregulation**, **Cabinet-Level Accountability**, **Government Service Redirection**, **Trump Family** and **DHS and ICE** are in this menu; **Uncurated reporting** and **Ask TAP** are under **Browse more views**.
 
 ## A curated tracker
 target: first-result
@@ -27,7 +27,7 @@ target: first-result
 Each item gives the date, the outlet, and a plain description of what happened and why it matters. Almost every item links to its source. Use Reporting to find coverage; use the curated entries for the vetted record.
 
 ## More ways in
-target: tracker-tabs
+target: more-menu
 action: open-tracker all
 
-The menu also offers views across every tracker: **Possible illegality** gathers the legal questions, and **Harms** ranks who was hurt. **Ask TAP** holds questions and claims readers sent in, each researched and given a verdict. **All trackers** brings you back here.
+**Browse more views** offers views across every tracker: **Possible illegality** gathers the legal questions, and **Harms** ranks who was hurt. **Uncurated reporting** is the raw feed, and **Ask TAP** holds questions and claims readers sent in, each researched and given a verdict. **All trackers**, in Browse by type of action, brings you back here.

@@ -97,6 +97,7 @@ The target says what the spotlight points at.
 39. `harm-certainty` : the Harms view's Certainty dropdown.
 40. `status-key` : the status stages: the View dropdown beside Cabinet-Level's "Group by status" checkbox (the old layout's Status key line).
 41. `illegality-view` : the Possible illegality view's heading.
+42. `more-menu` : the Browse more views menu (Possible illegality, Harms, Uncurated reporting, Ask TAP), under Browse by who (added 2026-12-16).
 
 Targets 27 to 41 are page-level: they find the part in whatever view is showing, so set the view first (`open-tracker`, `open-who`). Targets 18 to 26 exist only on entries that have that part; for example `anticipated-defense` is on Cabinet-Level entries, `estimated-impact` and `by-the-numbers` on entries with impact figures, and `verdict` on Ask TAP. Pick a showcase entry that has every part the tour points at. The `open-tracker` action also takes `illegality`, which opens the Possible illegality view.
 

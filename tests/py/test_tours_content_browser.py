@@ -552,3 +552,21 @@ def test_tracker_tour_back_across_an_entry_switch(page):
 def test_tracker_tour_on_phone(phone_page):
     """The merged tracker tour plays end to end at phone width."""
     _play(phone_page, TRACKER_TOUR)
+
+
+def test_tracker_tour_points_at_more_views_menu():
+    """Possible illegality, Harms, Uncurated reporting and Ask TAP left
+    Browse by type of action for Browse more views (Joe 2026-12-16): the
+    tour step naming them spotlights that menu, and no step spotlighting
+    #tracker-menu names them as its choices."""
+    import json
+    tours = json.loads((pathlib.Path(__file__).parents[2] / "tours" / "tours.json").read_text())
+    steps = tours["the-trackers"]["steps"] if isinstance(tours, dict) and "the-trackers" in tours else \
+        next(t for t in (tours["tours"] if isinstance(tours, dict) else tours) if t.get("slug") == "the-trackers")["steps"]
+    more = [s for s in steps if "Harms" in s["html"] and "Possible illegality" in s["html"]]
+    assert more and all(s["target"] == "more-menu" for s in more), [s["target"] for s in more]
+    for s in steps:
+        if s["target"] == "tracker-tabs":
+            # Naming them is fine only to send the reader to the other menu.
+            for word in ("Harms", "Possible illegality", "Uncurated reporting", "Ask TAP"):
+                assert word not in s["html"] or "Browse more views" in s["html"], (word, s["html"])
