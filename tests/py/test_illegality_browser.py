@@ -357,8 +357,8 @@ _CAP = "parseFloat(getComputedStyle(document.documentElement).fontSize) * 46 + 1
 
 def _open_cards_view(page):
     """Cards mode has no visible #tabs: open the view through the tracker menu."""
-    page.click("#tracker-menu-btn")
-    page.click('.tracker-menu-opt[data-value="illegality"]')
+    page.click("#more-menu-btn")
+    page.click('#more-menu .tracker-menu-opt[data-value="illegality"]')
     page.wait_for_selector(".ill-view")
 
 

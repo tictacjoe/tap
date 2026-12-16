@@ -183,8 +183,8 @@ def test_old_layout_status_unchanged(browser, site_url):
 
 def _reporting_feed(browser, site_url, tail="?cards=1"):
     page, errors = _open(browser, site_url, tail)
-    page.click("#tracker-menu-btn")
-    page.click('.tracker-menu-opt[data-value="tracker"]')
+    page.click("#more-menu-btn")
+    page.click('#more-menu .tracker-menu-opt[data-value="tracker"]')
     page.wait_for_function("reportingLoaded", timeout=60000)
     page.wait_for_selector("#headlines-view .reporting-card")
     return page, errors

@@ -94,8 +94,10 @@ def test_matchers_agree(site_url, browser):
 # ---- Task 3: scoped search in tracker views ----
 
 def _pick(page, value):
-    page.click("#tracker-menu-btn")
-    page.click(f'.tracker-menu-opt[data-value="{value}"]')
+    # Moved views live in "Browse more views" since 2026-12-16 (Joe).
+    menu = "more-menu" if value in ("illegality", "harms", "tracker", "communitytopics") else "tracker-menu"
+    page.click(f"#{menu}-btn")
+    page.click(f'#{menu} .tracker-menu-opt[data-value="{value}"]')
     page.wait_for_timeout(500)
 
 
@@ -106,6 +108,10 @@ def _type(page, text):
 
 def _menu_text(page):
     return page.locator("#tracker-menu-btn").inner_text().strip()
+
+
+def _more_text(page):
+    return page.locator("#more-menu-btn").inner_text().strip()
 
 
 def _count(page):
@@ -224,7 +230,7 @@ def test_menu_pick_keeps_word(site_url, browser):
         assert re.match(r"^(\d+ of \d+ (entries|matches) shown|No matches in )", _count(page)), _count(page)
         _pick(page, "harms")
         assert page.input_value("#global-search") == ""
-        assert _menu_text(page).startswith("Harms")
+        assert _more_text(page).startswith("Harms")
     finally:
         context.close()
 
@@ -361,7 +367,7 @@ def test_illegality_one_box(site_url, browser):
         assert page.evaluate(_VISIBLE_INPUTS) == ["global-search"]
         assert page.get_attribute("#global-search", "placeholder") == "Search Possible illegality"
         _type(page, "Hegseth")
-        assert _menu_text(page).startswith("Possible illegality")
+        assert _more_text(page).startswith("Possible illegality")
         rows = page.locator("#entries .ill-row").count()
         assert rows > 0
         assert rows == page.evaluate(_ILL_ROWS_FOR, ["Hegseth", False])

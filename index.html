@@ -2652,6 +2652,7 @@
   <div class="regex-error" id="regex-error"></div>
   <div class="tracker-menu" id="tracker-menu" hidden></div>
   <div class="tracker-menu who-menu" id="who-menu" hidden></div>
+  <div class="tracker-menu more-menu" id="more-menu" hidden></div>
   <nav class="browse-chips" id="browse-chips" aria-label="Browse by type of action"></nav>
 
 </header>
@@ -9733,46 +9734,63 @@ function reportingOptionText() {
 }
 
 /* tracker-menu-items:start */
-// Choices for the cards-layout tracker menu (nav cleanup, 2026-12-03). Pure:
-// same order and labels as renderTabs()'s dropdown, plus a swatch colour per
-// choice. reportingText comes from reportingOptionText() so loading/failed
-// wording stays in one place.
-function trackerMenuItems(trackers, reportingText) {
-  // Possible illegality and Harms sit above the trackers, set off by a divider
-  // (Joe, 2026-12-06); a second divider sets Reporting off below them, and
-  // Ask TAP sits below that divider too, after Reporting (Joe, 2026-12-14:
-  // neither is a type of action, the menu's heading).
-  const items = [
-    { value: ILLEGALITY_VIEW, label: "Possible illegality (all trackers)", swatch: "var(--ink)" },
-    { value: HARMS_VIEW, label: "Harms (all trackers)", swatch: "var(--ink)" },
-    { divider: true },
-    { value: ALL_TRACKERS_VIEW, label: "All trackers", swatch: null },
-  ];
-  const keys = visibleTrackerKeys(trackers);
-  // A tracker whose file failed reads "(unavailable)", not "(0)".
-  const trackerItem = k => ({
+// Choices for the cards-layout menus (nav cleanup, 2026-12-03). Pure: labels
+// as renderTabs()'s dropdown, plus a swatch colour per choice. Since Joe's
+// 2026-12-16 split, "Browse by type of action" holds All trackers and the
+// curated trackers only; Possible illegality, Harms, Uncurated reporting and
+// Ask TAP live in "Browse more views" (moreViewsItems below).
+
+// A tracker choice; a tracker whose file failed reads "(unavailable)", not "(0)".
+function trackerMenuItem(trackers, k) {
+  return {
     value: k,
     label: withLoadCount(trackers[k].label, trackers[k].data.length, trackers[k].loadFailed),
     swatch: "var(--trk-" + k + ")",
-  });
-  const below = ["tracker", "communitytopics"].filter(k => keys.includes(k));
-  keys.filter(k => !below.includes(k)).forEach(k => items.push(trackerItem(k)));
+  };
+}
+
+// Keys that are views, not types of action (Joe, 2026-12-14/16).
+const MORE_VIEW_TRACKERS = ["tracker", "communitytopics"];
+
+function trackerMenuItems(trackers) {
+  const items = [{ value: ALL_TRACKERS_VIEW, label: "All trackers", swatch: null }];
+  visibleTrackerKeys(trackers).filter(k => !MORE_VIEW_TRACKERS.includes(k))
+    .forEach(k => items.push(trackerMenuItem(trackers, k)));
+  return items;
+}
+
+// "Browse more views" (Joe, 2026-12-16): Illegality and Harms, then a divider,
+// then Uncurated reporting and Ask TAP when visible. reportingText comes from
+// reportingOptionText() so loading/failed wording stays in one place.
+function moreViewsItems(trackers, reportingText) {
+  const items = [
+    { value: ILLEGALITY_VIEW, label: "Possible illegality (all trackers)", swatch: "var(--ink)" },
+    { value: HARMS_VIEW, label: "Harms (all trackers)", swatch: "var(--ink)" },
+  ];
+  const keys = visibleTrackerKeys(trackers);
+  const below = MORE_VIEW_TRACKERS.filter(k => keys.includes(k));
   if (below.length) items.push({ divider: true });
   if (below.includes("tracker")) {
     items.push({ value: "tracker", label: reportingText, swatch: "var(--ink-faint)" });
   }
-  if (below.includes("communitytopics")) items.push(trackerItem("communitytopics"));
+  if (below.includes("communitytopics")) items.push(trackerMenuItem(trackers, "communitytopics"));
   return items;
 }
 
-// Which choice is current: Records curated -> "all", Records reporting feed or
-// the Reporting tracker -> "tracker", a curated tracker -> its key, Harms or
-// Illegality -> the view constant, anything else (Who view etc.) -> null.
+// Which type-of-action choice is current: Records curated -> "all", a curated
+// tracker -> its key, anything else (a more-views view, Who etc.) -> null.
 function trackerMenuValue(activeTracker, headlinesFeed, trackers) {
-  if (activeTracker === "headlines") return headlinesFeed === "reporting" ? "tracker" : ALL_TRACKERS_VIEW;
-  if (activeTracker === HARMS_VIEW || activeTracker === ILLEGALITY_VIEW) return activeTracker;
-  if (activeTracker === "tracker") return "tracker";
+  if (activeTracker === "headlines") return headlinesFeed === "reporting" ? null : ALL_TRACKERS_VIEW;
+  if (MORE_VIEW_TRACKERS.includes(activeTracker)) return null;
   return Object.prototype.hasOwnProperty.call(trackers, activeTracker) ? activeTracker : null;
+}
+
+// Which more-views choice is current: Records' Reporting feed or the Reporting
+// tracker -> "tracker"; Harms, Illegality, Ask TAP -> themselves; else null.
+function moreViewsValue(activeTracker, headlinesFeed) {
+  if (activeTracker === "headlines") return headlinesFeed === "reporting" ? "tracker" : null;
+  if (activeTracker === HARMS_VIEW || activeTracker === ILLEGALITY_VIEW) return activeTracker;
+  return MORE_VIEW_TRACKERS.includes(activeTracker) ? activeTracker : null;
 }
 /* tracker-menu-items:end */
 
@@ -10043,16 +10061,17 @@ if (CARDS_ON) document.addEventListener("pointerdown", (e) => {
   });
 });
 
-// Draws #tracker-menu: every choice from trackerMenuItems(). During a global
-// search the button reads "All trackers"; on a view with no choice (a Who
-// page) it reads "Choose a tracker" with nothing selected. Also redraws the
-// Who menu below it, so every caller keeps both in step.
+// Draws #tracker-menu: All trackers and the curated trackers
+// (trackerMenuItems()). During a global search the button reads "All
+// trackers"; on a view with no choice here (a Who page, or a more-views view)
+// it reads "Choose a tracker" with nothing selected. Also redraws the Who and
+// more-views menus below it, so every caller keeps all three in step.
 function renderTrackerMenu() {
   const wrap = document.getElementById("tracker-menu");
   if (!wrap) return;
   const searching = document.getElementById("global-search").value.trim() !== "" && !scopedSearchActive();
   const current = searching ? ALL_TRACKERS_VIEW : trackerMenuValue(activeTracker, headlinesFeed, TRACKERS);
-  const items = trackerMenuItems(TRACKERS, reportingOptionText());
+  const items = trackerMenuItems(TRACKERS);
   const chosen = items.find(it => !it.divider && it.value === current) || null;
   drawListMenu(wrap, {
     prefix: "tracker-menu",
@@ -10065,6 +10084,30 @@ function renderTrackerMenu() {
     onChoose: setTrackerChoice,
   });
   renderWhoMenu();
+  renderMoreMenu();
+}
+
+// Draws #more-menu (Browse more views, Joe 2026-12-16): Possible illegality,
+// Harms, Uncurated reporting and Ask TAP (moreViewsItems()). During a global
+// search, or on a view that isn't one of these, the button reads "Choose a
+// view" with nothing selected. A pick works as in the type-of-action menu.
+function renderMoreMenu() {
+  const wrap = document.getElementById("more-menu");
+  if (!wrap) return;
+  const searching = document.getElementById("global-search").value.trim() !== "" && !scopedSearchActive();
+  const current = searching ? null : moreViewsValue(activeTracker, headlinesFeed);
+  const items = moreViewsItems(TRACKERS, reportingOptionText());
+  const chosen = items.find(it => !it.divider && it.value === current) || null;
+  drawListMenu(wrap, {
+    prefix: "more-menu",
+    title: "Browse more views",
+    listLabel: "More views",
+    items,
+    current: chosen ? current : null,
+    buttonLabel: chosen ? chosen.label : "Choose a view",
+    buttonSwatch: chosen && chosen.swatch,
+    onChoose: setTrackerChoice,
+  });
 }
 
 // Draws #who-menu (Browse by who, Joe 2026-12-14): people, agencies or both
@@ -13455,12 +13498,12 @@ function onReportingLoaded() {
   renderBrowseChips();
   const tabOpt = document.querySelector('#tabs option[value="tracker"]');
   if (tabOpt) tabOpt.textContent = reportingOptionText();
-  // Same for the tracker menu (cards mode): its Reporting choice, and the
+  // Same for the more-views menu (cards mode): its Reporting choice, and the
   // button when it shows that choice, are updated in place so an open list
   // stays open and keeps focus.
   if (CARDS_ON) {
-    const menuLabels = [document.querySelector('#tracker-menu-opt-tracker .tracker-menu-label'),
-      document.querySelector('#tracker-menu-btn[data-value="tracker"] .tracker-menu-label')];
+    const menuLabels = [document.querySelector('#more-menu-opt-tracker .tracker-menu-label'),
+      document.querySelector('#more-menu-btn[data-value="tracker"] .tracker-menu-label')];
     menuLabels.forEach(el => { if (el) el.textContent = reportingOptionText(); });
   }
   const feedTab = document.getElementById("feed-tab-reporting");

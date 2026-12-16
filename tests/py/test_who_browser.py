@@ -312,8 +312,10 @@ def _leave_who(page, how):
         page.click("#home-link")
         return
     value = {"menu-tracker": "govservices", "menu-all": "all", "menu-harms": "harms"}[how]
-    page.click("#tracker-menu-btn")
-    page.click(f'.tracker-menu-opt[data-value="{value}"]')
+    # Moved views live in "Browse more views" since 2026-12-16 (Joe).
+    menu = "more-menu" if value in ("illegality", "harms", "tracker", "communitytopics") else "tracker-menu"
+    page.click(f"#{menu}-btn")
+    page.click(f'#{menu} .tracker-menu-opt[data-value="{value}"]')
 
 
 @pytest.mark.parametrize("how", list(_LEAVE_TO))
@@ -648,8 +650,8 @@ def test_status_filter_hidden_on_reporting_feed(browser, site_url):
     # The status filter is curated only (Joe, 2026-12-04): hidden on the
     # Uncurated reporting feed, back when the curated feed returns.
     page = _front(browser, site_url)
-    page.click("#tracker-menu-btn")
-    page.click('.tracker-menu-opt[data-value="tracker"]')
+    page.click("#more-menu-btn")
+    page.click('#more-menu .tracker-menu-opt[data-value="tracker"]')
     page.wait_for_function("headlinesFeed === 'reporting'")
     assert not page.locator("#headlines-status-filter").is_visible()
     page.click("#tracker-menu-btn")

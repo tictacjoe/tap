@@ -47,8 +47,8 @@ def _reporting(browser, site_url, query="?cards=1", width=1100):
     page.goto(site_url + "/index.html" + query, wait_until="networkidle")
     page.wait_for_timeout(1000)
     if "cards=1" in query:
-        page.click("#tracker-menu-btn")
-        page.click('.tracker-menu-opt[data-value="tracker"]')
+        page.click("#more-menu-btn")
+        page.click('#more-menu .tracker-menu-opt[data-value="tracker"]')
     else:
         page.click("#records-tab-btn") if page.locator("#records-tab-btn").count() else None
         page.locator("#feed-tab-reporting").click()
@@ -247,8 +247,8 @@ def _triage_page(browser, site_url, owner=False):
         page.add_init_script("try { localStorage.setItem('tap-owner', '1'); } catch (e) {}")
     page.route("**/data/tracker.json", lambda r: r.fulfill(status=200, content_type="application/json", body=_TRIAGE_FIXTURE))
     page.goto(site_url + "/index.html", wait_until="networkidle")
-    page.click("#tracker-menu-btn")
-    page.click('.tracker-menu-opt[data-value="tracker"]')
+    page.click("#more-menu-btn")
+    page.click('#more-menu .tracker-menu-opt[data-value="tracker"]')
     page.wait_for_function("reportingLoaded", timeout=60000)
     page.wait_for_timeout(500)
     return page

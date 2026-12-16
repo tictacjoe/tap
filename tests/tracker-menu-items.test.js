@@ -20,73 +20,85 @@ const site = (0, eval)(
   'const visibleTrackerKeys = t => Object.keys(t).filter(k => !t[k].hidden);\n' +
   'const HARMS_VIEW = "harms", ILLEGALITY_VIEW = "illegality", ALL_TRACKERS_VIEW = "all";\n' +
   region("tracker-menu-items") +
-  "\n({ trackerMenuItems, trackerMenuValue });"
+  "\n({ trackerMenuItems, trackerMenuValue, moreViewsItems, moreViewsValue });"
 );
-const { trackerMenuItems, trackerMenuValue } = site;
+const { trackerMenuItems, trackerMenuValue, moreViewsItems, moreViewsValue } = site;
 
 const t = {
   deregulation: { label: "Corporate Deregulation", data: [1, 2] },
   dai: { label: "DHS and ICE", data: [1], hidden: true },
   tracker: { label: "Reporting", data: [] },
 };
+const ask = { label: "Ask TAP", data: [1, 2, 3] };
 
-test("choices in order, hidden tracker absent, Illegality/Harms above a divider", () => {
-  const items = trackerMenuItems(t, "Uncurated reporting (0)");
-  assert.deepEqual(items.map(i => i.value), ["illegality", "harms", undefined, "all", "deregulation", undefined, "tracker"]);
+// Browse more views (Joe, 2026-12-16): type of action keeps All trackers and
+// the curated trackers; Illegality, Harms, Reporting and Ask TAP move out.
+test("type-of-action: All trackers first, curated trackers only, no dividers", () => {
+  const items = trackerMenuItems({ ...t, communitytopics: ask });
+  assert.deepEqual(items.map(i => i.value), ["all", "deregulation"]);
+  assert.ok(items.every(i => !i.divider));
+});
+
+test("more views: Illegality, Harms, divider, Reporting", () => {
+  const items = moreViewsItems(t, "RT");
+  assert.deepEqual(items.map(i => i.value), ["illegality", "harms", undefined, "tracker"]);
   assert.equal(items[2].divider, true);
-  assert.equal(items[5].divider, true);
 });
 
-test("no trailing divider when Reporting is hidden", () => {
-  const items = trackerMenuItems({ deregulation: t.deregulation }, "RT");
-  assert.deepEqual(items.map(i => i.value), ["illegality", "harms", undefined, "all", "deregulation"]);
+test("more views: Ask TAP after Reporting", () => {
+  const items = moreViewsItems({ ...t, communitytopics: ask }, "RT");
+  assert.deepEqual(items.map(i => i.value), ["illegality", "harms", undefined, "tracker", "communitytopics"]);
+  assert.equal(items[4].label, "Ask TAP (3)");
+  assert.equal(items[4].swatch, "var(--trk-communitytopics)");
 });
 
-// Ask TAP below the bottom divider, after Reporting (Joe, 2026-12-14).
-test("Ask TAP sits below the divider, after Reporting", () => {
-  const withAsk = { deregulation: t.deregulation,
-    communitytopics: { label: "Ask TAP", data: [1, 2, 3] }, tracker: t.tracker };
-  const items = trackerMenuItems(withAsk, "RT");
-  assert.deepEqual(items.map(i => i.value),
-    ["illegality", "harms", undefined, "all", "deregulation", undefined, "tracker", "communitytopics"]);
-  assert.equal(items[7].label, "Ask TAP (3)");
-  assert.equal(items[7].swatch, "var(--trk-communitytopics)");
+test("more views: Ask TAP alone keeps the divider when Reporting is hidden", () => {
+  const items = moreViewsItems({ deregulation: t.deregulation, communitytopics: ask }, "RT");
+  assert.deepEqual(items.map(i => i.value), ["illegality", "harms", undefined, "communitytopics"]);
 });
 
-test("Ask TAP alone still gets the divider when Reporting is hidden", () => {
-  const items = trackerMenuItems({ deregulation: t.deregulation,
-    communitytopics: { label: "Ask TAP", data: [] } }, "RT");
-  assert.deepEqual(items.map(i => i.value),
-    ["illegality", "harms", undefined, "all", "deregulation", undefined, "communitytopics"]);
+test("more views: no trailing divider when neither is visible", () => {
+  const items = moreViewsItems({ deregulation: t.deregulation }, "RT");
+  assert.deepEqual(items.map(i => i.value), ["illegality", "harms"]);
 });
 
 test("labels and swatches", () => {
-  const by = Object.fromEntries(trackerMenuItems(t, "RT").filter(i => i.value).map(i => [i.value, i]));
+  const by = Object.fromEntries(trackerMenuItems(t).map(i => [i.value, i]));
   assert.equal(by.deregulation.label, "Corporate Deregulation (2)");
   assert.equal(by.deregulation.swatch, "var(--trk-deregulation)");
   assert.equal(by.all.label, "All trackers");
   assert.equal(by.all.swatch, null);
-  assert.equal(by.harms.label, "Harms (all trackers)");
-  assert.equal(by.harms.swatch, "var(--ink)");
-  assert.equal(by.illegality.label, "Possible illegality (all trackers)");
-  assert.equal(by.illegality.swatch, "var(--ink)");
-  assert.equal(by.tracker.label, "RT");
-  assert.equal(by.tracker.swatch, "var(--ink-faint)");
+  const mv = Object.fromEntries(moreViewsItems(t, "RT").filter(i => i.value).map(i => [i.value, i]));
+  assert.equal(mv.harms.label, "Harms (all trackers)");
+  assert.equal(mv.harms.swatch, "var(--ink)");
+  assert.equal(mv.illegality.label, "Possible illegality (all trackers)");
+  assert.equal(mv.illegality.swatch, "var(--ink)");
+  assert.equal(mv.tracker.label, "RT");
+  assert.equal(mv.tracker.swatch, "var(--ink-faint)");
 });
 
-test("current choice for a view", () => {
-  assert.equal(trackerMenuValue("headlines", "curated", t), "all");
-  assert.equal(trackerMenuValue("headlines", "reporting", t), "tracker");
-  assert.equal(trackerMenuValue("tracker", "curated", t), "tracker");
-  assert.equal(trackerMenuValue("deregulation", "curated", t), "deregulation");
-  assert.equal(trackerMenuValue("harms", "curated", t), "harms");
-  assert.equal(trackerMenuValue("illegality", "curated", t), "illegality");
-  assert.equal(trackerMenuValue("who", "curated", t), null);
+test("type-of-action current choice", () => {
+  const tt = { ...t, communitytopics: ask };
+  assert.equal(trackerMenuValue("headlines", "curated", tt), "all");
+  assert.equal(trackerMenuValue("deregulation", "curated", tt), "deregulation");
+  for (const v of ["tracker", "harms", "illegality", "communitytopics", "who"]) {
+    assert.equal(trackerMenuValue(v, "curated", tt), null, v);
+  }
+  assert.equal(trackerMenuValue("headlines", "reporting", tt), null);
+});
+
+test("more views current choice", () => {
+  assert.equal(moreViewsValue("headlines", "reporting"), "tracker");
+  assert.equal(moreViewsValue("tracker", "curated"), "tracker");
+  for (const v of ["harms", "illegality", "communitytopics"]) assert.equal(moreViewsValue(v, "curated"), v);
+  assert.equal(moreViewsValue("headlines", "curated"), null);
+  assert.equal(moreViewsValue("deregulation", "curated"), null);
+  assert.equal(moreViewsValue("who", "curated"), null);
 });
 
 test("a tracker whose file failed reads (unavailable), not (0)", () => {
   const failed = { deregulation: { label: "Corporate Deregulation", data: [], loadFailed: true },
     tracker: { label: "Reporting", data: [] } };
-  const by = Object.fromEntries(trackerMenuItems(failed, "RT").filter(i => i.value).map(i => [i.value, i]));
+  const by = Object.fromEntries(trackerMenuItems(failed).map(i => [i.value, i]));
   assert.equal(by.deregulation.label, "Corporate Deregulation (unavailable)");
 });

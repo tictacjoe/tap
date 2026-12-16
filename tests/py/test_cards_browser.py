@@ -378,8 +378,8 @@ def test_records_uncurated_feed_has_no_curated_cards(browser, site_url):
     # Reporting items are Reporting cards since 2026-12-04 (was: rows);
     # still no curated cards; the sort dropdown is the Reporting one (Date, Title).
     page = _open_records(browser, site_url)
-    page.click("#tracker-menu-btn")
-    page.click('.tracker-menu-opt[data-value="tracker"]')
+    page.click("#more-menu-btn")
+    page.click('#more-menu .tracker-menu-opt[data-value="tracker"]')
     page.wait_for_timeout(2500)
     assert page.locator("#headlines-view .entry-cardmode:not(.reporting-card)").count() == 0
     assert _bar_labels(page, "#headlines-view") == [
