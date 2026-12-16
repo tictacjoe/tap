@@ -18,6 +18,12 @@ tour: one-official
 
 Pick a person or agency to see every entry that names them as responsible. The list opens on the people TAP names, most entries first, with how many entries name each one. At the top of the list, **Sort** switches to A to Z by last name, and **Show** switches to agencies or to everyone.
 
+## more-menu
+title: Browse more views
+tour: the-trackers
+
+Views that cut across every tracker. **Possible illegality** gathers the laws entries may involve, and **Harms** ranks who was hurt. **Uncurated reporting** is the raw news feed, not vetted entry by entry, and **Ask TAP** holds the questions and claims readers sent in.
+
 ## entry-status
 title: Status
 tour: getting-started

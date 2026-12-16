@@ -317,7 +317,8 @@ body.tour-running .tour-help { display: none; }
 /* The tracker menu's marker comes before its heading in the DOM and floats to
    the right edge, so it sits on the heading's line and adds no height. */
 #tracker-menu > .tour-help,
-#who-menu > .tour-help { float: right; margin: 0.25rem 0.1rem 0 0; }
+#who-menu > .tour-help,
+#more-menu > .tour-help { float: right; margin: 0.25rem 0.1rem 0 0; }
 /* An entry's field-group cards (Sources, Confidence note, Possible
    illegality): the marker is the group's first child, a sibling of the
    label, not inside it (a button inside a <summary> is nested interactive

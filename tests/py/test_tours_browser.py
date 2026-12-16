@@ -1051,6 +1051,30 @@ def test_who_menu_marker_present_and_survives_redraw(page):
     assert "See everyone" not in pop.inner_text()
 
 
+def test_more_menu_marker_present_and_survives_redraw(page):
+    """Browse more views (2026-12-16) gets its own "?" marker, from the
+    live tours/tours.json explanation, on its heading line, like Browse by
+    who."""
+    page.wait_for_selector("#more-menu-btn", timeout=30000)
+    live = (ROOT / "tours" / "tours.json").read_text()
+    page.evaluate(f"TAPTour.load({live})")
+    page.evaluate("TAPTour.refreshMarkers()")
+    assert page.locator('#more-menu > .tour-help[data-help="more-menu"]').count() == 1
+    m = page.locator('.tour-help[data-help="more-menu"]')
+    assert m.get_attribute("aria-label") == "What's this: Browse more views"
+    # Not inside the heading (it names the button).
+    assert page.locator("#more-menu-title .tour-help").count() == 0
+    # Floated onto the heading's line, like the other two menus.
+    assert m.evaluate("el => getComputedStyle(el).float") == "right"
+    page.evaluate("renderMoreMenu()")
+    page.wait_for_timeout(500)
+    assert _markers(page, "more-menu") == 1
+    m.click()
+    pop = page.locator("#tour-help-pop")
+    assert pop.is_visible()
+    assert "Possible illegality" in pop.inner_text()
+
+
 def test_entry_markers_only_in_open_entry(page):
     _prime_markers(page)
     for name in ("entry-status", "confidence-note", "sources"):
