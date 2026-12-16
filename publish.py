@@ -221,7 +221,8 @@ def publish_json_entries(source_dir: Path, dest_file: Path, excluded_ids: set,
 
 
 def publish_tracker(source_file: Path, dest_file: Path, dry_run: bool = False,
-                    categories_file: Path = None, needs_category=None) -> int:
+                    categories_file: Path = None, needs_category=None,
+                    candidates_file: Path = None, curated_ids: dict = None) -> int:
     """tracker is already a single combined posts.json -- copied whole,
     no per-entry exclude list applied (it's a scraped archive, not
     individually-authored research claims).
@@ -247,11 +248,22 @@ def publish_tracker(source_file: Path, dest_file: Path, dry_run: bool = False,
     in WTF" recaps rerun stories already published from its daily posts, and
     tap-data's tracker/flag_wtfjht_recaps.py marks each rerun with its daily
     twin's id (2026-12-06). A post whose entries were all reruns is left out
-    too, so no empty recap shell reaches the site. Returns the number of
-    posts written."""
+    too, so no empty recap shell reaches the site.
+
+    candidates_file (tap-data tracker/output/candidates.json) and curated_ids
+    ({entry id: tracker field}, the curated entries published this run): when
+    the file exists, each kept Reporting entry gets its triage outcome stamped
+    by stamp_triage_outcomes(), and the counts land in LAST_TRIAGE_COUNTS. A
+    missing file changes nothing. Returns the number of posts written."""
+    for k in LAST_TRIAGE_COUNTS:
+        LAST_TRIAGE_COUNTS[k] = 0
     if not source_file.exists():
         print(f"    WARNING: {source_file} not found, skipping tracker")
         return 0
+    candidates = None
+    if candidates_file is not None and Path(candidates_file).exists():
+        with open(candidates_file) as fh:
+            candidates = json.load(fh)
     with open(source_file) as fh:
         data = json.load(fh)
     assigned = {}
@@ -271,12 +283,85 @@ def publish_tracker(source_file: Path, dest_file: Path, dry_run: bool = False,
                 entry["category"] = assigned[entry["id"]]
         kept_posts.append(post)
     data = kept_posts
+    if candidates is not None:
+        all_entries = [e for post in data for e in (post.get("entries") or [])]
+        counts = stamp_triage_outcomes(all_entries, candidates, curated_ids or {})
+        LAST_TRIAGE_COUNTS.update(counts)
     if not dry_run:
         dest_file.parent.mkdir(parents=True, exist_ok=True)
         with open(dest_file, "w") as fh:
             json.dump(data, fh, indent=2, ensure_ascii=False)
             fh.write("\n")
     return len(data)
+
+
+# Counts from the last publish_tracker() call that stamped triage outcomes
+# (main() prints them). Mutated in place, never rebound, so importers see it.
+LAST_TRIAGE_COUNTS = {"linked": 0, "promoted_unlinked": 0, "declined": 0, "queued": 0}
+
+# Slug-shaped token: lowercase letters, digits and hyphens. "/" and "." are
+# not allowed, so a "<dir>/entries/" prefix and a ".json" suffix split off.
+_SLUG_TOKEN = re.compile(r"[a-z0-9][a-z0-9-]*[a-z0-9]")
+TRIAGE_NOTE_MAX = 160
+
+
+def resolve_promoted_target(note: str, curated_ids: dict):
+    """Returns "<tracker field>/<id>" for the first slug token in `note` that
+    is a currently published curated entry id, else None. The field comes from
+    curated_ids, i.e. where the entry lives now, not what the note says, so a
+    tracker move is handled. First match wins: notes put the target before
+    any "distinct from <other-id>". (tap-data spec
+    docs/superpowers/specs/2026-12-16-reporting-promoted-callout-design.md)"""
+    for m in _SLUG_TOKEN.finditer(note or ""):
+        tok = m.group(0)
+        if tok in curated_ids:
+            return f"{curated_ids[tok]}/{tok}"
+    return None
+
+
+def stamp_triage_outcomes(entries: list, candidates: list, curated_ids: dict) -> dict:
+    """Stamps each Reporting entry (in place) with its triage outcome from
+    tap-data's candidates.json:
+      added / folded         -> triage_status "promoted", plus promoted_to
+                                when the note (or, failing that, its cluster
+                                representative's note, one hop only) names a
+                                published curated entry
+      declined               -> triage_status "declined", triage_note = note
+                                minus a leading "Declined:", cut to 160 chars
+      untriaged / nominated  -> triage_status "queued"
+      no candidate record    -> untouched (the site reads it as never triaged)
+    Returns counts {linked, promoted_unlinked, declined, queued}. (tap-data spec
+    docs/superpowers/specs/2026-12-16-reporting-promoted-callout-design.md)"""
+    by_id = {c.get("id"): c for c in candidates if c.get("id")}
+    reps = {c["cluster_id"]: c for c in candidates
+            if c.get("cluster_id") and c.get("is_representative")}
+    counts = {"linked": 0, "promoted_unlinked": 0, "declined": 0, "queued": 0}
+    for entry in entries:
+        rec = by_id.get(entry.get("id"))
+        if rec is None:
+            continue
+        status = rec.get("status")
+        if status in ("added", "folded"):
+            target = resolve_promoted_target(rec.get("outcome_note") or "", curated_ids)
+            if target is None and rec.get("cluster_id") and not rec.get("is_representative"):
+                rep = reps.get(rec["cluster_id"])
+                if rep is not None:
+                    target = resolve_promoted_target(rep.get("outcome_note") or "", curated_ids)
+            if target is not None:
+                entry["promoted_to"] = target
+                counts["linked"] += 1
+            else:
+                counts["promoted_unlinked"] += 1
+            entry["triage_status"] = "promoted"
+        elif status == "declined":
+            note = re.sub(r"^\s*Declined:\s*", "", rec.get("outcome_note") or "")
+            entry["triage_status"] = "declined"
+            entry["triage_note"] = note[:TRIAGE_NOTE_MAX]
+            counts["declined"] += 1
+        elif status in ("untriaged", "nominated"):
+            entry["triage_status"] = "queued"
+            counts["queued"] += 1
+    return counts
 
 
 def tracker_module(working: Path, name: str, first: bool = False):
@@ -665,6 +750,7 @@ def main():
 
     excluded_ids = load_exclude_list(site)
     published_ids = set()  # ids written to the five curated data files this run
+    curated_ids = {}  # {entry id: tracker field}, for Reporting's promoted_to links
     print(f"Exclude list: {len(excluded_ids)} entry ID(s) — {sorted(excluded_ids) if excluded_ids else '(none)'}")
     print()
 
@@ -688,6 +774,7 @@ def main():
             timeline_fields=update_markers.TIMELINE_FIELDS["prosecution"],
             published_stems=published_ids
         )
+        curated_ids.update({e["id"]: "prosecution" for e in included})
         print(f"  {len(included)} entries published, {excl_count} excluded")
         publish_claim_checks(claim_checks, working / CLAIMS_RELATIVE, included,
                              site / "data" / "claim-checks.json", dry_run=args.dry_run)
@@ -707,6 +794,7 @@ def main():
             timeline_fields=update_markers.TIMELINE_FIELDS["deregulation"],
             published_stems=published_ids
         )
+        curated_ids.update({e["id"]: "deregulation" for e in included})
         print(f"  {len(included)} entries published, {excl_count} excluded")
     else:
         print(f"  WARNING: {deregulation_src} not found, skipping")
@@ -724,6 +812,7 @@ def main():
             timeline_fields=update_markers.TIMELINE_FIELDS["government-services"],
             published_stems=published_ids
         )
+        curated_ids.update({e["id"]: "government-services" for e in included})
         print(f"  {len(included)} entries published, {excl_count} excluded")
     else:
         print(f"  WARNING: {govservices_src} not found, skipping")
@@ -748,6 +837,7 @@ def main():
             timeline_fields=update_markers.TIMELINE_FIELDS["trumpfamily"],
             published_stems=published_ids
         )
+        curated_ids.update({e["id"]: "trumpfamily" for e in included})
         print(f"  {len(included)} entries published, {excl_count} excluded")
     else:
         print(f"  WARNING: {tfs_src} not found, skipping")
@@ -768,6 +858,7 @@ def main():
             timeline_fields=update_markers.TIMELINE_FIELDS["dai"],
             published_stems=published_ids
         )
+        curated_ids.update({e["id"]: "dai" for e in included})
         print(f"  {len(included)} entries published, {excl_count} excluded")
     else:
         print(f"  WARNING: {dai_src} not found, skipping")
@@ -830,8 +921,13 @@ def main():
     tracker_src = working / "tracker" / "output" / "posts.json"
     count = publish_tracker(tracker_src, site / "data" / "tracker.json", dry_run=args.dry_run,
                             categories_file=working / "tracker" / "reporting_categories.json",
-                            needs_category=load_needs_category(working))
+                            needs_category=load_needs_category(working),
+                            candidates_file=working / "tracker" / "output" / "candidates.json",
+                            curated_ids=curated_ids)
     print(f"  {count} posts published (no per-entry exclude list applied)")
+    t = LAST_TRIAGE_COUNTS
+    print(f"  triage: {t['linked']} linked, {t['promoted_unlinked']} promoted without link, "
+          f"{t['declined']} declined, {t['queued']} queued")
     print()
 
     # --- site meta ---

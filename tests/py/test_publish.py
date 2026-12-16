@@ -1053,3 +1053,87 @@ def test_publish_tracker_drops_duplicate_of_entries_and_emptied_posts(tmp_path):
     published = json.loads(dest.read_text())
     # The recap post is gone; a post that never had entries is left alone.
     assert [[e["id"] for e in p["entries"]] for p in published] == [["d1"], ["m1"], []]
+
+
+# --- Reporting triage outcomes (tap-data spec
+# docs/superpowers/specs/2026-12-16-reporting-promoted-callout-design.md) ---
+from publish import resolve_promoted_target, stamp_triage_outcomes, publish_tracker, LAST_TRIAGE_COUNTS  # noqa: E402
+
+IDS = {"cfpb-dismantlement-trump2": "government-services",
+       "trump-jan6-blanket-pardon-2025": "prosecution",
+       "dhs-los-angeles-raid-campaign-2025": "dai"}
+
+
+def test_resolve_promoted_target_path_and_suffix_forms():
+    assert resolve_promoted_target("Folded into existing entry government-services/entries/cfpb-dismantlement-trump2.json -- x", IDS) == "government-services/cfpb-dismantlement-trump2"
+    assert resolve_promoted_target("Folded into trump-jan6-blanket-pardon-2025.json -- y", IDS) == "prosecution/trump-jan6-blanket-pardon-2025"
+    assert resolve_promoted_target("Added to DHS and ICE -- dhs-los-angeles-raid-campaign-2025", IDS) == "dai/dhs-los-angeles-raid-campaign-2025"
+
+
+def test_resolve_promoted_target_first_match_wins():
+    note = "New entry: trump-jan6-blanket-pardon-2025.json -- distinct from cfpb-dismantlement-trump2"
+    assert resolve_promoted_target(note, IDS) == "prosecution/trump-jan6-blanket-pardon-2025"
+
+
+def test_resolve_promoted_target_uses_current_tracker():
+    assert resolve_promoted_target("Added to Cabinet-Level Accountability -- dhs-los-angeles-raid-campaign-2025.json", IDS) == "dai/dhs-los-angeles-raid-campaign-2025"
+
+
+def test_resolve_promoted_target_none():
+    assert resolve_promoted_target("Folded into the existing entry (see cluster c0217)", IDS) is None
+    assert resolve_promoted_target("", IDS) is None
+
+
+def test_stamp_statuses_and_note_trimming():
+    entries = [{"id": "a"}, {"id": "b"}, {"id": "c"}, {"id": "d"}, {"id": "e"}]
+    cands = [
+        {"id": "a", "status": "added", "outcome_note": "Added to GSR — cfpb-dismantlement-trump2.json"},
+        {"id": "b", "status": "declined", "outcome_note": "Declined:   " + "x" * 300},
+        {"id": "c", "status": "untriaged"},
+        {"id": "d", "status": "nominated"},
+    ]
+    counts = stamp_triage_outcomes(entries, cands, IDS)
+    assert entries[0] == {"id": "a", "promoted_to": "government-services/cfpb-dismantlement-trump2", "triage_status": "promoted"}
+    assert entries[1]["triage_status"] == "declined" and entries[1]["triage_note"] == "x" * 160
+    assert entries[2] == {"id": "c", "triage_status": "queued"}
+    assert entries[3] == {"id": "d", "triage_status": "queued"}
+    assert entries[4] == {"id": "e"}
+    assert counts == {"linked": 1, "promoted_unlinked": 0, "declined": 1, "queued": 2}
+
+
+def test_stamp_unresolvable_note_marks_promoted_without_link():
+    entries = [{"id": "a"}]
+    stamp_triage_outcomes(entries, [{"id": "a", "status": "folded", "outcome_note": "Folded into deleted-entry-2025.json"}], IDS)
+    assert entries[0] == {"id": "a", "triage_status": "promoted"}
+
+
+def test_stamp_follows_representative_once():
+    entries = [{"id": "m"}, {"id": "n"}]
+    cands = [
+        {"id": "r", "status": "folded", "cluster_id": "c1", "is_representative": True, "outcome_note": "Folded into cfpb-dismantlement-trump2.json"},
+        {"id": "m", "status": "folded", "cluster_id": "c1", "is_representative": False, "outcome_note": "Same story as representative"},
+        {"id": "r2", "status": "folded", "cluster_id": "c2", "is_representative": True, "outcome_note": "no id here"},
+        {"id": "n", "status": "folded", "cluster_id": "c2", "is_representative": False, "outcome_note": "see representative"},
+    ]
+    stamp_triage_outcomes(entries, cands, IDS)
+    assert entries[0]["promoted_to"] == "government-services/cfpb-dismantlement-trump2"
+    assert entries[1] == {"id": "n", "triage_status": "promoted"}
+
+
+def test_publish_tracker_stamps_from_candidates_file(tmp_path):
+    src = tmp_path / "posts.json"
+    src.write_text(json.dumps([{"url": "u", "entries": [{"id": "a", "what_happened": "w"}]}]))
+    cf = tmp_path / "candidates.json"
+    cf.write_text(json.dumps([{"id": "a", "status": "added", "outcome_note": "cfpb-dismantlement-trump2"}]))
+    dest = tmp_path / "out" / "tracker.json"
+    publish_tracker(src, dest, candidates_file=cf, curated_ids=IDS)
+    assert json.loads(dest.read_text())[0]["entries"][0]["promoted_to"] == "government-services/cfpb-dismantlement-trump2"
+    assert LAST_TRIAGE_COUNTS["linked"] == 1
+
+
+def test_publish_tracker_missing_candidates_file_unchanged(tmp_path):
+    src = tmp_path / "posts.json"
+    src.write_text(json.dumps([{"url": "u", "entries": [{"id": "a", "what_happened": "w"}]}]))
+    dest = tmp_path / "out" / "tracker.json"
+    publish_tracker(src, dest, candidates_file=tmp_path / "nope.json", curated_ids=IDS)
+    assert json.loads(dest.read_text())[0]["entries"][0] == {"id": "a", "what_happened": "w"}
