@@ -38,7 +38,7 @@ action: open-tracker harms
 target: harms-tiers
 action: scroll-to
 
-Harms are ranked in this order: **life and health** first, then **money harm that puts life or health at risk**, then **money**. Other harms, such as to rights or to institutions, follow by kind.
+Harms are ranked in this order: harms to **life and health** come first, then **money harm that puts life or health at risk**, then **money**. Other harms, such as to rights or to institutions, follow by kind. Within each group, the most recently updated entries come first.
 
 ## How sure is it?
 target: filters
@@ -62,4 +62,4 @@ Each card gives what happened, **Who** acted, who was harmed, what is **At issue
 target: filters
 action: set-filter all
 
-Set **Kind** and **Certainty** back to **All** to see every harm again, or sort by when entries were updated to see the newest.
+Set **Kind** and **Certainty** back to **All** to see every harm again. **Sort** can also put documented harms first, or group them by tracker.

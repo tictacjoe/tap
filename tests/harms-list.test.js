@@ -84,23 +84,23 @@ const section = (html, attr) => {
   return html.slice(start, next === -1 ? html.length : next);
 };
 
-test("tiers render 1, 2, 3, other with verbatim labels and empty tiers omitted", () => {
+test("tiers render 1, 2, 3, other with no tier headings; empty tiers omitted", () => {
   const html = api.buildHarmsListHtml(trackersWith([
     entry("a", { kind: "institutional" }),
     entry("b", { kind: "money" }),
     entry("c", { kind: "physical" }),
   ]), ABBR);
   assert.deepEqual(tiersIn(html), ["1", "3", "other"]);
-  assert(html.includes("1. Life and health (1)"));
-  assert(html.includes("3. Money (1)"));
-  assert(html.includes("Other harms (1)"));
-  assert(!html.includes("2. Money harm that puts life or health at risk"));
+  // No tier headings (Joe, 2026-12-16).
+  assert(!html.includes("harms-tier-label"));
+  assert(!html.includes("Life and health"));
+  assert(!html.includes("3. Money"));
+  assert(!html.includes("Other harms"));
 });
 
-test("livelihood defaults to tier 2 with its verbatim label", () => {
+test("livelihood defaults to tier 2", () => {
   const html = api.buildHarmsListHtml(trackersWith([entry("a", { kind: "livelihood" })]), ABBR);
   assert.deepEqual(tiersIn(html), ["2"]);
-  assert(html.includes("2. Money harm that puts life or health at risk (1)"));
 });
 
 test("glance.harm.tier overrides the kind's default", () => {
@@ -125,7 +125,7 @@ test("Other harms holds rights, environment, institutional sub-groups in order w
   assert(html.includes("Rights &amp; liberty (2)"));
   assert(html.includes("Environment (1)"));
   assert(html.includes("Institutional integrity (1)"));
-  assert(html.includes("Other harms (4)"));
+  assert(!html.includes("Other harms"));
 });
 
 test("lines sort by certainty (documented, projected, alleged, averted), then A-Z", () => {
@@ -458,17 +458,22 @@ test("cards: certainty filter lists only that certainty; counts are faceted", ()
   assert(k.includes('<option value="" data-name="All">All (2)</option>'));
 });
 
-test("cards: Updated sort orders each tier newest first; tier headings unchanged", () => {
+test("cards: Updated sort orders each tier newest first", () => {
   const base = api.buildHarmsListHtml(certData(), ABBR, null, true);
   const html = api.buildHarmsListHtml(certData(), ABBR, null, true, null, "", { sort: { key: "updated", dir: "desc" } });
   // rights tier (1): d-all (04), c-all (02), a-doc (01).
   assert.deepEqual(idsIn(html).filter(i => i !== "b-doc" && i !== "e-ave"), ["d-all", "c-all", "a-doc"]);
   // money tier (3): b-doc (03) before e-ave (no date, last).
   assert.deepEqual(idsIn(html).filter(i => i === "b-doc" || i === "e-ave"), ["b-doc", "e-ave"]);
-  const heads = h => [...h.matchAll(/harms-tier-label">([^<]*)</g)].map(m => m[1]);
-  assert.deepEqual(heads(html), heads(base));
+  assert.deepEqual(tiersIn(html), tiersIn(base));
   const asc = api.buildHarmsListHtml(certData(), ABBR, null, true, null, "", { sort: { key: "updated", dir: "asc" } });
   assert.deepEqual(idsIn(asc).filter(i => i !== "b-doc" && i !== "e-ave"), ["a-doc", "c-all", "d-all"]);
+});
+
+test("cards: default sort (no opts.sort) is Updated, newest first", () => {
+  const dflt = api.buildHarmsListHtml(certData(), ABBR, null, true);
+  const desc = api.buildHarmsListHtml(certData(), ABBR, null, true, null, "", { sort: { key: "updated", dir: "desc" } });
+  assert.deepEqual(idsIn(dflt), idsIn(desc));
 });
 
 test("cards: Certainty sort reverses and Tracker sort orders by medium tracker name", () => {

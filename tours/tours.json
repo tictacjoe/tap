@@ -471,7 +471,7 @@
       "args": [],
       "name": "scroll-to"
      },
-     "html": "<p>Harms are ranked in this order: <strong>life and health</strong> first, then <strong>money harm that puts life or health at risk</strong>, then <strong>money</strong>. Other harms, such as to rights or to institutions, follow by kind.</p>",
+     "html": "<p>Harms are ranked in this order: harms to <strong>life and health</strong> come first, then <strong>money harm that puts life or health at risk</strong>, then <strong>money</strong>. Other harms, such as to rights or to institutions, follow by kind. Within each group, the most recently updated entries come first.</p>",
      "target": "harms-tiers",
      "title": "Worst first"
     },
@@ -513,7 +513,7 @@
       ],
       "name": "set-filter"
      },
-     "html": "<p>Set <strong>Kind</strong> and <strong>Certainty</strong> back to <strong>All</strong> to see every harm again, or sort by when entries were updated to see the newest.</p>",
+     "html": "<p>Set <strong>Kind</strong> and <strong>Certainty</strong> back to <strong>All</strong> to see every harm again. <strong>Sort</strong> can also put documented harms first, or group them by tracker.</p>",
      "target": "filters",
      "title": "Clear the filters"
     }

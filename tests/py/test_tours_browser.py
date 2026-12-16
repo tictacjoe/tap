@@ -225,7 +225,7 @@ WAVE3_PAGE_TARGETS = [
     ("setTrackerChoice('harms')", "filters", "KIND"),
     ("setTrackerChoice('harms')", "sort", "SORT"),
     ("setTrackerChoice('harms')", "result-count", "harms"),
-    ("setTrackerChoice('harms')", "harms-tiers", "LIFE AND HEALTH"),
+    ("setTrackerChoice('harms')", "harms-tiers", "Harms:"),
     ("setTrackerChoice('tracker')", "reporting-label", "Uncurated reporting"),
     ("TAPGuideHooks.openWho('pam-bondi')", "where-it-stands", "WHERE IT STANDS"),
     ("TAPGuideHooks.openWho('pam-bondi')", "filters", "All ("),

@@ -239,12 +239,13 @@ def test_harms_cards_sort_dropdown_and_no_key(browser, site_url):
         "Certainty: documented first", "Certainty: averted first",
         "Updated: newest first", "Updated: oldest first",
         "Tracker: A to Z", "Tracker: Z to A"], labels
-    assert page.input_value(_HSORT) == "certainty:asc"
+    # Default is newest first (Joe, 2026-12-16).
+    assert page.input_value(_HSORT) == "updated:desc"
     page.focus(_HSORT)
-    page.select_option(_HSORT, "updated:desc")
+    page.select_option(_HSORT, "certainty:asc")
     page.wait_for_timeout(300)
     assert page.evaluate("document.activeElement.className") == "card-sort-select"
-    assert page.input_value(_HSORT) == "updated:desc"
+    assert page.input_value(_HSORT) == "certainty:asc"
     assert errors == []
     page.context.close()
 

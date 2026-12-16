@@ -3082,7 +3082,7 @@ let illegalityCardSort = { key: "status", dir: "desc" };
 // reset on a fresh open (switchToTracker) and by the home reset. Not in the URL.
 let harmsKind = "";
 let harmsCertainty = "";
-let harmsSort = { key: "certainty", dir: "asc" };
+let harmsSort = { key: "updated", dir: "desc" };
 // Ids of rows whose details are open; kept across result re-renders.
 let illegalityOpen = new Set();
 
@@ -7969,7 +7969,7 @@ function buildHarmsListHtml(trackers, abbr, names, cards = false, ill = null, ki
   // Kind, and each dropdown's counts ignore its own pick but apply the other
   // (what that option would show). Zero-count options stay listed.
   const activeCert = cards && GLANCE_CERTAINTIES.includes(opts.certainty) ? opts.certainty : "";
-  const sort = (cards && opts.sort && HARMS_SORTS[opts.sort.key]) ? opts.sort : { key: "certainty", dir: "asc" };
+  const sort = (cards && opts.sort && HARMS_SORTS[opts.sort.key]) ? opts.sort : { key: "updated", dir: "desc" };
   const rows = allRows.filter(r => (!activeKind || r.kind === activeKind) && (!activeCert || r.certainty === activeCert));
   // Classic layout's Kind dropdown (cards mode builds its own below).
   const kindSelectHtml = () => '<div class="ill-controls harms-controls"><select id="harms-kind" aria-label="Filter by kind">' +
@@ -8081,12 +8081,13 @@ function buildHarmsListHtml(trackers, abbr, names, cards = false, ill = null, ki
   [1, 2, 3].forEach(tier => {
     const inTier = rows.filter(r => r.tier === tier);
     if (!inTier.length) return;
-    html += '<section class="harms-tier" data-tier="' + tier + '"><h3 class="harms-tier-label">' +
-      escapeHtml(HARM_TIER_LABELS[tier]) + ' (' + inTier.length + ')</h3>' + listHtml(inTier) + '</section>';
+    // No tier headings (Joe, 2026-12-16): the tiers still order the list,
+    // worst first, but run on unlabeled. HARM_TIER_LABELS is kept for docs.
+    html += '<section class="harms-tier" data-tier="' + tier + '">' + listHtml(inTier) + '</section>';
   });
   const other = rows.filter(r => r.tier === null);
   if (other.length) {
-    html += '<section class="harms-tier" data-tier="other"><h3 class="harms-tier-label">Other harms (' + other.length + ')</h3>';
+    html += '<section class="harms-tier" data-tier="other">';
     HARMS_OTHER_KINDS.forEach(kind => {
       const inKind = other.filter(r => r.kind === kind);
       if (!inKind.length) return;
@@ -9675,7 +9676,7 @@ function wireEvidenceDrawers(container, entry, cfg, term, useRegex) {
 // to drive the dropdown programmatically).
 function switchToTracker(key) {
   activeTracker = key;
-  if (key === HARMS_VIEW) { harmsKind = ""; harmsCertainty = ""; harmsSort = { key: "certainty", dir: "asc" }; }
+  if (key === HARMS_VIEW) { harmsKind = ""; harmsCertainty = ""; harmsSort = { key: "updated", dir: "desc" }; }
   filterValue = "";
   statusStageFilter = "";
   sortValue = "";
@@ -13359,7 +13360,7 @@ function startOver() {
   illegalityCardSort = { key: "status", dir: "desc" };
   harmsKind = "";
   harmsCertainty = "";
-  harmsSort = { key: "certainty", dir: "asc" };
+  harmsSort = { key: "updated", dir: "desc" };
   topicsSort = { key: "added", dir: "desc" };
   illegalityOpen = new Set();
   renderDispatch(); // also redraws the tracker menu (renderTabs), reading "All trackers"
