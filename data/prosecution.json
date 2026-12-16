@@ -43800,6 +43800,146 @@
     "started": "2026-09-15"
   },
   {
+    "id": "patel-fbi-section-702-sensitive-queries-2025-2026",
+    "official": "Kash Patel, FBI Director (head of the bureau whose surveillance-audit office was demoted, a move he defended to senators as ending duplicative work, and whose searches of political, media and religious figures rose; no source reviewed shows Patel ordering or approving any specific search)",
+    "offense_category": "Weakening Internal Oversight of Warrantless Section 702 Searches of Americans' Communications -- the FBI demoted its own surveillance-audit office while its searches for political, media and religious figures rose; not alleged as a legal violation, and Justice Department reviewers found no sensitive search in 2024-25 lacking a legal basis, though nine ran without required pre-approval",
+    "status": "Justice Department reviewers found no sensitive search lacking a legal basis, though nine skipped required pre-approval (2024-25). The inspector general found the audit office long understaffed; the FBI refused to log denied requests. A House vote to renew Section 702 was pulled Dec. 15, 2026.",
+    "status_stage": "Finding issued",
+    "narrative_combined": true,
+    "contested": true,
+    "incident_summary": "Section 702 of the Foreign Intelligence Surveillance Act lets intelligence agencies collect foreigners' communications without a warrant, and the FBI can later search that data by an American's name or other identifier, also without a warrant. In 2020, then-Attorney General William Barr directed the FBI to create an Office of Internal Auditing, led by an Assistant Director, to routinely audit its Section 702 compliance. **In March 2025, soon after Kash Patel took over as FBI Director, employees of that office were told it would become a section of the FBI's Inspection Division led by a Section Chief, and its Assistant Director post would be eliminated**, according to the Justice Department inspector general. The Assistant Director resigned in April 2025, and an acting section chief has run the office since; the FBI told the inspector general the reorganization was pending Justice Department approval. Gizmodo, citing a May 2025 New York Times report, described the change as Patel closing the office. The inspector general's October 2025 review found the office had long been understaffed, with more than a dozen vacancies, and recommended that the Justice Department's National Security Division keep reviewing every FBI search of Americans' data given the office's \"limited resources.\" It also recommended that the FBI keep records of every request to the Deputy Director for a \"sensitive\" search, including requests that were not approved. The FBI replied that this would \"require additional resources without providing additional privacy protections for U.S. persons\"; the inspector general disagreed. Asked at a September 2025 Senate Judiciary Committee hearing about closing the office, Patel called it \"a great example of sort of duplicative work\" and said its experts were \"folded in under the inspection division,\" according to a transcript. Sensitive searches are those using terms tied to political, media or religious groups or prominent people in them; the 2024 reauthorization law requires pre-approval for them. In its April 2, 2026 staff report, the Privacy and Civil Liberties Oversight Board said the FBI ran 227 sensitive searches in 2024 and **839 in 2025, nearly four times as many**. The FBI told the board it had not surveyed the reason, and said the rise likely reflected \"significant operational need\" and users growing used to the approval rules. On Dec. 14, 2026, the House Rules Committee voted 6-5 against allowing a floor vote on an amendment to require a warrant for these searches, and on Dec. 15 House Republican leaders pulled a vote to renew Section 702 through September 2027, per WIRED. Senator Ron Wyden called the rise in sensitive searches \"a blaring alarm warning of abuses that Congress has yet to be told about.\"",
+    "elements_required": [
+      "The FBI under Patel removed the independence and the Assistant Director post of its Office of Internal Auditing, the office a 2020 Justice Department directive created to audit its Section 702 compliance",
+      "FBI searches of Section 702 data using terms tied to political, media and religious figures and groups rose from 227 in 2024 to 839 in 2025",
+      "The FBI declined the Justice Department inspector general's recommendation to keep records of every request for a sensitive search, including denied ones",
+      "Congress is weighing a Section 702 renewal through September 2027 without a warrant requirement, which would leave these searches and their records with Patel's FBI"
+    ],
+    "evidence": [
+      {
+        "type": "reporting",
+        "description": "Gizmodo, May 20, 2025, citing the New York Times: Patel closed the Office of Internal Auditing that Barr created in 2020, its leader Cindy Hall retired, and Patel gave no comment; Elizabeth Goitein of the Brennan Center said it was hard to square with Patel's own stated concerns about Section 702.",
+        "source_url": "https://gizmodo.com/fbi-director-kash-patel-abruptly-closes-internal-watchdog-office-overseeing-surveillance-compliance-2000604994",
+        "maps_to_element": "The FBI under Patel removed the independence and the Assistant Director post of its Office of Internal Auditing, the office a 2020 Justice Department directive created to audit its Section 702 compliance"
+      },
+      {
+        "type": "testimony",
+        "description": "Rev transcript of the Senate Judiciary Committee FBI oversight hearing, September 2025: asked by Sen. Coons about closing the Office of Internal Auditing, Patel said \"This is a great example of sort of duplicative work\" and that \"the OIA, its elimination\" meant its experts were \"folded in under the inspection division.\"",
+        "source_url": "https://www.rev.com/transcripts/fbi-oversight-hearing",
+        "maps_to_element": "The FBI under Patel removed the independence and the Assistant Director post of its Office of Internal Auditing, the office a 2020 Justice Department directive created to audit its Section 702 compliance"
+      },
+      {
+        "type": "report",
+        "description": "Justice Department inspector general's October 2025 report: in March 2025 the Office of Internal Auditing was told it would become a section of the Inspection Division and its Assistant Director post would be eliminated; the Assistant Director resigned in April 2025; the office has long been understaffed; the FBI said the reorganization was pending Department approval.",
+        "source_url": "https://oig.justice.gov/sites/default/files/reports/26-002_0.pdf",
+        "maps_to_element": "The FBI under Patel removed the independence and the Assistant Director post of its Office of Internal Auditing, the office a 2020 Justice Department directive created to audit its Section 702 compliance"
+      },
+      {
+        "type": "report",
+        "description": "Justice Department inspector general's October 2025 report recommends the FBI keep records of all requests to the Deputy Director for sensitive searches, including those not approved; the FBI's formal response said a new tracking method \"would require additional resources without providing additional privacy protections for U.S. persons,\" and the inspector general disagreed.",
+        "source_url": "https://oig.justice.gov/sites/default/files/reports/26-002_0.pdf",
+        "maps_to_element": "The FBI declined the Justice Department inspector general's recommendation to keep records of every request for a sensitive search, including denied ones"
+      },
+      {
+        "type": "report",
+        "description": "Privacy and Civil Liberties Oversight Board staff report, April 2, 2026: sensitive searches by the FBI rose from 227 in 2024 to 839 in 2025; the FBI had not formally surveyed the reason and said the rise likely reflected \"significant operational need\" and growing familiarity with the approval rules; compliance incidents for sensitive searches are small. The report was not voted on by a quorate Board.",
+        "source_url": "https://documents.pclob.gov/prod/Documents/OversightReport/40f1122d-3ecb-4db1-a109-80123e5b569a/2026%20PCLOB%20702%20Report.pdf",
+        "maps_to_element": "FBI searches of Section 702 data using terms tied to political, media and religious figures and groups rose from 227 in 2024 to 839 in 2025"
+      },
+      {
+        "type": "report",
+        "description": "Privacy and Civil Liberties Oversight Board press release, April 2, 2026: FBI searches for U.S. persons' information fell about 87%, from 57,094 in 2023 to 7,413 in 2025.",
+        "source_url": "https://documents.pclob.gov/prod/Documents/EventsAndPress/afadd0ac-08cf-401a-b6ce-88a38f27c5fa/PCLOB%20FISA%20SECTION%20702%20PRESS%20RELEASE%204.2.26.pdf",
+        "maps_to_element": "FBI searches of Section 702 data using terms tied to political, media and religious figures and groups rose from 227 in 2024 to 839 in 2025"
+      },
+      {
+        "type": "reporting",
+        "description": "WIRED, Dec. 15-16, 2026: the House Rules Committee voted 6-5 on Dec. 14 against allowing a floor vote on a warrant amendment; the bill's new checks are mostly run by executive branch officials, including Patel, who keeps the records of the most sensitive searches; Patel told senators the FBI's searches are \"over 99 percent compliant\"; Republican leaders pulled the renewal vote Dec. 15; Wyden called the rise in sensitive searches \"a blaring alarm.\"",
+        "source_url": "https://www.wired.com/story/kash-patel-can-thank-democrats-if-congress-renews-the-fbis-warrantless-spying-powers/",
+        "maps_to_element": "Congress is weighing a Section 702 renewal through September 2027 without a warrant requirement, which would leave these searches and their records with Patel's FBI"
+      }
+    ],
+    "rebuttal_anticipated": "Likely defense: **the FBI says it follows the rules and that the rise in sensitive searches reflects operational need and better training, not abuse**. Patel told senators the FBI's searches \"are over 99 percent compliant,\" WIRED reports. The inspector general itself said the audit office overlapped with the National Security Division's own review, and the staff report found the overall number of U.S. person searches fell about 87% from 2023 to 2025 and few sensitive searches had compliance incidents.",
+    "comeback": "None of those points answers the oversight gap. The inspector general said the audit office's work could be less duplicative of the National Security Division's, yet also found the office short-staffed and recommended that the Division keep reviewing every search because of it, and the Assistant Director post was eliminated anyway. **The FBI also refused to log denied requests for sensitive searches, so no one outside the bureau can check how often the Deputy Director said no.** With the board's staff saying the FBI has not studied why sensitive searches jumped, a lower total of searches does not show that these ones are proper.",
+    "cause": "[TAP Analysis, not sourced] **Fits a pattern in which the FBI under Patel weakens or drops internal checks on its own conduct** while Congress is asked to renew its warrantless search power; the sources do not show that the audit office's demotion caused the rise in sensitive searches.",
+    "confidence_note": "HIGH confidence on the audit-office reorganization, the 227-to-839 figures and the FBI's refusal to log denied requests, all from the inspector general's report and the oversight board's staff report. MODERATE on Patel's personal role: the reports say \"the FBI\"; WIRED and the Times (via Gizmodo) credit Patel, and he defended the office's elimination at a September 2025 Senate hearing. The \"99 percent compliant\" quote, the House vote details and Wyden's quote come from WIRED alone. No source links the demotion to the rise, and the board's report is staff-written, not approved by a quorum.",
+    "pull_quote": "In 2025, sensitive FBI searches of Section 702 data for political, media and religious figures and groups rose to 839, from 227 in 2024.",
+    "glance": {
+      "who": "Kash Patel (FBI Director)",
+      "what": "FBI demoted its surveillance-audit office as searches on political and media targets rose",
+      "harm": {
+        "kind": "institutional",
+        "certainty": "alleged",
+        "who": "Oversight of FBI warrantless searches"
+      },
+      "reviewed": "2026-12-16"
+    },
+    "key_events": [
+      {
+        "date": "2025-03",
+        "text": "FBI staff told the surveillance-audit office will become a section of the Inspection Division, its head post cut",
+        "turning_point": true,
+        "sources": [
+          "https://oig.justice.gov/sites/default/files/reports/26-002_0.pdf"
+        ]
+      },
+      {
+        "date": "2025-05-20",
+        "text": "Gizmodo, citing the New York Times, reports Patel closed the audit office and its leader retired",
+        "sources": [
+          "https://gizmodo.com/fbi-director-kash-patel-abruptly-closes-internal-watchdog-office-overseeing-surveillance-compliance-2000604994"
+        ]
+      },
+      {
+        "date": "2025-10",
+        "text": "DOJ inspector general finds the audit office understaffed; the FBI declines to log denied sensitive-search requests",
+        "turning_point": true,
+        "sources": [
+          "https://oig.justice.gov/sites/default/files/reports/26-002_0.pdf"
+        ]
+      },
+      {
+        "date": "2026-04-02",
+        "text": "Oversight board staff report: FBI sensitive Section 702 searches rose from 227 in 2024 to 839 in 2025",
+        "turning_point": true,
+        "sources": [
+          "https://documents.pclob.gov/prod/Documents/OversightReport/40f1122d-3ecb-4db1-a109-80123e5b569a/2026%20PCLOB%20702%20Report.pdf"
+        ]
+      },
+      {
+        "date": "2026-12-14",
+        "text": "House Rules Committee votes 6-5 against a floor vote on a warrant requirement for Section 702 searches",
+        "sources": [
+          "https://www.wired.com/story/kash-patel-can-thank-democrats-if-congress-renews-the-fbis-warrantless-spying-powers/"
+        ]
+      },
+      {
+        "date": "2026-12-15",
+        "text": "House Republican leaders pull the vote to renew Section 702 through September 2027",
+        "sources": [
+          "https://www.wired.com/story/kash-patel-can-thank-democrats-if-congress-renews-the-fbis-warrantless-spying-powers/"
+        ]
+      }
+    ],
+    "last_verified": "2026-12-16",
+    "last_substantive_update": "2026-12-16",
+    "date_added": "2026-12-16",
+    "date_of_action": "2025-03 (FBI tells its surveillance-audit office it will be folded into the Inspection Division) through 2026-04-02 (oversight board staff report on the rise in sensitive searches)",
+    "section_summaries": {
+      "incident_summary": "The FBI under Patel demoted its Section 702 audit office; its sensitive searches of political, media and religious targets rose from 227 to 839 in 2025.",
+      "confidence_note": "The reorganization and search counts come from the inspector general and the oversight board; no source ties the demotion to the rise.",
+      "status": "Reviewers found nine sensitive searches run without required pre-approval, none lacking a legal basis; the FBI won't log denied requests. A House renewal vote was pulled."
+    },
+    "responsible": [
+      {
+        "display": "Kash Patel",
+        "sort": "patel",
+        "kind": "person",
+        "slug": "kash-patel"
+      }
+    ],
+    "started": "2025-03"
+  },
+  {
     "id": "patel-fbi-ufc-sole-source-training-contract-2026",
     "official": "Kash Patel, FBI Director (head of the bureau seeking the contract, who personally championed the UFC partnership; the justification was prepared by the FBI's Professional Services Acquisition Unit for its Training Division, and no source reviewed shows Patel signing or directing it)",
     "offense_category": "Accountability concern, not alleged as a legal violation: the FBI's planned no-bid contract with the UFC, a company run by a close Trump ally whose partnership Director Patel personally championed. TAP notes that federal law requires agencies to use full and open competition unless a statutory exception applies (41 U.S.C. 3301 and 3304), and that federal ethics rules direct employees to act impartially and not give preferential treatment to any private organization (5 C.F.R. 2635.101(b)(8)). No award, bid protest, inspector general review or ethics complaint has been reported; planned contract only",

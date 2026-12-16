@@ -447,3 +447,10 @@ test("a marked entry matching no rule at all gets the catch-all concern label", 
   // Unmarked text matching nothing is still Other/Unclassified.
   assert.equal(classifyConcernType("Alleged Antideficiency Act violation"), "Other/Unclassified");
 });
+
+// Added 2026-12-16 (round4-batch68-held, patel-fbi-section-702-sensitive-queries-2025-2026):
+// demoting the FBI's own Section 702 audit office is weakened internal oversight.
+test("classifyConcernType labels weakened internal oversight of Section 702 searches", () => {
+  const text = "Weakening Internal Oversight of Warrantless Section 702 Searches of Americans' Communications -- the FBI demoted its own surveillance-audit office; not alleged as a legal violation";
+  assert.equal(classifyConcernType(text), "Congressional or Internal Oversight Obstructed");
+});
