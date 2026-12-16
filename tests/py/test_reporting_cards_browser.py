@@ -301,3 +301,20 @@ def test_promoted_card_link_opens_entry_without_triage_button(browser, site_url)
     back = page.locator('#headlines-view .reporting-card[data-entry-id="tri-promoted"]')
     assert "reporting-opened" in (back.get_attribute("class") or "")
     page.close()
+
+
+def test_triage_field_hidden_after_leaving_reporting_feed(browser, site_url):
+    # Review finding (2026-12-16): the dropdown's .dd-field wrapper stayed on
+    # the TAP entries feed after leaving the Reporting feed.
+    page = _triage_page(browser, site_url)
+    page.select_option("#headlines-triage-filter", "in-tracker")
+    page.wait_for_timeout(300)
+    page.evaluate("showAllTrackers()")
+    page.wait_for_timeout(500)
+    visible = page.evaluate("""() => {
+      const sel = document.getElementById('headlines-triage-filter');
+      const wrap = sel.closest('.dd-field') || sel;
+      return !wrap.hidden && wrap.offsetWidth > 0;
+    }""")
+    assert visible is False
+    page.close()

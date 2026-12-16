@@ -5247,6 +5247,8 @@ function renderHeadlinesControls() {
   const showTriage = isReporting && reportingLoaded;
   triageSel.style.display = showTriage ? "" : "none";
   if (!showTriage) { triageSel.innerHTML = ""; headlinesTriageFilter = ""; }
+  // Re-sync the .dd-field wrapper too, or its label stays on the curated feed.
+  labelDropdowns([[triageSel, "Triage status", true]]);
 
   // Status dropdown: the curated tab's third control, once every visible
   // curated tracker carries status_stage.
