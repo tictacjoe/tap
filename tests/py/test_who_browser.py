@@ -846,15 +846,13 @@ def test_who_menu_lists_everyone(browser, site_url):
     assert page.locator("#who-menu-list").is_visible()
     got = page.evaluate("""[...document.querySelectorAll('#who-menu-list li')]
       .map(li => li.getAttribute('role') === 'option' ? li.dataset.value : (li.textContent || '--'))""")
-    # A to Z by last name by default (Joe 2026-12-15).
-    want = page.evaluate("""(() => { const idx = curatedWhoIndex();
-      const az = l => whoSortItems(l, 'az').map(i => i.slug);
-      return ['People', ...az(idx.people), '--', 'Agencies', ...az(idx.agencies)]; })()""")
+    # Default (Joe 2026-12-16): people only, most entries first.
+    want = page.evaluate("""(() => ['People', ...curatedWhoIndex().people.map(i => i.slug)])()""")
     assert got == want
-    assert len(got) > 40
+    assert len(got) > 20
     text = page.locator("#who-menu-list").inner_text()
     assert "See everyone" not in text and "More people" not in text and "More agencies" not in text
-    n = page.evaluate("curatedWhoIndex().people.length + curatedWhoIndex().agencies.length")
+    n = page.evaluate("curatedWhoIndex().people.length")
     assert page.locator("#who-menu-list .tracker-menu-count").count() == n
     # Same box as the tracker menu: equal width and left edge.
     boxes = page.evaluate("""() => ['tracker-menu-btn', 'who-menu-btn'].map(id => {
@@ -882,7 +880,8 @@ def test_who_menu_name_opens_page_and_names_it(browser, site_url):
 def test_who_menu_keyboard_opens_a_page(browser, site_url):
     page = _page(browser)
     _load(page, site_url)
-    second = page.evaluate("whoSortItems(curatedWhoIndex().people, 'az')[1]")
+    # Default order: people, most entries first (Joe 2026-12-16).
+    second = page.evaluate("curatedWhoIndex().people[1]")
     page.focus("#who-menu-btn")
     page.keyboard.press("ArrowDown")
     assert page.evaluate("document.activeElement.id") == "who-menu-list"
@@ -900,6 +899,8 @@ def test_who_menu_agency_opens_its_page(browser, site_url):
     page = _page(browser)
     _load(page, site_url)
     page.click("#who-menu-btn")
+    # People only by default (Joe 2026-12-16): Show Agencies first.
+    page.click("#who-menu .who-menu-switch[data-value=agencies]")
     page.click("#who-menu-opt-ice")
     page.wait_for_selector("#entries .who-page #who-status-filter", timeout=15000)
     assert page.url.endswith("#who/ice")
@@ -964,13 +965,21 @@ def test_who_menu_sort_and_show_switches(browser, site_url):
     assert sw.count() == 5
     pressed = page.evaluate("""[...document.querySelectorAll('#who-menu .who-menu-switch[aria-pressed=true]')]
       .map(b => b.textContent)""")
-    assert pressed == ["A\u2013Z", "All"]
+    assert pressed == ["Most entries", "People"]
     # The switches are not inside the listbox.
     assert page.locator("#who-menu-list .who-menu-switch").count() == 0
-    # Most entries: the index's order; the menu stays open and the button keeps focus.
-    page.click("#who-menu .who-menu-switch[data-value=count]")
+    # A to Z and All: last-name order, both sides; the menu stays open and
+    # the button keeps focus.
+    page.click("#who-menu .who-menu-switch[data-value=az]")
+    page.click("#who-menu .who-menu-switch[data-value=all]")
     assert page.locator("#who-menu-list").is_visible()
-    assert page.evaluate("document.activeElement.dataset.value") == "count"
+    assert page.evaluate("document.activeElement.dataset.value") == "all"
+    want = page.evaluate("""(() => { const idx = curatedWhoIndex();
+      const az = l => whoSortItems(l, 'az').map(i => i.slug);
+      return ['People', ...az(idx.people), '--', 'Agencies', ...az(idx.agencies)]; })()""")
+    assert _menu_values(page) == want
+    # Back to Most entries: the index's order.
+    page.click("#who-menu .who-menu-switch[data-value=count]")
     want = page.evaluate("""(() => { const idx = curatedWhoIndex();
       return ['People', ...idx.people.map(i => i.slug), '--', 'Agencies', ...idx.agencies.map(i => i.slug)]; })()""")
     assert _menu_values(page) == want

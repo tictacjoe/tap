@@ -10067,12 +10067,13 @@ function renderTrackerMenu() {
   renderWhoMenu();
 }
 
-// Draws #who-menu (Browse by who, Joe 2026-12-14): every person, then every
-// agency (whoMenuItems), A to Z unless the Sort switch says most entries
-// first, all or one side by the Show switch (Joe 2026-12-15; the choices
-// last for the visit, whoMenuOpts). Hidden until the curated data has names.
-// On a Who page the button names that person or agency.
-const whoMenuOpts = { order: "az", show: "all" };
+// Draws #who-menu (Browse by who, Joe 2026-12-14): people, agencies or both
+// (whoMenuItems), by the Show switch, sorted by the Sort switch (Joe
+// 2026-12-15; the choices last for the visit, whoMenuOpts). Opens on people
+// with the most entries first (Joe 2026-12-16; was A to Z, all). Hidden
+// until the curated data has names. On a Who page the button names that
+// person or agency.
+const whoMenuOpts = { order: "count", show: "people" };
 function pickWhoMenuOpt(key, value) {
   whoMenuOpts[key] = value;
   renderWhoMenu();
