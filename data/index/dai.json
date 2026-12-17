@@ -2022,22 +2022,22 @@
   },
   {
     "id": "dhs-tps-terminations-2025-2026",
-    "title": "DHS ended Temporary Protected Status for 13 countries, stripping legal status from over a million people",
+    "title": "DHS ended Temporary Protected Status for 15 countries, stripping legal status from over a million people",
     "glance": {
       "who": "DHS Secretaries Noem and Mullin",
-      "what": "Ended TPS for 13 countries; the Supreme Court let it stand and barred most court challenges",
+      "what": "Ended TPS for 15 countries; the Supreme Court let it stand and barred most court challenges",
       "harm": {
         "kind": "rights",
         "certainty": "documented",
         "who": "Over 1 million TPS holders"
       },
-      "reviewed": "2026-11-03"
+      "reviewed": "2026-12-17"
     },
     "status_stage": "Court ruled",
-    "date_of_action": "2025-01-28 (Noem vacates the Venezuela TPS extension) through 2026-10-21 (766 Haitians reported deported since flights resumed)",
+    "date_of_action": "2025-01-28 (Noem vacates the Venezuela TPS extension) through 2026-12-17 (DHS publishes the Sudan termination)",
     "date_added": "2026-10-21",
-    "last_verified": "2026-11-03",
-    "last_substantive_update": "2026-11-03",
+    "last_verified": "2026-12-17",
+    "last_substantive_update": "2026-12-17",
     "started": "2025-01-28",
     "responsible": [
       {
@@ -2054,7 +2054,7 @@
       }
     ],
     "section_summaries": {
-      "what_changed": "From Jan. 2025 DHS ended TPS for 13 countries; courts paused most, but the Supreme Court cleared them in 2026 and deportation flights to Haiti resumed."
+      "what_changed": "From Jan. 2025 DHS ended TPS for 15 countries, Lebanon and Sudan in Dec. 2026; courts paused most early ones, but the Supreme Court cleared them in 2026."
     },
     "category": "policy_leadership",
     "agencies": [
@@ -2070,14 +2070,14 @@
         },
         {
           "name": "Markwayne Mullin",
-          "role": "Secretary of Homeland Security from March 2026; petitioner in Mullin v. Doe; told Haitian and Syrian TPS holders to self-deport or face removal"
+          "role": "Secretary of Homeland Security from March 2026; petitioner in Mullin v. Doe; told Haitian and Syrian TPS holders to self-deport or face removal; signed the Lebanon and Sudan terminations in December 2026"
         }
       ]
     },
     "human_toll": {
       "figures": [
         {
-          "value": "13"
+          "value": "15"
         },
         {
           "value": "627,750"
@@ -2092,6 +2092,9 @@
           "value": "12,160; 11,740; 6,100; 5,460; 5,010; 3,970; 3,850; 2,810; 1,080; 230"
         },
         {
+          "value": "2,018; 727"
+        },
+        {
           "value": "more than 1 million immigrants from over a dozen countries"
         },
         {
@@ -2103,6 +2106,8 @@
       ]
     },
     "sources": [
+      {},
+      {},
       {},
       {},
       {},
@@ -2505,13 +2510,13 @@
         "certainty": "documented",
         "who": "Immigration court capacity"
       },
-      "reviewed": "2026-12-14"
+      "reviewed": "2026-12-17"
     },
     "status_stage": "In court",
     "date_of_action": "2025-02 onward: first immigration judge fired February 5, 2025; 17 judges fired July 11-14, 2025, days after the July 4 law funding more judges; further rounds in September, November and December 2025",
     "date_added": "2026-09-12",
-    "last_verified": "2026-12-14",
-    "last_substantive_update": "2026-12-14",
+    "last_verified": "2026-12-17",
+    "last_substantive_update": "2026-12-17",
     "started": "2025-02",
     "responsible": [
       {
@@ -2528,7 +2533,7 @@
       }
     ],
     "section_summaries": {
-      "what_changed": "DOJ fired immigration judges in rounds from February 2025, 135+ by December 2026, as Congress funded more hiring; ex-judges describe pressure, and two officials they named left."
+      "what_changed": "DOJ fired immigration judges from Feb. 2025, 135+ by Dec. 2026, as Congress funded hiring; ex-judges describe pressure; military-lawyer judges ordered 10,000+ deportations."
     },
     "category": "courts_defiance",
     "agencies": [
@@ -2578,10 +2583,14 @@
         },
         {
           "value": "About 1,000"
+        },
+        {
+          "value": "More than 10,000 deportation orders; asylum denied in more than 3,000 cases"
         }
       ]
     },
     "sources": [
+      {},
       {},
       {},
       {},
@@ -3459,6 +3468,63 @@
       {},
       {},
       {},
+      {},
+      {},
+      {}
+    ]
+  },
+  {
+    "id": "ice-alexandria-louisiana-family-detention-2026",
+    "title": "ICE Opens a 500-Plus-Bed Facility for Families and Unaccompanied Children Beside Louisiana's Deportation Flight Hub, and Won't Say Who Is Held",
+    "glance": {
+      "who": "U.S. Immigration and Customs Enforcement",
+      "what": "ICE began holding people for removal at a 500-plus-bed Louisiana site built for families and children",
+      "harm": {
+        "kind": "rights",
+        "certainty": "projected",
+        "who": "Families and children it would hold"
+      },
+      "reviewed": "2026-12-17"
+    },
+    "status_stage": "Unchallenged",
+    "date_of_action": "2026-12 (ICE began receiving people; contract signed late June 2026)",
+    "date_added": "2026-12-17",
+    "last_verified": "2026-12-17",
+    "last_substantive_update": "2026-12-17",
+    "started": "2026-12",
+    "responsible": [
+      {
+        "display": "ICE",
+        "sort": "ice",
+        "kind": "agency",
+        "slug": "ice"
+      }
+    ],
+    "section_summaries": {
+      "what_changed": "ICE began receiving people for removal at a 500-plus-bed site for families and children beside Alexandria, Louisiana's deportation airport; ICE gave no head count or word on children."
+    },
+    "category": "detention_contracts_money",
+    "agencies": [
+      "ICE",
+      "DHS"
+    ],
+    "people": {
+      "officials": []
+    },
+    "human_toll": {
+      "figures": [
+        {
+          "value": "528 (AP, ABC); 'more than 500' (ICE, December)"
+        },
+        {
+          "value": "72 hours, per ICE and airpark officials"
+        },
+        {
+          "value": "More than 4,400"
+        }
+      ]
+    },
+    "sources": [
       {},
       {},
       {}
@@ -4749,6 +4815,84 @@
       ]
     },
     "sources": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+    ]
+  },
+  {
+    "id": "ice-electric-shock-gloves-2026",
+    "title": "ICE Buys 6,000 Electric Shock Gloves in a $16.7 Million No-Bid Contract Over Democrats' Objections -- Senate Bill Would Ban Them",
+    "glance": {
+      "who": "ICE and DHS",
+      "what": "Bought 6,000 electric shock gloves in a $16.7 million no-bid deal; a Senate bill would ban them",
+      "harm": {
+        "kind": "physical",
+        "certainty": "projected",
+        "who": "People ICE would shock during arrests"
+      },
+      "reviewed": "2026-12-17"
+    },
+    "status_stage": "Unchallenged",
+    "date_of_action": "2026-08-10 (purchase notice) through 2026-12-16 (Senate ban bill introduced)",
+    "date_added": "2026-12-17",
+    "last_verified": "2026-12-17",
+    "last_substantive_update": "2026-12-17",
+    "started": "2026-08-10",
+    "responsible": [
+      {
+        "display": "ICE",
+        "sort": "ice",
+        "kind": "agency",
+        "slug": "ice"
+      }
+    ],
+    "section_summaries": {
+      "what_changed": "ICE signed a $16.7 million no-bid deal for 6,000 electric shock gloves in August; senators and the ACLU object, and a Senate bill introduced Dec. 16 would ban them."
+    },
+    "category": "use_of_force",
+    "agencies": [
+      "ICE",
+      "DHS"
+    ],
+    "people": {
+      "officials": [
+        {
+          "name": "Tom Homan",
+          "role": "White House border czar; said in August the gloves could help avert deadly encounters and that ICE use was not imminent"
+        }
+      ]
+    },
+    "human_toll": {
+      "figures": [
+        {
+          "value": "$16,700,000"
+        },
+        {
+          "value": "6,000 (Scripps reported 6,650)"
+        },
+        {
+          "value": "$2,495 (PBS elsewhere: $2,400 a pair)"
+        },
+        {
+          "value": "Up to 380 volts, 1.5 amps; no more than 15 seconds"
+        },
+        {
+          "value": "16 (Cortez Masto letter), plus Booker, Padilla and Blumenthal's separate letter"
+        }
+      ]
+    },
+    "sources": [
+      {},
+      {},
+      {},
+      {},
       {},
       {},
       {},
