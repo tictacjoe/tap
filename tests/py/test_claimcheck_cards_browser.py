@@ -196,3 +196,11 @@ def test_asktap_ask_button_fits_on_a_phone(browser, site_url):
     box = page.locator("#asktap-ask-btn").bounding_box()
     assert box is not None and box["x"] >= 0 and box["x"] + box["width"] <= 375
     page.close()
+
+
+def test_asktap_subtitle_is_centered(browser, site_url):
+    # Joe 2026-12-17: the "Questions and claims readers sent in" line is centered.
+    page = _open_tab(browser, site_url)
+    align = page.eval_on_selector(".asktap-subtitle", "e => getComputedStyle(e).textAlign")
+    assert align == "center"
+    page.close()
