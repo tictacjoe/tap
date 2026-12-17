@@ -53,3 +53,13 @@ def test_no_first_person_voice():
     main = re.search(r"<main>(.*?)</main>", ABOUT, re.S).group(1)
     text = re.sub(r"<[^>]+>", " ", main)
     assert not re.search(r"\b(I|I'm|I've|me|my)\b", text), "first-person wording on About"
+
+
+def test_index_share_card_tracker_count():
+    """The link-preview text (og/twitter description in index.html) must
+    count every public tab. It said "six trackers" until 2026-12-17."""
+    index = (Path(__file__).parents[2] / "index.html").read_text(encoding="utf-8")
+    counts = re.findall(r"across (" + "|".join(WORDS) + r") trackers", index, re.I)
+    assert counts, "share-card description lost its tracker count"
+    for word in counts:
+        assert WORDS.get(word.lower()) == len(TRACKERS), word
