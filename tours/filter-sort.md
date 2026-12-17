@@ -60,4 +60,4 @@ The date on a card is when the entry was last updated. Open an entry to see what
 ## Get new entries as they publish
 target: subscribe
 
-**Subscribe** explains how to follow TAP in a feed reader, with no account or email signup. The feed carries newly added entries from the curated trackers and Ask TAP, each with its one-line summary and status. It does not carry Reporting, or updates to entries already published.
+**RSS feed** explains how to follow TAP in a feed reader, with no account or email signup. The feed carries newly added entries from the curated trackers and Ask TAP, each with its one-line summary and status. It does not carry Reporting, or updates to entries already published.

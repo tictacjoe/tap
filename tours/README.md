@@ -88,7 +88,7 @@ The target says what the spotlight points at.
 30. `result-count` : the line saying how many entries (or harms) are shown.
 31. `first-result` : the first card in the list showing now.
 32. `updated-date` : the "Updated" date in the top bar.
-33. `subscribe` : the Subscribe button in the top bar.
+33. `subscribe` : the RSS feed button in the top bar (labelled Subscribe until 2026-12-17).
 34. `where-it-stands` : the Where it stands dropdown of the list showing now: a tracker's, the home list's or a Who page's (replaced `who-head` 2026-12-14, when Who pages lost their name heading).
 35. `harms-tiers` : the first ranked group on the Harms view.
 36. `reporting-label` : the Uncurated reporting heading over the Reporting list.

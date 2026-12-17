@@ -111,7 +111,7 @@ def test_subscribe_link_points_at_feed_and_fits_on_phone(browser, site_url):
     link = page.locator("#top-bar #top-bar-subscribe")
     assert link.count() == 1
     assert link.get_attribute("href") == "subscribe.html"  # how-to page, links on to feed.xml
-    assert link.inner_text().strip() == "Subscribe"
+    assert link.inner_text().strip() == "RSS feed"
     assert "RSS" in (link.get_attribute("title") or "")
     # Phone: every top-bar item stays inside the 390px screen.
     ctx = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)

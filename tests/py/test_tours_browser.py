@@ -215,7 +215,7 @@ def _text(page, name, ctx="{}"):
 # (view set-up JS, target, text the target must contain)
 WAVE3_PAGE_TARGETS = [
     ("", "updated-date", "Updated"),
-    ("", "subscribe", "Subscribe"),
+    ("", "subscribe", "RSS feed"),
     ("", "filters", "WHERE IT STANDS"),
     ("", "sort", "SORT"),
     ("", "result-count", "records"),
