@@ -4772,6 +4772,62 @@
     ]
   },
   {
+    "id": "dod-dmdc-personnel-data-breach-2026",
+    "title": "Pentagon Personnel-Records Center Exposes Social Security Numbers of About 3 Million People",
+    "glance": {
+      "who": "Defense Department (Defense Manpower Data Center)",
+      "what": "Unencrypted SSNs of 2.76M living and 294,000 deceased people were exposed on a DMDC server for nine months",
+      "harm": {
+        "kind": "money",
+        "certainty": "alleged",
+        "who": "About 3 million military-linked people"
+      },
+      "reviewed": "2026-12-18"
+    },
+    "status_stage": "In court",
+    "date_of_action": "2026-07-16",
+    "date_added": "2026-12-18",
+    "last_verified": "2026-12-18",
+    "last_substantive_update": "2026-12-18",
+    "started": "2026-07-16",
+    "responsible": [
+      {
+        "display": "Department of Defense",
+        "sort": "department of defense",
+        "kind": "agency",
+        "slug": "department-of-defense"
+      }
+    ],
+    "section_summaries": {
+      "what_changed": "Unauthorized users accessed unencrypted Social Security numbers of 2.76 million living and 294,000 deceased people on a DMDC server, October 2025 to July 16, 2026."
+    },
+    "domain": "staff_office_cuts",
+    "estimated_impact": {
+      "figures": [
+        {
+          "value": "2.76 million"
+        },
+        {
+          "value": "About 294,000"
+        },
+        {
+          "value": "More than $5 million"
+        }
+      ]
+    },
+    "sources": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+    ]
+  },
+  {
     "id": "dod-pfas-cleanup-schedule-delays-2025-2026",
     "title": "Pentagon quietly pushes back PFAS cleanup schedules at hundreds of military sites",
     "glance": {
@@ -8491,13 +8547,13 @@
         "certainty": "documented",
         "who": "Workers using disparate-impact claims"
       },
-      "reviewed": "2026-11-21"
+      "reviewed": "2026-12-18"
     },
     "status_stage": "In court",
-    "date_of_action": "2025 (under acting chair Lucas) through 2026-10 (ongoing enforcement and litigation)",
+    "date_of_action": "2025 (under acting chair Lucas) through 2026-12 (ongoing enforcement and litigation)",
     "date_added": "2026-09-10",
-    "last_verified": "2026-11-21",
-    "last_substantive_update": "2026-11-21",
+    "last_verified": "2026-12-18",
+    "last_substantive_update": "2026-12-18",
     "started": "2025",
     "responsible": [
       {
@@ -8517,7 +8573,7 @@
           "value": "2-1 Republican majority"
         },
         {
-          "value": "Nike (subpoena-enforcement action filed Feb. 2026, dropped Aug. 2026 after EEOC said Nike complied; investigation continuing), Coca-Cola Beverages Northeast (sued Feb. 2026) and The New York Times Company (sued May 2026 over a white male editor's promotion), among others"
+          "value": "Nike (subpoena-enforcement action filed Feb. 2026, dropped Aug. 2026 after EEOC said Nike complied; investigation continuing), Harvard (subpoena-enforcement action filed Sept. 29, 2026; limited discovery on Harvard's retaliation claim granted), Coca-Cola Beverages Northeast (sued Feb. 2026) and The New York Times Company (sued May 2026 over a white male editor's promotion), among others"
         },
         {
           "value": ">50 years"
@@ -8525,6 +8581,10 @@
       ]
     },
     "sources": [
+      {},
+      {},
+      {},
+      {},
       {},
       {},
       {},
@@ -15645,13 +15705,13 @@
         "certainty": "alleged",
         "who": "U.S. Attorney criminal casework"
       },
-      "reviewed": "2026-12-10"
+      "reviewed": "2026-12-18"
     },
     "status_stage": "Unchallenged",
     "date_of_action": "2025-2026 (surge intensifying alongside expanded immigration-detention enforcement)",
     "date_added": "2026-08-05",
-    "last_verified": "2026-12-10",
-    "last_substantive_update": "2026-12-10",
+    "last_verified": "2026-12-18",
+    "last_substantive_update": "2026-12-18",
     "responsible": [
       {
         "display": "DHS",
@@ -17550,6 +17610,66 @@
       {},
       {},
       {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+    ]
+  },
+  {
+    "id": "navy-bahrain-evacuee-families-support-cutoff-2026",
+    "title": "Pentagon Denied a Blanket Extension of Housing and Travel Support for Navy Families Evacuated From Bahrain, Leaving Individual Requests as the Only Route Past Nov. 30",
+    "glance": {
+      "who": "Department of Defense (Pentagon leadership)",
+      "what": "Denied a blanket extension of housing and travel aid for Navy families evacuated from Bahrain",
+      "harm": {
+        "kind": "money",
+        "certainty": "projected",
+        "who": "Evacuated Navy families"
+      },
+      "reviewed": "2026-12-18"
+    },
+    "status_stage": "Unchallenged",
+    "date_of_action": "2026-08-27 to 2026-11-30 (Pentagon memo of Aug. 27 set the Nov. 30 transition; Navy leaders told families Oct. 21 that a blanket extension was denied)",
+    "date_added": "2026-12-18",
+    "last_verified": "2026-12-18",
+    "last_substantive_update": "2026-12-18",
+    "started": "2026-08-27",
+    "responsible": [
+      {
+        "display": "Department of Defense",
+        "sort": "department of defense",
+        "kind": "agency",
+        "slug": "department-of-defense"
+      }
+    ],
+    "section_summaries": {
+      "what_changed": "Navy asked for a blanket extension of safe haven support for Bahrain evacuees; Pentagon leaders denied it, leaving individual requests, with support set to lapse Nov. 30."
+    },
+    "domain": "protection_rollback",
+    "estimated_impact": {
+      "figures": [
+        {
+          "value": "more than 1,250 (MS NOW); approximately 1,300 (Military Times)"
+        },
+        {
+          "value": "approximately $10 million"
+        },
+        {
+          "value": "75% of the full rate"
+        },
+        {
+          "value": "21%; delivery takes four to six months"
+        },
+        {
+          "value": "141 service members had requested benefits for their families; more than 50 requests were submitted for approval that day"
+        }
+      ]
+    },
+    "sources": [
       {},
       {},
       {},

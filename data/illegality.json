@@ -660,6 +660,14 @@
         "why": "Dillon's pending suit alleges her removal by the EOIR acting director was void because only the attorney general can remove an immigration judge under Article II."
       }
     ],
+    "dod-dmdc-personnel-data-breach-2026": [
+      {
+        "law": "privacy-act-civil",
+        "legal_status": "alleged",
+        "who": "Department of Defense",
+        "why": "Two Marines' proposed class action alleges the department violated the Privacy Act by failing to safeguard personnel records; no court has ruled."
+      }
+    ],
     "doe-clean-energy-grants-political-cancellation-2026": [
       {
         "law": "equal-protection-fifth-amendment",
@@ -1045,7 +1053,7 @@
         "law": "first-amendment-retaliation",
         "legal_status": "alleged",
         "who": "Andrea Lucas, Chair of the Equal Employment Opportunity Commission",
-        "why": "The New York Times' pending counterclaims allege EEOC's suit, filed a week after a Times story on pressure inside the agency, punishes its critical coverage; EEOC has moved to dismiss them."
+        "why": "The Times' pending counterclaims allege EEOC's suit punishes its critical coverage; Harvard alleges its subpoena is retaliation, and a judge allowed limited discovery without ruling on it."
       }
     ],
     "eoir-children-removal-orders-sij-continuances-2025-2026": [
@@ -1874,6 +1882,20 @@
         "why": "A judge found Noem's seven-day notice rule for lawmakers' ICE visits likely violated Section 527, the appropriations rider permitting unannounced inspections, and stayed it."
       }
     ],
+    "ice-no-bond-mandatory-detention-policy-2025-2026": [
+      {
+        "law": "due-process-clause",
+        "legal_status": "found",
+        "who": "ICE and DHS",
+        "why": "The 3rd and 6th Circuits held that holding long-present noncitizens without a bond hearing violates due process; the full 5th Circuit held it does not."
+      },
+      {
+        "law": "administrative-procedure-act",
+        "legal_status": "found",
+        "who": "ICE and DHS",
+        "why": "A California federal court vacated DHS's July 8, 2025 no-bond memo under the APA; the Ninth Circuit stayed that ruling outside central California on appeal."
+      }
+    ],
     "ice-officers-false-testimony-court-findings-2025-2026": [
       {
         "law": "false-statements-18-usc-1001",
@@ -1888,6 +1910,20 @@
         "legal_status": "alleged",
         "who": "ICE officer Mario Alberto Morales",
         "why": "A Harris County grand jury indicted Morales for aggravated assault with a deadly weapon after the SUV he drove struck Parra Hernandez, breaking his leg; his lawyer calls it an accident."
+      }
+    ],
+    "ice-pro-palestinian-scholar-detentions-2025-2026": [
+      {
+        "law": "first-amendment-free-speech",
+        "legal_status": "found",
+        "who": "Marco Rubio, Secretary of State, and Kristi Noem, then Secretary of Homeland Security",
+        "why": "A Boston judge found after trial that they implemented a policy in a viewpoint-discriminatory way to chill protected speech; the ruling is on appeal."
+      },
+      {
+        "law": "first-amendment-retaliation",
+        "legal_status": "likely",
+        "who": "Immigration and Customs Enforcement and the Department of Homeland Security",
+        "why": "A judge found Badar Khan Suri likely to succeed in showing his arrest was retaliation for protected speech; the Fourth Circuit upheld his release."
       }
     ],
     "ice-renee-good-killing-minneapolis-2026": [
@@ -2012,6 +2048,18 @@
         "legal_status": "likely",
         "who": "ICE and DHS",
         "why": "A Massachusetts judge stayed the IRS-ICE agreement under the Administrative Procedure Act, finding ICE's use of the data likely violates the APA; the government's appeal is pending."
+      },
+      {
+        "law": "administrative-procedure-act",
+        "legal_status": "alleged",
+        "who": "Internal Revenue Service",
+        "why": "Four groups suing the IRS allege its new Form 1040 citizenship question exceeds its authority, skipped required Paperwork Reduction Act approval and is arbitrary and capricious; no court has ruled."
+      },
+      {
+        "law": "privacy-act-civil",
+        "legal_status": "alleged",
+        "who": "Internal Revenue Service",
+        "why": "Four groups suing the IRS allege its new Form 1040 citizenship question violates the Privacy Act by collecting information the agency does not need for its tax functions; no court has ruled."
       }
     ],
     "irs-notice-2025-42-wind-solar-safe-harbor-2025": [
@@ -2882,6 +2930,12 @@
         "legal_status": "alleged",
         "who": "Donald Trump, President",
         "why": "Courts permanently blocked parts of the order, one writing that the Constitution \"assigns no authority to the president over federal election administration\"; appeals pending."
+      },
+      {
+        "law": "administrative-procedure-act",
+        "legal_status": "alleged",
+        "who": "Defense Department and Office of Management and Budget",
+        "why": "The DNC sued, alleging the Pentagon and OMB invoked a manufactured emergency to change the overseas voter form without notice and comment, arbitrarily and capriciously."
       }
     ],
     "trump-eo-14290-npr-pbs-funding-cutoff-2025": [
@@ -3791,8 +3845,8 @@
     }
   },
   "progress": {
-    "screened": 986,
-    "total": 986
+    "screened": 992,
+    "total": 992
   },
   "version": 1
 }

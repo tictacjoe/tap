@@ -15114,6 +15114,153 @@
     "started": "2025-05-29"
   },
   {
+    "id": "dod-dmdc-personnel-data-breach-2026",
+    "title": "Pentagon Personnel-Records Center Exposes Social Security Numbers of About 3 Million People",
+    "institution": "Department of Defense / Defense Manpower Data Center",
+    "domain": "staff_office_cuts",
+    "status": "A proposed class action over the breach, filed Oct. 20, 2026, is pending in federal court in Washington; the government's answer is due Dec. 28. The Defense Department says it patched the flaw and sees no misuse but has not said who accessed the files. No ruling found as of Dec. 18, 2026.",
+    "date_of_action": "2026-07-16",
+    "what_changed": "**Unauthorized users reached unencrypted Social Security numbers and other personal data of 2.76 million living and about 294,000 deceased people in a Defense Manpower Data Center (DMDC) file-sharing system, and stayed in it for about nine months.** DMDC says it discovered a security vulnerability in that system on July 16, 2026. According to a breach notification letter dated Sept. 18, 2026, that Military Times reviewed and two defense officials confirmed as authentic, an analysis found that unauthorized users had accessed files on a server holding unencrypted personally identifiable information between October 2025 and July 16, 2026. The letter calls them a \"small number of unauthorized users\" and says DMDC updated the system to patch the flaw and restored it.\n\nMilitary Times first reported the breach on Sept. 24, 2026. The records included Social Security numbers plus at least one other identifier, such as a name, date of birth, contact information, sex, race or military occupational specialty. DMDC describes itself as the Defense Department's central source of personnel identity data, with more than 60 million records on military and civilian personnel, contractors, family members, retirees and veterans. Two people familiar with the incident told Military Times that about four million people might be affected; a defense official later gave the 2.76 million living and 294,000 deceased figures, and the four-million figure has not been confirmed. The department offered affected people 12 months of credit monitoring and identity restoration through IDX, a contractor, and said it had no indication the data had been misused. The Defense Department did not say who accessed the files or explain the gap between the July discovery and the September notices. Separately, SecurityWeek reported that no known cybercrime group appeared to have claimed the attack.\n\nOn Oct. 20, 2026, two Marines, Tristyn Edwards and Morgan Stampfli, filed a proposed class action in the U.S. District Court for the District of Columbia on behalf of about 3 million people. They allege the department violated the Privacy Act of 1974 by failing to protect personal records and to maintain compliant cybersecurity, despite warnings from the Defense Department's own Inspector General dating to 2021, and that it was slow to notify people. They say they suffered fraudulent charges and a surge in spam, and seek class certification, a jury trial and more than $5 million in damages. The case, Edwards v. United States Department of War (No. 1:26-cv-03667), is assigned to Judge Tanya Chutkan, and the court docket shows the government's answer due Dec. 28, 2026. The complaint quotes an Inspector General report saying officials had not shown they operated at an effective level on 14 of 20 core Federal Information Security Modernization Act metrics. These are the plaintiffs' allegations; the department has not answered them in anything we found.",
+    "primary_proponent": {
+      "name": "Defense Manpower Data Center / Department of Defense",
+      "role": "Operator of the personnel-records system that was breached",
+      "note": "No individual has been named as responsible for the breach. The department, led by Secretary Pete Hegseth, runs DMDC. This is an institutional safeguard failure, and the lawsuit's claim that Inspector General warnings were ignored is an allegation."
+    },
+    "estimated_impact": {
+      "summary": "Social Security numbers and other identifying data of millions of service members, civilians, retirees, veterans and family members were exposed for about nine months, raising identity-theft and fraud risk for them. The two plaintiffs say they have already had fraudulent charges.",
+      "figures": [
+        {
+          "metric": "Living people whose data was exposed",
+          "value": "2.76 million",
+          "source": "A U.S. defense official quoted by ABC News (2026-09-28); also reported by Stars and Stripes and SecurityWeek"
+        },
+        {
+          "metric": "Deceased people whose data was exposed",
+          "value": "About 294,000",
+          "source": "A U.S. defense official quoted by ABC News (2026-09-28); also reported by Stars and Stripes and SecurityWeek"
+        },
+        {
+          "metric": "Damages sought in the class action",
+          "value": "More than $5 million",
+          "source": "Federal News Network (2026-10-22), citing the complaint; Stars and Stripes reported $5 million"
+        }
+      ],
+      "caveat": "The 2.76 million and 294,000 figures come from an unnamed defense official, not a published department report, and the department has not said how many people were affected within each group. About four million was an unconfirmed estimate from two unnamed people. The department says it has no indication of misuse; the fraud claims are the two plaintiffs' allegations in a pending suit."
+    },
+    "confidence_note": "HIGH confidence on the breach itself: the notification letter was confirmed as authentic by two defense officials, and Military Times, Stars and Stripes and SecurityWeek agree on the October 2025 to July 16, 2026 window and the year of credit monitoring. The 2.76 million and 294,000 figures come from a defense official quoted by ABC News and were repeated by Stars and Stripes, SecurityWeek and FEDweek. MODERATE on cause and responsibility: the Defense Department has not explained how the system was accessed or by whom, and the Privacy Act and Inspector General claims are the plaintiffs' allegations. Outlets differ on which plaintiff is the veteran; this entry names only that two Marines sued. The case, Edwards v. United States Department of War, No. 1:26-cv-03667, was checked on the CourtListener docket, where the last entry found is the Nov. 3, 2026 proof of service and the government's answer is due Dec. 28, 2026; no ruling or congressional action was found in searches through Dec. 18, 2026.",
+    "cause": "[TAP Analysis, not sourced] This is a breach of the Defense Department's own personnel records rather than a decision to cut a program. It sits in the Government Services tracker because the department's capacity to protect the data of the people it employs and serves was shown to be inadequate, and the lawsuit alleges that long-standing Inspector General warnings went unfixed.",
+    "pull_quote": "Social Security numbers of millions of service members and veterans sat unencrypted on a Pentagon file server that unauthorized users could reach for about nine months.",
+    "last_verified": "2026-12-18",
+    "date_added": "2026-12-18",
+    "sources": [
+      {
+        "name": "Military Times -- Military personnel data exposed in breach, agency warns (2026-09-24)",
+        "url": "https://www.militarytimes.com/news/pentagon-congress/2026/09/24/military-personnel-data-exposed-in-breach-agency-warns/"
+      },
+      {
+        "name": "ABC News -- Pentagon breach exposed sensitive data on nearly 3 million people (2026-09-28)",
+        "url": "https://abcnews.com/Politics/pentagon-breach-exposed-sensitive-data-3-million-people/story?id=136832909"
+      },
+      {
+        "name": "Stars and Stripes -- Breach at Pentagon personnel database exposed data of millions (2026-09-29)",
+        "url": "https://www.stripes.com/theaters/us/2026-09-29/data-breach-pentagon-personnel-records-23001764.html"
+      },
+      {
+        "name": "SecurityWeek -- Pentagon Personnel Agency Data Breach Impacts 3 Million People",
+        "url": "https://www.securityweek.com/pentagon-personnel-agency-data-breach-impacts-3-million-people/"
+      },
+      {
+        "name": "FEDweek -- Pentagon Mum on Details of Personnel System Data Breach as Notices Go Out",
+        "url": "https://www.fedweek.com/armed-forces-news/pentagon-leaves-questions-unanswered-as-dmdc-breach-notices-go-out/"
+      },
+      {
+        "name": "Military Times -- Pentagon ignored cybersecurity flaws before data breach, Marines' lawsuit says (2026-10-22)",
+        "url": "https://www.militarytimes.com/news/pentagon-congress/2026/10/22/pentagon-ignored-cybersecurity-flaws-before-data-breach-marines-lawsuit-says/"
+      },
+      {
+        "name": "Federal News Network -- Pentagon sued over data breach affecting more than 3 million people (2026-10-22)",
+        "url": "https://federalnewsnetwork.com/defense-news/2026/10/pentagon-sued-over-data-breach-affecting-more-than-3-million-people/"
+      },
+      {
+        "name": "Stars and Stripes -- Lawsuit seeks $5 million over Pentagon data breach (2026-10-22)",
+        "url": "https://www.stripes.com/theaters/us/2026-10-22/5-million-lawsuit-pentagon-data-breach-23231931.html"
+      },
+      {
+        "name": "CourtListener -- Edwards v. United States Department of War, No. 1:26-cv-03667 (D.D.C.), docket",
+        "url": "https://www.courtlistener.com/?q=docketNumber%3A%221%3A26-cv-03667%22&type=r&court=dcd&order_by=entry_date_filed+desc"
+      }
+    ],
+    "section_summaries": {
+      "what_changed": "Unauthorized users accessed unencrypted Social Security numbers of 2.76 million living and 294,000 deceased people on a DMDC server, October 2025 to July 16, 2026.",
+      "estimated_impact": "Identity data of millions of service members, civilians and families was exposed for about nine months; two Marines allege fraud and sue for over $5 million.",
+      "confidence_note": "HIGH on the breach, confirmed by officials and several outlets; MODERATE on cause, since the Privacy Act and Inspector General claims are allegations.",
+      "status": "A proposed class action filed Oct. 20, 2026 is pending, with the government's answer due Dec. 28; the department says it patched the flaw and sees no misuse. No ruling found."
+    },
+    "last_substantive_update": "2026-12-18",
+    "glance": {
+      "who": "Defense Department (Defense Manpower Data Center)",
+      "what": "Unencrypted SSNs of 2.76M living and 294,000 deceased people were exposed on a DMDC server for nine months",
+      "harm": {
+        "kind": "money",
+        "certainty": "alleged",
+        "who": "About 3 million military-linked people"
+      },
+      "reviewed": "2026-12-18"
+    },
+    "status_stage": "In court",
+    "key_events": [
+      {
+        "date": "2026-07-16",
+        "text": "DMDC discovers a vulnerability in a file-sharing system that let unauthorized users reach unencrypted personal data",
+        "sources": [
+          "https://www.militarytimes.com/news/pentagon-congress/2026/09/24/military-personnel-data-exposed-in-breach-agency-warns/"
+        ]
+      },
+      {
+        "date": "2026-09-18",
+        "text": "DMDC dates its breach notification letter, which offers 12 months of credit monitoring",
+        "sources": [
+          "https://www.stripes.com/theaters/us/2026-09-29/data-breach-pentagon-personnel-records-23001764.html"
+        ]
+      },
+      {
+        "date": "2026-09-24",
+        "text": "Military Times reports the breach, which ran from October 2025 to July 2026",
+        "turning_point": true,
+        "sources": [
+          "https://www.militarytimes.com/news/pentagon-congress/2026/09/24/military-personnel-data-exposed-in-breach-agency-warns/"
+        ]
+      },
+      {
+        "date": "2026-09-28",
+        "text": "A defense official tells ABC News the toll is 2.76 million living and 294,000 deceased people",
+        "sources": [
+          "https://abcnews.com/Politics/pentagon-breach-exposed-sensitive-data-3-million-people/story?id=136832909",
+          "https://www.stripes.com/theaters/us/2026-09-29/data-breach-pentagon-personnel-records-23001764.html"
+        ]
+      },
+      {
+        "date": "2026-10-20",
+        "text": "Two Marines file a proposed class action alleging Privacy Act violations and ignored Inspector General warnings",
+        "turning_point": true,
+        "sources": [
+          "https://www.militarytimes.com/news/pentagon-congress/2026/10/22/pentagon-ignored-cybersecurity-flaws-before-data-breach-marines-lawsuit-says/",
+          "https://federalnewsnetwork.com/defense-news/2026/10/pentagon-sued-over-data-breach-affecting-more-than-3-million-people/"
+        ]
+      }
+    ],
+    "responsible": [
+      {
+        "display": "Department of Defense",
+        "sort": "department of defense",
+        "kind": "agency",
+        "slug": "department-of-defense"
+      }
+    ],
+    "at_issue": "Pentagon personnel-records breach exposing Social Security numbers",
+    "started": "2026-07-16"
+  },
+  {
     "id": "dod-pfas-cleanup-schedule-delays-2025-2026",
     "title": "Pentagon quietly pushes back PFAS cleanup schedules at hundreds of military sites",
     "institution": "Department of Defense (renamed Department of War), PFAS investigation and cleanup at military installations",
@@ -27041,9 +27188,9 @@
     "title": "EEOC Under Lucas Abandoned Disparate-Impact Enforcement, Rescinded Transgender Protections, and Pivoted to Investigating DEI as 'Reverse Discrimination'",
     "institution": "Equal Employment Opportunity Commission (EEOC)",
     "domain": "protection_rollback",
-    "status": "Ongoing -- disparate-impact charge closures and the harassment-guidance rescission remain in effect; EEOC's suits against a Coca-Cola bottler (which survived dismissal in October 2026) and The New York Times are pending, its Nike probe continues, and FreeState Justice is appealing a dismissal",
-    "date_of_action": "2025 (under acting chair Lucas) through 2026-10 (ongoing enforcement and litigation)",
-    "what_changed": "Andrea Lucas, whom Trump named the EEOC's acting chair shortly after taking office in January 2025, redirected the agency's civil rights enforcement priorities in two connected ways, starting even before the Senate's October 7, 2025 confirmation of Brittany Panuccio restored the commission's quorum with a 2-1 Republican majority; Trump named Lucas permanent chair on November 5, 2025. First, EEOC pivoted toward investigating employer diversity, equity, and inclusion (DEI) programs as unlawful 'reverse discrimination' against white and male employees. Lucas personally filed a Commissioner's Charge against Nike in May 2024 on behalf of a class of white employees alleging systemic race discrimination via its DEI programs, including race-restricted mentorship and leadership programs; on February 4, 2026, after the company resisted document requests, EEOC filed a federal subpoena-enforcement action against Nike. In December 2025, Lucas posted a video calling on white men to report workplace discrimination based on race or sex, and on February 17, 2026, EEOC sued Coca-Cola Beverages Northeast, a Coca-Cola bottler, alleging that a September 2024 company event limited to female employees violated Title VII. Lucas articulated the standard as: 'It doesn't matter if you call that DEI or belonging or \"EO\" or anything: If it functions like that, it's illegal.' On May 5, 2026, EEOC sued The New York Times Company in federal court in Manhattan, alleging the paper passed over a white male editor for promotion to deputy real estate editor in early 2025 because of his race and/or sex; Lucas said she believed it was the first race and sex discrimination case the agency had brought on behalf of a white man in at least a decade. The Times denies the allegations, and on July 10, 2026 it filed counterclaims against EEOC and its three commissioners, including Lucas, alleging that the suit -- filed a week after a Times story reporting that EEOC staff were under pressure to bring cases fitting the administration's priorities -- was retaliation for its critical coverage, in violation of the First and Fifth Amendments; EEOC has moved to dismiss the counterclaims, and the court has not ruled. Second, and simultaneously, EEOC rolled back protections historically used to find discrimination against traditionally protected groups: on January 22, 2026, the commission voted to rescind its 2024 Enforcement Guidance on Harassment in the Workplace, which had addressed harassment against transgender employees (including misgendering and facilities access) alongside other protected categories; EEOC had separately, in 2025, moved to dismiss nearly every discrimination lawsuit it had previously filed on behalf of transgender plaintiffs, and in July 2025 FreeState Justice sued, alleging an unlawful 'Trans Exclusion Policy' denying transgender workers access to EEOC's charge-investigation process. Most significantly, **in September 2025, following Trump's April 2025 executive order directing federal agencies to eliminate reliance on disparate-impact liability, an internal EEOC memorandum directed staff to close almost all pending charges based solely on disparate-impact discrimination by September 30, 2025, and to investigate only the intentional-discrimination claims in charges alleging both -- abandoning agency enforcement of the legal theory, in place for over 50 years, that facially neutral employment practices producing disproportionate harm to a protected group can constitute unlawful discrimination even without proof of intentional bias -- a legal tool historically used to challenge practices disadvantaging people of color, women, disabled people, and pregnant workers.**\n\nUpdate 2026-11-07: Chief Judge George L. Russell III of the federal court in Maryland dismissed FreeState Justice's suit on June 12, 2026, ruling that the court lacked jurisdiction over the complaint, that FreeState lacked standing, and that the EEOC's decision to alter its investigations of gender identity discrimination claims was a discretionary decision the court had no authority to review; FreeState filed a notice of appeal to the Fourth Circuit on August 10, 2026, and its opening brief on October 23. In August 2026, EEOC dropped its Nike subpoena action, saying the company had complied, and a federal judge dismissed it on August 13, 2026; dropping the action did not end the investigation. In October 2026, a New Hampshire federal judge declined to dismiss EEOC's suit against the Coca-Cola bottler.",
+    "status": "Ongoing -- disparate-impact closures and the harassment-guidance rescission remain; EEOC's suits against a Coca-Cola bottler and The New York Times are pending; its Harvard subpoena case is in limited discovery on Harvard's retaliation claim; Nike probe continues; FreeState appeal pending",
+    "date_of_action": "2025 (under acting chair Lucas) through 2026-12 (ongoing enforcement and litigation)",
+    "what_changed": "Andrea Lucas, whom Trump named the EEOC's acting chair shortly after taking office in January 2025, redirected the agency's civil rights enforcement priorities in two connected ways, starting even before the Senate's October 7, 2025 confirmation of Brittany Panuccio restored the commission's quorum with a 2-1 Republican majority; Trump named Lucas permanent chair on November 5, 2025. First, EEOC pivoted toward investigating employer diversity, equity, and inclusion (DEI) programs as unlawful 'reverse discrimination' against white and male employees. Lucas personally filed a Commissioner's Charge against Nike in May 2024 on behalf of a class of white employees alleging systemic race discrimination via its DEI programs, including race-restricted mentorship and leadership programs; on February 4, 2026, after the company resisted document requests, EEOC filed a federal subpoena-enforcement action against Nike. In December 2025, Lucas posted a video calling on white men to report workplace discrimination based on race or sex, and on February 17, 2026, EEOC sued Coca-Cola Beverages Northeast, a Coca-Cola bottler, alleging that a September 2024 company event limited to female employees violated Title VII. Lucas articulated the standard as: 'It doesn't matter if you call that DEI or belonging or \"EO\" or anything: If it functions like that, it's illegal.' On May 5, 2026, EEOC sued The New York Times Company in federal court in Manhattan, alleging the paper passed over a white male editor for promotion to deputy real estate editor in early 2025 because of his race and/or sex; Lucas said she believed it was the first race and sex discrimination case the agency had brought on behalf of a white man in at least a decade. The Times denies the allegations, and on July 10, 2026 it filed counterclaims against EEOC and its three commissioners, including Lucas, alleging that the suit -- filed a week after a Times story reporting that EEOC staff were under pressure to bring cases fitting the administration's priorities -- was retaliation for its critical coverage, in violation of the First and Fifth Amendments; EEOC has moved to dismiss the counterclaims, and the court has not ruled. Second, and simultaneously, EEOC rolled back protections historically used to find discrimination against traditionally protected groups: on January 22, 2026, the commission voted to rescind its 2024 Enforcement Guidance on Harassment in the Workplace, which had addressed harassment against transgender employees (including misgendering and facilities access) alongside other protected categories; EEOC had separately, in 2025, moved to dismiss nearly every discrimination lawsuit it had previously filed on behalf of transgender plaintiffs, and in July 2025 FreeState Justice sued, alleging an unlawful 'Trans Exclusion Policy' denying transgender workers access to EEOC's charge-investigation process. Most significantly, **in September 2025, following Trump's April 2025 executive order directing federal agencies to eliminate reliance on disparate-impact liability, an internal EEOC memorandum directed staff to close almost all pending charges based solely on disparate-impact discrimination by September 30, 2025, and to investigate only the intentional-discrimination claims in charges alleging both -- abandoning agency enforcement of the legal theory, in place for over 50 years, that facially neutral employment practices producing disproportionate harm to a protected group can constitute unlawful discrimination even without proof of intentional bias -- a legal tool historically used to challenge practices disadvantaging people of color, women, disabled people, and pregnant workers.**\n\nUpdate 2026-11-07: Chief Judge George L. Russell III of the federal court in Maryland dismissed FreeState Justice's suit on June 12, 2026, ruling that the court lacked jurisdiction over the complaint, that FreeState lacked standing, and that the EEOC's decision to alter its investigations of gender identity discrimination claims was a discretionary decision the court had no authority to review; FreeState filed a notice of appeal to the Fourth Circuit on August 10, 2026, and its opening brief on October 23. In August 2026, EEOC dropped its Nike subpoena action, saying the company had complied, and a federal judge dismissed it on August 13, 2026; dropping the action did not end the investigation. In October 2026, a New Hampshire federal judge declined to dismiss EEOC's suit against the Coca-Cola bottler.\n\nUpdate 2026-12-18 (event of 2026-09-29): On September 29, 2026, EEOC sued Harvard University in federal court in Boston (EEOC v. Harvard, D. Mass.) to enforce a June 8 subpoena in an investigation Lucas opened with an April 2025 Commissioner's Charge alleging that Harvard discriminated against white, Asian, male and straight applicants in faculty hiring. The Harvard Crimson reported that EEOC called Harvard's production partial and piecemeal, and that Harvard had asked EEOC in June to revoke the subpoena, which EEOC denied on August 31. SHRM reported that EEOC seeks faculty-applicant records dating to 2018, and that Harvard calls the subpoena a 'virtually boundless' demand of more than 700 separate requests and says it has already produced more than 9,000 pages. Harvard says the charge and subpoena retaliate for its First Amendment activity, noting that the charge came four days after it sued the government over frozen funding; an EEOC spokesperson told The New York Times that subpoena enforcement actions are a routine part of the agency's enforcement process. In a written opinion issued December 9, 2026 and explaining an earlier ruling, Judge Angel Kelley granted Harvard limited discovery into whether the investigation was begun for an improper purpose, citing President Trump's public statements about Harvard, the timing and number of federal actions against it and a press leak of the charge, while saying the bar for resisting an administrative subpoena remains high. The opinion as excerpted decides only the discovery request; no ruling on the retaliation claim or on enforcing the subpoena had been reported by December 18.",
     "primary_proponent": {
       "name": "Andrea Lucas",
       "role": "Chair, Equal Employment Opportunity Commission",
@@ -27059,8 +27206,8 @@
         },
         {
           "metric": "Named companies facing EEOC DEI-related subpoena action or lawsuit",
-          "value": "Nike (subpoena-enforcement action filed Feb. 2026, dropped Aug. 2026 after EEOC said Nike complied; investigation continuing), Coca-Cola Beverages Northeast (sued Feb. 2026) and The New York Times Company (sued May 2026 over a white male editor's promotion), among others",
-          "source": "CourtListener docket via Civil Rights Litigation Clearinghouse, Reuters via Insurance Journal, Crowell & Moring, EEOC, Fortune"
+          "value": "Nike (subpoena-enforcement action filed Feb. 2026, dropped Aug. 2026 after EEOC said Nike complied; investigation continuing), Harvard (subpoena-enforcement action filed Sept. 29, 2026; limited discovery on Harvard's retaliation claim granted), Coca-Cola Beverages Northeast (sued Feb. 2026) and The New York Times Company (sued May 2026 over a white male editor's promotion), among others",
+          "source": "CourtListener docket via Civil Rights Litigation Clearinghouse, Reuters via Insurance Journal, Crowell & Moring, EEOC, Fortune, Harvard Crimson, SHRM, Reason (Volokh Conspiracy)"
         },
         {
           "metric": "Duration disparate-impact enforcement has existed as a legal theory before EEOC's abandonment",
@@ -27070,14 +27217,14 @@
       ],
       "caveat": "No source cited here quantifies the total number of pending discrimination complaints (disparate-impact or transgender-related) affected by these policy changes. Legal observers (ESG Dive) suggest courts are likely to side with EEOC's DEI-investigation authority procedurally, which is a distinct question from whether the underlying 'reverse discrimination' theory succeeds on the merits in any specific case -- this entry documents the enforcement-priority shift and its scope, not the outcome of any individual investigation."
     },
-    "confidence_note": "HIGH confidence -- the enforcement-priority shift, Lucas's public statements and video, the Nike and Coca-Cola investigations, the January 22, 2026 harassment-guidance rescission vote, and the disparate-impact enforcement abandonment are all independently corroborated across Reuters, The New York Times, ESG Dive, Fortune, Retail Dive, Ogletree/Holland & Knight/KMK legal-industry analyses, and the National Partnership for Women & Families and National Women's Law Center (advocacy sources, flagged as such, but citing the same underlying EEOC actions independently corroborated by neutral legal-industry sources). The FreeState Justice 'Trans Exclusion Policy' lawsuit's specific allegations rest on that organization's own complaint, not yet independently adjudicated. Update 2026-11-07: the disparate-impact shift is now dated to the September 2025 internal memo ordering charge closures (Littler, Franczek); the 2-1 majority is credited to Panuccio's October 7, 2025 confirmation rather than Lucas's November 5 designation as chair (Holland & Knight); the Coca-Cola matter is an EEOC lawsuit against the bottler Coca-Cola Beverages Northeast (Crowell & Moring); and the Nike subpoena action's August 2026 dismissal (CourtListener docket, Reuters), FreeState's June 2026 dismissal and appeal (AP, NWLC) and the October 2026 denial of the bottler's motion to dismiss (Law360) are added. Re-verified 2026-11-21: AP's report of the June 12 dismissal gives lack of jurisdiction and lack of standing as well as unreviewable agency discretion, and NWLC's case page shows the August 10 notice of appeal and October 23 opening brief in the Fourth Circuit; the appeals court has not ruled. Update 2026-11-21: EEOC's May 5, 2026 suit against The New York Times rests on EEOC's own announcement, Fortune's report and the court docket; the Times' retaliation counterclaims (AP) are a party's allegations, and the court has not ruled on EEOC's motion to dismiss them.",
+    "confidence_note": "HIGH confidence -- the enforcement-priority shift, Lucas's public statements and video, the Nike and Coca-Cola investigations, the January 22, 2026 harassment-guidance rescission vote, and the disparate-impact enforcement abandonment are all independently corroborated across Reuters, The New York Times, ESG Dive, Fortune, Retail Dive, Ogletree/Holland & Knight/KMK legal-industry analyses, and the National Partnership for Women & Families and National Women's Law Center (advocacy sources, flagged as such, but citing the same underlying EEOC actions independently corroborated by neutral legal-industry sources). The FreeState Justice 'Trans Exclusion Policy' lawsuit's specific allegations rest on that organization's own complaint, not yet independently adjudicated. Update 2026-11-07: the disparate-impact shift is now dated to the September 2025 internal memo ordering charge closures (Littler, Franczek); the 2-1 majority is credited to Panuccio's October 7, 2025 confirmation rather than Lucas's November 5 designation as chair (Holland & Knight); the Coca-Cola matter is an EEOC lawsuit against the bottler Coca-Cola Beverages Northeast (Crowell & Moring); and the Nike subpoena action's August 2026 dismissal (CourtListener docket, Reuters), FreeState's June 2026 dismissal and appeal (AP, NWLC) and the October 2026 denial of the bottler's motion to dismiss (Law360) are added. Re-verified 2026-11-21: AP's report of the June 12 dismissal gives lack of jurisdiction and lack of standing as well as unreviewable agency discretion, and NWLC's case page shows the August 10 notice of appeal and October 23 opening brief in the Fourth Circuit; the appeals court has not ruled. Update 2026-11-21: EEOC's May 5, 2026 suit against The New York Times rests on EEOC's own announcement, Fortune's report and the court docket; the Times' retaliation counterclaims (AP) are a party's allegations, and the court has not ruled on EEOC's motion to dismiss them. Update 2026-12-18: the September 29, 2026 Harvard subpoena action rests on the Harvard Crimson's report of EEOC's filing and SHRM's account of the 700-request and 9,000-page figures, which come from Harvard's court papers; Harvard's retaliation claim is a party's allegation, and Judge Kelley's December 9 opinion (excerpted in the Volokh Conspiracy) found it colorable enough for limited discovery but did not decide it.",
     "section_summaries": {
-      "status": "EEOC's disparate-impact and transgender-guidance rollbacks stand; its DEI suits against a Coca-Cola bottler and The New York Times are pending, and FreeState Justice's appeal continues.",
+      "status": "EEOC's disparate-impact and transgender-guidance rollbacks stand; its DEI suits against a Coca-Cola bottler and the Times are pending, and Harvard's retaliation claim is in limited discovery.",
       "what_changed": "Under Andrea Lucas, EEOC began pursuing employer DEI programs as 'reverse discrimination,' closed nearly all disparate-impact-only charges and rescinded harassment guidance on transgender workers.",
-      "estimated_impact": "EEOC's DEI actions target Nike, a Coca-Cola bottler and The New York Times, while ending disparate-impact charges and transgender-inclusive guidance narrows protections long used by others.",
+      "estimated_impact": "EEOC's DEI actions target Nike, Harvard, a Coca-Cola bottler and The New York Times, while ending disparate-impact charges and transgender-inclusive guidance narrows protections long used by others.",
       "confidence_note": "Well documented across Reuters, NYT, and multiple neutral legal-industry publications, with advocacy-group sourcing for some framing but not the underlying facts."
     },
-    "last_verified": "2026-11-21",
+    "last_verified": "2026-12-18",
     "date_added": "2026-09-10",
     "sources": [
       {
@@ -27167,9 +27314,25 @@
       {
         "name": "CourtListener -- EEOC v. The New York Times Company, No. 1:26-cv-03704 (S.D.N.Y.) docket",
         "url": "https://www.courtlistener.com/docket/73296563/us-equal-employment-opportunity-commission-v-the-new-york-times-company/"
+      },
+      {
+        "name": "The Harvard Crimson -- Equal Employment Opportunity Commission Sues Harvard for Diversity-Related Hiring Records",
+        "url": "https://www.thecrimson.com/article/2026/10/1/eeoc-sues-harvard-faculty-hiring-records/"
+      },
+      {
+        "name": "SHRM -- EEOC Sues Harvard for Records in I&D Discrimination Probe",
+        "url": "https://www.shrm.org/topics-tools/employment-law-compliance/eeoc-sues-harvard-records-id-discrimination-probe"
+      },
+      {
+        "name": "Reason (Volokh Conspiracy) -- Court Allows Discovery in Harvard's Claim that EEOC Subpoena Is Unconstitutionally Retaliatory",
+        "url": "https://reason.com/volokh/2026/12/10/court-allows-discovery-in-harvards-claim-that-eeoc-subpoena-is-unconstitutionally-retaliatory"
+      },
+      {
+        "name": "The New York Times via Honolulu Star-Advertiser -- EEOC sues Harvard for data on diversity in hiring practices",
+        "url": "https://www.staradvertiser.com/2026/09/30/breaking-news/eeoc-sues-harvard-for-data-on-diversity-in-hiring-practices/"
       }
     ],
-    "last_substantive_update": "2026-11-21",
+    "last_substantive_update": "2026-12-18",
     "glance": {
       "who": "Andrea Lucas (EEOC Chair)",
       "what": "Dropped disparate-impact enforcement and transgender harassment guidance; began probing DEI programs",
@@ -27178,7 +27341,7 @@
         "certainty": "documented",
         "who": "Workers using disparate-impact claims"
       },
-      "reviewed": "2026-11-21"
+      "reviewed": "2026-12-18"
     },
     "status_stage": "In court",
     "key_events": [
@@ -27204,13 +27367,6 @@
         "sources": [
           "https://www.hklaw.com/en/insights/publications/2025/12/back-in-business-eeocs-restored-quorum-explained",
           "https://talkingpointsmemo.com/news/does-your-employer-discriminate-thanks-to-the-trump-admin-its-about-to-get-harder-to-find-out"
-        ]
-      },
-      {
-        "date": "2025-11-05",
-        "text": "Trump names acting chair Andrea Lucas permanent EEOC chair",
-        "sources": [
-          "https://www.hklaw.com/en/insights/publications/2025/12/back-in-business-eeocs-restored-quorum-explained"
         ]
       },
       {
@@ -27285,10 +27441,25 @@
         ]
       },
       {
+        "date": "2026-09-29",
+        "text": "EEOC asks a Boston federal court to enforce its subpoena against Harvard in a faculty-hiring DEI probe",
+        "sources": [
+          "https://www.thecrimson.com/article/2026/10/1/eeoc-sues-harvard-faculty-hiring-records/",
+          "https://www.shrm.org/topics-tools/employment-law-compliance/eeoc-sues-harvard-records-id-discrimination-probe"
+        ]
+      },
+      {
         "date": "2026-10",
         "text": "Judge declines to dismiss EEOC's suit against the Coca-Cola bottler",
         "sources": [
           "https://www.mlex.com/employment-authority/articles/2539410/coke-bottler-can-t-sink-eeoc-suit-over-women-only-retreat"
+        ]
+      },
+      {
+        "date": "2026-12-09",
+        "text": "Judge Angel Kelley explains her grant of limited discovery into Harvard's claim that the EEOC subpoena is retaliatory",
+        "sources": [
+          "https://reason.com/volokh/2026/12/10/court-allows-discovery-in-harvards-claim-that-eeoc-subpoena-is-unconstitutionally-retaliatory"
         ]
       }
     ],
@@ -27309,6 +27480,12 @@
             "label": "Update",
             "text": "Update 2026-11-07: Chief Judge George L. Russell III of the federal court in Maryland dismissed FreeState Justice's suit on June 12, 2026, ruling that the court lacked jurisdiction over the complaint, that FreeState lacked standing, and that the EEOC's decision to alter its investigations of gender identity discrimination claims was a discretionary decision the court had no authority to review; FreeState filed a notice of appeal to the Fourth Circuit on August 10, 2026, and its opening brief on October 23. In August 2026, EEOC dropped its Nike subpoena action, saying the company had complied, and a federal judge dismissed it on August 13, 2026; dropping the action did not end the investigation. In October 2026, a New Hampshire federal judge declined to dismiss EEOC's suit against the Coca-Cola bottler.",
             "effective_date": "2026-11-07"
+          },
+          {
+            "date": "2026-12-18",
+            "label": "Update",
+            "text": "Update 2026-12-18 (event of 2026-09-29): On September 29, 2026, EEOC sued Harvard University in federal court in Boston (EEOC v. Harvard, D. Mass.) to enforce a June 8 subpoena in an investigation Lucas opened with an April 2025 Commissioner's Charge alleging that Harvard discriminated against white, Asian, male and straight applicants in faculty hiring. The Harvard Crimson reported that EEOC called Harvard's production partial and piecemeal, and that Harvard had asked EEOC in June to revoke the subpoena, which EEOC denied on August 31. SHRM reported that EEOC seeks faculty-applicant records dating to 2018, and that Harvard calls the subpoena a 'virtually boundless' demand of more than 700 separate requests and says it has already produced more than 9,000 pages. Harvard says the charge and subpoena retaliate for its First Amendment activity, noting that the charge came four days after it sued the government over frozen funding; an EEOC spokesperson told The New York Times that subpoena enforcement actions are a routine part of the agency's enforcement process. In a written opinion issued December 9, 2026 and explaining an earlier ruling, Judge Angel Kelley granted Harvard limited discovery into whether the investigation was begun for an improper purpose, citing President Trump's public statements about Harvard, the timing and number of federal actions against it and a press leak of the charge, while saying the bar for resisting an administrative subpoena remains high. The opinion as excerpted decides only the discovery request; no ruling on the retaliation claim or on enforcing the subpoena had been reported by December 18.",
+            "effective_date": "2026-12-18"
           }
         ]
       },
@@ -27326,6 +27503,12 @@
             "label": "Update",
             "text": "Update 2026-11-21: EEOC's May 5, 2026 suit against The New York Times rests on EEOC's own announcement, Fortune's report and the court docket; the Times' retaliation counterclaims (AP) are a party's allegations, and the court has not ruled on EEOC's motion to dismiss them.",
             "effective_date": "2026-11-21"
+          },
+          {
+            "date": "2026-12-18",
+            "label": "Update",
+            "text": "Update 2026-12-18: the September 29, 2026 Harvard subpoena action rests on the Harvard Crimson's report of EEOC's filing and SHRM's account of the 700-request and 9,000-page figures, which come from Harvard's court papers; Harvard's retaliation claim is a party's allegation, and Judge Kelley's December 9 opinion (excerpted in the Volokh Conspiracy) found it colorable enough for limited discovery but did not decide it.",
+            "effective_date": "2026-12-18"
           }
         ]
       }
@@ -50888,7 +51071,7 @@
     },
     "confidence_note": "MODERATE-HIGH confidence -- CBS News's reporting is the primary source identified and describes a nationwide pattern corroborated by the same underlying dynamic (habeas surge, staffing strain) independently documented in this tracker's office-specific entries; no independent DOJ data confirming the precise national scale was identified. Re-verified 2026-08-17: the precise national and district-level figures are corroborated across TRAC Reports (a nonpartisan data clearinghouse), Bloomberg Law, and El Paso Matters, all independently reporting figures consistent with CBS News's original 'tsunami' characterization. The EOUSA data request to all 93 offices is a notable upgrade in sourcing strength -- it is DOJ's own internal acknowledgment that the strain is real and being measured, not just an outside characterization. Re-verified 2026-08-30: sourcing reviewed (ProPublica's habeas tracker, a Reason piece, a partisan blog post on DOJ appeal timelines, and a New Jersey judicial-oversight report) confirms the filing surge continues at historic levels but does not add a material development specific to this entry's prosecutor-staffing-strain claim beyond what the EOUSA data request already established; no outcome of that January 2026 data pull was identified in sourcing reviewed. Re-verified 2026-10-06: CBS News's reporting also states DOJ was deploying some civil attorneys to help strained offices, and later CBS reporting describes out-of-state prosecutors and military lawyers sent to Minnesota, so DOJ has added stopgap capacity, though no source reviewed shows it offsetting the caseload; Bloomberg Law's account of Texas U.S. attorneys' Fifth Circuit declarations independently confirms criminal prosecutors were diverted. The ~3,900 district figure comes from Bloomberg Law, citing the Eastern District of California's chief judge. Re-verified 2026-12-07: the Attorney General's Nov. 24, 2026 memo, as quoted by the Washington State Standard, states in DOJ's own words that the petitions “have substantially burdened U.S. Attorneys’ Offices,” a further sourcing upgrade; the CBS News, TRAC and JURIST pages still say what the entry cites. The Supreme Court docket in that case, Rhoney v. Barbosa da Cunha (No. 26-104), showed merits briefing under way and no argument date set as of Dec. 4, 2026. Re-verified 2026-12-10: the Dec. 7, 2026 Antitrust Division order rests on a memo CBS News saw and a letter Axios obtained and quoted, two independent accounts that agree on the five-case load; the staff reactions come from anonymous sources CBS News cites.",
     "pull_quote": "CBS News described the habeas surge as a “tsunami” straining U.S. Attorney's offices nationwide.",
-    "last_verified": "2026-12-10",
+    "last_verified": "2026-12-18",
     "date_added": "2026-08-05",
     "last_updated": "2026-12-10",
     "sources": [
@@ -50951,15 +51134,20 @@
       "estimated_impact": "Described as a 'tsunami' straining U.S. Attorney's offices nationwide; DOJ's answer now also pulls Antitrust Division lawyers off their own enforcement work.",
       "confidence_note": "Based on CBS News reporting plus court and DOJ figures reported by Bloomberg Law and TRAC."
     },
-    "cause": "[TAP Analysis, not sourced] **The national habeas strain compounds office-specific staffing collapses documented elsewhere in TAP, applying the same underlying dynamic, civil and immigration litigation demand outpacing career prosecutors, nationally rather than in one office.** One example is the Minnesota U.S. Attorney's Office exodus. See also: the Cabinet-Level entry on the Renee Good widow investigation.",
+    "cause": "[TAP Analysis, not sourced] **The national habeas strain compounds office-specific staffing collapses documented elsewhere in TAP, applying the same underlying dynamic, civil and immigration litigation demand outpacing career prosecutors, nationally rather than in one office.** One example is the Minnesota U.S. Attorney's Office exodus. See also: the Cabinet-Level entry on the Renee Good widow investigation, and the DHS and ICE entry on the no-bond mandatory-detention policy driving the petitions.",
     "cause_references": [
       {
         "match": "the Cabinet-Level entry on the Renee Good widow investigation",
         "tracker": "prosecution",
         "id": "bondi-doj-renee-good-widow-investigation-2026"
+      },
+      {
+        "match": "the DHS and ICE entry on the no-bond mandatory-detention policy",
+        "tracker": "dai",
+        "id": "ice-no-bond-mandatory-detention-policy-2025-2026"
       }
     ],
-    "last_substantive_update": "2026-12-10",
+    "last_substantive_update": "2026-12-18",
     "glance": {
       "who": "Immigration-detention enforcement policy",
       "what": "Immigration habeas suits rose 85-fold in a year; prosecutors were reportedly pulled off criminal casework",
@@ -50968,7 +51156,7 @@
         "certainty": "alleged",
         "who": "U.S. Attorney criminal casework"
       },
-      "reviewed": "2026-12-10"
+      "reviewed": "2026-12-18"
     },
     "status_stage": "Unchallenged",
     "responsible": [
@@ -57111,6 +57299,155 @@
       }
     },
     "started": "2025-02"
+  },
+  {
+    "id": "navy-bahrain-evacuee-families-support-cutoff-2026",
+    "title": "Pentagon Denied a Blanket Extension of Housing and Travel Support for Navy Families Evacuated From Bahrain, Leaving Individual Requests as the Only Route Past Nov. 30",
+    "institution": "Department of Defense",
+    "domain": "protection_rollback",
+    "status": "The Nov. 30 end date for Bahrain evacuees' safe haven support has passed. The Pentagon denied a blanket extension and left families to seek individual approval; no later reporting on approvals, and no reply to lawmakers' letter, was found.",
+    "date_of_action": "2026-08-27 to 2026-11-30 (Pentagon memo of Aug. 27 set the Nov. 30 transition; Navy leaders told families Oct. 21 that a blanket extension was denied)",
+    "what_changed": "**The Pentagon denied the Navy's request for a blanket extension of the safe haven support paid to military families evacuated from Bahrain, so that support was set to lapse on Nov. 30, 2026 unless a family won individual approval.**\n\nWhen the U.S.-Israeli war on Iran began on Feb. 28, 2026, Iran struck Naval Support Activity Bahrain, the Navy's largest base in the Middle East and the home of U.S. Naval Forces Central Command and the 5th Fleet, where about 8,300 military personnel and their families lived, according to Stars and Stripes. Families were authorized to leave only after the war began. MS NOW reported that more than 1,250 family members fled, most carrying one suitcase; Military Times put the number of dependents evacuated at approximately 1,300. The Department of Defense paid the evacuees 'safe haven' entitlements, allowances for lodging, food and travel, while they could not return. A report to Congress put the damage to the base at around $400 million, MS NOW reported.\n\nThe end date traces to a Pentagon memo. DefenseScoop reported on Sept. 1 that a memo issued Aug. 27 by Anthony Tata, the Under Secretary of Defense for Personnel and Readiness, and his deputy Sean O'Keefe, titled 'Termination of Ordered Departure - Bahrain,' gave military and civilian families until Nov. 30 to move off temporary evacuation and safe haven funding and into permanent duty-station moves or approved long-term separated-housing allowances. DefenseScoop noted that the State Department, whose March evacuation orders started the clock, could not legally extend the evacuation past 180 days. On Sept. 15, a Navy spokesperson told Military Times that families still barred from returning to Bahrain had to establish and report a designated place by Nov. 30 to secure relocation, housing and separation entitlements. At an Oct. 21 town hall, a NAVCENT personnel officer told families that the Aug. 27 memo had already cut their safe haven payments to 75% of the full rate through Nov. 30, according to MS NOW.\n\nThe denial of a wider extension became public on Oct. 21, 2026. MS NOW, citing exclusive audio of a virtual town hall with nearly 200 service members, spouses and civilian employees, reported that Navy leaders told families the support would lapse on Nov. 30 and that Navy officials had asked for an extension, but 'a blanket extension covering all families has been denied by senior leaders at the Pentagon.' The Navy had lobbied for a blanket 'exception to policy'; instead, Pentagon leaders decided each evacuee must request an extension individually, with each request needing approval from the office of Acting Secretary of the Navy Hung Cao. Capt. Matthew Smidt, chief of staff of Naval Forces Central Command, said: 'We were originally pushing for just a blanket ETP, but we're going to have to do it on an individual basis.' MS NOW reported it was unclear how long requests would take or whether payments would continue while one was pending, and that the Navy secretary's office did not respond to its questions. Smidt also told families that the region remained 'very, very violent,' that Iran would show less restraint if fighting resumed, and that it was too dangerous for them to return to the base. Families were told to find permanent housing by Dec. 1 and to schedule a pack-out of their belongings in Bahrain by Nov. 30, a process Navy leaders said takes four to six months to deliver; 21% of evacuee households had scheduled one, and the five evacuees MS NOW spoke to knew of no shipment moving yet. John Hazlett, NAVCENT's director of manpower and personnel, said the Navy had also asked the Pentagon to keep paying families until their household goods arrived and the Pentagon refused, so payments stop as soon as a family signs a lease.\n\nOn Oct. 30, 2026, 30 House and Senate Democrats, including Rep. Adam Smith, the top Democrat on the House Armed Services Committee, wrote to Defense Secretary Pete Hegseth calling the denial 'unacceptable' and objecting that signing a lease was being used to trigger the end of the entitlement even though families might still need a rental vehicle or temporary lodging while waiting for their household goods. They asked by Nov. 13 why the extension was denied and who made the decision, and what the department would do so evacuees do not pay out of pocket. A Defense Department official declined to comment to Stars and Stripes, saying the Pentagon would respond directly to the letter's authors. A Pentagon official told Military.com that the department had disbursed approximately $10 million in tax-exempt safe haven allowances to military families between February and October 2026.\n\nOn Nov. 18, 2026, MS NOW reported on a second town hall of more than 100 evacuees. Smidt said more time was 'not a for certain thing' and that the Navy was trying to make extension requests 'as strong as possible' before sending them up the chain of command. Capt. John Hazlett, Central Command's director of manpower and personnel, said that of 141 service members who had requested benefits for their families, more than 50 extension requests had been submitted for approval that day, with no timeline for decisions; MS NOW reported that approval would come from the deputy assistant secretary of the Navy for military manpower and personnel or the office of Hegseth. Hazlett said the Navy had recommended raising the safe haven travel allowance to at least $40 to $50 a day but did not know if the Pentagon would approve it, and told a family whose car was still in transit that the travel allowance would not continue. One participant wrote in the meeting chat that the family was missing safe haven reimbursements 'dating back several months.'\n\nAs of Dec. 18, 2026, TAP found no reporting on whether the support ended for families on Nov. 30, whether any individual extension was approved, or whether the Pentagon answered the lawmakers' Nov. 13 deadline.",
+    "primary_proponent": {
+      "name": "Department of Defense (senior Pentagon leadership)",
+      "role": "Pentagon leaders who denied the Navy's request for a blanket extension",
+      "note": "Navy officials told families that 'senior leaders at the Pentagon' denied a blanket extension, but no official is named as the decision-maker, and lawmakers asked in an Oct. 30 letter to Defense Secretary Pete Hegseth who made the decision. The Aug. 27 memo setting the Nov. 30 transition was issued by Under Secretary of Defense for Personnel and Readiness Anthony Tata and his deputy Sean O'Keefe."
+    },
+    "estimated_impact": {
+      "summary": "Navy families who fled Bahrain at the start of the war faced the end of the allowances covering their lodging, food and travel on Nov. 30, while most still lacked their household goods and many were in temporary housing, so families said they were already paying for vehicles, furniture and housing out of their own pockets. The families cannot return: Navy leaders said the region remains too dangerous.",
+      "figures": [
+        {
+          "metric": "Family members and dependents evacuated from Naval Support Activity Bahrain",
+          "value": "more than 1,250 (MS NOW); approximately 1,300 (Military Times)",
+          "source": "MS NOW, Nov. 18, 2026; Military Times, Sept. 15, 2026"
+        },
+        {
+          "metric": "Safe haven allowances disbursed to military families, February-October 2026",
+          "value": "approximately $10 million",
+          "source": "A Pentagon official, quoted by Military.com, Nov. 3, 2026"
+        },
+        {
+          "metric": "Safe haven payment rate set by the Aug. 27 memo, through Nov. 30",
+          "value": "75% of the full rate",
+          "source": "NAVCENT's top personnel officer at an Oct. 21 town hall, as reported by MS NOW"
+        },
+        {
+          "metric": "Evacuee households that had scheduled a pack-out of belongings, as of Oct. 21",
+          "value": "21%; delivery takes four to six months",
+          "source": "Navy leaders at the Oct. 21 town hall, as reported by MS NOW"
+        },
+        {
+          "metric": "Extension requests, as of Nov. 18",
+          "value": "141 service members had requested benefits for their families; more than 50 requests were submitted for approval that day",
+          "source": "Capt. John Hazlett, Central Command, at a Nov. 18 town hall, as reported by MS NOW"
+        }
+      ],
+      "caveat": "Figures come from Navy and Pentagon officials speaking at town halls that MS NOW obtained as audio, and from one unnamed Pentagon official; the Pentagon has published no accounting of how many families lost support or how many extension requests were approved. Out-of-pocket costs are described by evacuees and lawmakers and have not been totaled. No reporting after Nov. 18 was found."
+    },
+    "confidence_note": "HIGH confidence on the Nov. 30 end date: the Aug. 27 memo (reported by DefenseScoop) and a Navy spokesperson (Military Times) both give it. MODERATE confidence that a blanket extension was denied by senior Pentagon leaders: that rests on Navy officials' statements in town hall audio obtained by MS NOW, and the lawmakers' letter, Stars and Stripes and Military.com all trace back to that reporting rather than confirming it independently. The Pentagon has not explained the decision; it said only that it would answer the lawmakers directly. Two descriptions of who approves individual extensions differ: the Acting Navy Secretary's office (Oct. 21) and the deputy assistant secretary of the Navy for manpower or Hegseth's office (Nov. 18). Part of the cutoff comes from the 180-day limit on State Department evacuation orders, so it cannot be put down to the Pentagon alone. Write that a blanket extension was denied, not that support ended for everyone, and no reporting after Nov. 18 was found on what happened on Nov. 30.",
+    "pull_quote": "\"We were originally pushing for just a blanket ETP, but we're going to have to do it on an individual basis.\" -- Capt. Matthew Smidt, chief of staff, U.S. Naval Forces Central Command, to evacuated families, Oct. 21, 2026",
+    "last_verified": "2026-12-18",
+    "date_added": "2026-12-18",
+    "sources": [
+      {
+        "name": "MS NOW -- 'Violence every day': Navy warns families evacuated from Bahrain base region remains dangerous (Oct. 21, 2026)",
+        "url": "https://www.ms.now/news/navy-bahrain-attacks-military-families-town-hall"
+      },
+      {
+        "name": "MS NOW -- Navy families evacuated from Bahrain describe facing more financial hardship (Nov. 18, 2026)",
+        "url": "https://www.ms.now/news/us-military-evacuees-bahrain-navy-base-iran-war"
+      },
+      {
+        "name": "DefenseScoop -- Memo outlines new policies for military families affected by war-triggered evacuation from Bahrain (Sept. 1, 2026)",
+        "url": "https://defensescoop.com/2026/09/01/memo-policies-for-military-families-affected-by-evacuation-from-bahrain/"
+      },
+      {
+        "name": "Military Times -- Navy families evacuated from Bahrain are still trying to retrieve their belongings (Sept. 15, 2026)",
+        "url": "https://www.militarytimes.com/news/your-navy/2026/09/15/navy-families-evacuated-from-bahrain-are-still-trying-to-retrieve-their-belongings/"
+      },
+      {
+        "name": "Stars and Stripes -- Democrats press Hegseth over aid for families evacuated from Bahrain (Nov. 2, 2026)",
+        "url": "https://stripes.com/theaters/middle_east/2026-11-02/democrats-hegseth-navy-families-bahrain-23340419.html"
+      },
+      {
+        "name": "Letter from 30 members of Congress to Defense Secretary Hegseth, Oct. 30, 2026 (Rep. Deluzio's office)",
+        "url": "https://deluzio.house.gov/sites/evo-subsites/deluzio.house.gov/files/evo-media-document/oversight-of-evacuation-of-naval-support-activity-bahrain.pdf"
+      },
+      {
+        "name": "Military.com -- Pentagon Accused of 'Unacceptable' Treatment of Navy Families Evacuated from Middle East Base (Nov. 3, 2026)",
+        "url": "https://www.military.com/pentagon-accused-of-unacceptable-treatment-of-navy-families-evacuated-from-middle-east-base"
+      }
+    ],
+    "last_updated": "2026-12-18",
+    "section_summaries": {
+      "what_changed": "Navy asked for a blanket extension of safe haven support for Bahrain evacuees; Pentagon leaders denied it, leaving individual requests, with support set to lapse Nov. 30.",
+      "estimated_impact": "About 1,300 evacuated dependents faced the end of housing and travel allowances while most belongings were still overseas; no official count of losses exists.",
+      "confidence_note": "The Nov. 30 date is well sourced; the blanket denial rests on Navy officials in town hall audio obtained by MS NOW and the Pentagon has not explained it.",
+      "status": "Nov. 30 has passed; a blanket extension was denied and families had to seek individual approval. No later reporting on approvals or on a reply to lawmakers was found."
+    },
+    "last_substantive_update": "2026-12-18",
+    "glance": {
+      "who": "Department of Defense (Pentagon leadership)",
+      "what": "Denied a blanket extension of housing and travel aid for Navy families evacuated from Bahrain",
+      "harm": {
+        "kind": "money",
+        "certainty": "projected",
+        "who": "Evacuated Navy families"
+      },
+      "reviewed": "2026-12-18"
+    },
+    "status_stage": "Unchallenged",
+    "key_events": [
+      {
+        "date": "2026-02-28",
+        "text": "The war on Iran begins and Navy families are evacuated from the base in Bahrain",
+        "sources": [
+          "https://www.ms.now/news/us-military-evacuees-bahrain-navy-base-iran-war",
+          "https://stripes.com/theaters/middle_east/2026-11-02/democrats-hegseth-navy-families-bahrain-23340419.html"
+        ]
+      },
+      {
+        "date": "2026-08-27",
+        "text": "A Pentagon memo sets Nov. 30 as the end of evacuation funding for families",
+        "turning_point": true,
+        "sources": [
+          "https://defensescoop.com/2026/09/01/memo-policies-for-military-families-affected-by-evacuation-from-bahrain/"
+        ]
+      },
+      {
+        "date": "2026-10-21",
+        "text": "Navy tells families a blanket extension was denied by Pentagon leaders and support will lapse Nov. 30",
+        "turning_point": true,
+        "sources": [
+          "https://www.ms.now/news/navy-bahrain-attacks-military-families-town-hall"
+        ]
+      },
+      {
+        "date": "2026-10-30",
+        "text": "Thirty Democratic lawmakers write to Hegseth asking why the extension was denied",
+        "sources": [
+          "https://deluzio.house.gov/sites/evo-subsites/deluzio.house.gov/files/evo-media-document/oversight-of-evacuation-of-naval-support-activity-bahrain.pdf",
+          "https://stripes.com/theaters/middle_east/2026-11-02/democrats-hegseth-navy-families-bahrain-23340419.html"
+        ]
+      },
+      {
+        "date": "2026-11-18",
+        "text": "Navy says individual extensions are not certain; more than 50 requests sent up for approval",
+        "sources": [
+          "https://www.ms.now/news/us-military-evacuees-bahrain-navy-base-iran-war"
+        ]
+      }
+    ],
+    "responsible": [
+      {
+        "display": "Department of Defense",
+        "sort": "department of defense",
+        "kind": "agency",
+        "slug": "department-of-defense"
+      }
+    ],
+    "at_issue": "Evacuated families losing housing and travel support",
+    "started": "2026-08-27"
   },
   {
     "id": "ncar-supercomputer-removal-2026",
