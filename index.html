@@ -6369,6 +6369,11 @@ function visibleSearchText(entry, cfg, opts) {
   }
   // The key-events rail is visible on curated entries, so its text is searchable.
   if (Array.isArray(entry.key_events)) entry.key_events.forEach(e => parts.push(e?.text));
+  // The "· brief check" tag on the freshness line is visible, so it is
+  // searchable (tap-data spec 2026-12-19-brief-check-tag-design.md). The
+  // truthy test first keeps the many tests that extract this block alone
+  // from needing isBriefCheckDate (in build-update-request-html).
+  if (entry.brief_check && isBriefCheckDate(entry.brief_check)) parts.push("brief check");
   return stripProcessLabels(parts.filter(Boolean).join(" \n "));
 }
 /* visible-search-text:end */

@@ -223,3 +223,14 @@ def test_brief_check_tag_is_no_louder_than_its_line(browser, site_url):
     }""")
     assert colors[0] == colors[1]
     context.close()
+
+
+def test_search_finds_the_brief_check_tag(browser, site_url):
+    # The tag is visible, so global search finds it (visibleSearchText).
+    context, page = _page(browser, site_url, META_OFF, prosecution_patch=True)
+    page.fill("#global-search", '"brief check"')
+    curated = '#entries section.search-group[data-group="curated"]'
+    page.wait_for_selector(curated, timeout=20000)
+    page.wait_for_timeout(500)
+    assert "Abrego" in page.locator(curated).inner_text()
+    context.close()
