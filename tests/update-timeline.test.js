@@ -31,6 +31,14 @@ test("sortUpdatesNewestFirst puts out-of-order written dates in true date order"
   assert.deepEqual(sortUpdatesNewestFirst([first, second, third]).map(u => u.text), ["first", "third", "second"]);
 });
 
+test("sortUpdatesNewestFirst sorts a backfilled update at its event date", () => {
+  // "Update 2026-12-18 (event of 2026-09-25)": publish sets effective_date to the event.
+  const ruling = upd("ruling", "2026-11-03"), backfill = upd("backfill", "2026-12-18", "Update", "2026-09-25");
+  const partial = upd("partial", "2026-12-18", "Update", "2026-09");
+  assert.deepEqual(sortUpdatesNewestFirst([ruling, backfill, partial]).map(u => u.text),
+    ["ruling", "backfill", "partial"]);
+});
+
 test("sortUpdatesNewestFirst lets the later position win an equal-date tie", () => {
   const a = upd("a", "2026-08-01"), b = upd("b", "2026-08-01");
   assert.deepEqual(sortUpdatesNewestFirst([a, b]).map(u => u.text), ["b", "a"]);

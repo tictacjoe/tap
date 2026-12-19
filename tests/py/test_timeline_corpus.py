@@ -17,6 +17,8 @@ FILES = {
     "dai": "dai.json",
 }
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# A backfill fold's "(event of ...)" note in the marker sets effective_date.
+EVENT_OF = re.compile(r"\bevent of (\d{4}(?:-\d{2}){0,2})(?![\d-])")
 
 pytestmark = pytest.mark.skipif(
     not (TAP_DATA / "tracker/update_markers.py").exists(),
@@ -63,7 +65,9 @@ def test_every_update_has_valid_dates_and_a_consistent_effective_date(tracker):
                 assert u["text"].startswith(u["label"]), (entry.get("id"), field)
                 if u["date"] is not None:
                     assert DATE.match(u["date"]), (entry.get("id"), field)
-                    inherited = u["date"]
+                    marker = u["text"].split(":", 1)[0]
+                    event = EVENT_OF.search(marker)
+                    inherited = event.group(1) if event else u["date"]
                 assert u["effective_date"] == inherited, (entry.get("id"), field)
 
 

@@ -6540,8 +6540,10 @@ function storyCardHtml(entry, field, storyHtml, summaryText, hl, term, useRegex,
    docs/superpowers/specs/2026-09-21-update-timeline-design.md.
    Newest first = sort on effective_date descending, later position first
    on a tie, null last (a leading undated update sorts oldest). A marker's
-   date is when TAP recorded the text, not when the event happened, which
-   is why the label says so. */
+   date is when TAP recorded the text; effective_date is that date, or the
+   marker's "(event of ...)" date when a backfill fold names one, so an old
+   event folded in late sorts at the event (2026-12-18). A partial event
+   date ("2026-06") sorts before every full date in its month. */
 function sortUpdatesNewestFirst(updates) {
   return updates
     .map((update, position) => ({ update, position }))
