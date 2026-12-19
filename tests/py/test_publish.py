@@ -1174,3 +1174,32 @@ def test_site_meta_minimal_mode_off_or_malformed(tmp_path):
     assert load_minimal_mode(_working_with_state(tmp_path / "a", "{not json")) is None
     assert load_minimal_mode(_working_with_state(tmp_path / "b", json.dumps({"on": False, "since": "x"}))) is None
     assert load_minimal_mode(_working_with_state(tmp_path / "c", json.dumps(["on"]))) is None
+
+
+# --- brief_check (spec: docs/superpowers/specs/2026-12-19-brief-check-tag-design.md in tap-data) ---
+
+def _publish_one(tmp_path, entry):
+    source_dir = tmp_path / "entries"
+    source_dir.mkdir()
+    (source_dir / "e.json").write_text(json.dumps(dict(entry, id="e")))
+    included, _ = publish_json_entries(source_dir, tmp_path / "out" / "deregulation.json", excluded_ids=set())
+    return included[0]
+
+
+def test_min_mode_marker_publishes_as_brief_check(tmp_path):
+    out = _publish_one(tmp_path, {"_min_mode": "2026-12-23"})
+    assert out["brief_check"] == "2026-12-23"
+    assert "_min_mode" not in out
+
+
+def test_no_marker_no_brief_check(tmp_path):
+    assert "brief_check" not in _publish_one(tmp_path, {})
+
+
+@pytest.mark.parametrize("bad", [None, 20261223, ["2026-12-23"], "", "bad", "2026-13-45", "2026-02-30", "2026-12-19T00:00"])
+def test_bad_marker_gives_no_brief_check(tmp_path, bad):
+    assert "brief_check" not in _publish_one(tmp_path, {"_min_mode": bad})
+
+
+def test_stale_brief_check_without_marker_is_dropped(tmp_path):
+    assert "brief_check" not in _publish_one(tmp_path, {"brief_check": "2026-12-01"})
