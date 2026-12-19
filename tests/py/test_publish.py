@@ -1137,3 +1137,40 @@ def test_publish_tracker_missing_candidates_file_unchanged(tmp_path):
     dest = tmp_path / "out" / "tracker.json"
     publish_tracker(src, dest, candidates_file=tmp_path / "nope.json", curated_ids=IDS)
     assert json.loads(dest.read_text())[0]["entries"][0] == {"id": "a", "what_happened": "w"}
+
+
+# --- minimal mode (tap-data spec 2026-12-19-minimal-mode-design.md sec-4.3) ---
+
+def _working_with_state(tmp_path, text):
+    working = tmp_path / "tap-data"
+    (working / "tracker").mkdir(parents=True)
+    if text is not None:
+        (working / "tracker" / "minimal-mode.json").write_text(text)
+    return working
+
+
+def test_site_meta_minimal_mode_on(tmp_path):
+    from publish import load_minimal_mode
+    working = _working_with_state(tmp_path, json.dumps({"on": True, "since": "2026-12-19",
+                                                        "review_by": "2027-01-19"}))
+    mode = load_minimal_mode(working)
+    assert mode == {"since": "2026-12-19"}
+    dest = tmp_path / "site_meta.json"
+    write_site_meta(dest, date(2026, 12, 20), minimal_mode=mode)
+    assert json.loads(dest.read_text()) == {"updated": "2026-12-20", "minimal_mode": {"since": "2026-12-19"}}
+
+
+def test_site_meta_minimal_mode_absent(tmp_path):
+    from publish import load_minimal_mode
+    working = _working_with_state(tmp_path, None)
+    assert load_minimal_mode(working) is None
+    dest = tmp_path / "site_meta.json"
+    write_site_meta(dest, date(2026, 12, 20), minimal_mode=load_minimal_mode(working))
+    assert json.loads(dest.read_text()) == {"updated": "2026-12-20"}
+
+
+def test_site_meta_minimal_mode_off_or_malformed(tmp_path):
+    from publish import load_minimal_mode
+    assert load_minimal_mode(_working_with_state(tmp_path / "a", "{not json")) is None
+    assert load_minimal_mode(_working_with_state(tmp_path / "b", json.dumps({"on": False, "since": "x"}))) is None
+    assert load_minimal_mode(_working_with_state(tmp_path / "c", json.dumps(["on"]))) is None

@@ -190,9 +190,11 @@
     "confidence-note": inEntry(".confidence-box", ".field-group"),
     "sources": inEntry(".exhibit-list", ".field-group"),
     "illegality": inEntry(".ill-label", ".field-group"),
-    "request-update": inEntry(".request-update-btn"),
+    // Hidden in minimal mode (index.html body.minimal-mode): null, so the
+    // tour skips the step instead of pointing at nothing.
+    "request-update": ctx => { const el = inEntry(".request-update-btn")(ctx); return shown(el) ? el : null; },
     "copy-link": inEntry(".share-link-btn"),
-    "suggest-topic": bySel("#suggest-claim-link"),
+    "suggest-topic": () => { const el = document.querySelector("#suggest-claim-link"); return shown(el) ? el : null; },
     // Wave 2 (2026-12-08): the rest of an opened entry.
     "key-events": inEntry(".opened-timeline"),
     "full-story": inEntry(".opened-story"),
