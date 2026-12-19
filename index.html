@@ -944,6 +944,7 @@
     white-space: nowrap;
   }
   .share-link-btn:hover, .listen-btn:hover { color: var(--brass); border-color: var(--brass); }
+  .story-tools { display: flex; justify-content: flex-end; margin-bottom: 0.4rem; }
   /* Listen player bar (2026-10-31; spec tap-data/docs/superpowers/specs/
      2026-10-31-tap-entry-listen-button-design.md): pinned to the bottom so
      it stays reachable from any tab while a reading plays. body.listen-active
@@ -6575,7 +6576,10 @@ function wrapFullStoryHtml(entry, field, storyHtml) {
 function storyCardHtml(entry, field, storyHtml, summaryText, hl, term, useRegex, opts) {
   var story = wrapFullStoryHtml(entry, field, storyHtml);
   if (opts && opts.cards) {
-    return '<div class="field-group entry-main-card opened-story">' + story + '</div>' + (opts.afterStory || "");
+    // Copy text button (Joe 2026-12-19): copies the story as plain text, to
+    // read aloud in another app. Wired by wireStoryCopyButtons().
+    var tools = story ? '<div class="story-tools"><button type="button" class="share-link-btn story-copy-btn" title="Copy the full story as plain text">\uD83D\uDCCB Copy text</button></div>' : "";
+    return '<div class="field-group entry-main-card opened-story">' + tools + story + '</div>' + (opts.afterStory || "");
   }
   return '<div class="field-group entry-main-card">' + whatHappenedLabelHtml(entry) + '<div class="field-value">' +
     summaryLineHtml(summaryText, term, useRegex, field) + buildKeyEventsRailHtml(entry, hl) + story + '</div></div>';
@@ -9309,6 +9313,7 @@ function wireEntryContent(container, entry, cfg, term, useRegex) {
   wireBriefCheckButtons(container);
   wireTriageButtons(container);
   wireShareLinkButtons(container);
+  wireStoryCopyButtons(container);
   wireListenButtons(container, entry, cfg);
   wireEvidenceDrawers(container, entry, cfg, term, useRegex);
 }
@@ -9581,6 +9586,40 @@ function wireShareLinkButtons(container) {
   });
 }
 
+// Copy text button on the full-story card (Joe 2026-12-19). Copies the
+// story's paragraphs as plain text, one blank line between them, leaving out
+// the "Read the full story" summary line and the button itself. Works with
+// the story collapsed too (textContent reads hidden paragraphs).
+function storyPlainText(card) {
+  const paras = Array.from(card.querySelectorAll("p"))
+    .map(p => p.textContent.replace(/\s+/g, " ").trim()).filter(Boolean);
+  if (paras.length) return paras.join("\n\n");
+  const clone = card.cloneNode(true);
+  clone.querySelectorAll(".story-tools, summary").forEach(n => n.remove());
+  return clone.textContent.replace(/\s+/g, " ").trim();
+}
+
+function wireStoryCopyButtons(container) {
+  container.querySelectorAll(".story-copy-btn").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const card = btn.closest(".opened-story");
+      if (!card) return;
+      const text = storyPlainText(card);
+      const original = btn.textContent;
+      const showCopied = () => {
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = original; }, 1200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(showCopied).catch(() => window.prompt("Copy this text:", text));
+      } else {
+        window.prompt("Copy this text:", text);
+      }
+    });
+  });
+}
+
 // Listen button wiring (2026-10-31; text from buildListenScript, playback
 // from createListenPlayer -- see the listen-script/listen-player regions).
 // One player for the whole page, made on the first click, so a reading
@@ -9595,12 +9634,11 @@ if (window.speechSynthesis && window.speechSynthesis.getVoices) {
   if (window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener("voiceschanged", () => window.speechSynthesis.getVoices());
 }
 
-// Listen button on/off switch. Hidden site-wide since 2026-11-15 (Joe's
-// call); all the reading code below is kept so this is a one-line revert.
-// Set to true to bring the button back. test_listen_browser.py sets
-// window.__TAP_LISTEN_ON = true in its init script to exercise the
-// feature while it is switched off here.
-const LISTEN_BUTTON_ON = false;
+// Listen button on/off switch. Hidden site-wide 2026-11-15, back on
+// 2026-12-19 (Joe's calls). Set to false to hide the button again;
+// test_listen_browser.py sets window.__TAP_LISTEN_ON = true in its init
+// script so its tests run either way.
+const LISTEN_BUTTON_ON = true;
 
 function listenAvailable() {
   if (!LISTEN_BUTTON_ON && window.__TAP_LISTEN_ON !== true) return false;

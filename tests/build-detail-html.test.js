@@ -2358,3 +2358,17 @@ test("no tag for a malformed brief_check", () => {
     assert(!result.includes("brief-check-tag"), "no tag for " + JSON.stringify(bad));
   }
 });
+
+// Copy-text button on the opened entry's full-story card (Joe 2026-12-19:
+// copy the story out to read aloud in another app). Cards mode only.
+test("cards mode: full-story card starts with a Copy text button", () => {
+  const cards = buildDetailHtml(F_ENTRY, { kind: "govservices" }, "", false, { row: true, cards: true });
+  const at = cards.indexOf('<div class="field-group entry-main-card opened-story">');
+  assert.ok(at !== -1);
+  assert.ok(cards.startsWith('<div class="field-group entry-main-card opened-story"><div class="story-tools">' +
+    '<button type="button" class="share-link-btn story-copy-btn" title="Copy the full story as plain text">📋 Copy text</button></div>', at));
+});
+
+test("no Copy text button outside cards mode", () => {
+  assert.doesNotMatch(buildDetailHtml(F_ENTRY, { kind: "govservices" }), /story-copy-btn/);
+});

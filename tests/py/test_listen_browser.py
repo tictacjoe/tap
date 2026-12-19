@@ -177,12 +177,12 @@ def test_no_button_without_speech(browser, site_url):
     assert errors == []
 
 
-def test_no_button_when_switched_off(browser, site_url):
-    # Default site state: the switch is off, so even with speech available
-    # no entry gets a Listen button.
+def test_button_on_by_default(browser, site_url):
+    # Default site state: the switch is on again (2026-12-19), so with speech
+    # available entries get a Listen button without the test flag.
     page, errors = _open(browser, site_url, listen_on=False)
     assert page.locator(".entry").count() > 0
-    assert _listen_buttons(page).count() == 0
+    assert _listen_buttons(page).count() > 0
     assert errors == []
 
 
