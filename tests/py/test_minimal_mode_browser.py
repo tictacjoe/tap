@@ -54,12 +54,17 @@ def browser():
         instance.close()
 
 
-def _brief_check_body():
-    """The real prosecution.json with brief_check set on the ABREGO entry."""
+def _brief_check_body(tagged=True):
+    """The real prosecution.json with brief_check set on the ABREGO entry
+    (tagged) or removed from it (untagged), so no test depends on whether
+    the live data carries a marker."""
     entries = json.loads((ROOT / "data" / "prosecution.json").read_text())
     for e in entries:
         if e.get("id") == ABREGO:
-            e["brief_check"] = "2026-12-23"
+            if tagged:
+                e["brief_check"] = "2026-12-23"
+            else:
+                e.pop("brief_check", None)
     return json.dumps(entries)
 
 
@@ -67,7 +72,7 @@ def _page(browser, site_url, meta, owner=False, query="", prosecution_patch=Fals
           viewport=None):
     context = browser.new_context(viewport=viewport or {"width": 1440, "height": 900})
     if prosecution_patch:
-        body = _brief_check_body()
+        body = _brief_check_body(tagged=prosecution_patch != "untagged")
         context.route("**/data/prosecution.json",
                       lambda route: route.fulfill(status=200, content_type="application/json", body=body))
     context.route("**/data/site_meta.json",
@@ -191,7 +196,7 @@ def test_brief_check_tag_shows_with_mode_off(browser, site_url):
 
 
 def test_no_tag_without_brief_check(browser, site_url):
-    context, page = _page(browser, site_url, META_OFF)
+    context, page = _page(browser, site_url, META_OFF, prosecution_patch="untagged")
     _open_curated(page)
     assert page.locator("#entries .entry.open .update-request-row").count() >= 1
     assert page.locator(".brief-check-tag").count() == 0
@@ -204,4 +209,17 @@ def test_brief_check_tag_fits_phone_width(browser, site_url):
     _open_curated(page)
     assert page.locator("#entries .entry.open .brief-check-tag").is_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    context.close()
+
+
+def test_brief_check_tag_is_no_louder_than_its_line(browser, site_url):
+    # Spec sec-2 anti-goal: the tag must not read as a status, so it keeps
+    # the freshness line's own color (italics alone set it apart).
+    context, page = _page(browser, site_url, META_OFF, prosecution_patch=True)
+    _open_curated(page)
+    colors = page.evaluate("""() => {
+      const tag = document.querySelector('#entries .entry.open .brief-check-tag');
+      return [getComputedStyle(tag).color, getComputedStyle(tag.parentElement).color];
+    }""")
+    assert colors[0] == colors[1]
     context.close()
