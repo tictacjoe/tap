@@ -43,7 +43,7 @@ A lawsuit gets a ruling, a proposed rule is finalized, a policy is reversed. If 
 target: last-verified
 action: scroll-to
 
-**Last updated and verified** is when TAP last checked this entry against its sources. **Request an update for this entry** sends it to TAP to recheck. Requests are worked through in batches, reader requests first. On your device, the button then reads **Update requested ✓** until the entry has been rechecked.
+**Last updated and verified** is when TAP last checked this entry against its sources. **Request an update for this entry** sends it to TAP to recheck. Requests are worked through in batches, reader requests first. On your device, the button then reads **Update requested ✓** until the entry has been rechecked. If the date is followed by **· brief check**, the entry was rechecked briefly while full updates were paused, and a full recheck is queued.
 
 ## What a recheck can do
 target: updates
