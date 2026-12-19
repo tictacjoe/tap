@@ -54,8 +54,22 @@ def browser():
         instance.close()
 
 
-def _page(browser, site_url, meta, owner=False, query=""):
-    context = browser.new_context(viewport={"width": 1440, "height": 900})
+def _brief_check_body():
+    """The real prosecution.json with brief_check set on the ABREGO entry."""
+    entries = json.loads((ROOT / "data" / "prosecution.json").read_text())
+    for e in entries:
+        if e.get("id") == ABREGO:
+            e["brief_check"] = "2026-12-23"
+    return json.dumps(entries)
+
+
+def _page(browser, site_url, meta, owner=False, query="", prosecution_patch=False,
+          viewport=None):
+    context = browser.new_context(viewport=viewport or {"width": 1440, "height": 900})
+    if prosecution_patch:
+        body = _brief_check_body()
+        context.route("**/data/prosecution.json",
+                      lambda route: route.fulfill(status=200, content_type="application/json", body=body))
     context.route("**/data/site_meta.json",
                   lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(meta)))
     if owner:
@@ -153,4 +167,41 @@ def test_mode_off_shows_triage(browser, site_url):
     context, page = _page(browser, site_url, META_OFF, query="?cards=1")
     card = _open_reporting(page)
     assert card.locator(".triage-btn:visible").count() == 1
+    context.close()
+
+
+# --- Brief-check tag (tap-data spec docs/superpowers/specs/2026-12-19-brief-check-tag-design.md) ---
+
+def test_brief_check_tag_shows_with_mode_on(browser, site_url):
+    context, page = _page(browser, site_url, META_ON, prosecution_patch=True)
+    _open_curated(page)
+    tag = page.locator("#entries .entry.open .update-request-row .brief-check-tag")
+    assert tag.is_visible()
+    assert tag.text_content() == " · brief check"
+    context.close()
+
+
+def test_brief_check_tag_shows_with_mode_off(browser, site_url):
+    context, page = _page(browser, site_url, META_OFF, prosecution_patch=True)
+    _open_curated(page)
+    tag = page.locator("#entries .entry.open .update-request-row .brief-check-tag")
+    assert tag.is_visible()
+    assert tag.text_content() == " · brief check"
+    context.close()
+
+
+def test_no_tag_without_brief_check(browser, site_url):
+    context, page = _page(browser, site_url, META_OFF)
+    _open_curated(page)
+    assert page.locator("#entries .entry.open .update-request-row").count() >= 1
+    assert page.locator(".brief-check-tag").count() == 0
+    context.close()
+
+
+def test_brief_check_tag_fits_phone_width(browser, site_url):
+    context, page = _page(browser, site_url, META_ON, prosecution_patch=True,
+                          viewport={"width": 390, "height": 844})
+    _open_curated(page)
+    assert page.locator("#entries .entry.open .brief-check-tag").is_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     context.close()

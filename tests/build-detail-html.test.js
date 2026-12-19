@@ -2316,3 +2316,33 @@ test("cla more_defenses fold not field-toggle and labels inside it", () => {
     for (const l of labels) assert(l.includes("field-sublabel"), l);
   }
 });
+
+// Brief-check tag (spec: docs/superpowers/specs/2026-12-19-brief-check-tag-design.md in tap-data).
+function briefCheckEntry(extra) {
+  return Object.assign({
+    id: "some-rule-id",
+    rule_name: "Some Rule",
+    last_verified: "2026-12-23",
+    primary_proponent: {},
+    estimated_health_impact: {},
+  }, extra);
+}
+const briefCheckCfg = { kind: "deregulation", idField: "id", titleField: "rule_name" };
+
+test("brief_check tag follows the date", () => {
+  const result = buildDetailHtml(briefCheckEntry({ brief_check: "2026-12-23" }), briefCheckCfg);
+  assert(result.includes('<span class="field-value">Last updated and verified 2026-12-23<span class="brief-check-tag" title="Rechecked briefly while full updates were paused; a full recheck is queued."> · brief check</span></span>'));
+});
+
+test("no tag without brief_check", () => {
+  const result = buildDetailHtml(briefCheckEntry({}), briefCheckCfg);
+  assert(!result.includes("brief-check-tag"));
+  assert(result.includes('<span class="field-value">Last updated and verified 2026-12-23</span>'));
+});
+
+test("no tag for a malformed brief_check", () => {
+  for (const bad of ["bad", 20261223, null, "2026-13-45"]) {
+    const result = buildDetailHtml(briefCheckEntry({ brief_check: bad }), briefCheckCfg);
+    assert(!result.includes("brief-check-tag"), "no tag for " + JSON.stringify(bad));
+  }
+});

@@ -294,6 +294,9 @@
   body.minimal-mode .request-update-btn,
   body.minimal-mode .tour-help[data-help="suggest-topic"],
   body.minimal-mode .tour-help[data-help="request-update"] { display: none !important; }
+  /* Brief-check tag on the freshness line (tap-data spec
+     2026-12-19-brief-check-tag-design.md): quiet, not a status. */
+  .brief-check-tag { color: var(--ink-soft); font-style: italic; }
   .top-bar.scrolled .top-bar-links { margin-left: auto; }
   /* Anchor jumps and scrollIntoView() land below the sticky bar. */
   html { scroll-padding-top: 2.5rem; }
@@ -6395,10 +6398,24 @@ function matchesTerm(haystack, term, useRegex) {
    wireUpdateRequestButtons() for the browser-only click wiring that
    reads this markup's data-* attributes afterward. */
 /* build-update-request-html:start */
+/* Brief-check tag (tap-data spec 2026-12-19-brief-check-tag-design.md):
+   publish.py turns a light update's _min_mode marker into brief_check.
+   Same date check as minimalModeNoticeText(), copied because that
+   function sits in its own extracted block. */
+function isBriefCheckDate(v) {
+  const m = typeof v === "string" ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(v) : null;
+  if (!m) return false;
+  const y = +m[1], mo = +m[2], d = +m[3];
+  const dt = new Date(y, mo - 1, d);
+  return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d;
+}
 function buildUpdateRequestHtml(entry, cfg) {
   const lastVerified = entry.last_verified || "not yet recorded";
+  const briefTag = isBriefCheckDate(entry.brief_check)
+    ? '<span class="brief-check-tag" title="Rechecked briefly while full updates were paused; a full recheck is queued."> · brief check</span>'
+    : "";
   return '<div class="update-request-row">' +
-    '<span class="field-value">Last updated and verified ' + escapeHtml(lastVerified) + '</span>' +
+    '<span class="field-value">Last updated and verified ' + escapeHtml(lastVerified) + briefTag + '</span>' +
     '<button class="suggest-submit-btn request-update-btn" type="button" data-tracker="' + escapeHtml(cfg.trackerKey || cfg.kind) + '" data-entry-id="' + escapeHtml(entry[cfg.idField] || "") + '" data-entry-title="' + escapeHtml(entry[cfg.titleField] || "") + '" data-last-verified="' + escapeHtml(entry.last_verified || "") + '">Request an update for this entry</button>' +
     '</div>';
 }
