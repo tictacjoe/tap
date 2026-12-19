@@ -69,12 +69,40 @@ def load_exclude_list(site_dir: Path) -> set:
     return excluded
 
 
+_BRIEF_CHECK_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def brief_check_date(value):
+    """`value` when it is a real calendar date written YYYY-MM-DD, else
+    None (never raises). Used for the `_min_mode` marker a light update
+    sets during minimal mode."""
+    if not isinstance(value, str) or not _BRIEF_CHECK_RE.fullmatch(value):
+        return None
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return None
+    return value
+
+
 def strip_internal_fields(entry: dict) -> dict:
     """Working-repo entries can carry underscore-prefixed top-level
     fields (e.g. `_leaner_pass`) for internal editorial tracking --
     never meant for the public site. Strip any such key before
-    publishing."""
-    return {k: v for k, v in entry.items() if not k.startswith("_")}
+    publishing.
+
+    One public field is derived from an underscore field: a valid
+    `_min_mode` date publishes as `brief_check`, which the site shows as
+    a "brief check" tag on the entry's freshness line (spec:
+    docs/superpowers/specs/2026-12-19-brief-check-tag-design.md in
+    tap-data). Any `brief_check` already in the source is dropped, so
+    only the marker can produce the tag."""
+    out = {k: v for k, v in entry.items()
+           if not k.startswith("_") and k != "brief_check"}
+    brief = brief_check_date(entry.get("_min_mode"))
+    if brief:
+        out["brief_check"] = brief
+    return out
 
 
 # A leading YYYY, YYYY-MM or YYYY-MM-DD, not followed by more digits or a
