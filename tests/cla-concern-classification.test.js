@@ -42,6 +42,8 @@ test("classifyOffenseCategory recognizes the new statute/doctrine-named patterns
   assert.equal(classifyOffenseCategory("Eighth Amendment (cruel and unusual punishment) -- a federal judge has repeatedly found that specific transgender women are likely to succeed"), "Eighth Amendment (Cruel and Unusual Punishment) Violation");
   // An APA finding named first keeps its earlier label (BOP gender-affirming-care entry)
   assert.equal(classifyOffenseCategory("likely arbitrary and capricious under the Administrative Procedure Act; the inmates' Eighth Amendment (cruel and unusual punishment) claims are undecided"), "APA Violation");
+  // 2026-12-18 (owner call, round4-batch75): OLC Presidential Records Act opinion entry; the Federal Records Act rule stays separate
+  assert.equal(classifyOffenseCategory("Presidential Records Act Violation (likely, per a preliminary injunction) / Executive Disregard of a Statute"), "Presidential Records Act Violation");
   // 2026-12-14 (owner call): Wyoming grand jury entry, dismissed on Fifth Amendment Grand Jury / Due Process grounds
   assert.equal(classifyOffenseCategory("Prosecutorial Misconduct Before a Grand Jury -- calling defendants 'murderers' to grand jurors"), "Grand Jury Misconduct (Fifth Amendment)");
   assert.equal(classifyOffenseCategory("Removals challenged under the Civil Service Reform Act"), "Civil Service Reform Act Violation");
@@ -195,6 +197,8 @@ const RECLASSIFIED_TO_VIOLATION = new Set([
   "gao-dhs-whistleblower-investigation-2026",
   // 2026-11-21 (owner call): new Free Speech Clause rule
   "trump-foreign-judiciary-sanctions-pattern-2025",
+  // round4-batch75 (2026-12-18, owner call): new Presidential Records Act rule
+  "gaiser-olc-presidential-records-act-opinion-2026",
 ]);
 
 test("entries reclassified under the 2026-11-19 owner rule now have a Violation Type", () => {

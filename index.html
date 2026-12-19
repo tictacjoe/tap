@@ -5690,6 +5690,10 @@ function classifyOffenseCategory(raw) {
     // Fifth Amendment Grand Jury / Due Process Clause grounds. Anchored to the
     // entry's own exact phrase; bare "grand jury" stays a concern.
     [/prosecutorial misconduct before a grand jury/, "Grand Jury Misconduct (Fifth Amendment)"],
+    // Added 2026-12-18 (owner call, round4-batch75): Judge Bates preliminarily
+    // found the White House's disregard of the Presidential Records Act likely
+    // unlawful (OLC opinion entry). Separate from the Federal Records Act rule.
+    [/presidential records act violation/, "Presidential Records Act Violation"],
   ];
 
   for (const [pattern, label] of rules) {
