@@ -562,9 +562,26 @@ def remove_retired_outputs(site, dry_run: bool = False) -> list:
     return removed
 
 
-def write_site_meta(dest_file: Path, today: date, dry_run: bool = False) -> dict:
-    """Write {"updated": "YYYY-MM-DD"} so the page can show a site update date."""
+def load_minimal_mode(working: Path):
+    """{"since": "YYYY-MM-DD"} when tap-data's tracker/minimal-mode.json
+    says minimal mode is on, else None. Never raises: a missing or malformed
+    file counts as off (tap-data spec 2026-12-19-minimal-mode-design.md)."""
+    try:
+        data = json.loads((Path(working) / "tracker" / "minimal-mode.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(data, dict) or data.get("on") is not True or not isinstance(data.get("since"), str):
+        return None
+    return {"since": data["since"]}
+
+
+def write_site_meta(dest_file: Path, today: date, dry_run: bool = False, minimal_mode=None) -> dict:
+    """Write {"updated": "YYYY-MM-DD"} so the page can show a site update date,
+    plus "minimal_mode": {"since": ...} while minimal mode is on (the page
+    then shows its notice and hides the intake buttons)."""
     meta = {"updated": today.isoformat()}
+    if minimal_mode is not None:
+        meta["minimal_mode"] = minimal_mode
     if not dry_run:
         dest_file.parent.mkdir(parents=True, exist_ok=True)
         dest_file.write_text(json.dumps(meta))
@@ -933,8 +950,10 @@ def main():
     # --- site meta ---
     print("=== site meta ===")
     meta = write_site_meta(site / "data" / "site_meta.json", date.today(),
-                           dry_run=args.dry_run)
+                           dry_run=args.dry_run, minimal_mode=load_minimal_mode(working))
     print(f"  updated {meta['updated']}")
+    if meta.get("minimal_mode"):
+        print(f"  minimal mode on since {meta['minimal_mode']['since']}")
     print()
 
     # --- RSS feed (feed.xml at the site root) ---
