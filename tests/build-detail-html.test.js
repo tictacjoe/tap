@@ -2331,7 +2331,19 @@ const briefCheckCfg = { kind: "deregulation", idField: "id", titleField: "rule_n
 
 test("brief_check tag follows the date", () => {
   const result = buildDetailHtml(briefCheckEntry({ brief_check: "2026-12-23" }), briefCheckCfg);
-  assert(result.includes('<span class="field-value">Last updated and verified 2026-12-23<span class="brief-check-tag" title="Rechecked briefly while full updates were paused; a full recheck is queued."> · brief check</span></span>'));
+  assert(result.includes('<span class="field-value">Last updated and verified 2026-12-23<span class="brief-check-tag"> · <button type="button" class="brief-check-btn" aria-expanded="false" title="Rechecked briefly while full updates were paused; a full recheck is queued.">brief check</button></span></span>'));
+});
+
+// Phones show no hover titles, so the tag is a button that opens the same
+// text as a line under the date (2026-12-19 deferred minor).
+test("brief_check tag carries a hidden note that a tap opens", () => {
+  const result = buildDetailHtml(briefCheckEntry({ brief_check: "2026-12-23" }), briefCheckCfg);
+  assert(result.includes('</span><span class="brief-check-note" hidden>Rechecked briefly while full updates were paused; a full recheck is queued.</span><button class="suggest-submit-btn request-update-btn"'));
+});
+
+test("no note without brief_check", () => {
+  const result = buildDetailHtml(briefCheckEntry({}), briefCheckCfg);
+  assert(!result.includes("brief-check-note"));
 });
 
 test("no tag without brief_check", () => {

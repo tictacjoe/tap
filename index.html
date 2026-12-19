@@ -297,6 +297,13 @@
   /* Brief-check tag on the freshness line (tap-data spec
      2026-12-19-brief-check-tag-design.md): quiet, not a status. */
   .brief-check-tag { color: inherit; font-style: italic; }
+  /* The tag's words open its explanation on a tap (phones have no hover). */
+  .brief-check-btn {
+    font: inherit; color: inherit; background: none; border: 0; padding: 0;
+    cursor: pointer; text-decoration: underline dotted; text-underline-offset: 0.2em;
+  }
+  .brief-check-note { flex-basis: 100%; margin-top: -0.5rem; font-size: 0.92rem; color: var(--ink-faint); font-style: italic; }
+  .brief-check-note[hidden] { display: none; }
   .top-bar.scrolled .top-bar-links { margin-left: auto; }
   /* Anchor jumps and scrollIntoView() land below the sticky bar. */
   html { scroll-padding-top: 2.5rem; }
@@ -6416,11 +6423,17 @@ function isBriefCheckDate(v) {
 }
 function buildUpdateRequestHtml(entry, cfg) {
   const lastVerified = entry.last_verified || "not yet recorded";
-  const briefTag = isBriefCheckDate(entry.brief_check)
-    ? '<span class="brief-check-tag" title="Rechecked briefly while full updates were paused; a full recheck is queued."> · brief check</span>'
+  // Phones show no hover titles, so the tag's words are a button that opens
+  // the same explanation as a line under the date (wireBriefCheckButtons);
+  // the title stays for mouse hover.
+  const briefNoteText = "Rechecked briefly while full updates were paused; a full recheck is queued.";
+  const briefOn = isBriefCheckDate(entry.brief_check);
+  const briefTag = briefOn
+    ? '<span class="brief-check-tag"> · <button type="button" class="brief-check-btn" aria-expanded="false" title="' + briefNoteText + '">brief check</button></span>'
     : "";
+  const briefNote = briefOn ? '<span class="brief-check-note" hidden>' + briefNoteText + '</span>' : "";
   return '<div class="update-request-row">' +
-    '<span class="field-value">Last updated and verified ' + escapeHtml(lastVerified) + briefTag + '</span>' +
+    '<span class="field-value">Last updated and verified ' + escapeHtml(lastVerified) + briefTag + '</span>' + briefNote +
     '<button class="suggest-submit-btn request-update-btn" type="button" data-tracker="' + escapeHtml(cfg.trackerKey || cfg.kind) + '" data-entry-id="' + escapeHtml(entry[cfg.idField] || "") + '" data-entry-title="' + escapeHtml(entry[cfg.titleField] || "") + '" data-last-verified="' + escapeHtml(entry.last_verified || "") + '">Request an update for this entry</button>' +
     '</div>';
 }
@@ -9293,6 +9306,7 @@ function wireEntryContent(container, entry, cfg, term, useRegex) {
   wireRelatedEntryLinks(container);
   wireKeyEventLinks(container);
   wireUpdateRequestButtons(container);
+  wireBriefCheckButtons(container);
   wireTriageButtons(container);
   wireShareLinkButtons(container);
   wireListenButtons(container, entry, cfg);
@@ -11741,6 +11755,20 @@ function addKeyEventBackButton(scope, card, firstHit, eventLink) {
    wireRelatedEntryLinks() uses one level up. Not covered by the Node
    test harness (it uses localStorage, which doesn't exist there);
    verified manually in a browser instead. */
+// The brief-check tag's button shows or hides its explanation line, the
+// next sibling of the freshness span in the same .update-request-row.
+function wireBriefCheckButtons(container) {
+  container.querySelectorAll(".brief-check-btn").forEach(btn => {
+    const note = btn.closest(".update-request-row")?.querySelector(".brief-check-note");
+    if (!note) return;
+    btn.addEventListener("click", () => {
+      const open = btn.getAttribute("aria-expanded") !== "true";
+      btn.setAttribute("aria-expanded", String(open));
+      note.hidden = !open;
+    });
+  });
+}
+
 function wireUpdateRequestButtons(container) {
   container.querySelectorAll(".request-update-btn").forEach(btn => {
     const trackerKey = btn.dataset.tracker;

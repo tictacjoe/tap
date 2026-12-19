@@ -234,3 +234,24 @@ def test_search_finds_the_brief_check_tag(browser, site_url):
     page.wait_for_timeout(500)
     assert "Abrego" in page.locator(curated).inner_text()
     context.close()
+
+
+def test_brief_check_tap_opens_its_explanation_on_a_phone(browser, site_url):
+    # Phones show no hover titles, so a tap on the tag opens the same text
+    # as a line under the date; a second tap closes it.
+    context, page = _page(browser, site_url, META_OFF, prosecution_patch=True,
+                          viewport={"width": 390, "height": 844})
+    _open_curated(page)
+    btn = page.locator("#entries .entry.open .brief-check-btn")
+    note = page.locator("#entries .entry.open .brief-check-note")
+    assert not note.is_visible()
+    btn.click()
+    assert note.is_visible()
+    assert btn.get_attribute("aria-expanded") == "true"
+    assert note.text_content() == ("Rechecked briefly while full updates were paused; "
+                                   "a full recheck is queued.")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    btn.click()
+    assert not note.is_visible()
+    assert btn.get_attribute("aria-expanded") == "false"
+    context.close()
