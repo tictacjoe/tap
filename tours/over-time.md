@@ -20,7 +20,7 @@ action: scroll-to
 target: full-story
 action: scroll-to
 
-**Read the full story** gives the whole account. When something new happens, it is added under **Updates, newest first**, so you can see what changed.
+**Read the full story** gives the whole account. When something new happens, it is added under **Updates, newest first**, so you can see what changed. **Listen** reads the story aloud, and **Copy text** copies it to paste elsewhere.
 
 ## Where it stands now
 target: entry-status
