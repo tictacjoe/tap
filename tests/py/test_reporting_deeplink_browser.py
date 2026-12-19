@@ -259,11 +259,14 @@ def test_no_triage_button_while_the_form_is_unconfigured(browser, site_url):
     assert page.locator(".triage-btn").count() == 0
 
 
-def test_triage_button_shows_and_locks_when_configured(browser, site_url):
+def test_triage_button_shows_and_locks_when_configured(browser, site_url, first_triageable):
     page = _goto_with_triage(browser, site_url, configured=True)
     # The card's detail (and its Triage button) is built when it is first opened.
-    page.locator("#entries .entry .entry-head").first.click()
-    btn = page.locator("#entries .entry .triage-btn").first
+    # First card that still has a Triage button (promoted cards have none).
+    item = first_triageable(page, "#entries .entry")
+    card = page.locator(f'#entries .entry[data-entry-id="{item}"]')
+    card.locator(".entry-head").first.click()
+    btn = card.locator(".triage-btn").first
     assert btn.text_content() == "Triage this"  # text_content: the opened button is CSS-uppercased
     post_id = btn.get_attribute("data-post-id")
     btn.evaluate("b => b.click()")  # card is open (opened above); click without needing it visible

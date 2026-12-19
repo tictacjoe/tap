@@ -101,16 +101,18 @@ def test_source_links_do_not_toggle_the_card(browser, site_url):
     page.close()
 
 
-def test_triage_and_copy_link_do_not_toggle_the_card(browser, site_url):
+def test_triage_and_copy_link_do_not_toggle_the_card(browser, site_url, first_triageable):
     # Opened-view buttons (2026-12-04, spec 2026-12-04-reporting-card-open-design.md).
     # The clipboard and the triage form are stubbed so nothing is posted.
+    # Uses the first card that still has a Triage button: promoted cards
+    # have none (2026-12-16 promoted callout), and the newest is often promoted.
     page = _reporting(browser, site_url)
     page.evaluate("""() => {
         Object.defineProperty(navigator, "clipboard", {value: {writeText: u => { window.__copied = u; return Promise.resolve(); }}, configurable: true});
         document.getElementById("triage-hidden-form").submit = () => { window.__triaged = true; };
     }""")
-    card = page.locator("#headlines-view .reporting-card").first
-    item = card.get_attribute("data-entry-id")
+    item = first_triageable(page, "#headlines-view .reporting-card")
+    card = page.locator(f'#headlines-view .reporting-card[data-entry-id="{item}"]')
     btn = card.locator(".reporting-what")
     btn.click()
     card.locator(".share-link-btn[data-share-tracker]").click()
