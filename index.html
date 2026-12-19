@@ -278,6 +278,22 @@
   .top-bar-updated { color: var(--ink-soft); }
   .top-bar.scrolled { padding-top: 0.25rem; padding-bottom: 0.25rem; box-shadow: 0 1px 4px rgba(29, 34, 32, 0.12); }
   .top-bar.scrolled .top-bar-updated { display: none; }
+  /* Minimal mode (tap-data spec 2026-12-19-minimal-mode-design.md): while
+     data/site_meta.json carries "minimal_mode", <body> gets .minimal-mode,
+     a one-line notice shows under the top bar, and every public intake
+     control is hidden on every device (owner mode too), along with the
+     "?" markers that explain them. Tour steps on them skip (tour.js). */
+  .minimal-mode-notice {
+    margin: 0; padding: 0.4rem 1rem;
+    font-family: ui-monospace, monospace; font-size: 0.72rem; letter-spacing: 0.02em;
+    color: var(--ink-soft); border-bottom: 1px solid rgba(29, 34, 32, 0.12);
+  }
+  body.minimal-mode #suggest-claim-link,
+  body.minimal-mode .asktap-ask-row,
+  body.minimal-mode .triage-btn,
+  body.minimal-mode .request-update-btn,
+  body.minimal-mode .tour-help[data-help="suggest-topic"],
+  body.minimal-mode .tour-help[data-help="request-update"] { display: none !important; }
   .top-bar.scrolled .top-bar-links { margin-left: auto; }
   /* Anchor jumps and scrollIntoView() land below the sticky bar. */
   html { scroll-padding-top: 2.5rem; }
@@ -2633,6 +2649,7 @@
     <button id="start-over-btn" class="nav-action-btn" type="button" title="Clear search/filters and return to the default view">↻ Start Over</button>
   </nav>
 </div>
+<p class="minimal-mode-notice" id="minimal-mode-notice" role="status" hidden></p>
 
 <!-- Floating Back to Top (2026-11-20): bottom-right, shown only once the
      visitor has scrolled about a screen down. -->
@@ -12975,6 +12992,23 @@ function formatSiteUpdated(iso) {
 }
 /* site-updated:end */
 
+/* minimal-mode:start */
+/* The minimal-mode notice for a site_meta.json object, or "" when the mode
+   is off or its date is unusable. Pure, so tests/minimal-mode.test.js can
+   load it on its own. */
+function minimalModeNoticeText(meta) {
+  const since = meta && meta.minimal_mode && meta.minimal_mode.since;
+  const m = typeof since === "string" ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(since) : null;
+  if (!m) return "";
+  const y = +m[1], mo = +m[2], d = +m[3];
+  const dt = new Date(y, mo - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return "";
+  const names = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return "Curated tracker updates are paused since " + names[mo - 1] + " " + d + ", " + y +
+    ". Reporting still updates.";
+}
+/* minimal-mode:end */
+
 // Top bar "Updated" date. Non-blocking; any failure (404 before the first
 // publish writes site_meta.json, bad JSON, offline) leaves the slot empty.
 fetch("data/site_meta.json")
@@ -12982,6 +13016,13 @@ fetch("data/site_meta.json")
   .then(meta => {
     const el = document.getElementById("top-bar-updated");
     if (el) el.textContent = formatSiteUpdated(meta && meta.updated);
+    const notice = minimalModeNoticeText(meta);
+    const box = document.getElementById("minimal-mode-notice");
+    if (notice && box) {
+      document.body.classList.add("minimal-mode");
+      box.textContent = notice;
+      box.hidden = false;
+    }
   })
   .catch(() => {});
 
