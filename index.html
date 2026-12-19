@@ -944,7 +944,8 @@
     white-space: nowrap;
   }
   .share-link-btn:hover, .listen-btn:hover { color: var(--brass); border-color: var(--brass); }
-  .story-tools { display: flex; justify-content: flex-end; margin-bottom: 0.4rem; }
+  .story-tools { display: flex; justify-content: flex-end; gap: 0.5rem; margin-bottom: 0.4rem; }
+  .story-tools [hidden] { display: none; }
   /* Listen player bar (2026-10-31; spec tap-data/docs/superpowers/specs/
      2026-10-31-tap-entry-listen-button-design.md): pinned to the bottom so
      it stays reachable from any tab while a reading plays. body.listen-active
@@ -6576,9 +6577,13 @@ function wrapFullStoryHtml(entry, field, storyHtml) {
 function storyCardHtml(entry, field, storyHtml, summaryText, hl, term, useRegex, opts) {
   var story = wrapFullStoryHtml(entry, field, storyHtml);
   if (opts && opts.cards) {
-    // Copy text button (Joe 2026-12-19): copies the story as plain text, to
-    // read aloud in another app. Wired by wireStoryCopyButtons().
-    var tools = story ? '<div class="story-tools"><button type="button" class="share-link-btn story-copy-btn" title="Copy the full story as plain text">\uD83D\uDCCB Copy text</button></div>' : "";
+    // Listen and Copy text buttons (Joe 2026-12-19): read the story aloud
+    // with the browser's voice, or copy it as plain text for another app.
+    // Listen starts hidden; wireStoryListenButtons() shows it only where the
+    // browser can speak. Wired by wireStoryListenButtons/wireStoryCopyButtons.
+    var tools = story ? '<div class="story-tools">' +
+      '<button type="button" class="share-link-btn story-listen-btn" title="Listen to the full story" hidden>\uD83D\uDD0A Listen</button>' +
+      '<button type="button" class="share-link-btn story-copy-btn" title="Copy the full story as plain text">\uD83D\uDCCB Copy text</button></div>' : "";
     return '<div class="field-group entry-main-card opened-story">' + tools + story + '</div>' + (opts.afterStory || "");
   }
   return '<div class="field-group entry-main-card">' + whatHappenedLabelHtml(entry) + '<div class="field-value">' +
@@ -9123,20 +9128,16 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
     ? ' <button type="button" class="share-link-btn" data-share-tracker="' + escapeHtml(cfg.trackerKey || cfg.kind) + '" data-share-id="' + escapeHtml(entry[cfg.idField] || "") + '" title="Copy a link to this entry">🔗 Copy link</button>'
     : "";
 
-  // Listen button (2026-10-31): curated trackers only -- Reporting and
-  // Community Topics aren't read aloud in v1 -- and only where the browser
-  // can speak at all. Sits beside Copy link, so it's reachable from the
-  // card head without opening the entry.
-  const listenBtnHtml = cfg.idField && LISTEN_KINDS.includes(cfg.kind) && listenAvailable()
-    ? ' <button type="button" class="listen-btn" data-listen-key="' + escapeHtml((cfg.trackerKey || cfg.kind) + "/" + (entry[cfg.idField] || "")) + '" title="Listen to this entry">🔊 Listen</button>'
-    : "";
+  // The whole-entry Listen button that sat beside Copy link (2026-10-31) was
+  // replaced on 2026-12-19 by a Listen button on the full-story card that
+  // reads only the story (Joe: hearing the other sections was confusing).
 
   // Glance card (see the glance-head script block): null when the tracker's
   // flag is off or the entry has no valid `glance`, in which case the
   // old head below is drawn unchanged.
   const glanceHead = buildGlanceHeadHtml(entry, cfg, {
     hl,
-    shareBtnHtml: shareBtnHtml + listenBtnHtml,
+    shareBtnHtml: shareBtnHtml,
     hideWho: !!(cardOpts && cardOpts.hideWho),
     chipHtml: cardChipHtml + cardPillHtml,
     metaHtml: glanceMetaHtml(entry, cfg, sourceLabel, hl),
@@ -9178,7 +9179,7 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
     detailArgs.set(div, {
       entry, cfg, term, useRegex, trackerKey: cardTrackerKey,
       html: () =>
-        '<div class="entry-row-tools">' + shareBtnHtml + listenBtnHtml + '</div>' +
+        '<div class="entry-row-tools">' + shareBtnHtml + '</div>' +
         buildOpenedEntryHtml(entry, cfg, term, useRegex),
     });
     const head = div.querySelector(".entry-head");
@@ -9256,7 +9257,7 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
     detailArgs.set(div, {
       entry, cfg, term, useRegex, trackerKey: cardTrackerKey,
       html: () =>
-        '<div class="entry-row-tools">' + shareBtnHtml + listenBtnHtml + '</div>' +
+        '<div class="entry-row-tools">' + shareBtnHtml + '</div>' +
         (g ? glanceDetailTitleHtml(entry, cfg, hl) : "") +
         buildDetailHtml(entry, cfg, term, useRegex, { row: true, ill: ILLEGALITY_DATA }),
     });
@@ -9280,7 +9281,7 @@ function buildEntryCard(entry, cfg, docketLabel, sourceLabel, term, useRegex, ca
   const oldHead =
     '<div class="entry-head">' +
       '<div class="entry-title-block">' +
-        '<p class="entry-title"' + titleTooltipHtml + '>' + cardChipHtml + cardPillHtml + hl(title) + shareBtnHtml + listenBtnHtml + '</p>' +
+        '<p class="entry-title"' + titleTooltipHtml + '>' + cardChipHtml + cardPillHtml + hl(title) + shareBtnHtml + '</p>' +
         '<div class="entry-meta">' + metaHtml + '</div>' +
       '</div>' +
     '</div>';
@@ -9314,7 +9315,7 @@ function wireEntryContent(container, entry, cfg, term, useRegex) {
   wireTriageButtons(container);
   wireShareLinkButtons(container);
   wireStoryCopyButtons(container);
-  wireListenButtons(container, entry, cfg);
+  wireStoryListenButtons(container, entry, cfg);
   wireEvidenceDrawers(container, entry, cfg, term, useRegex);
 }
 
@@ -9599,6 +9600,40 @@ function storyPlainText(card) {
   return clone.textContent.replace(/\s+/g, " ").trim();
 }
 
+// Listen on the full-story card (Joe 2026-12-19): reads only the story's
+// paragraphs, one player section per paragraph, so the bar's Next skips
+// ahead a paragraph. The same button again pauses/resumes its own reading.
+function storyListenScript(card) {
+  const paras = Array.from(card.querySelectorAll("p"))
+    .map(p => speakableText(p.textContent.replace(/\s+/g, " ").trim())).filter(Boolean);
+  return paras.map((text, i) => ({ label: "Full story, part " + (i + 1) + " of " + paras.length, text }));
+}
+
+function wireStoryListenButtons(container, entry, cfg) {
+  container.querySelectorAll(".story-listen-btn").forEach(btn => {
+    if (!listenAvailable()) return;
+    btn.hidden = false;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const card = btn.closest(".opened-story");
+      if (!card) return;
+      const player = getListenPlayer();
+      const key = (cfg.trackerKey || cfg.kind) + "/" + (entry[cfg.idField] || "") + "/story";
+      const current = player.state();
+      if (current.status !== "idle" && current.key === key) {
+        player.toggle();
+        return;
+      }
+      const script = storyListenScript(card);
+      if (!script.length) return;
+      const title = glanceActive(entry, cfg) ? entry.glance.what : entry[cfg.titleField];
+      // start() runs inside the tap: mobile browsers only allow speech to
+      // begin from a user gesture.
+      player.start(key, stripProcessLabels(title || ""), script);
+    });
+  });
+}
+
 function wireStoryCopyButtons(container) {
   container.querySelectorAll(".story-copy-btn").forEach(btn => {
     btn.addEventListener("click", (e) => {
@@ -9620,12 +9655,13 @@ function wireStoryCopyButtons(container) {
   });
 }
 
-// Listen button wiring (2026-10-31; text from buildListenScript, playback
-// from createListenPlayer -- see the listen-script/listen-player regions).
+// Listen player (2026-10-31; playback from createListenPlayer -- see the
+// listen-player region). Since 2026-12-19 only the full-story card's Listen
+// button uses it (storyListenScript); buildListenScript, the old
+// whole-entry script, is kept in listen-script with its tests but unused.
 // One player for the whole page, made on the first click, so a reading
 // keeps going through tab switches, searches and re-renders: none of those
 // touch the player or #listen-bar.
-const LISTEN_KINDS = ["prosecution", "deregulation", "govservices"];
 let listenPlayer = null;
 // Chrome loads its voice list lazily: ask for it at page load so a natural
 // voice is already known when the first Listen tap picks one.
@@ -9674,36 +9710,6 @@ function getListenPlayer() {
   // Resume within a few seconds instead of showing Pause over silence.
   setInterval(() => { if (listenPlayer.state().status === "playing") listenPlayer.markInterrupted(); }, 3000);
   return listenPlayer;
-}
-
-// stopPropagation() for the same reason as wireShareLinkButtons(): the card
-// head's own click toggles the card. start() runs synchronously inside the
-// click because mobile browsers only allow speech to begin from a user tap.
-function wireListenButtons(container, entry, cfg) {
-  container.querySelectorAll(".listen-btn").forEach(btn => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const player = getListenPlayer();
-      const current = player.state();
-      if (current.status !== "idle" && current.key === btn.dataset.listenKey) {
-        player.toggle();
-        return;
-      }
-      const key = cfg.trackerKey || cfg.kind;
-      const start = () => {
-        const title = glanceActive(entry, cfg) ? entry.glance.what : entry[cfg.titleField];
-        player.start(btn.dataset.listenKey, stripProcessLabels(title || ""), buildListenScript(entry, cfg, ILLEGALITY_DATA));
-      };
-      // Full entries in: start inside the tap, as before. Otherwise the
-      // script is built from the full entry once ensureFullEntries settles.
-      if (entriesFullFor(key)) start();
-      else if (!btn.dataset.listenPending) {
-        // A second tap while waiting doesn't queue a second start.
-        btn.dataset.listenPending = "1";
-        ensureFullEntries(key).then(ok => { delete btn.dataset.listenPending; if (ok) start(); });
-      }
-    });
-  });
 }
 
 // The Evidence drawer's check results (data/claim-checks.json) load once, on the first open of
