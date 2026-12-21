@@ -1340,6 +1340,59 @@
     ]
   },
   {
+    "id": "doe-worker-radiation-protection-rule-phaseout-2026",
+    "rule_name": "DOE occupational radiation protection rule (10 CFR Part 835) and its 'as low as reasonably achievable' (ALARA) requirement",
+    "glance": {
+      "who": "Energy Secretary Chris Wright",
+      "what": "Proposed ending the duty to keep worker radiation exposure as low as reasonably achievable",
+      "harm": {
+        "kind": "physical",
+        "certainty": "alleged",
+        "who": "DOE nuclear and weapons workers"
+      },
+      "reviewed": "2026-12-21"
+    },
+    "status_stage": "Unchallenged",
+    "date_of_action": "2026-12-17",
+    "date_added": "2026-12-21",
+    "last_verified": "2026-12-21",
+    "last_substantive_update": "2026-12-21",
+    "started": "2026-12-17",
+    "responsible": [
+      {
+        "display": "Chris Wright",
+        "sort": "wright",
+        "kind": "person",
+        "slug": "chris-wright"
+      }
+    ],
+    "section_summaries": {
+      "what_changed": "DOE proposed dropping the ALARA duty to minimize worker radiation exposure from 10 CFR Part 835 and DOE directives, keeping worker dose limits and weighing a higher public limit."
+    },
+    "domain": "labor",
+    "short_summary": "DOE proposed ending the 'as low as reasonably achievable' duty to minimize worker radiation exposure while keeping its dose limits.",
+    "estimated_health_impact": {
+      "figures": [
+        {
+          "value": "about $1 million"
+        },
+        {
+          "value": "$3 million to $6 million per year"
+        },
+        {
+          "value": "5,000 millirem"
+        }
+      ]
+    },
+    "sources": [
+      {},
+      {},
+      {},
+      {},
+      {}
+    ]
+  },
+  {
     "id": "doj-ada-guidance-documents-withdrawal-2025",
     "rule_name": "DOJ Americans with Disabilities Act (ADA) Title III technical-assistance guidance documents",
     "glance": {
@@ -3266,6 +3319,60 @@
       {},
       {},
       {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+    ]
+  },
+  {
+    "id": "fcc-broadcast-local-ownership-limits-rollback-2026",
+    "rule_name": "FCC local TV and radio ownership limits, and the 39% national TV ownership cap",
+    "glance": {
+      "who": "Brendan Carr (FCC Chairman)",
+      "what": "Turned local TV and radio ownership limits into baselines and repealed the 39% national TV cap",
+      "harm": {
+        "kind": "institutional",
+        "certainty": "projected",
+        "who": "Local news audiences"
+      },
+      "reviewed": "2026-12-21"
+    },
+    "status_stage": "In court",
+    "date_of_action": "2026-08-06 (national cap repeal) through 2026-12-17 (local ownership order)",
+    "date_added": "2026-12-21",
+    "last_verified": "2026-12-21",
+    "last_substantive_update": "2026-12-21",
+    "started": "2026-08-06",
+    "responsible": [
+      {
+        "display": "Brendan Carr",
+        "sort": "carr",
+        "kind": "person",
+        "slug": "brendan-carr"
+      }
+    ],
+    "section_summaries": {
+      "what_changed": "The FCC repealed the 39% national TV cap in August 2026 and on Dec. 17 turned its local TV and radio ownership limits into baselines that owners can exceed case by case."
+    },
+    "domain": "consumer_safety / media ownership (broadcast)",
+    "short_summary": "FCC repealed the 39% national TV ownership cap and turned local TV and radio ownership limits into baselines owners can exceed with approval.",
+    "estimated_health_impact": {
+      "figures": [
+        {
+          "value": "265 stations in 44 states and D.C.; 80% of U.S. households"
+        },
+        {
+          "value": "39%"
+        }
+      ]
+    },
+    "sources": [
       {},
       {},
       {},
