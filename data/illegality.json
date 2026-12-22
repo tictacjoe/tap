@@ -3037,7 +3037,13 @@
         "law": "war-powers-resolution",
         "legal_status": "possible",
         "who": "Donald Trump, President",
-        "why": "He kept U.S. forces in the Iran war, begun without authorization, past the law's 60-day limit and a June concurrent resolution to withdraw; he says hostilities ended in April."
+        "why": "He kept U.S. forces in the Iran war, begun without authorization, past the law's 60-day limit and a June concurrent resolution to withdraw; he says hostilities ended in April and restarted in July."
+      },
+      {
+        "law": "declare-war-clause",
+        "legal_status": "alleged",
+        "who": "Donald Trump, President",
+        "why": "He took the U.S. to war with Iran without a declaration of war or authorization from Congress; a pending lawsuit asks a court to declare the war unconstitutional on that ground."
       }
     ],
     "trump-jan6-anti-weaponization-fund-2026": [
@@ -3576,6 +3582,11 @@
       "label": "civil",
       "name": "D.C. Home Rule Act"
     },
+    "declare-war-clause": {
+      "cite": "U.S. Const. art. I, sec. 8, cl. 11",
+      "label": "civil",
+      "name": "Declare War Clause"
+    },
     "dhs-appropriations-congressional-visits-rider": {
       "cite": "Pub. L. 118-47, div. C, sec. 527 (DHS Appropriations Act, 2024; carried forward by Pub. L. 119-4 and 119-37; rider first enacted 2019)",
       "label": "civil",
@@ -3936,8 +3947,8 @@
     }
   },
   "progress": {
-    "screened": 995,
-    "total": 995
+    "screened": 996,
+    "total": 996
   },
   "version": 1
 }
