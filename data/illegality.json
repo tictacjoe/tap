@@ -2798,6 +2798,32 @@
         "why": "Lemon has moved to dismiss the charges as vindictive prosecution; the district's chief judge had written there was no evidence he engaged in criminal behavior."
       }
     ],
+    "rubio-somali-refugees-deportability-finding-2026": [
+      {
+        "law": "equal-protection-fifth-amendment",
+        "legal_status": "alleged",
+        "who": "Secretary of State Marco Rubio",
+        "why": "Refugee groups sued, alleging the directive singles out Somali refugees by national origin in violation of equal protection."
+      },
+      {
+        "law": "due-process-clause",
+        "legal_status": "alleged",
+        "who": "Secretary of State Marco Rubio",
+        "why": "Refugee groups sued, alleging the directive violates due process by declaring Somali refugees deportable as a group, without individual assessment."
+      },
+      {
+        "law": "agency-action-beyond-authority",
+        "legal_status": "alleged",
+        "who": "Secretary of State Marco Rubio",
+        "why": "Refugee groups sued, alleging the Immigration and Nationality Act gives no power to declare an entire nationality deportable."
+      },
+      {
+        "law": "administrative-procedure-act",
+        "legal_status": "alleged",
+        "who": "Secretary of State Marco Rubio",
+        "why": "Refugee groups sued, alleging the directive violates the Administrative Procedure Act, including because it was issued without public notice and comment."
+      }
+    ],
     "rubio-state-dept-diplomat-voting-history-questions-2026": [
       {
         "law": "foreign-service-act",
@@ -2854,6 +2880,14 @@
         "legal_status": "likely",
         "who": "Small Business Administration (SBA)",
         "why": "The same December 2025 ruling found the unions likely to succeed on their claim that SBA's refusal to rescind those layoffs was ultra vires."
+      }
+    ],
+    "shaban-ali-rafat-afghan-journalist-ice-detention-2025-2026": [
+      {
+        "law": "ina-8-usc-1231a6-post-removal-detention",
+        "legal_status": "found",
+        "who": "U.S. Immigration and Customs Enforcement",
+        "why": "A federal court ruled that holding Rafat long after his removal order, with no country shown willing to take him, was no longer authorized by statute."
       }
     ],
     "snap-shutdown-funding-freeze-trump2": [
@@ -3775,6 +3809,12 @@
       "name": "Immigration detention with a bond hearing (INA section 236(a))",
       "short": "INA bond-hearing detention"
     },
+    "ina-8-usc-1231a6-post-removal-detention": {
+      "cite": "8 U.S.C. 1231(a)(6)",
+      "label": "civil",
+      "name": "Limit on detention after a removal order",
+      "short": "Post-removal detention limit"
+    },
     "ina-8-usc-1357a2-warrantless-arrest": {
       "cite": "8 U.S.C. 1357(a)(2)",
       "label": "civil",
@@ -3947,8 +3987,8 @@
     }
   },
   "progress": {
-    "screened": 996,
-    "total": 996
+    "screened": 1001,
+    "total": 1001
   },
   "version": 1
 }
