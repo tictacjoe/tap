@@ -199,6 +199,9 @@ const RECLASSIFIED_TO_VIOLATION = new Set([
   "trump-foreign-judiciary-sanctions-pattern-2025",
   // round4-batch75 (2026-12-18, owner call): new Presidential Records Act rule
   "gaiser-olc-presidential-records-act-opinion-2026",
+  // side-batch-JM owner call (Joe): the entry names the alleged APA and Fifth Amendment
+  // claims and has an illegality file, so it carries a Violation Type.
+  "gabbard-odni-reorganization-covert-officer-exposure-2025",
 ]);
 
 test("entries reclassified under the 2026-11-19 owner rule now have a Violation Type", () => {
@@ -464,4 +467,13 @@ test("classifyConcernType labels weakened internal oversight of Section 702 sear
 test("classifyConcernType labels evasion of independent planning review", () => {
   const text = "Evasion of independent planning review -- the chairman of the National Capital Planning Commission moved to have the commission waive its own approval authority; a waiver of review is not itself alleged to be a statutory violation";
   assert.equal(classifyConcernType(text), "Congressional or Internal Oversight Obstructed");
+});
+
+// Added 2026-12-23 (side-batch-JU, mccotter-jack-smith-book-prepublication-threat-2026):
+// prepublication review aimed at a former prosecutor of the President is a
+// retaliation concern; the entry says no violation is alleged.
+test("classifyConcernType labels retaliatory use of prepublication review", () => {
+  const text = "Accountability concern over possible retaliatory use of prepublication review against a former prosecutor of the President -- enforcing a signed review agreement is lawful on its face, and no violation is alleged";
+  assert.equal(classifyConcernType(text), "Retaliation Against Critics or Political Opponents");
+  assert.equal(classifyOffenseCategory(text), "Other/Unclassified");
 });

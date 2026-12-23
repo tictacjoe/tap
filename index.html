@@ -5893,6 +5893,9 @@ function classifyConcernType(raw) {
     // events entry claims a public-exigency exception to competitive procurement,
     // the same urgency-exception pattern as the FAR 6.302-2 rule above.
     [/public-exigency exception/, "Contracting Integrity Concern (Non-Adjudicated)"],
+    // Added 2026-12-23 (side-batch-JU, cla-unclassified): the Jack Smith book entry
+    // raises possible retaliation through prepublication review and alleges no violation.
+    [/retaliatory use of prepublication review/, "Retaliation Against Critics or Political Opponents"],
   ];
 
   for (const [pattern, label] of rules) {
