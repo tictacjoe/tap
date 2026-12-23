@@ -3,9 +3,15 @@
     "abrego-garcia-ice-redetention-third-country-removal-2025-2026": [
       {
         "law": "due-process-clause",
-        "legal_status": "likely",
+        "legal_status": "found",
         "who": "U.S. Immigration and Customs Enforcement",
-        "why": "A judge ruled ICE had not shown that re-detaining Abrego Garcia was consistent with due process and barred it; the government's appeal is pending."
+        "why": "A judge ruled ICE's detention of him violated due process and barred re-detaining him; she lifted the bar after he left the country, and the government's appeal is pending."
+      },
+      {
+        "law": "ina-8-usc-1231a6-post-removal-detention",
+        "legal_status": "alleged",
+        "who": "U.S. Immigration and Customs Enforcement",
+        "why": "His petition cited this law; the judge applied the Zadvydas limit on such detention and barred ICE from holding him, but framed the violation as one of due process."
       }
     ],
     "abrego-garcia-vindictive-prosecution-2025-2026": [
@@ -1944,6 +1950,34 @@
         "legal_status": "possible",
         "who": "ICE officers and supervisors whose records and testimony federal judges found false",
         "why": "Judges found ICE officers wrote false statements in official arrest records; the one criminal case of this kind in the sources concerns a separate Minneapolis shooting, and none is charged here."
+      }
+    ],
+    "ice-oregon-warrantless-arrests-class-action-2025-2026": [
+      {
+        "law": "court-order-defiance-civil",
+        "legal_status": "found",
+        "who": "ICE",
+        "why": "A judge ruled ICE violated his preliminary injunction by continuing warrantless arrests in Oregon without adequately making and documenting the escape-risk finding."
+      },
+      {
+        "law": "ina-8-usc-1357a2-warrantless-arrest",
+        "legal_status": "likely",
+        "who": "ICE",
+        "why": "A judge found ICE is likely engaging in a practice of arresting people in Oregon without a warrant and without the individualized escape-risk finding this law requires."
+      },
+      {
+        "law": "administrative-procedure-act",
+        "legal_status": "likely",
+        "who": "ICE and DHS",
+        "why": "A preliminary injunction found the plaintiffs likely to show ICE's practice of warrantless arrests in Oregon is unlawful under the Administrative Procedure Act."
+      }
+    ],
+    "ice-palantir-surveillance-expansion-2025-2026": [
+      {
+        "law": "court-order-defiance-civil",
+        "legal_status": "alleged",
+        "who": "HHS and ICE",
+        "why": "Suing states say Medicaid data went to ICE in violation of a court order; the government conceded that in a May 11 filing, and said ICE shared that data with Palantir."
       }
     ],
     "ice-parra-hernandez-vehicle-strike-houston-2026": [
@@ -3987,8 +4021,8 @@
     }
   },
   "progress": {
-    "screened": 1001,
-    "total": 1001
+    "screened": 1002,
+    "total": 1002
   },
   "version": 1
 }
