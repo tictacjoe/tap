@@ -5723,6 +5723,10 @@ function classifyOffenseCategory(raw) {
     // found the White House's disregard of the Presidential Records Act likely
     // unlawful (OLC opinion entry). Separate from the Federal Records Act rule.
     [/presidential records act violation/, "Presidential Records Act Violation"],
+    // Added 2026-12-23 (side-batch-JZ, Joe's decision): the two Hegseth promotion
+    // entries name 10 U.S.C. 618(d)/629(a) as possible limits on his removals.
+    // The label avoids "violation": no court or official body has found one.
+    [/10 u\.s\.c\. 618\(d\)/, "Military Promotion-Removal Limits"],
   ];
 
   for (const [pattern, label] of rules) {

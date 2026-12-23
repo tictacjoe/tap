@@ -202,6 +202,9 @@ const RECLASSIFIED_TO_VIOLATION = new Set([
   // side-batch-JM owner call (Joe): the entry names the alleged APA and Fifth Amendment
   // claims and has an illegality file, so it carries a Violation Type.
   "gabbard-odni-reorganization-covert-officer-exposure-2025",
+  // side-batch-JZ (Joe, 2026-12-23): both name 10 U.S.C. 618(d)/629(a) as a possible violation.
+  "hegseth-promotions-blocked-2026",
+  "hegseth-navy-promotion-list-2026",
 ]);
 
 test("entries reclassified under the 2026-11-19 owner rule now have a Violation Type", () => {
@@ -476,4 +479,12 @@ test("classifyConcernType labels retaliatory use of prepublication review", () =
   const text = "Accountability concern over possible retaliatory use of prepublication review against a former prosecutor of the President -- enforcing a signed review agreement is lawful on its face, and no violation is alleged";
   assert.equal(classifyConcernType(text), "Retaliation Against Critics or Political Opponents");
   assert.equal(classifyOffenseCategory(text), "Other/Unclassified");
+});
+
+// Added 2026-12-23 (side-batch-JZ): the Hegseth promotion entries name the limits on
+// who may remove one- and two-star selectees; without that citation they stay concerns.
+test("classifyOffenseCategory labels possible breaches of the promotion-removal limits", () => {
+  const text = "Politicization of a Merit-Based Military Promotion Process -- no criminal charge; possible breach of the limits on who may remove officers from promotion lists (10 U.S.C. 618(d), 629(a)), not ruled on by any court";
+  assert.equal(classifyOffenseCategory(text), "Military Promotion-Removal Limits");
+  assert.equal(classifyOffenseCategory("Politicization of a Merit-Based Military Promotion Process"), "Other/Unclassified");
 });
