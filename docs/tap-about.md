@@ -2,7 +2,7 @@
 
 ## What TAP is
 
-The Accountability Project keeps sourced records of executive branch actions since January 2025: what was done, who did it, and what it cost. Each record gathers a story's scattered daily coverage into one entry, lays out its key events as a timeline with a source for every event, and is updated as the story develops.
+The Accountability Project keeps sourced records of executive branch actions since January 2025, plus a few rule rollbacks from the first Trump term: what was done, who did it, and what it cost. Each record gathers a story's scattered daily coverage into one entry, lays out its key events as a timeline with a source for every event, and is updated as the story develops.
 
 ## Why you can trust it
 
@@ -38,11 +38,11 @@ Anyone can ask TAP about a government action or send a claim to check, with the 
 - **Unable to Verify**: research found nothing that confirms or refutes it. TAP uses this only after real research, never as a stand-in for "didn't look."
 - **Misleading as Stated**: the concern points at something real, but the claim overstates, understates or misdescribes it. The summary explains the more accurate version.
 
-**Why it's a lighter check.** TAP's five curated trackers hold a higher bar: each entry names a specific official, ties to a specific action or rule, and has at least two independent sources, with a full evidence record mapping each piece of evidence to what it supports. Ask TAP questions are often broader than one named action. An Ask TAP answer is a real, sourced check, but not a full accountability record.
+**Why it's a lighter check.** TAP's five curated trackers hold a higher bar: each entry ties to a specific action or rule, names the official responsible wherever the record shows one, and normally rests on at least two independent sources, with a confidence note on how solid they are. Cabinet-Level entries also match each piece of evidence to what it supports. Ask TAP questions are often broader than one named action. An Ask TAP answer is a real, sourced check, but not a full accountability record.
 
 **How it ties into the curated trackers.**
 
-1. **Already covered.** If a curated tracker already covers the subject, the answer points to that entry rather than repeating its research. Look for the "Related" callout.
+1. **Already covered.** If a curated tracker already covers the subject, the answer points to that entry rather than repeating its research. Look for the "Already documented" box at the top.
 2. **Promoted later.** If further research turns up a named official, a specific action and enough sources, the topic moves into a curated tracker. The Ask TAP entry then points to its new home, so the same story never lives in two places.
 3. **Promoted right away.** A submission that meets the curated bar at first review can go straight into a tracker, and the Ask TAP entry records what the question became.
 

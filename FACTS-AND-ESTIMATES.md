@@ -11,11 +11,11 @@ Every modeled figure names the source that produced it: an agency analysis, a re
 
 ## Where the numbers appear
 
-Entries in **Corporate Deregulation** and **Government Service Redirection** carry these cards. (Trump Family entries have a **Financial stake** section and DHS and ICE entries a **Human toll** section instead; Cabinet-Level entries have none.) In an opened entry:
+Entries in every curated tracker except Cabinet-Level Accountability carry these cards. The first one goes by a different name in two trackers: **Financial stake** in Trump Family, and **Human toll** in DHS and ICE. In an opened entry:
 
-1. **Estimated impact** says in plain words what the action costs and who bears it.
+1. **Estimated impact** (or **Financial stake**, or **Human toll**) says in plain words what the action costs and who bears it, what money is involved, or who was hurt.
 2. **By the numbers** lists each figure on its own line: what is being measured, the figure, and who produced it. Where it matters, the line or the **Caveat** says whether it is a count or a projection, and for what period.
-3. **Caveat**, at the end of Estimated impact, says how far the figures stretch: for example, that a projection covers a wider set of cuts than this one action, or that two sources have not been reconciled.
+3. **Caveat**, at the end of that first card, says how far the figures stretch: for example, that a projection covers a wider set of cuts than this one action, or that two sources have not been reconciled.
 
 Where both apply, TAP looks for money figures (costs or savings) and health figures (illness or deaths) alike, not just whichever number turned up first.
 

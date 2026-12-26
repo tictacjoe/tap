@@ -4,7 +4,7 @@
 **Curator & Publisher:** JTDA LLC
 
 ### 1. Acceptance of Terms
-By accessing, browsing, reading, downloading, or programmatically querying data from TAP™ (whether directly or via related TAP repositories), you agree to be bound by these Terms of Use and the accompanying CC BY-NC-SA 4.0 license (see `LICENSE.md`).
+By accessing, browsing, reading, downloading, or programmatically querying data from TAP™ (whether directly or via related TAP repositories), you agree to be bound by these Terms of Use and the accompanying CC BY-NC-SA 4.0 license (see the [License](license.html)).
 
 ### 2. Attribution
 Attribution is appreciated whenever TAP data, cluster groupings, or verification verdicts are cited, quoted, or built upon -- for example, crediting "TAP." Not required, but it helps readers trace claims back to their sourcing.

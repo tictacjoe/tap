@@ -50,6 +50,7 @@ When a court has ruled, the note may say what the court did instead:
 2. **(courts split on whether it was legal)**: courts reached different answers.
 3. **(a court rejected the attempt)**: a court turned the action down.
 4. **(a court struck down the protection)**: a court struck down the protective rule or safeguard the entry is about, so the protection is gone. This one is about the rule, not about the officials.
+5. **(the prosecution won a conviction)**: the entry is about a prosecution, and it ended in a conviction or a guilty plea.
 
 In the Cabinet-Level Accountability tracker, entries alleging a violation are researched by laying out the legal elements that would have to be proven and matching evidence to each one. Entries about lawful conduct describe the accountability concern instead.
 
@@ -66,11 +67,13 @@ In the Cabinet-Level Accountability tracker, entries alleging a violation are re
 | **Under investigation** | An inspector general, Congress, a prosecutor or a complaint is open, with no finding yet. |
 | **No formal challenge yet** | No lawsuit, watchdog finding, investigation or reversal has been found yet. |
 
+A written ruling that the government violated a court order over the action also counts as **Court ruled**, with or without a contempt finding.
+
 The two lines can look as if they disagree. A referral is an allegation, but it is not yet a formal challenge, so an entry can read **Violation alleged** next to **No formal challenge yet**. When that happens, the Status line adds a short note explaining why: **(allegation raised; no court case or official probe)**. If a court or watchdog ruled on an earlier or related action instead, the note reads **(the ruling covered an earlier or related action)**.
 
 ## The Possible illegality view
 
-Choose **Possible illegality (all trackers)** in the **Browse by type of action** menu to see every entry TAP has listed under a specific law, from all five curated trackers, in one list. Narrow it by label (criminal or civil), by where it stands, by tracker, or by the law itself.
+Choose **Possible illegality (all trackers)** in the **Browse more views** menu to see every entry TAP has listed under a specific law, from all five curated trackers, in one list. Narrow it by label (criminal or civil), by where it stands, by tracker, or by the law itself.
 
 ## What these labels do not do
 
