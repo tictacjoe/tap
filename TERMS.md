@@ -1,13 +1,13 @@
 # Terms of Use & Data Provenance Policy
 **TAP™**
-**Effective Date:** September 8, 2026
+**Effective Date:** December 26, 2026
 **Curator & Publisher:** JTDA LLC
 
 ### 1. Acceptance of Terms
 By accessing, browsing, reading, downloading, or programmatically querying data from TAP™ (whether directly or via related TAP repositories), you agree to be bound by these Terms of Use and the accompanying CC BY-NC-SA 4.0 license (see the [License](license.html)).
 
 ### 2. Attribution
-Attribution is appreciated whenever TAP data, cluster groupings, or verification verdicts are cited, quoted, or built upon -- for example, crediting "TAP." Not required, but it helps readers trace claims back to their sourcing.
+Attribution is required whenever TAP data, cluster groupings, or verification verdicts are shared, adapted, or built upon, as the [License](license.html) (CC BY-NC-SA 4.0) provides: give appropriate credit to JTDA LLC and TAP™, provide a link to the license, and indicate if changes were made. You may do so in any reasonable manner, but not in any way that suggests JTDA LLC endorses you or your use. Credit also helps readers trace claims back to their sourcing.
 
 ### 3. Artificial Intelligence & Automated Training Restrictions
 - **Civic & Academic AI Evaluation:** Academic research evaluating public accountability data is permitted under CC BY-NC-SA 4.0 terms.
