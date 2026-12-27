@@ -134,7 +134,44 @@
 <p><strong>Every entry carries a confidence note.</strong> This is a plain-language flag for how strongly an entry should be relied on — whether the sourcing is solid, contested, or still developing. A user can see at a glance whether they're looking at something well-established or something with acknowledged limits.</p>
 <p><strong>Individuals are named, not vague institutions.</strong> Whether it's a Cabinet official facing statutory liability or an agency administrator driving a regulatory rollback, an entry says which specific official did what, wherever it can be documented, rather than attributing an action to "the administration" generically.</p>
 <p><strong>Genuine disputes get fair treatment.</strong> If a fact or characterization is actually contested, the entry says so and presents the other side's rationale — it doesn't quietly pick a side.</p>
-<p><strong>Nothing publishes without clearing code-enforced gates, and entries get rechecked, not just written once.</strong> Every entry has to pass validation scripts that check far more than syntax — required evidence, sourcing, and confidence caveats all have to be present before a build can succeed. Each new or substantially changed entry is also checked against its sources by a separate review before it goes out. After publishing, entries are rechecked when new reporting adds to the story, when a scheduled date such as a hearing or deadline passes, when a reader requests an update, or when an automated check finds that part of an entry has fallen behind the rest. Entries due for a recheck are worked through in batches, reader requests first, and corrections get made when something's found to be out of date (<a href="rechecks.html">how entries are rechecked and corrected</a>) — this has already caught and fixed real errors, like an entry about active litigation that had actually been dismissed months earlier.</p>
+<p><strong>Nothing publishes without clearing code-enforced gates, and entries get rechecked, not just written once.</strong> Every entry has to pass validation scripts that check far more than syntax — required evidence, sourcing, and confidence caveats all have to be present before a build can succeed. Each new or substantially changed entry is also checked against its sources by a separate AI review before it goes out (<a href="#ai">how TAP uses AI</a>). After publishing, entries are rechecked when new reporting adds to the story, when a scheduled date such as a hearing or deadline passes, when a reader requests an update, or when an automated check finds that part of an entry has fallen behind the rest. Entries due for a recheck are worked through in batches, reader requests first, and corrections get made when something's found to be out of date (<a href="rechecks.html">how entries are rechecked and corrected</a>) — this has already caught and fixed real errors, like an entry about active litigation that had actually been dismissed months earlier.</p>
+<h2 id="ai">How TAP uses AI, and guards against its errors</h2>
+
+<p>Entries in the curated trackers are drafted with AI (Anthropic's Claude) and checked against their sources by a separate AI review. A person sets the rules and makes the judgment calls, but does not read every entry before it publishes.</p>
+<p>Ask TAP answers are also researched and drafted with AI. They get lighter checks, so not every safeguard below applies to them.</p>
+<p>AI can invent facts, misquote people and mix up dates. That is often called hallucination. TAP treats every AI-written claim as unverified until it has been checked against a source. The safeguards below apply to new and substantially changed entries in the curated trackers.</p>
+<h3>How a separate AI review helps</h3>
+<p>An AI that has just written a draft is poorly placed to catch its own mistakes. It tends to trust what it already wrote, and a confident guess can look the same to it as a fact. So the review is a separate job, done by an AI that did not write the draft:</p>
+<ol>
+<li><strong>It starts from the sources, not the draft's reasoning.</strong> For each new or changed fact, the reviewer goes to the cited page and checks that the page really says it.</li>
+<li><strong>It has a different job.</strong> The drafter's job is to write the story. The reviewer's job is to find what is wrong with it, using a checklist of mistakes AI has made in past TAP drafts.</li>
+<li><strong>It reads the whole entry.</strong> A mistake fixed in one place can survive in another, so the reviewer looks for the same error everywhere in the entry.</li>
+<li><strong>It has to show its evidence.</strong> The reviewer does not change the entry itself. It reports each problem with the exact wording, what the source says and a proposed correction.</li>
+<li><strong>Serious errors get another review.</strong> After a serious error is corrected, the correction is checked again.</li>
+</ol>
+<p>A recheck that finds nothing new adds no new facts, so it skips this review.</p>
+<h3>What the review looks for</h3>
+<ol>
+<li><strong>Quotes</strong>: word for word on the page, not stitched together, and credited to the right speaker.</li>
+<li><strong>Dates</strong>: matching the source, and in an order that makes sense. A page published before an event can't be proof of it.</li>
+<li><strong>People</strong>: the right person, with the title they held on that date.</li>
+<li><strong>Figures</strong>: the right scope, such as one office or a whole agency, one year or several, proposed or enacted.</li>
+<li><strong>Allegations</strong>: not stated as fact.</li>
+<li><strong>Current status</strong>: whether a later ruling, reversal or deadline has changed the story.</li>
+</ol>
+<h3>Other safeguards</h3>
+<ol>
+<li><strong>Only pages actually read count.</strong> Search results are used to find sources, not as evidence, because search summaries can contain invented details. If a page can't be opened, it can't be quoted.</li>
+<li><strong>Source text is saved.</strong> The text of cited pages TAP can open is kept, so a claim can be checked again later against what the page said.</li>
+<li><strong>Original records come first.</strong> Court facts are checked against dockets and filings before news stories, and claims that a law passed are checked against official congressional records, wherever those are available.</li>
+<li><strong>Copies don't count twice.</strong> The same wire story printed by several outlets is one source, not several.</li>
+<li><strong>Software checks every entry.</strong> Ordinary software, not AI, checks for required evidence, sources and confidence notes, and for dates that are out of order. An entry can't publish until new problems it finds are fixed.</li>
+<li><strong>Software also flags warning signs.</strong> One check compares dollar figures and exact dates with the cited pages. Another notices when an edit removes most of a section. These are warnings and do not block publishing.</li>
+<li><strong>TAP's own analysis is labeled.</strong> Where an entry gives TAP's view of why something happened, it is marked as analysis, not sourced fact.</li>
+<li><strong>Judgment calls go to a person.</strong> Examples are dropping a central claim or taking on a new storyline.</li>
+</ol>
+<h3>What this can't guarantee</h3>
+<p>These steps reduce errors but don't eliminate them. The drafter and the reviewer are both AI, so they can share a mistake. Some sites also block automated readers, which makes their pages harder to check. That is why entries link to their sources: check anything you doubt, and use <strong>Request an update for this entry</strong> if something is wrong.</p>
 <h2>Read more</h2>
 <ol>
 <li><a href="legal-labels.html">How TAP labels legal questions</a></li>

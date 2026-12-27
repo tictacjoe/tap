@@ -10,6 +10,7 @@ The Accountability Project keeps sourced records of executive branch actions sin
 - **Alleged is kept separate from proven.** Legal allegations are framed to the legal standard they would have to meet, and conduct that isn't a legal matter is labeled as such.
 - **Confidence is stated.** Each entry carries a confidence note on how solid its evidence is and what is still unknown.
 - **Nothing publishes unchecked.** Automated checks enforce sourcing standards, catch duplicates and require the evidence each claim needs. Entries are rechecked after they publish.
+- **AI use is disclosed.** Entries in the curated trackers are drafted with AI (Anthropic's Claude) and checked against their sources by a separate AI review. A person sets the rules and makes the judgment calls, but does not read every entry before it publishes. [How TAP guards against AI errors](../accuracy.html#ai) lists the safeguards and their limits.
 
 TAP chooses what to track: it is an accountability project, not a neutral news service. Every entry is still built to hold up when challenged. [How accuracy is built in](../accuracy.html) explains each step.
 

@@ -4,7 +4,7 @@ A TAP entry is not written once and left alone. Stories keep moving: a lawsuit g
 
 ## Before an entry publishes
 
-Nothing publishes until automated checks confirm it has the required evidence, sources and confidence caveats. Each new or substantially changed entry is drafted, then checked by a separate review against its sources before it goes out.
+Nothing publishes until automated checks confirm it has the required evidence, sources and confidence caveats. Entries in the curated trackers are drafted with AI (Anthropic's Claude) and checked against their sources by a separate AI review. A person sets the rules and makes the judgment calls, but does not read every entry before it publishes. [How TAP uses AI, and guards against its errors](accuracy.html#ai) lists the safeguards.
 
 ## What triggers a recheck
 
