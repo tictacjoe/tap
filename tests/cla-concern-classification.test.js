@@ -488,3 +488,11 @@ test("classifyOffenseCategory labels possible breaches of the promotion-removal 
   assert.equal(classifyOffenseCategory(text), "Military Promotion-Removal Limits");
   assert.equal(classifyOffenseCategory("Politicization of a Merit-Based Military Promotion Process"), "Other/Unclassified");
 });
+
+// Added 2026-12-30 (side-batch-KC, rubio-claver-carone-venezuela-deals-2026):
+// awards made without public tender are a contracting concern; the entry names no law.
+test("classifyConcernType labels awards made without public tender", () => {
+  const text = "Transparency and conflicts of interest in U.S.-directed Venezuela business -- oil fields and major contracts reportedly awarded largely without public tender while Trump-connected people sought or won business";
+  assert.equal(classifyConcernType(text), "Contracting Integrity Concern (Non-Adjudicated)");
+  assert.equal(classifyOffenseCategory(text), "Other/Unclassified");
+});
