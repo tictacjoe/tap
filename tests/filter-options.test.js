@@ -34,7 +34,7 @@ test("filterOptionsHtml lists the all-row then stage rows with meanings and coun
     html.indexOf(">All (12)<"),
     html.indexOf(">Reversed: undone or withdrawn (0)<"),
     html.indexOf(">In court: lawsuit or appeal pending (5)<"),
-    html.indexOf(">No formal challenge yet (7)<"),
+    html.indexOf(">No open challenge (7)<"),
   ];
   at.forEach(i => assert.notEqual(i, -1));
   assert.deepEqual(at, [...at].sort((a, b) => a - b));
@@ -72,7 +72,7 @@ test("stageFilterOptions omits meaning for Unchallenged and defaults missing cou
   ]);
   assert.ok(rows.every(r => r.count === 0));
   assert.equal("meaning" in rows[5], false);
-  assert.equal(rows[5].name, "No formal challenge yet");
+  assert.equal(rows[5].name, "No open challenge");
 });
 
 test("slugOptionLabel turns underscores into spaces and capitalizes the first letter", () => {
@@ -106,7 +106,7 @@ test("filterOptionsHtml keeps the current zero-count option enabled", () => {
 });
 test("filterOptionsHtml data-name is the name without meaning or count", () => {
   const html = filterOptionsHtml(3, stageFilterOptions({ "Unchallenged": 3 }), "");
-  assert.match(html, /data-name="No formal challenge yet"/);
+  assert.match(html, /data-name="No open challenge"/);
   assert.match(html, /data-name="Reversed"/);
 });
 test("sentenceCase lowers later words, keeps all-caps words", () => {

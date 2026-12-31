@@ -20,7 +20,7 @@ action: scroll-to
 target: entry-status
 action: scroll-to
 
-**Status** shows how far the matter has gone. Here it is **No formal challenge yet**: the allegation has been raised, but there is no court case or official probe. When that changes, TAP updates the status when it rechecks the entry.
+**Status** shows how far the matter has gone. Here it is **No open challenge**: the allegation has been raised, but there is no court case or official probe. When that changes, TAP updates the status when it rechecks the entry.
 
 ## The law in question
 target: illegality

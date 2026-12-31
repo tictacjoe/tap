@@ -299,9 +299,9 @@ test("CLA Listen: Unchallenged + alleged law speaks the Status qualifier", () =>
   const ill = { laws: { fs: { name: "False statements" } }, entries: { c1: [{ law: "fs", legal_status: "alleged" }] } };
   const live = Object.assign({}, claCfg, { statusStageLive: true });
   const t = texts(buildListenScript(e, live, ill));
-  assert.ok(t.includes("Status stage: No formal challenge yet, allegation raised; no court case or official probe."), t);
+  assert.ok(t.includes("Status stage: No open challenge, allegation raised; no court case or official probe."), t);
   const noGlance = texts(buildListenScript(e, Object.assign({}, live, { glanceEnabled: false }), ill));
-  assert.ok(noGlance.includes("Status stage. No formal challenge yet, allegation raised; no court case or official probe."), noGlance);
+  assert.ok(noGlance.includes("Status stage. No open challenge, allegation raised; no court case or official probe."), noGlance);
   // Not live: the computed category is spoken, never the qualifier.
   assert.ok(!texts(buildListenScript(e, claCfg, ill)).includes("allegation raised"));
   // GSR/DAI Listen does not speak laws, so no qualifier there.

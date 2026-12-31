@@ -158,7 +158,7 @@ def test_option_precedes_harms_and_shows_rows(browser, site_url):
     assert page.locator(".ill-title").inner_text() == "Possible illegality (all trackers)"
     assert "Reviewed so far: 7 of 900 entries" in page.locator(".ill-progress").inner_text()
     assert page.locator(".ill-counts").inner_text().startswith("3 entries")
-    assert "with no formal challenge yet" in page.locator(".ill-counts").inner_text()
+    assert "with no open challenge" in page.locator(".ill-counts").inner_text()
     # Default (status) order: Unchallenged first, Reversed or withdrawn last.
     assert _row_ids(page) == [DEREG["id"], PROS["id"], GSR["id"]]
     # The tracker's own controls bar and count are hidden, like Harms.
@@ -405,7 +405,7 @@ def test_cards_mode_shows_cards_and_sort_dropdown(browser, site_url):
 def test_cards_mode_sort_dropdown_reorders(browser, site_url):
     page, errors = _goto(browser, site_url, query=_CARDS)
     _open_cards_view(page)
-    # Status descending is today's order: No formal challenge yet first.
+    # Status descending is today's order: No open challenge first.
     assert _row_ids(page) == [DEREG["id"], PROS["id"], GSR["id"]]
     _press_sort(page, "status", "asc")  # the other direction reverses
     assert page.input_value(_ISORT) == "status:asc"

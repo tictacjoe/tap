@@ -6,7 +6,7 @@
    "tour": null
   },
   "entry-status": {
-   "html": "<p>Where the matter stands: no formal challenge yet, under investigation, finding issued, in court, court ruled, or reversed or withdrawn. <strong>No formal challenge yet</strong> means no lawsuit, watchdog finding or investigation has been found so far; it is not a finding that the action was legal. Entries are rechecked after they publish, and one whose status may have changed is flagged so it can be corrected.</p>",
+   "html": "<p>Where the matter stands: no open challenge, under investigation, finding issued, in court, court ruled, or reversed or withdrawn. <strong>No open challenge</strong> means no lawsuit or investigation is open and no watchdog finding has been found; it is not a finding that the action was legal. Entries are rechecked after they publish, and one whose status may have changed is flagged so it can be corrected.</p>",
    "title": "Status",
    "tour": "getting-started"
   },
@@ -66,7 +66,7 @@
    "tour": null
   },
   "status-key": {
-   "html": "<p><strong>List by individual</strong> gathers each official&#x27;s entries together. <strong>Group by status</strong> lists entries under the stage each matter has reached, from <strong>Reversed or withdrawn</strong> down to <strong>No formal challenge yet</strong>; an entry that meets more than one stage is listed only under the first that applies. <strong>No formal challenge yet</strong> is not a finding that the action was legal.</p>",
+   "html": "<p><strong>List by individual</strong> gathers each official&#x27;s entries together. <strong>Group by status</strong> lists entries under the stage each matter has reached, from <strong>Reversed or withdrawn</strong> down to <strong>No open challenge</strong>; an entry that meets more than one stage is listed only under the first that applies. <strong>No open challenge</strong> is not a finding that the action was legal.</p>",
    "title": "View and status",
    "tour": "filter-sort"
   },
@@ -81,7 +81,7 @@
    "tour": null
   },
   "where-it-stands": {
-   "html": "<p>Shows only the entries at one stage, from <strong>No formal challenge yet</strong> through <strong>In court</strong> and <strong>Court ruled</strong> to <strong>Reversed</strong>. The number beside each choice is how many entries are at that stage. <strong>No formal challenge yet</strong> is not a finding that the action was legal, only that no one has taken it to a court or watchdog so far.</p>",
+   "html": "<p>Shows only the entries at one stage, from <strong>No open challenge</strong> through <strong>In court</strong> and <strong>Court ruled</strong> to <strong>Reversed</strong>. The number beside each choice is how many entries are at that stage. <strong>No open challenge</strong> is not a finding that the action was legal, only that no court case or official investigation is open.</p>",
    "title": "Where it stands",
    "tour": "filter-sort"
   },
@@ -140,7 +140,7 @@
       "args": [],
       "name": "scroll-to"
      },
-     "html": "<p><strong>Status</strong> says where the matter stands: no formal challenge yet, under investigation, finding issued, in court, court ruled, or reversed or withdrawn. Here a court has ruled. Entries are rechecked after they publish, when new reporting comes in, a scheduled date such as a hearing passes, or a reader asks, so the status can be corrected if it is out of date.</p>",
+     "html": "<p><strong>Status</strong> says where the matter stands: no open challenge, under investigation, finding issued, in court, court ruled, or reversed or withdrawn. Here a court has ruled. Entries are rechecked after they publish, when new reporting comes in, a scheduled date such as a hearing passes, or a reader asks, so the status can be corrected if it is out of date.</p>",
      "target": "entry-status",
      "title": "Status"
     },
@@ -217,7 +217,7 @@
       "args": [],
       "name": "scroll-to"
      },
-     "html": "<p><strong>Status</strong> shows how far the matter has gone. Here it is <strong>No formal challenge yet</strong>: the allegation has been raised, but there is no court case or official probe. When that changes, TAP updates the status when it rechecks the entry.</p>",
+     "html": "<p><strong>Status</strong> shows how far the matter has gone. Here it is <strong>No open challenge</strong>: the allegation has been raised, but there is no court case or official probe. When that changes, TAP updates the status when it rechecks the entry.</p>",
      "target": "entry-status",
      "title": "Where it stands"
     },
@@ -725,7 +725,7 @@
       ],
       "name": "set-filter"
      },
-     "html": "<p><strong>Where it stands</strong> narrows the list by stage, from <strong>No formal challenge yet</strong> through <strong>In court</strong> and <strong>Court ruled</strong> to <strong>Reversed: undone or withdrawn</strong>. The number beside each choice is how many entries are at that stage.</p>",
+     "html": "<p><strong>Where it stands</strong> narrows the list by stage, from <strong>No open challenge</strong> through <strong>In court</strong> and <strong>Court ruled</strong> to <strong>Reversed: undone or withdrawn</strong>. The number beside each choice is how many entries are at that stage.</p>",
      "target": "filters",
      "title": "Where it stands"
     },

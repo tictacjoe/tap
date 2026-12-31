@@ -65,11 +65,11 @@ In the Cabinet-Level Accountability tracker, entries alleging a violation are re
 | **In court** | A lawsuit or appeal is pending. |
 | **Finding issued** | An inspector general, the GAO or another watchdog has published a finding. |
 | **Under investigation** | An inspector general, Congress, a prosecutor or a complaint is open, with no finding yet. |
-| **No formal challenge yet** | No lawsuit, watchdog finding, investigation or reversal has been found yet. |
+| **No open challenge** | No lawsuit or investigation is open, and no watchdog finding or reversal has been found. |
 
 A written ruling that the government violated a court order over the action also counts as **Court ruled**, with or without a contempt finding.
 
-The two lines can look as if they disagree. A referral is an allegation, but it is not yet a formal challenge, so an entry can read **Violation alleged** next to **No formal challenge yet**. When that happens, the Status line adds a short note explaining why: **(allegation raised; no court case or official probe)**. If a court or watchdog ruled on an earlier or related action instead, the note reads **(the ruling covered an earlier or related action)**.
+The two lines can look as if they disagree. A referral is an allegation, but it is not a formal challenge such as a lawsuit or official investigation, so an entry can read **Violation alleged** next to **No open challenge**. When that happens, the Status line adds a short note explaining why: **(allegation raised; no court case or official probe)**. If a court or watchdog ruled on an earlier or related action instead, the note reads **(the ruling covered an earlier or related action)**.
 
 ## The Possible illegality view
 

@@ -70,7 +70,7 @@ test("lawLabelsHtml / lawLabelsText join label: law items", () => {
 });
 
 // Status qualifier (2026-12-06): "Violation alleged" (or found) next to
-// "No formal challenge yet" read as a contradiction. Both are right by their
+// "No open challenge" read as a contradiction. Both are right by their
 // own rules (a referral is an allegation but not a formal challenge; a ruling
 // on a related action leaves the tracked action unchallenged), so only an
 // Unchallenged stage with an alleged-or-stronger law gets a qualifier.

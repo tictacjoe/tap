@@ -90,7 +90,7 @@ test("row pill falls back to the full name when a stage has no short word", () =
 
 test("every stage has a short word of 12 chars or fewer", () => {
   assert.deepEqual(STATUS_STAGES.map(s => s.short),
-    ["Reversed", "Ruled", "In court", "Finding", "Probe", "None yet"]);
+    ["Reversed", "Ruled", "In court", "Finding", "Probe", "None open"]);
   STATUS_STAGES.forEach(s => {
     assert.equal(typeof s.short, "string");
     assert.ok(s.short.length > 0 && s.short.length <= 12, s.short);

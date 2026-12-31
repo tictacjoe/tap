@@ -13,7 +13,7 @@ Browsing one tracker keeps you inside one kind of action. This tour uses **Cabin
 target: filters
 action: set-filter all
 
-**Where it stands** narrows the list by stage, from **No formal challenge yet** through **In court** and **Court ruled** to **Reversed: undone or withdrawn**. The number beside each choice is how many entries are at that stage.
+**Where it stands** narrows the list by stage, from **No open challenge** through **In court** and **Court ruled** to **Reversed: undone or withdrawn**. The number beside each choice is how many entries are at that stage.
 
 ## Narrow it
 target: result-count

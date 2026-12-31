@@ -63,7 +63,7 @@ STAGE_ROWS = [
     "In court: lawsuit or appeal pending",
     "Finding issued: a watchdog has reported",
     "Under investigation: no finding yet",
-    "No formal challenge yet",
+    "No open challenge",
 ]
 
 _OPTS = "sel => [...document.querySelector(sel).options].map(o => o.textContent)"

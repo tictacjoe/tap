@@ -177,7 +177,7 @@ test("html: row content, escaping, selected control values", () => {
   const html = api.buildIllegalityHtml(rows, counts, { screened: 1, total: 940 }, { govservices: "GSR" }, {
     label: "criminal", status: "", tracker: "govservices", law: "", sort: "who", term: "a\"b",
     laws: [["bribery", "Bribery"]], trackers: [["govservices", "GSR"]] });
-  assert.match(html, /1 (entry|entries) · 1 criminal · 0 civil\/constitutional · 1 with no formal challenge yet/);
+  assert.match(html, /1 (entry|entries) · 1 criminal · 0 civil\/constitutional · 1 with no open challenge/);
   assert.match(html, /class="ill-results">/);  // no aria-live: re-renders would read the whole list (Joe, 2026-11-19)
   assert.match(html, /class="ill-entry-link"[^>]*data-tracker-key="govservices"[^>]*data-id="g1"|data-tracker-key="govservices"/);
   assert.match(html, /Bribery \(18 U\.S\.C\. 201\)/);
@@ -388,7 +388,7 @@ test("cards results: Law, Who and Status lines with +N more", () => {
   assert.equal(html.split('class="card-hl"').length - 1, 1); // Law only, not Who or Status
   assert.match(html, /<b>Who:<\/b> <span title="Agency A; Agency B">Agency A<\/span>/);
   assert.equal(html.split(" +1 more").length - 1, 2);
-  assert.ok(html.includes("<b>Status:</b> No formal challenge yet"));
+  assert.ok(html.includes("<b>Status:</b> No open challenge"));
 });
 
 test("cards results: empty values are left out", () => {
@@ -501,7 +501,7 @@ test("rows view: Unchallenged + alleged law gets the Status qualifier", () => {
   const rows = rowsFor({ g1: [{ law: "bribery", who: "A", why: "W", legal_status: "alleged" }], g2: [V("ica")] });
   const html = api.buildIllegalityResultsHtml(rows, api.illegalityCounts(rows), {});
   // One ellipsized line: the qualifier is the hover title and screen-reader text only.
-  assert.match(html, /class="ill-c-status ill-status" title="No formal challenge yet \(allegation raised; no court case or official probe\)"><span class="ill-sr">Status: <\/span>No formal challenge yet<span class="ill-sr"> \(allegation raised; no court case or official probe\)<\/span><\/span>/);
+  assert.match(html, /class="ill-c-status ill-status" title="No open challenge \(allegation raised; no court case or official probe\)"><span class="ill-sr">Status: <\/span>No open challenge<span class="ill-sr"> \(allegation raised; no court case or official probe\)<\/span><\/span>/);
   assert.equal((html.match(/allegation raised/g) || []).length, 2);
   assert.doesNotMatch(html, /status-qualifier/);
 });
@@ -546,7 +546,7 @@ test("cards header: Label and Where it stands option text with counts", () => {
   assert.deepEqual(optTexts(html, "ill-label"), ["All (3)", "Criminal: can be prosecuted (1)", "Civil: court order, not prosecution (2)"]);
   assert.deepEqual(optTexts(html, "ill-status"), [
     "All (3)", "Reversed: undone or withdrawn (0)", "Court ruled: a decision on the merits (0)", "In court: lawsuit or appeal pending (0)",
-    "Finding issued: a watchdog has reported (0)", "Under investigation: no finding yet (0)", "No formal challenge yet (3)"]);
+    "Finding issued: a watchdog has reported (0)", "Under investigation: no finding yet (0)", "No open challenge (3)"]);
 });
 
 test("cards header: Tracker and Law options carry counts; counts are faceted and keep zero rows", () => {

@@ -225,6 +225,6 @@ test("Status: Unchallenged with an alleged law gets the qualifier", () => {
   const e = { ...FULL, status_stage: "Unchallenged" };
   const ill = { laws: { x: { name: "False statements" } }, entries: { [FULL.id]: [{ law: "x", legal_status: "alleged" }] } };
   assert.match(buildCardHeadHtml(e, CFG, "updated", hl, TODAY, ill),
-    /<b>Status:<\/b> <span class="card-status-term"[^>]*>No formal challenge yet<\/span> <em class="status-qualifier">\(allegation raised; no court case or official probe\)<\/em><\/div>/);
+    /<b>Status:<\/b> <span class="card-status-term"[^>]*>No open challenge<\/span> <em class="status-qualifier">\(allegation raised; no court case or official probe\)<\/em><\/div>/);
   assert.doesNotMatch(buildCardHeadHtml(e, CFG, "updated", hl, TODAY), /status-qualifier/);
 });

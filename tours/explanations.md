@@ -28,7 +28,7 @@ Views that cut across every tracker. **Possible illegality** gathers the laws en
 title: Status
 tour: getting-started
 
-Where the matter stands: no formal challenge yet, under investigation, finding issued, in court, court ruled, or reversed or withdrawn. **No formal challenge yet** means no lawsuit, watchdog finding or investigation has been found so far; it is not a finding that the action was legal. Entries are rechecked after they publish, and one whose status may have changed is flagged so it can be corrected.
+Where the matter stands: no open challenge, under investigation, finding issued, in court, court ruled, or reversed or withdrawn. **No open challenge** means no lawsuit or investigation is open and no watchdog finding has been found; it is not a finding that the action was legal. Entries are rechecked after they publish, and one whose status may have changed is flagged so it can be corrected.
 
 ## confidence-note
 title: Confidence note
@@ -49,7 +49,7 @@ The laws this entry may involve, each with how far the legal question has gone: 
 title: Where it stands
 tour: filter-sort
 
-Shows only the entries at one stage, from **No formal challenge yet** through **In court** and **Court ruled** to **Reversed**. The number beside each choice is how many entries are at that stage. **No formal challenge yet** is not a finding that the action was legal, only that no one has taken it to a court or watchdog so far.
+Shows only the entries at one stage, from **No open challenge** through **In court** and **Court ruled** to **Reversed**. The number beside each choice is how many entries are at that stage. **No open challenge** is not a finding that the action was legal, only that no court case or official investigation is open.
 
 ## sort
 title: Sort
@@ -96,7 +96,7 @@ How sure TAP is that the harm happened: **Documented** (on the record: an offici
 title: View and status
 tour: filter-sort
 
-**List by individual** gathers each official's entries together. **Group by status** lists entries under the stage each matter has reached, from **Reversed or withdrawn** down to **No formal challenge yet**; an entry that meets more than one stage is listed only under the first that applies. **No formal challenge yet** is not a finding that the action was legal.
+**List by individual** gathers each official's entries together. **Group by status** lists entries under the stage each matter has reached, from **Reversed or withdrawn** down to **No open challenge**; an entry that meets more than one stage is listed only under the first that applies. **No open challenge** is not a finding that the action was legal.
 
 ## illegality-view
 title: Possible illegality

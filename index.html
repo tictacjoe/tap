@@ -1862,7 +1862,7 @@
      pill left-aligned inside, so every
      row's "confidence/sources" tag and headline start at the same x (2026-11-15). At
      phone width pills show a short word and the slot shrinks to fit it. */
-  .headline-row-status { flex-shrink: 0; min-width: 12rem; } /* fits "○ No formal challenge yet" (2026-12-06) */
+  .headline-row-status { flex-shrink: 0; min-width: 12rem; } /* fits "○ No open challenge" (2026-12-06) */
   @media (max-width: 600px) { .headline-row-status { min-width: 0; } }
   .headline-tier-text { display: none; margin: 0 0.8rem 0.6rem; }
   .headline-trail-panel { margin: 0.5rem 0.8rem 0.6rem; }
@@ -4080,8 +4080,8 @@ const STATUS_STAGES = [
     def: "An inspector general, Congress, a prosecutor or a complaint is open, with no finding yet." },
   // label: what readers see and hear (Joe 2026-12-06: "Unchallenged" and
   // "Stands" read as exoneration); name stays the stored status_stage value.
-  { name: "Unchallenged", label: "No formal challenge yet", symbol: "○", cls: "s-none", short: "None yet",
-    def: "No lawsuit, watchdog finding, investigation or reversal has been found yet." },
+  { name: "Unchallenged", label: "No open challenge", symbol: "○", cls: "s-none", short: "None open",
+    def: "No lawsuit or investigation is open, and no watchdog finding or reversal has been found." },
 ];
 
 function statusStageInfo(stage) {
@@ -7587,7 +7587,7 @@ function concernCaveatHtml(entry) {
 }
 
 // Status qualifier (2026-12-06, Joe picked the display fix): "Violation
-// alleged: <law>" next to "Status: No formal challenge yet" read as a
+// alleged: <law>" next to "Status: No open challenge" read as a
 // contradiction (RFK Samoa card). Both are right by their own rules: a
 // referral or request letter is an allegation (legal-status spec) but not a
 // formal challenge (tap-status-stage-brief.md edge rules), and a ruling on a
@@ -8454,7 +8454,7 @@ function buildIllegalityHtml(rows, counts, progress, abbr, controls) {
     cardSelect("ill-tracker", "tracker", facetOpts.tracker) + cardSelect("ill-law", "law", facetOpts.law) : "";
   let html = '<section class="ill-view' + (c.cards ? ' ill-view-cards' : '') + '"><h2 class="ill-title">Possible illegality (all trackers)</h2>' +
     '<p class="ill-progress">Reviewed so far: ' + p.screened + ' of ' + p.total + ' entries</p>' +
-    '<p class="ill-counts">' + counts.total + (counts.total === 1 ? ' entry' : ' entries') + ' · ' + counts.criminal + ' criminal · ' + counts.civil + ' civil/constitutional · ' + (counts.unchallenged || 0) + ' with no formal challenge yet</p>' +
+    '<p class="ill-counts">' + counts.total + (counts.total === 1 ? ' entry' : ' entries') + ' · ' + counts.criminal + ' criminal · ' + counts.civil + ' civil/constitutional · ' + (counts.unchallenged || 0) + ' with no open challenge</p>' +
     '<p class="ill-note">An entry that cites both kinds of law counts in each split but once in the total. Each law is marked found, likely, alleged or possible.' +
       // Cards mode has no key box: its one caveat lives here (Task 5).
       (c.cards ? ' A label describes the law, not the case: it does not mean anyone was charged or sued.' : '') + '</p>' +
@@ -10451,7 +10451,7 @@ const STAGE_SHORT_NAMES = {
   "In court": "In court",
   "Finding issued": "Finding issued",
   "Under investigation": "Under investigation",
-  "Unchallenged": "No formal challenge yet",
+  "Unchallenged": "No open challenge",
 };
 function stageFilterOptions(counts) {
   return STATUS_STAGES.map(s => {

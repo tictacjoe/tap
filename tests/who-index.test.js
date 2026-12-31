@@ -98,7 +98,7 @@ test("stage counts feed the page's Where it stands dropdown (Joe 2026-12-14)", (
   const html = filterOptionsHtml(pairs.length, stageFilterOptions(counts), "In court");
   assert.match(html, /<option value="" data-name="All">All \(3\)<\/option>/);
   assert.match(html, /value="In court" data-name="In court" selected>In court: lawsuit or appeal pending \(1\)/);
-  assert.match(html, /value="Unchallenged" data-name="No formal challenge yet" disabled>No formal challenge yet \(0\)/);
+  assert.match(html, /value="Unchallenged" data-name="No open challenge" disabled>No open challenge \(0\)/);
   assert.deepEqual(whoStageCounts([{ entry: {} }]), {});
 });
 test("front-block buttons escape names and honour the limit", () => {
